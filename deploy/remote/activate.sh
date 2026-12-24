@@ -60,6 +60,7 @@ if ! bring_up "$ver"; then
 	die "release $ver did not start or failed its health check"
 fi
 check_discord_link
+check_admin
 purge_cdn
 
 # Daily DB backup at 03:00 (user crontab, idempotent).

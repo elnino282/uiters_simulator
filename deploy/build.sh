@@ -6,7 +6,7 @@
 # UITERS_NO_BROTLI=1 (no .br files).
 # Writes <stage>/web (index.html and index.<version>.wasm/.pck/.js…, deploy/version_web.sh; their .gz and, with brotli
 # installed, .br; index.<version>.campus_audio.pck, the "Web Campus Audio" export (PD-121); opening/logo.png; privacy.html, credits.html; manifest.webmanifest and icons/; VERSION),
-# <stage>/server (uiters_server.x86_64 and .pck) and <stage>/VERSION. See docs/DEPLOYMENT.md.
+# <stage>/admin (the admin page, PD-125), <stage>/server (uiters_server.x86_64 and .pck) and <stage>/VERSION. See docs/DEPLOYMENT.md.
 set -euo pipefail
 
 stage="${1:?usage: deploy/build.sh <stage_dir> <version>}"
@@ -17,7 +17,7 @@ GODOT="${GODOT:?set GODOT to the Godot 4.7.2 editor}"
 cd "$ROOT"
 # No release with a piano song whose rights are not verified (docs/PIANO.md §3).
 "$(command -v python3 || command -v python)" tools/music_rights.py
-mkdir -p "$stage/web" "$stage/server"
+mkdir -p "$stage/web" "$stage/server" "$stage/admin"
 # The export cache follows a .tres file, not its script: a fix in a script alone would ship the old copy.
 rm -rf game/.godot/exported
 
@@ -41,6 +41,8 @@ cp game/assets/ui/boot/ui_logo_uit_mark_v02.png "$stage/web/opening/logo.png"
 cp game/web/privacy.html "$stage/web/privacy.html"
 # The credits and licences (audit LEGAL-01): linked from the loading screen and Cài đặt → Quyền riêng tư.
 cp game/web/credits.html "$stage/web/credits.html"
+# The admin page (PD-125), outside web/: Caddy serves it on a port of its own.
+cp game/web/admin/index.html game/web/admin/admin.css game/web/admin/admin.js "$stage/admin/"
 # A phone's home screen: web/shell.html links this manifest, which names the app icon at the sizes a launcher asks for.
 cp game/web/manifest.webmanifest "$stage/web/manifest.webmanifest"
 mkdir -p "$stage/web/icons"

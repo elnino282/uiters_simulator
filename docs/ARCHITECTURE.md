@@ -259,7 +259,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerChat` | `ChatRules` (120 chars, over 480 refused unread; a `RateLimit` bucket per account that survives room changes, three at once then one a second; blocked words in `data/chat/blocked_words.txt`, matched on `ChatRules.fold`: no case, diacritics, hidden characters, Cyrillic or Greek look-alikes, dots between letters or stretched letters; `clean` composes Vietnamese marks, keeps at most two combining marks per letter, turns line breaks and wide spaces into one space and drops hidden characters: format, bidi, tag, filler and variation characters), room-only delivery |
 | `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events that happened near their target (the client sends one only after its first position in a new level) (`SPOTS`: id → level and position, a const table like `NetMovementRules.GATE`; `room_of` set by `NetServer`), saves progress, grants items |
 | `ServerScores` | rounds and leaderboards through a `ScoreGame` per game ID (PD-056) |
-| `ServerDaily` | the day's challenges and the daily title (PD-070) |
+| `ServerDaily` | the day's challenges and the daily title (PD-070); `published` holds the pools of the admin page, each from its day on (PD-125) |
 | `ServerPiano` | relays a pianist's session and notes to the room members in the same level |
 | `ServerMatches` | online versus lobbies and matches, one `ServerMatch` per court, ticked on `physics_frame`; an invited member may open its lobby away from the court (PD-083) |
 | `ServerBadmintonMatches` | online badminton lobbies and matches (PD-101), one `BadmintonServerMatch` per badminton court, ticked on `physics_frame`, over the room's `Badminton` node; saves each match as game `badminton`, unrated; opening a lobby of one game leaves the other's |
@@ -268,6 +268,8 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerCourtPair` | Runs the basketball, football, pool or badminton simulation for two pre-seated players. Sends game traffic to the matching sport node in each recipient's current room. |
 | `ServerMatchHub` | Ticks the registries, enforces exclusive access to courts and accounts and routes room signals, reconnects and departures. |
 | `ServerRatings` | Computes per-game boards and rating changes, then persists both player rows and the match together through `AccountStore.record_match`. |
+| `ServerContent` | loads the questions and challenge pools published on the admin page at every start and gives them to `ServerClassroom` and `ServerDaily`; the only writer of `content_revisions` (PD-125) |
+| `ServerAdmin` | the admin page's API (PD-125): login, sessions, requests, the audit; off without `--admin-port` and its environment |
 | `ServerClassroom` | One authoritative `ClassSession` per room, ticked on physics frames. Holds a dropped seat for up to 30 seconds during play (PD-111). |
 | `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
 | `ServerMeasure` | anonymous measurements (PD-122): one JSON line per visit, written when it ends to `measure/<day>.jsonl` beside the database: seconds to the login, the campus, each step of the first quest and the first game, games started and finished, loading time and median FPS (told by `MeasureWiring` as the `measure` kind of `report_quest_event`). No account, name or address; a person's random ID lasts one day and lives in memory only; files go after 90 days. Read by `tools/playtest_report.py` |
@@ -275,7 +277,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerFriends` | the only writer of friendships (PD-058); a sender that takes its request back waits `FriendRules.WITHDRAW_COOLDOWN` (120 s) before asking the same player again (SEC-L4) |
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
 | `ServerPianoMail` | the only writer of `piano_letters`, the melodies between friends (PD-096) |
-| `ServerCleanup` | once an hour, ticked on `physics_frame`: drops the letters older than 14 days, the expired sessions (DATA-04) and the handled reports older than 180 days (SEC-L7) |
+| `ServerCleanup` | once an hour, ticked on `physics_frame`: drops the letters older than 14 days, the expired sessions (DATA-04) the handled reports older than 180 days (SEC-L7) and the admin audit older than 180 days (PD-125) |
 | `ServerDiscordFeed` | a node, ticked on `physics_frame`, looks once a minute (PD-116): posts the week's leaderboard to a Discord webhook from Monday 08:00 Vietnam time (the last week posted is `meta.discord_feed_week`) and a notice of new reports (`ServerModeration.report_saved`, at most one every five minutes) to another, with a reminder while reports are open (after a start, then once a day from 09:00; `meta.discord_report_day`); payloads come from `DiscordFeedRules`. A 401 or 404 turns that webhook's posts off until a restart; other failures are tried again after 10 minutes. Absent without `DISCORD_FEED_WEBHOOK_URL` / `DISCORD_MOD_WEBHOOK_URL` |
 | `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat or a pair's private messages (PD-110); reads the CLI's mutes and bans (PD-084) |
 | `ServerDiscord` | Discord account linking (PD-105): link transactions, their generations and limits, the HTTP callback's answer, the owner's status |
@@ -430,6 +432,20 @@ hidden peers until the next room; the Bạn bè tab lists the blocked players wi
 buttons end with Báo cáo; there Báo cáo shows the three reasons and Hủy in the row (`FriendsPage.report_requested` →
 `FriendsWiring` → `NetFriends.report_whispers`).
 
+**Admin page (PD-125).** `game/web/admin` (plain HTML, CSS, JS) calls `/api/admin/<request>` on `AdminHttpServer`
+(`--admin-port`), which hands the request to `ServerAdmin.handle` and writes its answer. Six pages: overview, reports,
+players, questions, daily challenges with the first quest's funnel, audit.
+- `NetServer._start_admin` wires it; `NetConfig.admin_config` reads `ADMIN_GOOGLE_CLIENT_ID`, `ADMIN_ORIGIN` and
+  `ADMIN_GOOGLE_SUB_HASHES`. `--admin-dev` (debug builds only) skips Google and listens on 127.0.0.1.
+- A change goes through `AccountStore.audited(actor, action, target, reason, detail, at, work)`: the work and its
+  `admin_audit` row are one transaction. What reaches a player (closing the connection, logging out, new content)
+  happens after it is saved. A ban from the page is immediate; one from the CLI takes up to 60 s.
+- An account whose hash is in the list cannot be banned from the page. No answer holds a `google_sub` or a whole MSSV.
+- `ServerContent.load_published` runs in `NetServer.start` whatever the admin configuration. Questions: `QuestionBank.from_texts`
+  builds the bank, `ServerClassroom.set_bank` passes it to every `ClassSession`, and a lesson under way keeps the
+  questions it drew. Daily challenges: `ServerDaily.pool_of(day)`.
+- These four scripts are in every client preset's `exclude_filter` (`tests/test_export_presets.py`).
+
 **Greetings.** No RPC of their own. The client says `ChatRules.greeting_to(name)` ("Chào An!") through `ChatWiring.say`, so
 the server's rate, mutes, filter and blocks apply as to any room line. `ServerChat` recognises a line that greets a member
 of the room, remembers the first one of the Vietnam day per pair of accounts (`greeting`, in memory only: a restart
@@ -505,11 +521,11 @@ summary sent again after it was saved gets the same answer for `RESUME_SECONDS` 
 player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng result shows "Lượt trước").
 
 **Database.** `AccountStore` (`scripts/net/account_store.gd`) is the only class that touches SQLite;
-`SCHEMA_VERSION` is **11**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
+`SCHEMA_VERSION` is **12**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
 `avatar_json`, `progress_json`, `mssv`, `drl_total`, `last_login`, `chat_muted_until`, `banned_until`), `scores`,
 `ratings`, `matches`, `match_players`, `friendships`, `drl_events`, `blocks`, `reports`, `sessions` (token hash, player,
 created, expiry, `replaced_by`), `piano_letters`, `discord_links` (one per player, `discord_user_id` UNIQUE, written by UPSERT; PD-105),
-`discord_role_sync` (Huy hiệu Discord: a sealed refresh token per opted-in player, what was last sent; PD-107). Multi-row writes go through `transaction()`.
+`discord_role_sync` (Huy hiệu Discord: a sealed refresh token per opted-in player, what was last sent; PD-107), `admin_audit` (every moderation or content change of the admin page and the CLI) and `content_revisions` (published questions and challenge pools, and the questions' draft; PD-125). Multi-row writes go through `transaction()`.
 `open()` turns on `PRAGMA secure_delete`, so deleted rows (a deleted account's name and student number) are overwritten in the file.
 Besides the per-game indexes of `scores` (`scores_by_game`, `scores_by_song`), `open()` keeps per-player lookup indexes
 (PERF-06): `scores_by_player`, `sessions_by_player`, `sessions_by_replaced`, `friendships_by_a`, `friendships_by_b` and
@@ -932,7 +948,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   Client exports exclude the competitive bank and demo list. `--class-demo` fixes the deck and skips persistence.
   `ClassroomScreen` rebuilds its HUD from each snapshot out of theme variations (UI_STYLE.md §11): the MC's bust
   (`TeacherLines.busts`, by phase), the board, four answers, one action row and the ladder under the lifelines; under
-  590 px of safe width the ladder folds into a button. The bank's subjects are `QuestionBank.SUBJECTS`.
+  590 px of safe width the ladder folds into a button. The bank's subjects are `QuestionBank.SUBJECTS`; the packaged bank counts until the owner publishes one on the admin page (PD-125).
   `ClassroomScoreGame` knows only the `hotseat_v1` variant: scores saved under the old subjects stay in the database, unread.
   `ClassroomScoreGame` uses `AccountStore.hotseat_board` for weekly and all-time bests under `hotseat_v1`.
   Old subject data remains readable. Tests cover the room, core, session, online, scores, help, events and regression.
@@ -965,7 +981,7 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   the safety row behind "···" (PD-084). `MiniCard` takes Esc in `_input`, before the menu's `_unhandled_input`.
 - **Wardrobe.** Items unlock options; `WardrobeScreen` edits the look and title and saves once on close (section 5).
 - **Daily challenges (PD-070).** `DailyRules` picks three challenges a day from `data/daily/daily_challenges.tres` by
-  the Vietnam day number, the eight games taking turns so that each comes up within every block of three days (PX-16); `ServerDaily` derives progress from the day's saved rounds (a challenge's `min_accuracy` leaves
+  the Vietnam day number, the eight games taking turns so that each comes up within every block of three days (PX-16), or from the pool the owner saved on the admin page for that day (PD-125; each challenge has its own `reward`); `ServerDaily` derives progress from the day's saved rounds (a challenge's `min_accuracy` leaves
   out weaker rounds), and the daily title, kept once earned, from the ĐRL
   ledger's `daily_all` rows (PD-081); `DailyWiring`
   shows them on the quest card, and Sổ tay with Tới đó (`ReturnWiring.target_of` the challenge's game, then `travel`).

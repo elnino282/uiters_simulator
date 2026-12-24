@@ -31,11 +31,14 @@ extends RefCounted
 ## Schema 11 (SEC-L2) adds `sessions.replaced_by`: a session login swaps its token for a new one (rotate_session); the old
 ## row names its successor and stays valid for a short grace, for one more login only. `created_at` is the time of the
 ## Google or dev login the chain of tokens started from: every new token keeps it, so the chain has an absolute lifetime.
-## Only
-## the server opens it; the database file lives beside the server (default `user://uiters.db`, `-- --db <path>`), and
+## Schema 12 (PD-125) adds `admin_audit(id, at, actor, action, target, reason, detail_json)`: one row per change made on
+## the admin page or with the moderation CLI (`target` with its kind, "player:12"), and `content_revisions(id, kind,
+## body_json, note, actor, created_at, published_at, effective_day)`: the classroom questions and daily challenges the
+## owner published (ServerContent; `published_at` 0 is the draft).
+## Only the server opens it; the database file lives beside the server (default `user://uiters.db`, `-- --db <path>`), and
 ## tests use ":memory:". Swapping the database later means replacing this class only.
 
-const SCHEMA_VERSION := 11
+const SCHEMA_VERSION := 12
 ## friendships.status.
 const FRIEND_PENDING := 0
 const FRIEND_ACCEPTED := 1
@@ -188,6 +191,28 @@ func open(path: String = DEFAULT_PATH) -> bool:
 	# left behind.
 	_exec("DELETE FROM discord_links WHERE player_id IN (SELECT id FROM players WHERE google_sub LIKE ?)", [DELETED + "%"])
 	_exec("DELETE FROM discord_role_sync WHERE player_id NOT IN (SELECT player_id FROM discord_links)")
+	_exec("""CREATE TABLE IF NOT EXISTS admin_audit (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		at INTEGER NOT NULL,
+		actor TEXT NOT NULL,
+		action TEXT NOT NULL,
+		target TEXT NOT NULL DEFAULT '',
+		reason TEXT NOT NULL DEFAULT '',
+		detail_json TEXT NOT NULL DEFAULT '')""")
+	_exec("CREATE INDEX IF NOT EXISTS admin_audit_by_target ON admin_audit (target, id)")
+	_exec("""CREATE TABLE IF NOT EXISTS content_revisions (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		kind TEXT NOT NULL,
+		body_json TEXT NOT NULL,
+		note TEXT NOT NULL DEFAULT '',
+		actor TEXT NOT NULL,
+		created_at INTEGER NOT NULL,
+		published_at INTEGER NOT NULL DEFAULT 0,
+		effective_day INTEGER NOT NULL DEFAULT 0)""")
+	_exec("CREATE INDEX IF NOT EXISTS content_revisions_by_kind ON content_revisions (kind, id)")
+	# The same for the words an admin wrote about an account that was deleted meanwhile (schema 12).
+	_exec("""UPDATE admin_audit SET reason = '', detail_json = '' WHERE (reason != '' OR detail_json != '')
+			AND target IN (SELECT 'player:' || id FROM players WHERE google_sub LIKE ?)""", [DELETED + "%"])
 	_create_lookup_indexes()
 	return true
 
@@ -211,7 +236,8 @@ func _create_lookup_indexes() -> void:
 ## 5 → 6 (PD-084) adds the players columns chat_muted_until and banned_until; blocks and reports are created in open().
 ## 6 → 7 (PD-088) only adds the sessions table, 7 → 8 (PD-096) the piano_letters table, 8 → 9 (PD-105) the
 ## discord_links table and 9 → 10 (PD-107) the discord_role_sync table (created in open()). 10 → 11 (SEC-L2) adds the
-## sessions column replaced_by; existing sessions keep their rows (none is replaced yet).
+## sessions column replaced_by; existing sessions keep their rows (none is replaced yet). 11 → 12 (PD-125) only adds the
+## admin_audit and content_revisions tables (created in open()).
 func _migrate() -> void:
 	var columns := _select("PRAGMA table_info(players)").map(func(row: Dictionary) -> String: return str(row.name))
 	if schema_version() < 2 and not columns.has("progress_json"):
@@ -277,8 +303,8 @@ func set_avatar(id: int, avatar_json: String) -> void:
 	_exec("UPDATE players SET avatar_json = ? WHERE id = ?", [avatar_json, id])
 
 
-func set_name(id: int, name: String) -> void:
-	_exec("UPDATE players SET name = ? WHERE id = ?", [name, id])
+func set_name(id: int, name: String) -> bool:
+	return _exec("UPDATE players SET name = ? WHERE id = ?", [name, id])
 
 
 ## The row of account `id` (empty if none).
@@ -328,6 +354,9 @@ func delete_account(id: int, now: int) -> bool:
 				"DELETE FROM blocks WHERE blocker = ?" if held else "DELETE FROM blocks WHERE ? IN (blocker, blocked)"]:
 			if not _exec(sql, [id]):
 				return false
+		# What an admin wrote about the account goes too, unless it explains a mute or ban that still runs.
+		if not held and not _exec("UPDATE admin_audit SET reason = '', detail_json = '' WHERE target = ?", [audit_player(id)]):
+			return false
 		return _exec("""UPDATE players SET google_sub = ?, name = ?, major = '', avatar_json = '', progress_json = '',
 				mssv = '', drl_total = 0, last_login = 0 WHERE id = ?""",
 				[str(row.google_sub) if held else DELETED + str(id), DELETED_NAME, id]))
@@ -820,20 +849,56 @@ func set_banned_until(id: int, until: int) -> bool:
 func wipe_scores(id: int, game: String = "") -> Dictionary:
 	var removed := {}
 	var ok := transaction(func() -> bool:
-		for table: String in ["scores", "ratings"]:
-			var where := " WHERE player_id = ? AND (game = ? OR ? = '')"
-			var rows := _select("SELECT COUNT(*) AS n FROM " + table + where, [id, game, game])
-			if rows.is_empty() or not _exec("DELETE FROM " + table + where, [id, game, game]):
-				return false
-			removed[table] = int(rows[0].n)
-		return true)
+		removed.merge(remove_scores(id, game))
+		return not removed.is_empty())
 	return removed if ok else {}
 
 
-## Accounts whose name contains `part` (case ignored): [{id, name, last_login, chat_muted_until, banned_until}].
-func find_players(part: String) -> Array:
-	return _select("""SELECT id, name, last_login, chat_muted_until, banned_until FROM players
-		WHERE lower(name) LIKE ? ORDER BY name, id LIMIT 50""", ["%" + part.to_lower() + "%"])
+## The work of wipe_scores inside a transaction the caller opened (transaction() cannot be nested); empty when the
+## database could not write it.
+func remove_scores(id: int, game: String = "") -> Dictionary:
+	var removed := {}
+	for table: String in ["scores", "ratings"]:
+		var where := " WHERE player_id = ? AND (game = ? OR ? = '')"
+		var rows := _select("SELECT COUNT(*) AS n FROM " + table + where, [id, game, game])
+		if rows.is_empty() or not _exec("DELETE FROM " + table + where, [id, game, game]):
+			return {}
+		removed[table] = int(rows[0].n)
+	return removed
+
+
+const PLAYER_ROW := "SELECT id, name, last_login, chat_muted_until, banned_until FROM players WHERE google_sub NOT LIKE 'deleted:%'"
+
+## Name → ChatRules.fold of it, so that a search folds each name once.
+var _folded: Dictionary[String, String] = {}
+
+
+## Accounts whose name contains `part`, whatever its case and diacritics ("dat" finds "Đạt"; SQLite's lower() knows only
+## A–Z), at most `limit`: [{id, name, last_login, chat_muted_until, banned_until}], by name.
+func find_players(part: String, limit: int = 50) -> Array:
+	var wanted := _fold(part)
+	var out: Array = []
+	if wanted.is_empty():
+		return out
+	for row: Dictionary in _select(PLAYER_ROW + " ORDER BY name, id"):
+		if _fold(str(row.name)).contains(wanted):
+			out.append(row)
+			if out.size() >= limit:
+				break
+	return out
+
+
+## The accounts that logged in last, as find_players gives them.
+func recent_players(limit: int = 50) -> Array:
+	return _select(PLAYER_ROW + " ORDER BY last_login DESC, id DESC LIMIT ?", [limit])
+
+
+func _fold(text: String) -> String:
+	if _folded.size() > 20000:
+		_folded.clear()
+	if not _folded.has(text):
+		_folded[text] = ChatRules.fold(text, false, true)
+	return _folded[text]
 
 
 func _people(sql: String, bindings: Array) -> Array[Dictionary]:
@@ -1110,3 +1175,116 @@ func discord_counts() -> Dictionary:
 func best_rating(player_id: int) -> int:
 	var rows := _select("SELECT MAX(rating) AS best FROM ratings WHERE player_id = ?", [player_id])
 	return int(rows[0].best) if not rows.is_empty() and rows[0].best != null else 0
+
+
+# --- the admin page (PD-125): audit, published content and counts ---
+
+## The audit's `target` for account `id`.
+static func audit_player(id: int) -> String:
+	return "player:%d" % id
+
+
+## Runs `work` (as transaction() does) and writes the audit row of it in the same transaction: a change is never saved
+## without its row. `detail` holds IDs and numbers, never a name, a student number or chat.
+func audited(actor: String, action: String, target: String, reason: String, detail: Dictionary, at: int, work: Callable) -> bool:
+	return transaction(func() -> bool:
+		return bool(work.call()) and _exec(
+				"INSERT INTO admin_audit (at, actor, action, target, reason, detail_json) VALUES (?, ?, ?, ?, ?, ?)",
+				[at, actor, action, target, reason, JSON.stringify(detail) if not detail.is_empty() else ""]))
+
+
+## The audit, newest first: rows before id `before` (0: from the newest), of one `target` unless "", at most `limit`.
+func audit(before: int = 0, limit: int = 50, target: String = "") -> Array:
+	return _select("""SELECT id, at, actor, action, target, reason, detail_json FROM admin_audit
+			WHERE (? = 0 OR id < ?) AND (? = '' OR target = ?) ORDER BY id DESC LIMIT ?""",
+			[before, before, target, target, limit])
+
+
+## Deletes the audit rows written before Unix time `before` (ServerCleanup).
+func drop_audit_before(before: int) -> bool:
+	return _exec("DELETE FROM admin_audit WHERE at < ?", [before])
+
+
+## Clears what an admin wrote about accounts deleted while a mute or ban ran, once it is over at Unix time `now`
+## (ServerCleanup). Such a row keeps its owner (delete_account), so its name and the missing login tell it.
+func drop_audit_words_of_deleted(now: int) -> bool:
+	return _exec("""UPDATE admin_audit SET reason = '', detail_json = '' WHERE (reason != '' OR detail_json != '')
+			AND target IN (SELECT 'player:' || id FROM players WHERE name = ? AND last_login = 0
+			AND chat_muted_until <= ? AND banned_until <= ?)""", [DELETED_NAME, now, now])
+
+
+## How many reports were made against account `id`, handled ones included.
+func report_count_against(id: int) -> int:
+	var rows := _select("SELECT COUNT(*) AS n FROM reports WHERE target = ?", [id])
+	return int(rows[0].n) if not rows.is_empty() else 0
+
+
+func report(id: int) -> Dictionary:
+	var rows := _select("SELECT id, target, handled FROM reports WHERE id = ?", [id])
+	return rows[0] if not rows.is_empty() else {}
+
+
+## What account `id` played: {rounds: [{game, count, best}], ratings: [{game, rating, wins, losses}]}.
+func played_by(id: int) -> Dictionary:
+	return {"rounds": _select("SELECT game, COUNT(*) AS count, MAX(score) AS best FROM scores WHERE player_id = ? GROUP BY game ORDER BY game", [id]),
+			"ratings": _select("SELECT game, rating, wins, losses FROM ratings WHERE player_id = ? ORDER BY game", [id])}
+
+
+## The numbers of the admin page's first screen since Unix time `since`: {players: how many accounts there are, new_players:
+## [{day, count}], rounds: [{game, count}], matches: [{game, count}]}; {} when the database could not answer. `day` is a
+## Vietnam day (DailyRules).
+func activity(since: int) -> Dictionary:
+	var players := _select("SELECT COUNT(*) AS n FROM players WHERE google_sub NOT LIKE ?", [DELETED + "%"])
+	if players.is_empty():
+		return {}
+	# created_at is the text of a UTC time.
+	return {"players": int(players[0].n),
+			"new_players": _select("""SELECT (CAST(strftime('%s', created_at) AS INTEGER) + ?) / ? AS day, COUNT(*) AS count
+					FROM players WHERE google_sub NOT LIKE ? AND CAST(strftime('%s', created_at) AS INTEGER) >= ?
+					GROUP BY day ORDER BY day""", [DailyRules.TIME_ZONE, DailyRules.DAY, DELETED + "%", since]),
+			"rounds": _select("SELECT game, COUNT(*) AS count FROM scores WHERE created_at >= ? GROUP BY game ORDER BY count DESC, game", [since]),
+			"matches": _select("SELECT game, COUNT(*) AS count FROM matches WHERE ended_at >= ? GROUP BY game ORDER BY count DESC, game", [since])}
+
+
+## How far the accounts are in quest `quest_id`: [{status, step, count}] (GameState.QuestStatus and the step it is at,
+## null for an account without progress).
+func quest_progress(quest_id: String) -> Array:
+	return _select("""SELECT json_extract(progress, '$.quest_status.' || ?) AS status,
+			json_extract(progress, '$.quest_step.' || ?) AS step, COUNT(*) AS count
+			FROM (SELECT CASE WHEN json_valid(progress_json) THEN progress_json ELSE '{}' END AS progress
+				FROM players WHERE google_sub NOT LIKE ?) GROUP BY status, step""", [quest_id, quest_id, DELETED + "%"])
+
+
+## Saves a revision of `kind` and returns its id (0 if it failed). `published_at` 0 is a draft.
+func add_revision(kind: String, body_json: String, note: String, actor: String, at: int, published_at: int,
+		effective_day: int = 0) -> int:
+	if not _write("add_revision", """INSERT INTO content_revisions (kind, body_json, note, actor, created_at, published_at,
+			effective_day) VALUES (?, ?, ?, ?, ?, ?, ?)""", [kind, body_json, note, actor, at, published_at, effective_day]):
+		return 0
+	return int(_db.get(&"last_insert_rowid"))
+
+
+func revision(id: int) -> Dictionary:
+	var rows := _select("SELECT * FROM content_revisions WHERE id = ?", [id])
+	return rows[0] if not rows.is_empty() else {}
+
+
+## The published revisions of `kind`, newest first, at most `limit`: every column with `body`, else without body_json.
+func revisions(kind: String, limit: int, body: bool = false) -> Array:
+	return _select("""SELECT id, kind, note, actor, created_at, published_at, effective_day%s FROM content_revisions
+			WHERE kind = ? AND published_at > 0 ORDER BY id DESC LIMIT ?""" % (", body_json" if body else ""), [kind, limit])
+
+
+## The draft of `kind`, or empty.
+func draft(kind: String) -> Dictionary:
+	var rows := _select("SELECT * FROM content_revisions WHERE kind = ? AND published_at = 0 ORDER BY id DESC LIMIT 1", [kind])
+	return rows[0] if not rows.is_empty() else {}
+
+
+func set_draft(id: int, body_json: String, at: int) -> bool:
+	return _write("set_draft", "UPDATE content_revisions SET body_json = ?, created_at = ? WHERE id = ? AND published_at = 0",
+			[body_json, at, id])
+
+
+func drop_draft(kind: String) -> bool:
+	return _exec("DELETE FROM content_revisions WHERE kind = ? AND published_at = 0", [kind])
