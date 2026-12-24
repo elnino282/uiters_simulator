@@ -42,7 +42,7 @@ cp game/web/privacy.html "$stage/web/privacy.html"
 # The credits and licences (audit LEGAL-01): linked from the loading screen and Cài đặt → Quyền riêng tư.
 cp game/web/credits.html "$stage/web/credits.html"
 # The admin page (PD-125), outside web/: Caddy serves it on a port of its own.
-cp game/web/admin/index.html game/web/admin/admin.css game/web/admin/admin.js "$stage/admin/"
+cp game/web/admin/index.html game/web/admin/admin.css game/web/admin/admin.js game/web/admin/lib.js "$stage/admin/"
 # A phone's home screen: web/shell.html links this manifest, which names the app icon at the sizes a launcher asks for.
 cp game/web/manifest.webmanifest "$stage/web/manifest.webmanifest"
 mkdir -p "$stage/web/icons"

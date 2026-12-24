@@ -450,16 +450,22 @@ buttons end with Báo cáo; there Báo cáo shows the three reasons and Hủy in
 
 **Admin page (PD-125).** `game/web/admin` (plain HTML, CSS, JS) calls `/api/admin/<request>` on `AdminHttpServer`
 (`--admin-port`), which hands the request to `ServerAdmin.handle` and writes its answer. Six pages: overview, reports,
-players, questions, daily challenges with the first quest's funnel, audit.
+players, questions, daily challenges, audit. `lib.js` holds what needs no page (`tests/web_admin.mjs`); `admin.js` starts with
+the three rules that keep unsaved text.
+- Every good answer carries `waiting` (`reports`, `draft`; null when the database is busy) for the numbers in the menu. The page
+  never polls: a request renews the session, which must end after 30 idle minutes.
 - `NetServer._start_admin` wires it; `NetConfig.admin_config` reads `ADMIN_GOOGLE_CLIENT_ID`, `ADMIN_ORIGIN` and
   `ADMIN_GOOGLE_SUB_HASHES`. `--admin-dev` (debug builds only) skips Google and listens on 127.0.0.1.
 - A change goes through `AccountStore.audited(actor, action, target, reason, detail, at, work)`: the work and its
   `admin_audit` row are one transaction. What reaches a player (closing the connection, logging out, new content)
   happens after it is saved. A ban from the page is immediate; one from the CLI takes up to 60 s.
+- `mute`, `ban` and `report_done` take the reports they close, all of one player, in the same `audited` call. A report closed
+  already is skipped, so a request whose answer was lost can be sent again.
 - An account whose hash is in the list cannot be banned from the page. No answer holds a `google_sub` or a whole MSSV.
 - `ServerContent.load_published` runs in `NetServer.start` whatever the admin configuration. Questions: `QuestionBank.from_texts`
   builds the bank, `ServerClassroom.set_bank` passes it to every `ClassSession`, and a lesson under way keeps the
-  questions it drew. Daily challenges: `ServerDaily.pool_of(day)`.
+  questions it drew. `ServerContent.differences` compares the draft with the bank in use (`changes` counts it); a draft without a
+  difference is dropped, and `question_revert` takes one question back. Daily challenges: `ServerDaily.pool_of(day)`.
 - These four scripts are in every client preset's `exclude_filter` (`tests/test_export_presets.py`).
 
 **Greetings.** No RPC of their own. The client says `ChatRules.greeting_to(name)` ("Chào An!") through `ChatWiring.say`, so

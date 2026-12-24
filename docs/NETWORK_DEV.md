@@ -584,10 +584,12 @@ Open `http://localhost:8060` (not `127.0.0.1`: the origin must match) and press 
 Google, works in debug builds only and listens on 127.0.0.1. Use a database of its own, never a copy of the live one.
 
 1. A desktop client on port 9080 joins the room UIT: **Tổng quan** lists it with its room.
-2. Report a player in the game: **Báo cáo** shows the chat. **Khóa tài khoản** closes that player's game at once.
-3. **Câu hỏi**: edit one, **Kiểm tra và xuất bản**. The next lesson uses it, a lesson under way keeps its questions.
+2. Report a player in the game: **Báo cáo** shows the chat, one card per reported player. **Khóa tài khoản** closes that player's game
+   at once and, with the box left checked, the reports. **Người chơi** then lists the player first; the player's page shows until when
+   and why, beside **Bỏ khóa tài khoản**.
+3. **Câu hỏi**: edit one (Ctrl+S or ⌘S saves), **Xem và xuất bản** shows the old and the new words. The next lesson uses it, a lesson under way keeps its questions.
    **Các bản đã xuất bản** goes back to an older one.
-4. **Nhiệm vụ**: change a target or a reward and save. Today's three stay; the 14-day list shows tomorrow's.
+4. **Thử thách**: change a target or a reward and save. Today's three stay; the 14-day list shows tomorrow's.
 5. **Nhật ký** has a row for each change, also for `--mod` commands (actor `cli`).
 6. Restart the server without `--admin-port`: the published questions and challenges stay.
 
@@ -598,5 +600,6 @@ JavaScript origins hold `http://localhost` and `http://localhost:8060`), `ADMIN_
 | Symptom | Cause and fix |
 |---|---|
 | "Yêu cầu không đến từ trang quản trị" | The address in the browser differs from `ADMIN_ORIGIN` (scheme, host, port) |
+| "Cloudflare chặn thiết bị này" (live site only) | The device has no client certificate, or it ran out ([DEPLOYMENT.md](DEPLOYMENT.md) §11) |
 | "Máy chủ game không trả lời (mã 502)" | No server on the admin port; the server's start line says `admin page off (…)` and why |
 | The login button does not appear | The browser console names what the Content-Security-Policy or Google (origin not allowed) refused |
