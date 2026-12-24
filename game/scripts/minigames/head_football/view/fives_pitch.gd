@@ -9,6 +9,23 @@ const CAMPUS := preload("res://assets/minigames/basketball/side_v02/bb_side_v02_
 const TREES := preload("res://assets/minigames/basketball/side_v02/bb_side_v02_bg_trees.png")
 
 
+var runners: Array[FootballAthlete] = []
+
+
+func _ready() -> void:
+	var art := VersusArt.new()
+	for i in FivesRules.NAMES.size():
+		var athlete := FootballAthlete.new()
+		var look := AvatarLook.new()
+		look.set_id(&"hair_style", [&"side_part", &"short", &"curly", &"short", &"side_part"][i % 5])
+		look.set_id(&"hair_colour", [&"hair_black", &"hair_dark_brown", &"hair_brown"][i % 3])
+		look.set_id(&"skin", [&"skin_light", &"skin_medium", &"skin_tan"][i % 3])
+		add_child(athlete)
+		athlete.setup(art, FivesRules.team(i), look)
+		_jersey(athlete, i)
+		runners.append(athlete)
+
+
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 640, 360), DARK)
 	draw_texture(CAMPUS, Vector2(0, -86))
@@ -55,3 +72,15 @@ func _goal() -> void:
 	draw_rect(goal, CHALK, false, 2)
 	draw_rect(Rect2(-2, y - 2, 4, 5), Color.WHITE)
 	draw_rect(Rect2(-2, y + height - 2, 4, 5), Color.WHITE)
+
+
+func _jersey(athlete: FootballAthlete, index: int) -> void:
+	var ramp := PackedColorArray([Color("914b4b"), Color("c46c56"), Color("ec8a6e"), CHALK])
+	if index == 0:
+		ramp = PackedColorArray([Color("987051"), Color("e5ac69"), Color("dfbf8a"), CHALK])
+	elif index == 5:
+		ramp = PackedColorArray([CHALK, Color("0f2c96"), Color("0954d3"), Color("7fa0e6")])
+	elif index > 5:
+		ramp = PackedColorArray([Color("35566b"), Color("9b9c91"), CHALK, Color.WHITE])
+	for layer: Sprite2D in [athlete.sheets[1], athlete.move_sheets[1]]:
+		(layer.material as ShaderMaterial).set_shader_parameter(&"skin_to", ramp)
