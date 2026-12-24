@@ -30,6 +30,7 @@ func _draw() -> void:
 	for side in 2:
 		draw_set_transform(ORIGIN + Vector2(size.x * side, 0), 0, Vector2(1 - 2 * side, 1))
 		_box()
+		_goal()
 
 
 func _box() -> void:
@@ -39,3 +40,18 @@ func _box() -> void:
 	draw_circle(Vector2(61, 122), 2, CHALK)
 	draw_arc(Vector2.ZERO, 11, 0, PI / 2, 12, CHALK, 2)
 	draw_arc(Vector2(0, 244), 11, -PI / 2, 0, 12, CHALK, 2)
+
+
+func _goal() -> void:
+	var y := FivesRules.MID.y - FivesRules.MOUTH
+	var height := 2 * FivesRules.MOUTH
+	var goal := Rect2(-26, y, 26, height)
+	draw_rect(goal.grow(2), INK)
+	draw_rect(goal, DARK)
+	for x in range(-24, 0, 4):
+		draw_rect(Rect2(x, y, 1, height), Color("9b9c91"))
+	for row in range(0, int(height), 4):
+		draw_rect(Rect2(-26, y + row, 26, 1), Color("c7c7b3"))
+	draw_rect(goal, CHALK, false, 2)
+	draw_rect(Rect2(-2, y - 2, 4, 5), Color.WHITE)
+	draw_rect(Rect2(-2, y + height - 2, 4, 5), Color.WHITE)
