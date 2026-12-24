@@ -307,6 +307,7 @@ func _try_resume() -> void:
 		_fives.send_input = _wire.send_input
 		mode = FivesRules.MODE
 		var field := _show(FIVES_MATCH) as FivesScreen
+		field.settings = settings
 		field.leave_requested.connect(close)
 		field.start(_fives)
 		return

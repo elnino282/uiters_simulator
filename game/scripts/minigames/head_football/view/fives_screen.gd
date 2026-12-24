@@ -10,17 +10,17 @@ const MOVES := {&"move_left": Buttons.LEFT, &"move_right": Buttons.RIGHT, &"move
 const ACTIONS := {&"fives_pass": Buttons.PASS, &"fives_shoot": Buttons.SHOOT, &"fives_switch": Buttons.SWITCH}
 
 var client: FivesClient
+var settings: LocalSettings
 var finished := false
 var _presses := 0
 var _touch := false
 @onready var pitch: FivesPitch = $Pitch
 @onready var hud: FivesHud = $Hud
-
-
 @onready var menu: VersusPause = $Pause
 
 
 func _ready() -> void:
+	$Touch.visible = _touch
 	$PauseButton.pressed.connect(pause)
 	menu.resume_requested.connect(resume)
 	menu.leave_requested.connect(leave_requested.emit)
@@ -56,6 +56,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		TouchSettings.note_touch_event(event)
+		if not _touch and TouchSettings.is_enabled(settings):
+			set_touch_enabled(true)
 	if event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		if finished:
@@ -77,6 +79,7 @@ func set_touch_enabled(on: bool) -> void:
 	$Touch.visible = on and not $Pause.visible
 	($Pause as VersusPause).set_touch_enabled(on)
 	($Hud as FivesHud).touch = on
+	$Hud.queue_redraw()
 
 
 func pause() -> void:
