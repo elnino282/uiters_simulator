@@ -587,16 +587,17 @@ and contact events every three ticks to the two seats. `FootballMatchClient` pre
 A dropped seat freezes the match for up to 30 seconds per drop and 60 seconds total per player. Resuming takes two
 seconds. `FootballStats` counts the same moves and contacts for server matches and local matches against the computer.
 
-**Five-a-side football.** The four-seat friendly uses the existing `NetRoom/Football` open, ready, leave,
+**Five-a-side football.** Team friendlies use the existing `NetRoom/Football` open, ready, leave,
 input and delivery methods. `ServerMatchLobbies` reserves the pitch in the same table list as 1v1. It checks
-the room, court, account and block list on entry and again before play. The first two seats play red and
-the next two play white. The table routes this mode to `FivesServerMatch`. Its round number scopes input.
+the room, court, account and block list on entry and again before play. The first two seats play red.
+A co-op table fills white with CPU players at the host's difficulty. A 2v2 table takes two more human seats.
+Both run through `FivesServerMatch`. Its round number scopes input.
 It keeps movement for up to 12 ticks and merges button presses received between ticks. Every third tick
 it sends a `FivesSnapshot` to each connected seat. `FivesClient` predicts local movement for up to 12 ticks,
 reconciles acknowledged commands and interpolates other runners and the ball. A disconnected account has
-30 seconds of cumulative grace. The match waits until all four return to the room or one runs out of time.
+30 seconds of cumulative grace. The match waits until all participants return to the room or one runs out of time.
 A deliberate departure cancels play. The table releases all seats at full time and sends scores directly
-to the four participants. This friendly has no rating, result write or reward.
+to each participant. This friendly has no rating, result write or reward.
 
 **Basketball.** `ServerMatch` (`scripts/minigames/basketball/net/`) runs
 `MatchSim` at 60 Hz, sends a snapshot every 3 ticks (20 Hz) and keeps a dropped seat for 30 s (`REJOIN_TICKS`).
@@ -885,13 +886,16 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `FootballAI`, `FootballVersusScreen` with `FootballHud`, Học chơi from `football_course.tres`, Thử một cú sút and its
   optional Tập thêm (the same `FootballTutorial`, from `football_first_shot.tres`, no server round), and a standalone playtest scene
   (`FootballScreen`). Results use `football_npc` against the computer and `football` online in 1v1. `FootballModeMenu` extends the
-  shared mode menu with Đá ngay, Sân 5 · 2v2 and Thử một cú sút. "Giảm chuyển động (mọi môn)"
+  shared mode menu with separate 1v1 and five-a-side controls and a practice row. "Giảm chuyển động (mọi môn)"
   (`SettingsPage.FOOTBALL_REDUCED`) is read when a match (football, badminton, basketball, pool, table tennis) or a
   shootout round starts, and by the classroom. Focus loss (`NOTIFICATION_WM_WINDOW_FOCUS_OUT` on the Web)
   pauses a local game. Online it releases the controls while the server keeps playing. The rules against mashing (recovery after a kick, tired hops, the
   varied serve) and against jams live in the core, so a scripted, a computer and a remote seat meet the same ones.
-  For online 2v2, `FootballWiring` opens `FivesLobby` and `FivesScreen` on the same stage. `FivesMatch` runs
-  ten players at 60 Hz. `FivesRules` holds the lineups and geometry, and `FivesAI` positions unselected players.
+  For co-op and 2v2, `FootballWiring` opens `FivesLobby` then `FivesScreen`. Solo opens the pitch directly.
+  Its local `FivesClient` reads live positions, stops on pause and follows possession on red.
+  `FivesMatch` runs ten players at 60 Hz. `FivesRules` holds the lineups and geometry. `FivesAI` positions
+  unselected players and supplies input for CPU seats at fixed decision intervals. Red's solo helper
+  plays at normal strength. The selected difficulty applies to white.
   `FivesPitch` reuses `FootballAthlete` and the existing jersey layers. `FivesHud` draws the radar and cards.
   Coverage includes `football_fives_test`, `football_fives_view_test` and `football_fives_online_test`.
   Tests: `head_football_test`, `football_fair_play_test`, `football_ai_test`, `football_balance_test`,

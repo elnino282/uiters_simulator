@@ -421,14 +421,18 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
 
 ### 5e. Five-a-side football on one machine
 
-Use the server and desktop clients from this revision. Start four clients with separate dev logins, join
-the same room and walk to `loc_football_pitch`. Follow the [four-person playtest](PLAYTEST.md#chơi-thử-sân-5-giao-hữu-2v2).
-The existing Football channel accepts `friend_2v2` on the local court. An older server with protocol 33
-can still accept a login but refuses this mode. Private links and ranked tables remain two-seat games.
+Use the server and clients from the same revision. Start two clients for co-op or four for 2v2 with separate
+dev logins, join the same room and walk to `loc_football_pitch`. Follow the [playtest](PLAYTEST.md#chơi-thử-sân-5-giao-hữu-2v2).
+The existing Football channel takes `friend_2v2`, `coop_easy`, `coop_normal` or `coop_hard` on the local court.
+The first co-op request sets the level. The server includes it in the optional `difficulty` field of the lobby
+and start dictionaries, including on resume. Both clients confirm readiness at that level. A 2v2 request
+cannot join a co-op table. Older servers may accept login but refuse an unknown mode. Private links and ranked
+tables stay in 1v1. Solo play opens no table and needs no server.
 
 Run `python tools/run_godot_suites.py --godot <editor> --only football_fives` for the rules, scene and loopback
 checks. The loopback test needs the bundled SQLite extension visible to the editor, as for 1v1. It starts
-a server with an in-memory database, connects four game shells, checks a fifth login and restores a dropped seat.
+a server with an in-memory database, connects four game shells, checks a fifth login, restores a dropped seat
+and plays co-op at each level.
 
 ## 6. Menu and friends on one machine (G10)
 
