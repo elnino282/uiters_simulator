@@ -252,6 +252,11 @@ put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
   spacing survives a burst; a time that is not finite, not later than the last or over 1 s off (`MAX_SKEW`) is replaced
   by the server's, and so are the server's own moves. `RemotePlayer.place()` sets `net_stamp` with `net_position`, only
   when the position changes, and both are replicated in one message. `NetMovementRules` never sees the client's time.
+- **Ping.** In a room `NetClient` sends `NetLobby._ping` every 2 s, one at a time, and the server answers `_pong` (only
+  members of a room, `PING_RATE`). `ping_ms` and `pinged` time the way there and back with the wait for a frame at both
+  ends; an answer that waited for a stopped game loop (a hidden tab) is not counted. `NetStats` in the shell's HUD shows
+  it with the frame rate when Cài đặt → "Hiện ping và FPS" (`SettingsPage.NET_STATS`, off by default) is on and the
+  place is free (`ShellHudWiring.refresh`); it takes no touch. `MeasureWiring` reports it (PD-122).
 - **How late it is drawn.** `RemotePlayer.Playout` keeps the last 100 differences between arrival and stamp: the smallest
   is the clock offset, and the 95th percentile above it plus 0.05 s is the wait, from 0.075 to 0.25 s (0.15 s until 20
   have come). The wait changes by at most 0.12 s per second up and 0.03 down, at once while the player stands.
@@ -281,7 +286,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerRatings` | Computes per-game boards and rating changes, then persists both player rows and the match together through `AccountStore.record_match`. |
 | `ServerClassroom` | One authoritative `ClassSession` per room, ticked on physics frames. Holds a dropped seat for up to 30 seconds during play (PD-111). |
 | `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
-| `ServerMeasure` | anonymous measurements (PD-122): one JSON line per visit, written when it ends to `measure/<day>.jsonl` beside the database: seconds to the login, the campus, each step of the first quest and the first game, games started and finished, loading time and median FPS (told by `MeasureWiring` as the `measure` kind of `report_quest_event`). No account, name or address; a person's random ID lasts one day and lives in memory only; files go after 90 days. Read by `tools/playtest_report.py` |
+| `ServerMeasure` | anonymous measurements (PD-122): one JSON line per visit, written when it ends to `measure/<day>.jsonl` beside the database: seconds to the login, the campus, each step of the first quest and the first game, games started and finished, loading time, median FPS, and median and 95th percentile of the ping (told by `MeasureWiring` as the `measure` kind of `report_quest_event`). No account, name or address; a person's random ID lasts one day and lives in memory only; files go after 90 days. Read by `tools/playtest_report.py` |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058); a sender that takes its request back waits `FriendRules.WITHDRAW_COOLDOWN` (120 s) before asking the same player again (SEC-L4) |
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |

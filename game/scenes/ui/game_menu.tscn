@@ -454,7 +454,7 @@ theme_override_constants/separation = 16
 [node name="Left" type="VBoxContainer" parent="Settings/SettingsScroll/Columns"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 
 [node name="SoundTitle" type="Label" parent="Settings/SettingsScroll/Columns/Left"]
 layout_mode = 2
@@ -536,10 +536,35 @@ theme_type_variation = &"OnlineTitle"
 text = "80%"
 horizontal_alignment = 2
 
-[node name="DisplayTitle" type="Label" parent="Settings/SettingsScroll/Columns/Left"]
+[node name="StatsRow" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Left"]
 layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="DisplayTitle" type="Label" parent="Settings/SettingsScroll/Columns/Left/StatsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"OnlineTitle"
 text = "Hiển thị"
+
+[node name="Label" type="Label" parent="Settings/SettingsScroll/Columns/Left/StatsRow"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Hiện ping và FPS"
+
+[node name="StatsOn" type="Button" parent="Settings/SettingsScroll/Columns/Left/StatsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "Bật"
+
+[node name="StatsOff" type="Button" parent="Settings/SettingsScroll/Columns/Left/StatsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"OnlineToggle"
+text = "Tắt"
 
 [node name="FullscreenRow" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Left"]
 layout_mode = 2

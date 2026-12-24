@@ -47,7 +47,7 @@ tin phòng và tin riêng nằm chung một log (tin riêng ghi "(Riêng)"), ti�
 xác nhận nằm lại với nút Gửi lại. Tab Bạn bè có chấm đỏ khi có lời mời chờ, và Xóa bạn hỏi lại một lần.
 Có 66 chỗ trên 33 ghế ngoài sân và 130 chỗ trong Tòa A, B, C (PD-087). Nhấn E hoặc chạm **Ngồi**, di chuyển để đứng dậy.
 Máy chủ giữ mỗi chỗ cho một người trong cùng phòng và cùng tầng. Người ngồi cạnh nhau thấy bong bóng trò chuyện lâu gấp đôi.
-Esc mở menu 6 tab (Thẻ SV, Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt; I mở thẳng Tủ đồ; khi menu mở, phím 1–6 đổi tab), không dừng game; cài đặt được lưu ngay khi đổi.
+Esc mở menu 6 tab (Thẻ SV, Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt; I mở thẳng Tủ đồ; khi menu mở, phím 1–6 đổi tab), không dừng game; cài đặt được lưu ngay khi đổi. "Hiện ping và FPS" (mặc định tắt) hiện một dòng nhỏ ở giữa mép dưới.
 Trong trận đối kháng (bóng rổ, bóng đá, cầu lông, bida, bóng bàn), Cài đặt ở bảng tạm dừng mở trang Cài đặt phủ lên trận
 (không có Đổi phòng, Đăng xuất, Xóa tài khoản; phím 1–6 không đổi tab); Esc hoặc Đóng thì về bảng tạm dừng.
 Sổ tay hiện năm học, ĐRL (cả ĐRL hôm nay) và, khi xong nhiệm vụ, thử thách hôm nay (8 trò thay phiên, mỗi dòng có **Tới đó**). Bạn bè: tối đa 50, 10 lời mời
@@ -202,7 +202,7 @@ người thật và điện thoại (PLAYTEST "Hai người: chào nhau và th�
 câu nhắc ngắn thay cho trang hướng dẫn. Mọi màn kết quả có chung một dải nói ván đó mang về gì (kỷ lục, thử thách, ĐRL và mốc
 gần nhất); chưa lưu được thì nói lý do kèm Thử lại, server chỉ lưu một lần. Chưa ai chơi thử bằng tay với người mới.
 
-**Đo ẩn danh (PD-122).** Server ghi một dòng cho mỗi lượt vào (thời gian tới từng bước, lượt chơi, thời gian tải, FPS), không
+**Đo ẩn danh (PD-122).** Server ghi một dòng cho mỗi lượt vào (thời gian tới từng bước, lượt chơi, thời gian tải, FPS, ping), không
 tên, không tài khoản, mã người chỉ sống một ngày, tự xóa sau 90 ngày; `tools/playtest_report.py` đọc và chỉ in tỉ lệ từ 20
 người. Luôn bật, không có nút trong game; trang Quyền riêng tư trên web ghi rõ. Đang chạy trên server thật.
 
@@ -300,7 +300,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 185 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
+`game/tests/suites.txt` có 186 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
 là khi có 149 check, đã gồm bida: đạt; suite âm thanh bida thêm sau đó đã chạy riêng và đạt, và trên Windows các suite chạm, shell, chat, kết nối, lớp học, cầu lông, bóng rổ và bida đạt sau đợt chỉnh giao diện điện thoại. Cả danh sách chạy trên CI
 của mỗi PR. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).

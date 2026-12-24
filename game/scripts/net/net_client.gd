@@ -24,6 +24,8 @@ extends Node
 signal notice(text: String)
 signal bench_answered(request: int, error: String)
 signal bench_reset
+## A ping was answered after `ms` milliseconds.
+signal pinged(ms: int)
 signal connected
 signal disconnected
 ## The server could not be reached (the shell's ConnectionScreen says so), or an open connection dropped.
@@ -116,6 +118,10 @@ const SILENCE_SECONDS := 15.0
 const SEND_THRESHOLD := 0.5
 ## ...or this many seconds after it, so that a player standing still is sent again now and then.
 const POSITION_KEEPALIVE := 1.0
+## Seconds between two pings while in a room; one that was not answered yet is waited for.
+const PING_SECONDS := 2.0
+## A pause of the game loop longer than this (seconds: a hidden tab, a loading level) spoils the ping under way.
+const PING_LOOP_GAP := 0.5
 
 @export var player: Node2D
 @export var lobby: NetLobby
@@ -185,6 +191,13 @@ var hold_hidden: bool = false
 ## connection that has not logged in yet (which gets none) is never judged.
 var clock: Callable = RemotePlayer.now
 var _heard_at: float = -1.0
+## The last ping (milliseconds): to the server and back, with the wait for a frame at both ends, as the game feels it.
+## -1: not known (not in a room, or no answer yet).
+var ping_ms: int = -1
+## When the last ping went out and whether its answer is still to come; and when _process last ran.
+var _pinged_at: float = -INF
+var _ping_open: bool = false
+var _looped_at: float = -INF
 
 
 func _ready() -> void:
@@ -246,7 +259,7 @@ func connect_to(url: String) -> Error:
 			[lobby.announcement_received, announcement.emit], [lobby.profile_received, _on_profile],
 			[lobby.session_received, _on_session], [lobby.discord_link_url_received, discord_link_url.emit],
 			[lobby.discord_status_received, _on_discord_status], [lobby.keepalive_received, _on_keepalive],
-			[lobby.taken_over_received, _on_taken_over]]:
+			[lobby.pong_received, _on_pong], [lobby.taken_over_received, _on_taken_over]]:
 		if not (pair[0] as Signal).is_connected(pair[1]):
 			(pair[0] as Signal).connect(pair[1])
 	return OK
@@ -506,6 +519,7 @@ func create_room(display_name: String, listed: bool) -> void:
 
 func disconnect_from_server() -> void:
 	_heard_at = -1.0
+	_forget_ping()
 	if api == null:
 		return
 	# The branch keeps this API registered (SceneTree has no unregister); a closed peer makes it inert, and the next
@@ -591,6 +605,7 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	if _heard_at >= 0.0 and silent_too_long(float(clock.call()) - _heard_at):
 		_on_silent()
+	_ping_tick(float(clock.call()))
 	_since_piano += delta
 	if not _piano_notes.is_empty() and _since_piano >= 1.0 / NetRoom.PIANO_SEND_RATE:
 		_since_piano = 0.0
@@ -635,6 +650,34 @@ func _position_due(delta: float, where: Vector2) -> bool:
 ## The player's position in the coordinates of the interior it is in.
 func _level_position() -> Vector2:
 	return _level_root.to_local(player.global_position) if _level_root != null else player.global_position
+
+
+## In a room: a ping every PING_SECONDS, never two at once.
+func _ping_tick(now: float) -> void:
+	if now - _looped_at > PING_LOOP_GAP:
+		_ping_open = false
+	_looped_at = now
+	if room_code.is_empty() or not is_online():
+		_forget_ping()
+	elif not _ping_open and now - _pinged_at >= PING_SECONDS:
+		_pinged_at = now
+		_ping_open = true
+		lobby.send_ping()
+
+
+## An answer that waited for a stopped game loop says nothing about the network: it is not counted.
+func _on_pong() -> void:
+	var now := float(clock.call())
+	if not _ping_open or now - _looped_at > PING_LOOP_GAP:
+		return
+	_ping_open = false
+	ping_ms = roundi((now - _pinged_at) * 1000.0)
+	pinged.emit(ping_ms)
+
+
+func _forget_ping() -> void:
+	ping_ms = -1
+	_ping_open = false
 
 
 func _on_keepalive() -> void:

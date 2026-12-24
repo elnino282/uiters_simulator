@@ -71,6 +71,9 @@ const JOIN_BURST := 10.0
 ## screen asks for the letters and the friends list, and a request held back may get no answer, hence the burst.
 const QUERY_RATE := 2.0
 const QUERY_BURST := 20.0
+## Pings answered to a member in a room: a client sends one every NetClient.PING_SECONDS.
+const PING_RATE := 1.0
+const PING_BURST := 5.0
 ## Seconds where a player stood is held after its connection ended (_position_holds): longer than ConnectionWiring
 ## tries to pick the session up (RETRY_DELAYS, about two minutes).
 const POSITION_HOLD_SECONDS := 180.0
@@ -192,6 +195,7 @@ var _login_refusals: Dictionary[int, int] = {}
 var _login_limit := RateLimit.new(LOGIN_RATE, LOGIN_BURST)
 var _join_limit := RateLimit.new(JOIN_RATE, JOIN_BURST)
 var _query_limit := RateLimit.new(QUERY_RATE, QUERY_BURST)
+var _ping_limit := RateLimit.new(PING_RATE, PING_BURST)
 
 
 func _ready() -> void:
@@ -359,6 +363,7 @@ func start() -> Error:
 	_start_discord()
 	_start_discord_feed()
 	_start_maintenance()
+	lobby.ping_received.connect(_on_ping)
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
 	lobby.logout_everywhere_requested.connect(_on_logout_everywhere_requested)
@@ -442,6 +447,11 @@ func may_query(peer_id: int) -> bool:
 	return _query_limit.allow(account if account != 0 else -peer_id, float(uptime.call()))
 
 
+func _on_ping(peer_id: int) -> void:
+	if not room_of(peer_id).is_empty() and _ping_limit.allow(peer_id, float(uptime.call())):
+		lobby.send_pong(peer_id)
+
+
 ## True when `seconds` have gone by since the last keepalive.
 static func keepalive_due(seconds: float) -> bool:
 	return seconds >= KEEPALIVE_SECONDS
@@ -494,6 +504,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	_connected_at.erase(peer_id)
 	_login_refusals.erase(peer_id)
 	_login_limit.forget(peer_id)
+	_ping_limit.forget(peer_id)
 	if not _taken_over.erase(peer_id):
 		_clean_up(peer_id)
 

@@ -76,6 +76,10 @@ signal discord_status_received(status_json: String)
 signal announcement_received(text: String, celebrate: bool)
 ## Client side: the server's keepalive (NET-13), sent to a logged-in player every NetServer.KEEPALIVE_SECONDS.
 signal keepalive_received
+## Server side: a member in a room asks for an answer, to time the way there and back (NetClient.PING_SECONDS).
+signal ping_received(peer_id: int)
+## Client side: the answer.
+signal pong_received
 ## Client side: the account logged in on another connection, which took this session over (NET-07); the server closes
 ## this connection next.
 signal taken_over_received
@@ -440,6 +444,25 @@ func send_keepalive(peer_id: int) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _keepalive() -> void:
 	keepalive_received.emit()
+
+
+func send_ping() -> void:
+	_ping.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _ping() -> void:
+	if multiplayer.is_server():
+		ping_received.emit(multiplayer.get_remote_sender_id())
+
+
+func send_pong(peer_id: int) -> void:
+	_pong.rpc_id(peer_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _pong() -> void:
+	pong_received.emit()
 
 
 func send_taken_over(peer_id: int) -> void:

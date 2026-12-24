@@ -26,10 +26,10 @@ extends RefCounted
 ## 31 moves Ném bóng's hoop and retunes its throw: the server replays every throw by its own rules.
 ## 32 adds the Football NetMatch to every room. Both endpoints need the new path.
 ## 33 sends when the player was at each position (`_submit_position`) and replicates it (RemotePlayer.net_stamp); the
-## football snapshot says how many ticks were played on held keys.
+## football snapshot says how many ticks were played on held keys; `_ping` and `_pong` time the connection.
 const VERSION := 33
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
-const RPC_FINGERPRINT := "e481c0f287a433ea"
+const RPC_FINGERPRINT := "e8b475b3a588d8be"
 const PREFIX := "upl:"
 const NET_SCRIPTS := "res://scripts/net"
 

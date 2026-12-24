@@ -40,6 +40,7 @@ func run_tests() -> void:
 	await _test_exploration_and_notebook()
 	await _test_settings()
 	await _test_settings_reselect()
+	await _test_net_stats()
 	await _test_clock_panel()
 	check(not paused, "Nothing ever paused the game")
 	game.queue_free()
@@ -488,6 +489,53 @@ func _test_settings() -> void:
 	check(not (page.get_node("%SwitchRoom") as Control).visible, "Đổi phòng is hidden outside a room")
 	game.menu.close()
 	AudioServer.set_bus_volume_db(piano_bus, 0.0)
+
+
+## Hiện ping và FPS: off by default, kept at once; its line covers no HUD part, with a mouse and with touch controls, and
+## gives way to the menu.
+func _test_net_stats() -> void:
+	var line := game.net_stats
+	check(not line.visible and not SettingsPage.shows_net_stats(LocalSettings.new(TEST_SETTINGS)), "The ping and FPS line is off by default")
+	check(game.menu.open(GameMenu.Tab.SETTINGS), "Cài đặt opens")
+	var page := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
+	check((page.get_node("%StatsOff") as Button).button_pressed, "Tắt is pressed")
+	(page.get_node("%StatsOn") as Button).button_pressed = true
+	check(SettingsPage.shows_net_stats(LocalSettings.new(TEST_SETTINGS)), "Bật is kept at once")
+	check(not line.visible, "The line stays away while the menu is open")
+	game.menu.close()
+	await ticks(2)
+	check(line.is_visible_in_tree(), "and shows on the campus")
+	var text := line.get_node("%Text") as Label
+	check(text.text.ends_with(" FPS") and not text.text.contains("Ping"), "Offline it has only the frame rate (%s)" % text.text)
+	game.net.ping_ms = 1234
+	line._show_numbers()
+	check(text.text.begins_with("Ping 1234 ms · "), "Online the ping too (%s)" % text.text)
+	await ticks(2)
+	check_eq([line.mouse_filter, text.mouse_filter], [Control.MOUSE_FILTER_IGNORE, Control.MOUSE_FILTER_IGNORE], "It takes no click or touch")
+	game.chat_panel.visible = true
+	await ticks(1)
+	_check_clear_of(line, [game.key_hints, game.chat_panel, game.clock_panel, game.quest_hud])
+	TouchSettings.set_mode(LocalSettings.new(TEST_SETTINGS), TouchSettings.Mode.ON)
+	game._refresh_bottom_hud()
+	await ticks(2)
+	var touch := game.touch_hud
+	check(touch.is_visible_in_tree() and line.is_visible_in_tree(), "Touch controls and the line show together")
+	_check_clear_of(line, [touch.get_node("Stick"), touch.get_node("RightButtons/InteractBtn"), touch.get_node("RightButtons/ChatBtn"), touch.get_node("MenuBtn")])
+	TouchSettings.set_mode(LocalSettings.new(TEST_SETTINGS), TouchSettings.Mode.AUTO)
+	check(game.menu.open(GameMenu.Tab.SETTINGS), "Cài đặt opens again")
+	(page.get_node("%Defaults") as Button).pressed.emit()
+	game.menu.close()
+	await ticks(2)
+	check(not line.visible, "Khôi phục mặc định turns the line off")
+	game.net.ping_ms = -1
+
+
+func _check_clear_of(line: Control, others: Array) -> void:
+	var rect := line.get_global_rect()
+	check(root.get_visible_rect().encloses(rect), "The line is on the screen (%s)" % rect)
+	for other: Control in others:
+		check(not other.is_visible_in_tree() or not rect.intersects(other.get_global_rect()),
+				"It does not cover %s (%s, %s)" % [other.name, rect, other.get_global_rect()])
 
 
 func _test_settings_reselect() -> void:

@@ -59,6 +59,8 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   ("Phòng K7F2QA · 8/20", **Chép link**; a build with no Web page to link to has **Sao chép mã**); players in other rooms are not shown.
 - Other players appear with their own look and move smoothly (75 to 250 ms behind, as the connection needs), with their name on a tag above
   the head; your own figure shows "Bạn".
+- **Esc → Cài đặt → Hiện ping và FPS** (off by default) shows "Ping 45 ms · 60 FPS" at the bottom centre: the way to
+  the server and back, measured every 2 s in a room.
 - **Chat** (G2c): **T** or **Enter** opens the field in the bottom-left box (the player stands still while typing),
   **Enter** sends and keeps it open, **Enter** on an empty field or **Esc** closes it. Messages reach your room only and
   show in the box and in a bubble over the sender for 3–8 s (longer lines longer). The server refuses messages over
