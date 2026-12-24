@@ -29,6 +29,9 @@ func run_tests() -> void:
 		await _play()
 		await _reconnect()
 		await _finish()
+		await _coop(0, &"hard")
+		await _coop(2, &"easy")
+		await _coop(0, &"normal")
 	for game in shells:
 		game.net.disconnect_from_server()
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.settings_path))
@@ -176,3 +179,50 @@ func _refusals() -> void:
 	guest.net.disconnect_from_server()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(guest.settings_path))
 	guest.queue_free()
+
+
+func _coop(first: int, level: StringName) -> void:
+	var before := server.accounts.match_count()
+	for index in 2:
+		var flow := _flow(first + index)
+		check(flow.open(COURT), "Open co-op football")
+		var menu := flow.screen as FootballModeMenu
+		# The host sets the difficulty. Both people see it before confirming.
+		menu.pick_fives_level(level if index == 0 else &"easy")
+		menu.get_node("%Coop").pressed.emit()
+		var waiting := flow.screen as FivesLobby
+		if waiting == null or not await _wait(func() -> bool: return waiting.state.has("difficulty")):
+			check(false, "Missing team lobby at %s" % level)
+			return
+		check_eq(StringName(waiting.state.difficulty), level, "Host level in team lobby")
+		check(waiting.get_node("%Status").text.contains("/2 người"), "Only two people needed")
+		check(waiting.get_node("%Seat2").text.contains(MatchEntry.LEVEL_NAMES[level]), "White is CPU")
+		waiting.get_node("%Ready").pressed.emit()
+		if index == 0:
+			check(await _wait(func() -> bool: return waiting.state.ready[0]), "Host may wait ready")
+			check_eq(server.match_hub.playing(), 0, "No start with only one player")
+	var started := await _wait(func() -> bool:
+		return _flow(first).screen is FivesScreen and _flow(first + 1).screen is FivesScreen)
+	check(started, "Both players started %s" % level)
+	if not started:
+		return
+	var table := server.match_hub.lobbies.match_of(shells[first].net.api.get_unique_id())
+	var game := table.fives.game
+	check_eq(game.humans, 2, "Only two network seats")
+	check_eq(game.difficulty, level, "Server uses selected difficulty")
+	for i in 2:
+		var client := (_flow(first + i).screen as FivesScreen).client
+		check_eq(client.seat, i, "Both people play on red")
+		check_eq(client.game.difficulty, level, "Level survives start")
+	game.countdown = 0
+	check(await _wait(func() -> bool: return game.owner >= 5), "CPU takes the ball")
+	game.score[0] = 3
+	game.ticks_left = 1
+	check(await _wait(func() -> bool:
+		return _flow(first).screen.finished and _flow(first + 1).screen.finished), "Both results")
+	for i in 2:
+		var screen := _flow(first + i).screen as FivesScreen
+		check_eq(screen.menu.get_node("Center/Card/Rows/Title").text, "Thắng!", "Same outcome")
+		screen.menu.get_node("%Leave").pressed.emit()
+	check_eq(server.accounts.match_count(), before, "Co-op is unranked")
+	check_eq(server.match_hub.playing(), 0, "Team court released")
