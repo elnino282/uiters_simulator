@@ -57,7 +57,7 @@ suite | 16 | --fixed-fps 60 --script res://tests/head_football_test.gd | Head fo
 suite | 26 | --fixed-fps 60 --script res://tests/football_ai_test.gd | Head football computer player (PD-066)
 suite | 145 | --fixed-fps 60 --script res://tests/football_balance_test.gd | Head football balance, shooting first (PD-066)
 suite | 29 | --fixed-fps 60 --script res://tests/football_fair_play_test.gd | Head football fair play (no jammed ball, no mashing, goal line and credit)
-suite | 2 | --script res://tests/football_netcode_test.gd | Football online (server, two seats, prediction, disconnect, PD-115)
+suite | 2 | --script res://tests/football_netcode_test.gd | Football online (server, two seats, input queue, prediction over simulated links, smoothing, disconnect, PD-115)
 suite | 8 | --fixed-fps 60 --script res://tests/football_online_test.gd | Football 1v1 (two game shells, touch, outcomes, rematch, reconnect and leave)
 suite | 3 | --fixed-fps 60 --script res://tests/football_versus_test.gd | Head football on the campus (PD-066)
 suite | 1 | --fixed-fps 60 --script res://tests/football_menus_test.gd | Head football screens in the versus frame (PD-066)

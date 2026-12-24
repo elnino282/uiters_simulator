@@ -23,6 +23,11 @@ Mở bảng tạm dừng chỉ ngưng điều khiển của mình. **Rời trậ
 Siêu sút còn lại. Hai bên đếm ngược 2 giây trước khi đá tiếp. Hết hạn mà đối thủ còn ở sân thì người mất mạng thua.
 Nếu cả hai đều quá hạn, trận bị hủy.
 
+Nhãn ở góc trên phải ghi **Trễ N ms** (từ lúc bấm phím tới lúc máy chủ trả lời, đo như bóng rổ), hoặc **Mạng nghẽn**
+khi nửa giây không có gì từ máy chủ. Nhân vật của mình chạy ngay khi bấm phím. Máy chủ áp dụng mỗi nhịp một phím theo
+đúng thứ tự nên mạng dồn gói không làm mất cú nhảy, cú sút hay Siêu sút. Khi máy chủ sửa vị trí của mình, hình trượt dần
+về chỗ đúng thay vì nhảy.
+
 Máy chủ lưu trận dưới mã `football`. Giao hữu giữ nguyên Elo. Khi hòa ở trận xếp hạng, mỗi bên được tính 0,5
 trong công thức Elo và số trận thắng, thua giữ nguyên. Muốn chơi tiếp, cả hai chọn **Đấu lại** trong 60 giây.
 Xem [cách thử với hai thiết bị](PLAYTEST.md#chơi-thử-giao-hữu-và-xếp-hạng-của-năm-môn).

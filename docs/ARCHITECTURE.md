@@ -528,9 +528,15 @@ The two players can vote for a rematch within 60 seconds. See [NETWORK_DEV.md](N
 
 **Head football (PD-115, PD-123).** `ServerCourtPair` runs `FootballServerMatch` on the server at 60 Hz. The player's
 `NetRoom/Football` channel carries a sequence number, the last server tick seen and a packed pair of round ID and
-button mask. The server rejects stale input and expires held keys after 12 ticks. `FootballSnapshot` sends state
+button mask. The server queues each seat's masks by sequence number and plays one per tick; a snapshot acknowledges
+the last one **played**. With none waiting it holds the last keys for 12 ticks (`HOLD_TICKS`), then the player stands.
+Masks that come late with just the keys held for them are not played twice; the snapshot carries how many ticks were
+held, so the client replays only what is left. A burst longer than `QUEUE_LIMIT` (6) drops the oldest masks but keeps
+their presses, and a queue that never empties is shortened every `DRAIN_TICKS`. `FootballSnapshot` sends state
 and contact events every three ticks to the two seats. `FootballMatchClient` predicts its own player, replays up to
-12 unacknowledged masks and interpolates the opponent and ball. Only the server decides goals, time and results.
+30 unacknowledged masks and interpolates the opponent and ball. A correction of the own player moves `sim` at once;
+`own_offset` keeps the drawing where it was and fades (draw only, as in badminton). The `%OnlineChip` shows
+`delay_ms()` or "Mạng nghẽn", measured as in basketball. Only the server decides goals, time and results.
 A dropped seat freezes the match for up to 30 seconds per drop and 60 seconds total per player. Resuming takes two
 seconds. `FootballStats` counts the same moves and contacts for server matches and local matches against the computer.
 
