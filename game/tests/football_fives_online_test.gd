@@ -15,6 +15,7 @@ func run_tests() -> void:
 		game.gameplay.player.global_position = PITCH
 		check(await NetTestSupport.walk_on_server(self, server, game.net.api.get_unique_id(), PITCH), "At pitch")
 	await _queue()
+	await _refusals()
 	# Leaving the queue frees the seat and invalidates consent to the previous pairing.
 	_flow(0).screen.get_node("%Ready").pressed.emit()
 	check(await _wait(func() -> bool: return _flow(0).screen.state.ready[0]), "First ready vote")
@@ -157,3 +158,21 @@ func _finish() -> void:
 		check(shells[i].gameplay.modes.is_exploring(), "Campus unlocked")
 	check_eq(server.accounts.match_count(), before, "No 1v1 history or Elo")
 	check(server.match_hub.lobbies.match_of(peer) == null and server.match_hub.playing() == 0, "Released")
+
+
+func _refusals() -> void:
+	var guest := await _join("Vy")
+	var peer := guest.net.api.get_unique_id()
+	var wire := guest.net.room.football
+	var refusals := record(wire.refused)
+	wire.open(COURT, FivesRules.MODE)
+	check(await _wait(func() -> bool: return refusals.size() == 1), "Away refusal received")
+	guest.gameplay.player.global_position = PITCH
+	check(await NetTestSupport.walk_on_server(self, server, peer, PITCH), "Fifth person walks over")
+	wire.open(COURT, FivesRules.MODE)
+	check(await _wait(func() -> bool: return refusals.size() == 2), "Capacity refusal received")
+	check_eq(refusals, [[ServerMatches.Refusal.NOT_AT_COURT], [ServerMatches.Refusal.FULL]], "Location before capacity")
+	check(server.match_hub.lobbies.match_of(peer) == null, "No fifth seat")
+	guest.net.disconnect_from_server()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(guest.settings_path))
+	guest.queue_free()
