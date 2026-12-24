@@ -74,6 +74,13 @@ func receive(player: int, preferred: int = -1) -> void:
 	passer = -1
 	velocity = Vector2.ZERO
 	ball = positions[player]
+	if humans == 1 and R.team(player) == 0 and not R.keeper(player):
+		# Follow the ball in solo play, including a pass to the supporting runner.
+		if controlled[1] == player:
+			controlled[1] = controlled[0]
+		controlled[0] = player
+		_commands[1] = 0
+		return
 	if R.keeper(player) or player in controlled:
 		return
 	var first := R.team(player) * 2
@@ -131,6 +138,11 @@ func _move(keys: Array[int]) -> void:
 		elif receiver == i or (not attack and i == pressing[side] and (owner < 0 or positions[i].distance_to(ball) < 146.0)):
 			target = ball + velocity * 0.07
 			speed = 109.0
+		if side == 1 and humans < R.SEATS:
+			if difficulty == &"easy":
+				speed *= 0.75
+			elif difficulty == &"hard":
+				speed *= 1.12
 		positions[i] = R.in_play(positions[i].move_toward(target, speed / 60.0))
 	_separate()
 

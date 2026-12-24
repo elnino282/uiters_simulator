@@ -4,6 +4,7 @@ const R = preload("res://scripts/minigames/head_football/core/fives_rules.gd")
 
 
 func run_tests() -> void:
+	_solo_receive()
 	_full_match()
 	_one_touch()
 	_prediction()
@@ -306,3 +307,16 @@ func _full_match() -> void:
 	check(valid, "All positions and assignments remain valid")
 	check_eq(live, 5400, "Exactly ninety seconds of live play")
 	check_eq(game.ticks_left, 0, "Mixed game ends")
+
+
+func _solo_receive() -> void:
+	var game := FivesMatch.new(1, &"normal")
+	game.receive(4)
+	check_eq(game.controlled, [4, 3, 8, 9], "Take over the supporting forward")
+	game.receive(2)
+	check_eq(game.controlled, [2, 3, 8, 9], "Take over an intercepting defender")
+	game.receive(0)
+	check_eq(game.controlled[0], 2, "Keeper stays autonomous")
+	var pair := FivesMatch.new(2, &"hard")
+	pair.receive(4)
+	check_eq(pair.controlled[0], 3, "Keep both human assignments in co-op")

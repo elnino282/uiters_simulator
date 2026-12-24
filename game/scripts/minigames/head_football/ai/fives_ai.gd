@@ -5,7 +5,7 @@ const R = preload("res://scripts/minigames/head_football/core/fives_rules.gd")
 const K = R.Key
 # Decision intervals in simulation ticks. The solo player's helper always plays at normal.
 const THINK := {&"easy": 15, &"normal": 8, &"hard": 4}
-const RANGE := {&"easy": 105.0, &"normal": 154.0, &"hard": 202.0}
+const RANGE := {&"easy": 90.0, &"normal": 122.0, &"hard": 155.0}
 
 
 static func keeper_target(side: int, ball: Vector2) -> Vector2:
@@ -68,17 +68,23 @@ static func command(game: FivesMatch, seat: int, level: StringName) -> int:
 	var target := game.ball + game.velocity * 0.06
 	var sprint := level == &"hard"
 	if game.owner == player:
+		# Only white can carry under CPU control. Red follows the ball in solo.
 		var aim := R.MID.y - local.y
 		if game.hold_ticks >= int(THINK[level]):
-			if R.SIZE.x - local.x <= float(RANGE[level]) and absf(aim) < 74:
-				if level == &"easy" and absf(aim) > 25:
+			var distance := R.SIZE.x - local.x
+			if distance <= float(RANGE[level]) and absf(aim) < 74:
+				# Dribble around a keeper closing down a rebound.
+				if distance < 68:
+					return K.RIGHT | (K.UP if aim > 0 else K.DOWN)
+				if level == &"easy" and game.ticks_left % 90 < 45:
 					return K.SHOOT
 				var keeper := game.positions[(1 - side) * R.PER_TEAM]
 				return K.SHOOT | (K.UP if keeper.y >= R.MID.y else K.DOWN)
 			var ahead := R.oriented(other, side).x - local.x
-			if ahead > 32 or (side == 0 and ahead > -42 and here.distance_to(other) > 56):
+			if ahead > 40 and _open(game, side, here, other):
 				return K.PASS
-		target = R.oriented(Vector2(R.SIZE.x, R.MID.y + clampf(-aim, -24, 24)), side)
+		var lane := 20.0 if game.ticks_left % 240 < 120 else -20.0
+		target = R.oriented(Vector2(R.SIZE.x, R.MID.y + lane), side)
 	elif game.receiver == player:
 		# Meet a lead pass instead of abandoning the lane to chase its origin.
 		target = game.ball + game.velocity * minf(0.23, here.distance_to(game.ball) / 350.0)
@@ -96,6 +102,15 @@ static func command(game: FivesMatch, seat: int, level: StringName) -> int:
 	elif level == &"normal":
 		sprint = here.distance_to(target) > 72
 	return _steer(target - here, sprint)
+
+
+static func _open(game: FivesMatch, side: int, start: Vector2, end: Vector2) -> bool:
+	for i in game.positions.size():
+		if R.team(i) != side:
+			var at := game.positions[i]
+			if at.distance_squared_to(Geometry2D.get_closest_point_to_segment(at, start, end)) < 20 * 20:
+				return false
+	return true
 
 
 static func _steer(offset: Vector2, sprint: bool) -> int:
