@@ -15,6 +15,7 @@ func run_tests() -> void:
 		game.gameplay.player.global_position = PITCH
 		check(await NetTestSupport.walk_on_server(self, server, game.net.api.get_unique_id(), PITCH), "At pitch")
 	await _queue()
+	await _start()
 	for game in shells:
 		game.net.disconnect_from_server()
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.settings_path))
@@ -59,3 +60,28 @@ func _queue() -> void:
 			return
 		check_eq(int(lobby.state.seat), i, "Seat order")
 	check(await _wait(func() -> bool: return _flow(0).screen.state.names.size() == 4), "Host sees all four names")
+
+
+func _start() -> void:
+	var table := server.match_hub.lobbies.match_of(shells[0].net.api.get_unique_id())
+	if table == null:
+		check(false, "No court table")
+		return
+	check_eq(table.peers.size(), 4, "One four-seat table")
+	check(table.local and not table.ranked and table.pair == null, "Friendly only")
+	for i in 3:
+		_flow(i).screen.get_node("%Ready").pressed.emit()
+	check(await _wait(func() -> bool: return table.ready.count(true) == 3), "Three players ready")
+	check_eq(table.round_id, 0, "Cannot start early")
+	_flow(3).screen.get_node("%Ready").pressed.emit()
+	var started := await _wait(func() -> bool:
+		return shells.all(func(game: GameShell) -> bool: return game.minigames.football.screen is FivesScreen))
+	check(started, "All four reached the team pitch")
+	if not started:
+		return
+	check_eq(server.match_hub.playing(), 1, "One live game")
+	for i in 4:
+		var screen := _flow(i).screen as FivesScreen
+		check_eq(screen.client.seat, i, "Controls for the right seat")
+		check_eq(screen.get_node("Touch").visible, i == 1, "Per-device touch mode")
+		check_eq(screen.client.game.controlled[i], [3, 4, 8, 9][i], "Each starts on a different striker")
