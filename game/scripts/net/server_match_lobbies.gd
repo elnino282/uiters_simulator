@@ -531,8 +531,14 @@ func member_ready(peer: int, account: int) -> void:
 			if t.round_id == 0 and t.expires <= int(clock.call()):
 				_close(t, EXPIRED)
 				return
+			if t.fives != null and room_of.call(peer) != t.room:
+				_close(t, "Có người đã đổi phòng")
+				return
 			t.peers[seat] = peer
 			_by_peer[peer] = t
+			if t.fives != null:
+				t.fives.resume(seat)
+				return
 			if t.round_id == 0:
 				t.away[seat] = false
 				t.ready[seat] = seat == 1
