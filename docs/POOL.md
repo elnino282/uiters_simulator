@@ -176,8 +176,8 @@ Bản server và bản Web phải dùng cùng `NetProtocol.VERSION` khi phát h�
   tỉ lệ 1×, cả khung là 496×264 px; thanh lực sát mép trái, bảng xoáy và các nút cảm ứng sát mép phải; hàng
   dưới có nút Xếp lại bàn (chỉ khi luyện tập), dòng thông báo và nút Dừng. Dòng thông báo chỉ hiện khi có việc: lỗi,
   chia nhóm, bi cái trong tay, đối thủ đang ngắm, mất kết nối, chờ bi dừng (luyện tập); không còn chú giải điều khiển.
-- Bi 12 px không đủ chỗ cho số: phân biệt bằng màu và dải sọc. Khay bi ở HUD cho thấy bi của mỗi nhóm (bi đã vào lỗ
-  mờ đi), cũng không có số.
+- Bi đường kính 12 px, không ghi số. Bi trơn có chấm trắng rộng khoảng 3 px khi nhìn thẳng, bi sọc có hai đầu trắng
+  và dải màu ở giữa. Bi 8 màu đen có chấm trắng lớn hơn trên bàn. Khay bi hiển thị từng nhóm và làm mờ bi đã vào lỗ.
 - Khi có tai thỏ hoặc thanh hệ thống, các nút dời vào trong và bàn giữ nguyên kích thước. Nếu vùng an toàn
   rộng dưới 588 px, thanh lực chuyển sang phải, dưới bảng xoáy và trên hai nút chỉnh hướng.
 - Phản hồi: bi trượt mượt giữa các tick, bóng đổ và ánh đèn trên bi, chấm trên bi xoay theo khi bi lăn, gậy kéo lùi theo
