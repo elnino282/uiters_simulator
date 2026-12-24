@@ -32,7 +32,7 @@ func _draw() -> void:
 func _label(box: Rect2, caption: String, bg: Color, ink: Color, style: StringName = &"OnlineTitle") -> void:
 	draw_rect(box, bg)
 	var font := get_theme_font(&"font", style)
-	var height := get_theme_font_size(&"font_size", style)
+	var height := get_theme_default_font_size() if style == &"OnlineTitle" else get_theme_font_size(&"font_size", style)
 	var y := roundf((box.size.y - font.get_height(height)) / 2.0 + font.get_ascent(height))
 	draw_string(font, box.position + Vector2(0, y), caption, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, height, ink)
 
@@ -41,15 +41,15 @@ func _players(game: FivesMatch) -> void:
 	var me := game.controlled[client.seat]
 	var partner := game.controlled[client.seat ^ 1]
 	var side := FivesRules.team(me)
-	var x := 112 if touch else 14
-	_label(Rect2(x, 319, 147, 17), "BẠN  ·  " + FivesRules.NAMES[me], GOLD, INK)
-	_label(Rect2(x, 337, 147, 17), "CẶP  ·  " + FivesRules.NAMES[partner], PAPER, INK)
+	var x := 101 if touch else 14
+	_label(Rect2(x, 319, 166, 17), "BẠN  ·  " + FivesRules.NAMES[me], GOLD, INK)
+	_label(Rect2(x, 337, 166, 17), "ĐỒNG ĐỘI  ·  " + FivesRules.NAMES[partner], PAPER, INK)
 	if not touch:
 		var other := game.owner
 		if other < 0 or FivesRules.team(other) == side:
 			other = game.controlled[(1 - side) * 2]
 		_label(Rect2(468, 324, 155, 24), "ĐỐI THỦ  ·  " + FivesRules.NAMES[other], Color("3f3f55"), PAPER)
-	_label(Rect2(232, 10, 108, 24), "BẠN  ·  " + ("ĐỎ  →" if side == 0 else "←  TRẮNG"), INK, PAPER)
+	_label(Rect2(232, 10, 108, 24), "ĐỎ  ·  Sang phải" if side == 0 else "TRẮNG  ·  Sang trái", INK, PAPER)
 
 
 func _markers(game: FivesMatch) -> void:
