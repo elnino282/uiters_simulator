@@ -20,6 +20,7 @@ func run_tests() -> void:
 	_test_rules()
 	_start()
 	_test_question_editing()
+	_test_reverting()
 	_test_publishing()
 	_test_lesson_under_way()
 	_test_daily_saving()
@@ -119,6 +120,46 @@ func _test_question_editing() -> void:
 	_do("questions_discard")
 
 
+## The draft holds what differs from the bank in use, and nothing else.
+func _test_reverting() -> void:
+	var store := server.accounts
+	var used := server.content.question("q_db_001").duplicate(true)
+	var same := {"id": "q_db_001", "text": used.text, "choices": used.choices, "answer": used.answer, "why": used.why, "category": used.category,
+			"difficulty": used.difficulty, "note": used.get("note", "")}
+	var rows := store.audit().size()
+	check(_do("question_save", same).get("unchanged") == true and store.audit().size() == rows and store.has_draft("questions") == false,
+			"Saving a question as it is changes nothing and is not in the audit")
+	_do("question_hide", {"id": "q_db_001", "hidden": false})
+	check(store.audit().size() == rows and store.has_draft("questions") == false, "nor does showing one that is shown")
+	check_eq(_do("question_revert", {"id": "q_db_001"}).status, 409, "Without a draft there is nothing to revert")
+	_do("question_hide", {"id": "q_db_001", "hidden": true})
+	check(store.has_draft("questions") == true, "Hiding makes a draft")
+	_do("question_hide", {"id": "q_db_001", "hidden": false})
+	check(store.has_draft("questions") == false, "and showing it again leaves none")
+	# Edited and hidden: one question, two kinds.
+	var edited := same.duplicate()
+	edited.text = "Câu khác?"
+	_do("question_save", edited)
+	_do("question_hide", {"id": "q_db_001", "hidden": true})
+	edited.erase("id")
+	edited.merge({"subject": "db", "text": "Câu thêm?"}, true)
+	var added := str(_do("question_save", edited).id)
+	var state := _do("questions")
+	check(state.differences.size() == 2 and state.differences[0].kinds == ["hidden", "changed"] and state.differences[0].before == used
+			and state.changes == {"added": 1, "changed": 1, "hidden": 1, "shown": 0, "removed": 0}, "A question both edited and hidden is one difference of two kinds")
+	check(_do("question_revert", {"id": added}).exists == false and server.content.question(added).is_empty(), "Reverting a new question drops it")
+	check(_do("question_revert", {"id": "q_db_001"}).exists == true and server.content.question("q_db_001") == used and store.has_draft("questions") == false,
+			"Reverting the last difference gives the question back and ends the draft")
+	# A draft older than the packaged bank lacks one of its questions.
+	var older := server.content.packaged().duplicate(true)
+	(older.dsa.questions as Array).assign((older.dsa.questions as Array).filter(func(q: Dictionary) -> bool: return q.id != "q_dsa_011"))
+	store.add_revision("questions", JSON.stringify(older), "", "t", _now, 0)
+	check_eq(_do("questions_check").differences.map(func(row: Dictionary) -> Array: return [row.id, row.kinds, row.after]), [["q_dsa_011", ["removed"], {}]],
+			"A question the draft lacks is a difference")
+	check(_do("question_revert", {"id": "q_dsa_011"}).exists == true and store.has_draft("questions") == false, "and comes back, clip and all")
+	check_eq(_do("question_revert", {"id": "q_db_999"}).status, 404, "An unknown question is a 404")
+
+
 func _test_publishing() -> void:
 	check_eq(_do("questions_publish").status, 409, "Without a draft there is nothing to publish")
 	var packaged := server.content.packaged()
@@ -183,6 +224,8 @@ func _test_lesson_under_way() -> void:
 func _test_daily_saving() -> void:
 	var state := _do("daily")
 	var today := DailyRules.day_of(_now)
+	check(state.metrics.basketball_shootout.rounds == [5, 5] and state.metrics.classroom.completed == [1, 5] and state.metrics.piano.accuracy == [100, 300],
+			"The page is told the highest target, of one round and of a whole day")
 	check(state.id == 0 and state.rows.size() == 17 and state.preview.size() == 14 and state.preview[0].day == today + 1, "The challenges start as the packaged ones, with 14 days ahead")
 	var before := server.daily.picked(today, null)
 	var same := true

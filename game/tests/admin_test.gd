@@ -26,6 +26,7 @@ func run_tests() -> void:
 	_test_migration()
 	_test_audit()
 	_test_search()
+	_test_activity()
 	_test_head()
 	_private = Crypto.new().generate_rsa(2048)
 	_public = CryptoKey.new()
@@ -128,14 +129,40 @@ func _test_search() -> void:
 	var dat := int(store.find_or_create("t:1", "Nguyễn Đạt").id)
 	var gone := int(store.find_or_create("t:2", "Đạt Hai").id)
 	store.delete_account(gone, 1)
-	for text: String in ["đạt", "DAT", "nguyen d"]:
+	for text: String in ["đạt", "DAT", "nguyen d", "dat nguyen"]:
 		check_eq(store.find_players(text).map(func(row: Dictionary) -> int: return int(row.id)), [dat], "'%s' finds Nguyễn Đạt, not a deleted account" % text)
 	check(store.find_players("   ").is_empty() and store.find_players("%").is_empty(), "Nothing to look for finds nothing")
+	check(store.find_players("dat hai").is_empty(), "Every word must be in the name")
 	check_eq(store.recent_players().size(), 1, "The latest logins leave deleted accounts out")
+	store.set_banned_until(dat, 100)
+	check(store.held_players(99).size() == 1 and store.held_players(100).is_empty(), "A ban counts as running until its last second")
 	store.set_progress(dat, JSON.stringify({"quest_status": {"quest_orientation_day": 1}, "quest_step": {"quest_orientation_day": 2}}))
 	store.set_progress(int(store.find_or_create("t:3", "Ba").id), "not json")
 	var steps := store.quest_progress("quest_orientation_day")
 	check(steps.size() == 2 and steps.any(func(row: Dictionary) -> bool: return row.status == 1 and row.step == 2 and row.count == 1), "The first quest's steps are counted, broken progress as none")
+	store.close()
+
+
+## Who was active on a Vietnam day: a round, an online match or ĐRL, each person once.
+func _test_activity() -> void:
+	var store := AccountStore.new()
+	store.open(AccountStore.MEMORY)
+	var a := int(store.find_or_create("t:a", "An").id)
+	var b := int(store.find_or_create("t:b", "Ba").id)
+	var gone := int(store.find_or_create("t:c", "Chi").id)
+	var first := DailyRules.day_of(T0)
+	var midnight := DailyRules.day_start(first + 8)
+	store.add_score(a, "piano", 1, 1.0, "", midnight - 1, "song")
+	store.add_score(a, "piano", 1, 1.0, "", midnight, "song")
+	store.record_match({"game": "pool", "mode": "1v1", "room": "UIT", "court": 0, "score_a": 1, "score_b": 0, "winner": 0, "rated": false,
+			"started_at": midnight, "ended_at": midnight + 5}, [{"player_id": a, "team": 0, "seat": 0, "left": false, "rating_before": 0, "rating_after": 0}, {"player_id": b, "team": 1, "seat": 0, "left": false, "rating_before": 0, "rating_after": 0}])
+	store.add_drl_event(b, "checkin", "", 5, first + 6, midnight)
+	store.add_drl_event(gone, "checkin", "", 5, first + 6, midnight)
+	store.delete_account(gone, 1)
+	var activity := store.activity(DailyRules.day_start(first))
+	check_eq(activity.active_players, [{"day": first + 6, "count": 1}, {"day": first + 7, "count": 1}, {"day": first + 8, "count": 2}],
+			"23:59:59 and 00:00:00 are two days, a round and a match on one day are one person, a deleted account is left out")
+	check(activity.active_week == 2 and activity.active_week_before == 1, "The week counts each person once, apart from the week before")
 	store.close()
 
 
@@ -200,6 +227,7 @@ func _test_login() -> void:
 	for answer: Dictionary in answers:
 		token = str(answer.json.get("token", token))
 	check(token.length() == 64 and (await _call("session")).json.get("name") == "Chủ Game", "The session token opens the page")
+	check_eq((await _call("session")).json.get("waiting"), {"reports": 0.0, "draft": false}, "and tells what waits for the owner")
 	check(not server.admin._sessions.has(token), "The server keeps only its hash")
 	check_eq((await _call("login", {"credential": good, "nonce": nonce}, "")).status, 401, "The nonce is used up")
 	check_eq((await _call("login", {"credential": good, "nonce": await _nonce()}, "")).status, 401, "A token with another nonce is refused")
@@ -246,8 +274,12 @@ func _test_reports_and_players() -> void:
 	check(listed.total == 1 and listed.rows[0].reason == "Spam" and listed.rows[0].times == 1 and listed.rows[0].lines[0].text == "mua acc"
 			and listed.rows[0].reporter_name == "An <b>x</b>", "A report comes with its chat and how often the player was reported")
 	check_eq((await _call("report_done", {"id": 99})).status, 404, "An unknown report is a 404")
-	check((await _call("report_done", {"id": report})).status == 200 and store.reports().is_empty(), "Đã xử lý closes it")
+	check_eq(int((await _call("reports")).json.waiting.reports), 1, "Every answer carries how many reports wait")
+	var closed := await _call("report_done", {"id": report})
+	check(closed.status == 200 and store.reports().is_empty() and int(closed.json.waiting.reports) == 0, "Đã xử lý closes it, and its answer already says so")
 	check_eq((await _call("reports", {"all": true})).json.rows.size(), 1, "It stays in the full list")
+	check((await _call("reports", {"handled": true})).json.rows.size() == 1 and (await _call("reports")).json.rows.is_empty(), "and in that of the handled ones")
+	check_eq((await _call("player", {"id": chi})).json.reports.size(), 1, "and on the player's card")
 	var found: Dictionary = (await _call("players", {"text": "chi"})).json
 	check(found.rows.size() == 1 and int(found.rows[0].id) == chi, "A player is found by name")
 	check_eq(int((await _call("players", {"text": str(an)})).json.rows[0].id), an, "and by number")
@@ -272,6 +304,7 @@ func _test_reports_and_players() -> void:
 	store._exec("DROP TRIGGER no_audit")
 	check((await _call("wipe_scores", {"id": chi, "game": "piano", "reason": "gian lận"})).json.scores == 1 and store.best_score(chi, "piano", 0, "song") == -1, "Wiping removes the rounds")
 	var audit := (await _call("audit")).json.rows as Array
+	check(audit[0].target_name == "Chi" and audit[4].detail.reports == [float(report)], "The audit shows today's name of the account, and the reports that were closed")
 	check_eq(audit.map(func(row: Dictionary) -> String: return row.action), ["wipe_scores", "rename", "unmute", "mute", "report_done"], "Every change is in the audit, refused ones are not")
 	check(audit[0].reason == "gian lận" and audit[0].actor == ServerAdmin.hash_of("google:" + SUB).left(8) and audit[0].target == "player:%d" % chi, "with who, whom and why")
 	# An admin's own game account.
@@ -281,8 +314,42 @@ func _test_reports_and_players() -> void:
 	store._exec("CREATE TRIGGER busy BEFORE UPDATE ON players BEGIN SELECT RAISE(ABORT, 'test'); END")
 	check((await _call("ban", {"id": chi, "hours": 24, "reason": "x"})).status == 503 and store.audit().size() == audit.size(), "A change the database refuses is a 503 without an audit row")
 	store._exec("DROP TRIGGER busy")
+	await _test_hold_with_reports(an, chi)
 	var quests: Dictionary = (await _call("quests")).json
 	check(quests.steps.size() == 4 and quests.not_started == store.count() and quests.done == 0, "The first quest's four steps are counted")
+
+
+## One action bans and closes the reports: all of it in one audit row, or nothing.
+func _test_hold_with_reports(an: int, chi: int) -> void:
+	var store := server.accounts
+	var rows := store.audit().size()
+	var ids: Array = []
+	for target: int in [chi, chi, an]:
+		ids.append(store.add_report(an if target == chi else chi, target, 0, "UIT", "", _now))
+	var ban := {"id": chi, "hours": 24, "reason": "x", "reports": ids}
+	check_eq((await _call("ban", ban)).status, 422, "A report about someone else refuses the ban")
+	ban.reports = [ids[0], 999]
+	check_eq((await _call("ban", ban)).status, 404, "so does one that does not exist")
+	check(int(store.player(chi).banned_until) == 0 and store.reports().size() == 3 and store.audit().size() == rows, "and nothing is saved")
+	store._exec("CREATE TRIGGER busy BEFORE UPDATE ON reports BEGIN SELECT RAISE(ABORT, 'test'); END")
+	ban.reports = ids.slice(0, 2)
+	check((await _call("ban", ban)).status == 503 and int(store.player(chi).banned_until) == 0, "Reports that cannot be closed take the ban back")
+	store._exec("DROP TRIGGER busy")
+	check((await _call("ban", ban)).json.closed == 2 and store.reports().size() == 1, "The ban closes both reports")
+	check(store.audit().size() == rows + 1 and store.audit()[0].action == "ban", "with one audit row")
+	check((await _call("ban", ban)).status == 200, "Sent again (a lost answer), it is no error")
+	var found: Dictionary = (await _call("players")).json
+	check(found.held.size() == 1 and int(found.held[0].id) == chi, "The banned player heads the list")
+	check_eq((await _call("report_done", {"ids": ids})).status, 422, "Reports about two players cannot be closed as one")
+	rows = store.audit().size()
+	check((await _call("report_done", {"ids": ids.slice(0, 2)})).status == 200 and store.audit().size() == rows, "Closing closed ones changes nothing")
+	for bad: Variant in [[], "x", [1.5], [null]]:
+		check((await _call("report_done", {"ids": bad})).status in [200, 404, 422] and store.reports().size() == 1, "ids %s close nothing" % str(bad))
+	await _call("ban", {"id": chi, "hours": 0, "reports": [ids[2]]})
+	check(int(store.player(chi).banned_until) == 0 and store.reports().size() == 1, "Lifting a ban leaves reports alone")
+	await _call("questions_discard")
+	check((await _call("audit", {"players": true})).json.rows.all(func(row: Dictionary) -> bool: return str(row.target).begins_with("player:"))
+			and str((await _call("audit")).json.rows[0].target) == "questions", "The audit can show only what was done to players")
 
 
 func _test_online_players() -> void:
@@ -298,7 +365,8 @@ func _test_online_players() -> void:
 	var binh_id := server.login.account_of(binh.api.get_unique_id())
 	var dung_id := server.login.account_of(dung.api.get_unique_id())
 	var overview: Dictionary = (await _call("overview")).json
-	check(overview.online.size() == 2 and overview.online[0].room == RoomRules.PUBLIC_CODE and overview.activity.players == server.accounts.count(),
+	check(overview.online.size() == 2 and overview.online[0].room == RoomRules.PUBLIC_CODE and overview.activity.players == server.accounts.count()
+			and overview.activity.days == ServerAdmin.ACTIVITY_DAYS and overview.activity.active_players is Array and overview.changes == null,
 			"The overview shows who is online, where, and the accounts")
 	check((await _call("player", {"id": binh_id})).json.online == true, "The player's card says so too")
 	check_eq((await _call("ban", {"id": binh_id, "hours": 24, "reason": "quấy rối"})).status, 200, "Binh is banned")

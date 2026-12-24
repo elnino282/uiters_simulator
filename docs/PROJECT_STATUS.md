@@ -36,10 +36,10 @@ phòng, nguyên văn trước khi lọc từ cấm; báo cáo cùng một ngư�
 Tab Bạn bè có Báo cáo cho bạn bè và người đã chặn: báo cáo kèm 30 tin nhắn riêng gần nhất giữa hai người (server chỉ giữ
 trong bộ nhớ, một giờ sau tin cuối; PD-110). Báo cáo đã xử lý tự xóa sau 180 ngày. Chủ dự án xem báo cáo và khóa chat, khóa tài khoản (người đang online bị ngắt trong vòng 60 giây) hoặc xóa điểm xếp hạng trên trang quản trị hoặc bằng `deploy/ctl.sh mod`.
 
-**Trang quản trị (PD-125).** Trang web riêng cho chủ dự án (`game/web/admin`), API nằm trong server game: tổng quan, báo cáo,
-người chơi (khóa chat, khóa tài khoản ngắt ngay, đăng xuất, đặt lại tên, xóa điểm), câu hỏi Ghế nóng (nháp, kiểm tra, xuất bản có
-hiệu lực từ lượt kế tiếp, quay lại bản cũ), thử thách ngày (bật tắt, mục tiêu, điểm thưởng, áp dụng từ 0 giờ hôm sau), số người ở từng bước
-nhiệm vụ đầu, nhật ký 180 ngày. Đăng nhập Google theo danh sách, đứng sau Cloudflare Access. Chưa bật trên site thật.
+**Trang quản trị (PD-125).** Trang web riêng cho chủ dự án (`game/web/admin`), API nằm trong server game: tổng quan (việc cần xử lý, người chơi
+mỗi ngày, số người ở từng bước nhiệm vụ đầu), báo cáo gộp theo người, người chơi (khóa chat, khóa tài khoản ngắt ngay và đóng luôn báo cáo,
+đăng xuất, đặt lại tên, xóa điểm), câu hỏi Ghế nóng (nháp, xem câu cũ và mới, xuất bản có hiệu lực từ lượt kế tiếp, quay lại bản cũ),
+thử thách ngày (bật tắt, mục tiêu, điểm thưởng, áp dụng từ 0 giờ hôm sau), nhật ký 180 ngày. Đang bật trên site thật: Cloudflare chỉ cho thiết bị có chứng chỉ, rồi mới tới đăng nhập Google theo danh sách.
 Rủ gặp (PD-085, PD-098): trên thẻ người chơi (hoặc nút Rủ chơi của một người bạn cùng phòng trong tab Bạn bè) chọn "Chỗ
 mình", Bóng rổ, Bóng đá, Cầu lông, Piano hoặc Lớp học. Lời rủ chờ 2 phút, giữ trong phiên: người được rủ đang đi lại thì
 thấy thẻ mời 15 giây, sau đó (hoặc khi đang bận) nó nằm ở "Lời mời đang chờ" trong tab Bạn bè, kèm chấm đỏ; nhiều lời rủ
@@ -393,5 +393,4 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 13. Bản Web trên điện thoại: chạy mục "Kiểm tra trên điện thoại thật" của [PLAYTEST.md](PLAYTEST.md) trên Android
     (Chrome), iPhone (Safari) và iPad, kèm bảng "Đo hiệu năng trên điện thoại". Cần kết quả riêng cho ba việc: đăng nhập
     Google khi mở game từ màn hình chính của iPhone, lề tai thỏ trên iPhone, và gõ tiếng Việt với bàn phím ảo.
-14. Trang quản trị (PD-125): thử đăng nhập Google ở máy ([NETWORK_DEV.md](NETWORK_DEV.md) mục 13), rồi tạo OAuth client, Cloudflare Access và
-   hostname, điền `.env` ([DEPLOYMENT.md](DEPLOYMENT.md) mục 11).
+14. Trang quản trị (PD-125): gia hạn chứng chỉ thiết bị trước ngày 24/12/2027 ([DEPLOYMENT.md](DEPLOYMENT.md) mục 11).
