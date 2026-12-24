@@ -6,6 +6,7 @@ signal ready_requested(on: bool)
 
 var state := {}
 var _waiting := 10.0
+var _seconds := 0.0
 
 
 func _ready() -> void:
@@ -20,7 +21,8 @@ func _ready() -> void:
 func show_seats(data: Dictionary) -> void:
 	_waiting = 0.0
 	state = data
-	%Status.text = "%d/4 người   ·   Tự bắt đầu khi cả bốn sẵn sàng   ·   90 giây" % data.names.size()
+	_seconds = float(data.get("seconds", 0))
+	_status()
 	for seat in FivesRules.SEATS:
 		var row := get_node("%%Seat%d" % seat) as Label
 		row.text = "Đang chờ…"
@@ -52,6 +54,11 @@ func refused(reason: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if not state.is_empty() and _seconds > 0:
+		var previous := ceili(_seconds)
+		_seconds = maxf(0, _seconds - delta)
+		if previous != ceili(_seconds):
+			_status()
 	if _waiting > 0:
 		_waiting -= delta
 		if _waiting <= 0:
@@ -64,3 +71,9 @@ func closed(line: String) -> void:
 	%Ready.disabled = true
 	%Status.text = line
 	%Back.grab_focus()
+
+
+func _status() -> void:
+	var left := ceili(_seconds)
+	%Status.text = "%d/4 người  ·  Chờ %d:%02d  ·  Đủ 4 sẵn sàng là đá  ·  90 giây/trận" % [
+			state.names.size(), int(left / 60.0), left % 60]

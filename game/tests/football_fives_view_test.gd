@@ -22,8 +22,9 @@ func run_tests() -> void:
 	var lobby := (load(FootballWiring.FIVES_LOBBY) as PackedScene).instantiate() as FivesLobby
 	lobby.set_touch_enabled(false)
 	root.add_child(lobby)
-	lobby.show_seats({"seat": 2, "names": ["Mai", "Nam", "Lan", "An"], "ready": [true, false, false, false]})
+	lobby.show_seats({"seat": 2, "seconds": 125, "names": ["Mai", "Nam", "Lan", "An"], "ready": [true, false, false, false]})
 	await ticks(2)
+	check(lobby.get_node("%Status").text.contains("2:05"), "Lobby countdown")
 	check(lobby.get_node("%Seat2").text.begins_with("Bạn"), "Local seat")
 	check(lobby.get_node("%Squad1").text.contains("Lê Giang Patrik"), "White roster")
 	check(lobby.get_node("%Squad0").text.contains("Đình Bắc"), "Red roster")
