@@ -15,6 +15,14 @@ func run_tests() -> void:
 		game.gameplay.player.global_position = PITCH
 		check(await NetTestSupport.walk_on_server(self, server, game.net.api.get_unique_id(), PITCH), "At pitch")
 	await _queue()
+	# Leaving the queue frees the seat and invalidates consent to the previous pairing.
+	_flow(0).screen.get_node("%Ready").pressed.emit()
+	check(await _wait(func() -> bool: return _flow(0).screen.state.ready[0]), "First ready vote")
+	_flow(3).screen.get_node("%Back").pressed.emit()
+	check(await _wait(func() -> bool: return _flow(0).screen.state.names.size() == 3), "Guest left")
+	check_eq(_flow(0).screen.state.ready.count(true), 0, "No carried consent")
+	_flow(3).screen.get_node("%Fives").pressed.emit()
+	check(await _wait(func() -> bool: return not _flow(3).screen.state.is_empty()), "Fourth seat refilled")
 	await _start()
 	if _flow(0).screen is FivesScreen:
 		await _play()
