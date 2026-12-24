@@ -12,6 +12,7 @@ var score: Array[int] = [0, 0]
 var ball := R.MID
 var velocity := Vector2.ZERO
 var owner := -1
+var hold_ticks := 0
 var last_kicker := -1
 var release_ticks := 0
 var receiver := -1
@@ -26,6 +27,7 @@ func _init() -> void:
 
 
 func kickoff(side: int) -> void:
+	hold_ticks = 0
 	last_kicker = -1
 	release_ticks = 0
 	receiver = -1
@@ -57,6 +59,9 @@ func switch_player(seat: int) -> void:
 
 func receive(player: int, preferred: int = -1) -> void:
 	owner = player
+	hold_ticks = 0
+	receiver = -1
+	passer = -1
 	velocity = Vector2.ZERO
 	ball = positions[player]
 	if R.keeper(player) or player in controlled:
@@ -150,3 +155,20 @@ func _roll() -> void:
 	if ball.y < 0 or ball.y > R.SIZE.y:
 		ball.y = -ball.y if ball.y < 0 else R.SIZE.y * 2 - ball.y
 		velocity.y *= -0.72
+	_collect()
+
+
+func _collect() -> void:
+	var closest := -1
+	var best := INF
+	for i in positions.size():
+		if release_ticks > 0 and i == last_kicker:
+			continue
+		var radius := 14.0 if R.keeper(i) else 10.0
+		var distance := positions[i].distance_to(ball)
+		if distance <= radius and distance < best:
+			closest = i
+			best = distance
+	release_ticks = maxi(0, release_ticks - 1)
+	if closest >= 0:
+		receive(closest, passer if closest == receiver else -1)
