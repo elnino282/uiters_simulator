@@ -98,6 +98,11 @@ const TAKEN_OVER_TEXT := "Tài khoản vừa vào ở nơi khác"
 ## Seconds the WebSocket handshake and the protocol hello (PD-082) may take; longer than Godot's 3 s default, for slow
 ## (mobile) networks. The server keeps its defaults.
 const CONNECT_TIMEOUT := 10.0
+## The same for the second way to the server (`_use_fast`): the server's own address is still to be tried after it.
+const FAST_CONNECT_TIMEOUT := 5.0
+## A connection by the second way that dropped this soon (seconds) counts against it: from then on this client goes by
+## the server's own address.
+const FAST_TRIAL_SECONDS := 30.0
 ## Room for what the server sends while the game loop stands still (audit NET-01): a hidden Web tab stops the loop, but
 ## the browser keeps handing the room's messages to the connection's buffer. Godot's 64 KiB filled in 8-20 s, after
 ## which every message, chat and players coming or going included, was dropped. 4 MiB and 65536 messages hold a full
@@ -130,6 +135,14 @@ const PING_LOOP_GAP := 0.5
 @export var server_url: String = ""
 
 var api: SceneMultiplayer
+## PD-126: the public server has a second address with a better route from some networks (NetConfig.fast_url).
+## Unless the server's own address answered first at the start (NetConfig.own_address_first), connect_to() tries it
+## first and goes on to `server_url` when it does not open. `server_url` stays the server's own
+## address either way (links to the game are made from it). False after a connection by it dropped at once.
+var _use_fast: bool = true
+## This connection (or attempt) goes by the second address, since when (`clock`).
+var _on_fast: bool = false
+var _fast_since: float = 0.0
 ## True after the player chose offline exploration; cleared only by an explicit connect_to().
 var offline: bool = false
 ## True after a connection the server answered with another protocol version (PD-082); a new connect_to() clears it.
@@ -227,18 +240,29 @@ func bind_level(level: LevelFacade) -> void:
 
 func connect_to(url: String) -> Error:
 	offline = false
+	var fast := NetConfig.fast_url(url) if _use_fast and not NetConfig.own_address_first else ""
+	if not fast.is_empty() and _open(fast, url, true) == OK:
+		return OK
+	return _open(url, url, false)
+
+
+## Starts a connection to `address`, one of the addresses of the server `url`.
+func _open(address: String, url: String, fast: bool) -> Error:
 	disconnect_from_server()
 	var peer := WebSocketMultiplayerPeer.new()
-	peer.handshake_timeout = CONNECT_TIMEOUT
+	peer.handshake_timeout = FAST_CONNECT_TIMEOUT if fast else CONNECT_TIMEOUT
 	peer.inbound_buffer_size = INBOUND_BUFFER_SIZE
 	peer.max_queued_packets = MAX_QUEUED_PACKETS
-	var error := peer.create_client(url)
+	var error := peer.create_client(address)
 	if error != OK:
-		connect_failed.emit()
+		if not fast:
+			connect_failed.emit()
 		return error
 	server_url = url
+	_on_fast = fast
+	_fast_since = float(clock.call())
 	api = SceneMultiplayer.new()
-	api.auth_timeout = CONNECT_TIMEOUT
+	api.auth_timeout = peer.handshake_timeout
 	get_tree().set_multiplayer(api, lobby.get_path())
 	api.multiplayer_peer = peer
 	outdated = false
@@ -727,11 +751,22 @@ func _on_auth(id: int, data: PackedByteArray) -> void:
 
 
 func _on_failed() -> void:
+	if _on_fast and not outdated:
+		_open_own_address.call_deferred(api)
+		return
 	_disconnect_if_same.call_deferred(api)
 	connect_failed.emit()
 
 
+## The second address did not open: the server's own one, unless something else happened to that attempt meanwhile.
+func _open_own_address(failed_api: SceneMultiplayer) -> void:
+	if api == failed_api and api != null:
+		_open(server_url, server_url, false)
+
+
 func _on_lost() -> void:
+	if _on_fast and not _logging_out and not taken_over and float(clock.call()) - _fast_since < FAST_TRIAL_SECONDS:
+		_use_fast = false
 	_disconnect_if_same.call_deferred(api)
 	disconnected.emit()
 	if not _logging_out:

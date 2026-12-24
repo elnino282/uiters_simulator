@@ -544,3 +544,44 @@ rollback to a release before schema 12 uses the packaged files; the revisions st
 
 **Logs.** The `:8081` site has no access log, and Caddy's error log drops the Access token: do not add `log` to that site.
 After a deploy `check_admin` asks the API for a nonce from inside the caddy container; a wrong answer is a `WARNING`.
+
+## 12. The game socket's second address (PD-126)
+
+```
+player ── wss://play.vinci-048.tech/ws ──► Cloudflare Pages Function (deploy/play/_worker.js)
+                                             └─► https://uiters.vinci-048.tech/ws ─► tunnel ─► caddy ─► server
+player ── wss://uiters.vinci-048.tech/ws ──► tunnel ─► caddy ─► server        (when it opened first, or the other does not open)
+```
+
+The Function carries the game socket only; the page, the downloads, sign-in and Discord stay on the site. It holds no
+secret. `_routes.json` lets only `/ws` reach it, so other requests do not count against the free plan's 100,000 Function
+requests a day; an open socket counts once, whatever it carries. `deploy.sh` and the rollback leave it untouched: publish
+it again only when `deploy/play/` changes.
+
+**Publish**, after approval, from the repository root with an authenticated Wrangler:
+
+1. `python -m unittest tests.test_play_proxy -v`
+2. `wrangler pages deploy deploy/play --project-name uiters-play-4 --branch main` (the first time it asks to create the
+   project). Check `https://uiters-play-4.pages.dev/ws`: 426 for a plain request; a WebSocket opens and gets the server's
+   answer.
+3. Measure the project's addresses before giving it the name. Cloudflare gives each project two IPv4 and two IPv6
+   addresses, and Viettel's route differs from one address to the next: `curl https://<project>.pages.dev/cdn-cgi/trace`
+   from a Viettel line must say `colo=SIN` (the tunnel is there; `HKG` is a detour), and connecting to each address must
+   lose nothing in the evening. A project that fails keeps its addresses: use one with another name. Do not time it with
+   WebSocket pings, which Cloudflare answers itself; the close handshake and the game's own ping go to the server.
+4. Once: the Pages project → Custom domains → `play.vinci-048.tech`, then make its CNAME in the zone **DNS only** (grey
+   cloud). Proxied, the name gets the zone's own addresses and gains nothing.
+5. Only then deploy a client that knows the address (`uiters/network/fast_url` in `project.godot`). Before the name
+   exists such a client loses a moment on it and uses the site's `/ws`.
+
+**Turn it off:** delete the CNAME `play`; clients use the site's `/ws` from their next connection. Open sockets stay until
+they close, so to end those too, delete the Pages deployment. **Roll back the Function:** Pages project → Deployments →
+the previous one → Rollback.
+
+**Limits.** To the zone and to Caddy's log, every socket the Function hands over comes from Cloudflare's address, not the
+player's. So the rate-limit rule for `/ws` (30 in 10 seconds) counts all players of this address together: when more
+connect at the same moment (a class starting, a deploy) the rest get a 429 and go on by the site's address.
+Cloudflare also answers the server's WebSocket pings (`NetServer.HEARTBEAT_INTERVAL`) in the player's place, so the
+server notices a player whose network vanished only when Cloudflare gives that connection up, and the figure may stand in
+the room until then. A login from elsewhere still takes the session over (NET-07). When Cloudflare updates its runtime it
+may close long-lived sockets; the game picks the connection up (NET-08).
