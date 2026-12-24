@@ -1,6 +1,9 @@
 class_name FivesRules
 extends RefCounted
 ## Two people per side. Player indices are stable throughout the match.
+enum Key { LEFT = 1, RIGHT = 2, UP = 4, DOWN = 8, PASS = 16, SHOOT = 32, SWITCH = 64, SPRINT = 128 }
+const PRESSES := Key.PASS | Key.SHOOT | Key.SWITCH
+const MASK := 255
 const MODE := &"friend_2v2"
 const PER_TEAM := 5
 const SEATS := 4
@@ -37,3 +40,9 @@ static func home(player: int) -> Vector2:
 
 static func in_play(point: Vector2) -> Vector2:
 	return point.clamp(Vector2(6, 6), SIZE - Vector2(6, 6))
+
+
+static func direction(mask: int) -> Vector2:
+	var x := int(bool(mask & Key.RIGHT)) - int(bool(mask & Key.LEFT))
+	var y := int(bool(mask & Key.DOWN)) - int(bool(mask & Key.UP))
+	return Vector2(x, y).normalized()
