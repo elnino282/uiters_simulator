@@ -116,6 +116,13 @@ var discord_feed_config: Dictionary = {}
 ## Posts the weekly leaderboard and the notice of new reports (PD-116); null when no webhook is configured.
 var discord_feed: ServerDiscordFeed
 var http: HttpCallbackServer
+## The admin page (PD-125): NetConfig.admin_config() and the port of its API (0: closed).
+var admin_config: Dictionary = {}
+@export var admin_port: int = 0
+var admin: ServerAdmin
+var admin_http: AdminHttpServer
+## The questions and daily challenges the owner published.
+var content: ServerContent
 ## The quest and item data the server replays progress with (the same as the client's Gameplay).
 @export var quests: Array[QuestDefinition] = []
 @export var item_catalog: ItemCatalog = preload("res://data/items/item_catalog.tres")
@@ -217,6 +224,8 @@ func _ready() -> void:
 		http_port = NetConfig.http_port(args)
 		discord_config = NetConfig.discord_config(NetConfig.discord_env())
 		discord_feed_config = NetConfig.discord_feed_config(NetConfig.discord_env())
+		admin_port = NetConfig.admin_port(args)
+		admin_config = NetConfig.admin_config(NetConfig.admin_env(), args)
 		start()
 
 
@@ -364,6 +373,10 @@ func start() -> Error:
 	_start_discord_feed()
 	_start_maintenance()
 	lobby.ping_received.connect(_on_ping)
+	content = ServerContent.new(accounts, classroom, daily)
+	if accounts.is_open():
+		content.load_published()
+	_start_admin()
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
 	lobby.logout_everywhere_requested.connect(_on_logout_everywhere_requested)
@@ -412,6 +425,9 @@ func stop() -> void:
 		discord_feed = null
 	if http != null:
 		http.stop()
+	if admin_http != null:
+		admin.stopped = true
+		admin_http.stop()
 	if _maintenance_timer != null:
 		_maintenance_timer.stop()
 	if measure != null:
@@ -587,6 +603,30 @@ func _start_discord() -> void:
 		if error != OK:
 			push_error("NetServer: cannot open the HTTP callback port %d (%s)" % [http_port, error_string(error)])
 	print("NetServer: %s, HTTP callback port %s" % [discord.describe(), str(http_port) if http_port > 0 else "closed"])
+
+
+## The admin page's API (PD-125), on its own port: nothing listens unless the port and the configuration are set.
+func _start_admin() -> void:
+	if admin_port <= 0 or not bool(admin_config.get("enabled", false)):
+		if admin_port > 0:
+			print("NetServer: admin page off (%s)" % str(admin_config.get("reason", "not configured")))
+		return
+	admin = ServerAdmin.new(accounts, google_keys, admin_config, content, login)
+	admin.room_of = room_of
+	admin.playing = func() -> Dictionary: return {"matches": match_hub.playing(), "lessons": classroom.lessons()}
+	admin.kick = moderation.kick
+	admin.log_out = _on_logout_everywhere_requested
+	admin_http = AdminHttpServer.new()
+	admin_http.name = "AdminHttp"
+	admin_http.request_received.connect(admin.handle)
+	add_child(admin_http)
+	var error := admin_http.listen(admin_port, "127.0.0.1" if bool(admin_config.dev) else "*")
+	if error != OK:
+		push_error("NetServer: cannot open the admin port %d (%s)" % [admin_port, error_string(error)])
+		print("NetServer: admin page off (cannot open its port)")
+		return
+	print("NetServer: admin page on, port %d, %d admin(s)%s" % [admin_port, (admin_config.hashes as PackedStringArray).size(),
+			", dev login without Google" if bool(admin_config.dev) else ""])
 
 
 ## Anonymous measurements (PX-49): the server sees every step itself but the loading time, the link and the frame rate.

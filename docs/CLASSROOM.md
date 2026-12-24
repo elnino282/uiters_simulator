@@ -8,8 +8,9 @@ Người đứng đầu có 10 giây nhận lượt. Các bạn còn lại đư�
 
 ## 2. Đề và xếp hạng
 
-Mỗi lượt rút một câu ở mỗi bậc khó từ 1 đến 15 và đảo vị trí đáp án. Đề trực tuyến có 225 câu,
-đề ngoại tuyến có 75 câu riêng. Chủ đề gồm UIT, đời sống sinh viên, công nghệ, khoa học, Việt Nam và thế giới.
+Mỗi lượt rút một câu ở mỗi bậc khó từ 1 đến 15 và đảo vị trí đáp án. Đề trực tuyến đóng gói có 225 câu,
+đề ngoại tuyến có 75 câu riêng. Chủ dự án sửa, thêm và ẩn câu trực tuyến ở trang quản trị (PD-125): bản xuất bản có hiệu lực từ
+lượt chơi kế tiếp và thay bộ đóng gói; đề ngoại tuyến nằm trong bản game nên chỉ đổi khi ra bản mới. Chủ đề gồm UIT, đời sống sinh viên, công nghệ, khoa học, Việt Nam và thế giới.
 Khi **Xem thử trường**, chạm **Cách chơi** để xem luật rồi **Vào ghế nóng** để chơi đủ 15 câu với ba trợ giúp.
 NPC trả lời thay bạn học. Lượt ngoại tuyến không lưu điểm, ĐRL hay thử thách. Đăng nhập và vào phòng để được xếp hạng.
 
@@ -103,7 +104,8 @@ Hàng dưới luôn ghi điểm của câu, số điểm còn lại nếu sai v�
 
 ## 5. Nhịp chơi
 
-Sau 1,8 giây mở màn, câu 1–5 có 10 giây mỗi câu, câu 6–10 có 15 giây, câu 11–15 có 20 giây.
+Sau 1,8 giây mở màn, người chơi có 10 giây mỗi câu để suy nghĩ và chốt đáp án ở câu 1–5,
+20 giây mỗi câu ở câu 6–10 và 30 giây mỗi câu ở câu 11–15.
 Sau khi chốt có 1 giây hồi hộp, 3,5 giây công bố kèm lời giải thích. Kết quả hiện trong 6,5 giây trước khi chuyển lượt. Ở đó người vừa chơi có nút **Chơi lại**: chưa ai chờ thì vào
 lượt mới ngay, có người chờ thì nút là **Đăng ký ghế nóng** và xếp sau họ.
 Khi mất kết nối giữa lượt, máy chủ giữ ghế tối đa 30 giây. Đồng hồ vẫn chạy.

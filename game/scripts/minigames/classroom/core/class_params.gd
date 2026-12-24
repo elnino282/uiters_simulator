@@ -2,7 +2,7 @@ class_name ClassParams
 extends Resource
 
 @export var min_class: int = 12
-@export var times_ms := PackedInt32Array([10000, 15000, 20000])
+@export var times_ms := PackedInt32Array([10000, 20000, 30000])
 @export var intro_ms: int = 1800
 @export var lock_ms: int = 1000
 @export var reveal_ms: int = 3500

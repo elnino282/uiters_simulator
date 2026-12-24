@@ -17,13 +17,13 @@ và tên là của UITERS; không dùng mã nguồn hay tài nguyên của game 
   "Hiện số đo" để xem tốc độ cú đánh, số tick tới lần nảy, độ cao đỉnh, độ dài loạt đánh, thời gian tick, FPS và kích
   thước lớp 3D. Khi export, feature tag `pingpong_playtest` đổi scene chính sang scene này (chưa có preset riêng): thêm
   tag vào Custom Features của preset Web, xuất ra `builds/pingpong/`, rồi bỏ thay đổi của `export_presets.cfg`.
-- **Trên campus:** lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** ở một bàn → chọn mức (nhớ mức lần trước) → vào
+- **Trên campus:** lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, đứng sát một bàn từ phía có lối đi rồi bấm **E** → chọn mức (nhớ mức lần trước) → vào
   trận; Cách chơi là một nút ở màn đó, trận đầu có câu nhắc ngắn. Esc lùi một màn; trong trận Esc hoặc nút Dừng mở bảng tạm dừng (Rời trận thì không tính kết quả).
   **Tập 5 quả** (nút ở màn vào trận): năm quả giao chậm, mỗi quả một điều (đỡ, đánh chéo, vung mạnh, xoáy ngược, tự do), mỗi
   quả đánh tối đa hai lần, cả bài dưới 40 giây. Enter hoặc Bỏ qua là xong ngay; không gửi server, không sao, không ĐRL.
   Hết trận có màn kết quả (điểm, số cú đánh, cú ăn điểm, lỗi tự đánh hỏng, loạt đánh dài nhất) với Đấu lại, Rời bàn, một câu khen hoặc gợi ý, và nút lên mức khi thắng hay thử mức dễ hơn khi thua.
   `PingpongWiring` chạy luồng này; các màn là khung dùng chung của các minigame đối kháng với chữ của bóng bàn, nền là
-  phòng bóng bàn 3D. Khi đã vào phòng online, chọn **Bạn bè 1v1** để tạo hoặc nhập mã trận.
+  phòng bóng bàn 3D. Hàng **Chơi với người** có **Đấu tại chỗ** và **Mã, link, xếp hạng** khi chơi online.
 - **Lưu kết quả:** khi online, mỗi trận đấu máy gửi lên server là `pingpong_npc` (`PingpongScoreGame`): người chơi phải
   đứng ở bàn đó trên tầng 2 (`data/minigames/pingpong/pingpong_places.tres`), trận dài ít nhất 18 giây, và điểm phải
   là điểm kết thúc hợp lệ (11 điểm hơn 2, hoặc chạm 21). Trận lưu được thì cộng ĐRL như các minigame khác; không tính
@@ -31,11 +31,14 @@ và tên là của UITERS; không dùng mã nguồn hay tài nguyên của game 
 
 ### 1a. Bạn bè 1v1 (PD-114, PD-115)
 
-**Giao hữu tại bàn** và **Xếp hạng** yêu cầu cả hai chọn cùng chế độ, cùng bàn, cùng phòng campus.
-Chỉ Xếp hạng thay đổi Elo bóng bàn. **BXH Elo** hiện 5 người dẫn đầu và hạng của mình.
+**Đấu tại chỗ** mở thẳng phòng chờ hai ghế. Bạn cùng phòng campus đến đúng bàn và cũng chọn **Đấu tại chỗ**.
+Cả hai bấm **Sẵn sàng**, rồi chủ trận bấm **Bắt đầu**. Trận này không tính Elo.
+
+**Mã, link, xếp hạng** mở trang tạo phòng và nhập mã, với **Quay lại**, **Xếp hạng** và **BXH Elo** ở hàng dưới.
+Cả hai chọn **Xếp hạng** ở cùng bàn, cùng phòng campus để tính Elo. **BXH Elo** hiện 5 người dẫn đầu và hạng của mình.
 Trận riêng dưới đây là giao hữu xuyên phòng.
 
-1. Chủ phòng đứng ở bàn, chọn **Bạn bè 1v1 → Tạo phòng**. Mỗi bàn trong từng phòng campus có một trận riêng.
+1. Chủ phòng đứng ở bàn, chọn **Mã, link, xếp hạng → Tạo phòng**. Mỗi bàn trong từng phòng campus có một trận riêng.
    Mã, **Chép link**, **Chép mã** và danh sách bạn online để **Mời** nằm chung một màn. Link mở bản Web và đưa người
    nhận vào thẳng ghế trống sau khi họ đăng nhập, vào campus và đủ điều kiện chơi. Mã hết hạn hoặc phòng đủ người thì
    màn nhập mã hiện lý do, mã đã điền sẵn. Nếu trình duyệt chặn quyền chép, có thể sao chép dòng liên kết bằng tay.
@@ -50,7 +53,7 @@ Trận riêng dưới đây là giao hữu xuyên phòng.
 3. Mã trận gồm 6 ký tự, bỏ I, O, 0, 1, có hiệu lực 10 phút (bàn cũng được giữ chừng đó) và tách riêng với mã phòng campus. Ai có mã cũng có thể
    vào ghế trống nếu hai bên không chặn nhau. Chủ trận có thể **Đổi mã** hoặc **Mời ra** (tự đổi mã).
    Khách vào là đã sẵn sàng, chủ phòng chỉ bấm **Bắt đầu**. Khách cần thêm thời gian thì bấm **Chờ mình chút**; khi
-   đó chủ phòng chưa bắt đầu được. Mã hết hiệu lực lúc trận bắt đầu. Giao hữu tại bàn và Xếp hạng vẫn cần cả hai bấm
+   đó chủ phòng chưa bắt đầu được. Mã hết hiệu lực lúc trận bắt đầu. Đấu tại chỗ và Xếp hạng vẫn cần cả hai bấm
    **Sẵn sàng**.
    Trong lúc chờ có thể sang tab khác để gửi link: ghế vẫn giữ, tên tab đổi thành "● … đang chờ bạn · UITERS" khi bạn vào.
    Người kia vắng thì màn chờ ghi rõ và có nút **Chơi với máy trong lúc chờ**; họ quay lại thì ván với máy kết thúc.

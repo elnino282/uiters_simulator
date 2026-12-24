@@ -11,10 +11,10 @@ levels = Dictionary[StringName, StringName]({
 &"loc_pingpong_toa_a_4": &"level_toa_a_f2"
 })
 areas = Dictionary[StringName, Rect2]({
-&"loc_pingpong_toa_a_1": Rect2(64, 116, 32, 28),
-&"loc_pingpong_toa_a_2": Rect2(160, 116, 32, 28),
-&"loc_pingpong_toa_a_3": Rect2(64, 272, 32, 28),
-&"loc_pingpong_toa_a_4": Rect2(160, 272, 32, 28)
+&"loc_pingpong_toa_a_1": Rect2(54, 98, 52, 46),
+&"loc_pingpong_toa_a_2": Rect2(150, 98, 52, 46),
+&"loc_pingpong_toa_a_3": Rect2(54, 254, 52, 46),
+&"loc_pingpong_toa_a_4": Rect2(150, 254, 52, 46)
 })
-margin = 16.0
-metadata/note = "The four table-tennis tables of scenes/levels/toa_a/toa_a_f2.tscn (floor pixels), for the server (PD-104): the box in front of each table around its MinigameEntry Pingpong1..4 at (80|176, 132|288). The tables stand 96 px apart, so with the margin of 16 a box never reaches the next table's entry. The script is the piano's level-aware place list (PianoPlaces), which holds nothing of the piano."
+margin = 20.0
+metadata/note = "The four table-tennis tables of Tòa A floor 2 (PD-104). The boxes cover the table footprints and the approach on the aisle side."

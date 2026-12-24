@@ -44,7 +44,7 @@ Chỉ gồm những việc một người giữ được đều. Hứa ít mà l
 
 | Khi nào | Việc |
 |---|---|
-| Mỗi ngày | Xem `#admin-log`: có báo cáo chưa xử lý thì đọc bằng `deploy/ctl.sh mod reports`. Trả lời bài mới ở `bao-loi`, `gop-y` và `#help`, đổi tag trạng thái (mục 5) |
+| Mỗi ngày | Xem `#admin-log`: có báo cáo chưa xử lý thì đọc ở trang quản trị (hoặc `deploy/ctl.sh mod reports`). Trả lời bài mới ở `bao-loi`, `gop-y` và `#help`, đổi tag trạng thái (mục 5) |
 | Mỗi bản phát hành | Viết patch note, deploy xong thì xem tin ở `#changelog` đã được Publish (mục 4) |
 | Mỗi tháng một lần | Một buổi chơi chung có giờ hẹn (mục 7) |
 
@@ -142,17 +142,18 @@ link cũ `Ub6SKEUkWq` vì bản game đã cài còn dùng.
 | Nhắc nhở, xóa tin, đóng và khóa thread hoặc bài forum, timeout | Có | Có |
 | Kick, ban | Không: timeout trước, rồi báo chủ dự án ở `#mod-chat` | Có |
 | Tạm dừng lời mời khi bị raid (Cài đặt máy chủ → Lời mời) | Không: báo chủ dự án ngay | Có |
-| Báo cáo trong game, khóa chat, khóa tài khoản game | Không (cần quyền vào VPS) | Có |
+| Báo cáo trong game, khóa chat, khóa tài khoản game | Không (cần quyền vào trang quản trị) | Có |
 
 Mỗi lần timeout trở lên ghi một dòng ở `#mod-chat` (ai, vì sao). Moderator mới bật xác thực hai lớp trước khi nhận role;
 server đã bắt buộc 2FA cho thao tác kiểm duyệt.
 
-**Báo cáo trong game.** `#admin-log` chỉ hiện số lượng và lý do, không có tên. Nội dung xem bằng
-`deploy/ctl.sh mod reports`, xử lý xong thì `mod done <số báo cáo>`; các lệnh khóa ở [DEPLOYMENT.md](DEPLOYMENT.md) mục 3.
+**Báo cáo trong game.** `#admin-log` chỉ hiện số lượng và lý do, không có tên. Nội dung xem
+và xử lý ở mục Báo cáo của trang quản trị ([DEPLOYMENT.md](DEPLOYMENT.md) mục 11); khi trang chưa bật thì dùng `deploy/ctl.sh mod reports` và
+`mod done <số báo cáo>` (mục 3). Mọi lần khóa ghi lại trong Nhật ký, kèm lý do nếu làm trên trang.
 Người bị khóa hỏi ở Discord thì mời họ mở chủ đề riêng tư ở `#lien-he`, không tranh luận ở kênh chung.
 
 **Gỡ bảng xếp hạng theo yêu cầu.** Bài ở `#leaderboard` không tự đổi khi người chơi đổi tên hoặc xóa tài khoản. Khi có
-người yêu cầu (qua email ở trang Quyền riêng tư), hoặc sau `deploy/ctl.sh mod rename` một cái tên xấu: mở
+người yêu cầu (qua email ở trang Quyền riêng tư), hoặc sau khi đặt lại một cái tên xấu: mở
 `#leaderboard`, xóa bằng tay mọi bài còn tên đó. Server không đăng lại tuần đã đăng; bài tuần sau lấy tên mới.
 
 ## 7. Sự kiện và giải đấu

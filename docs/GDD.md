@@ -142,6 +142,11 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
 - **Kích thước:** ô sprite 24×32 (paperdoll v04, PD-078). Thân nhân vật vẫn rộng khoảng 16 px; phần đệm hai bên là
   chỗ cho tay vung, balo và đồ cầm. Hitbox vật lý là dải 12×8 ở chân (từ −1 tới +7 dưới gốc), ô map 16×16.
 - **Hướng:** vẽ 4 hướng (xuống, lên, ngang; lật ngang), di chuyển 8 hướng.
+- **Nhảy khi khám phá.** Nhấn **Space** hoặc chạm **↑** để nhảy tại chỗ hay vừa đi vừa nhảy. Giữ để nhảy tiếp khi
+  chạm đất. Trong lúc nhảy vẫn đổi hướng và chạy nhanh được. Nhảy không vượt qua vật cản. Chỉ máy mình hiện nhịp nhảy.
+- **Chạy nhanh.** Giữ **Shift** hoặc giữ nút bàn tay khi kéo cần gạt. Chạm nhanh nút bàn tay vẫn tương tác.
+  Chạy nhanh hơn đi bộ 40% và dùng hết thể lực sau 4 giây. Đi bộ hoặc đứng yên để hồi. Nếu cạn sức, phải hồi đầy
+  trong 4 giây mới chạy tiếp được. Giữ nguyên nút thì nhân vật tự chạy lại. Qua cửa và đổi tầng vẫn dùng chung thể lực.
 - **Hoạt ảnh:** đứng 2 khung và 1 khung chớp mắt, đi 6 khung, ngồi, giơ tay và nâng vật phẩm mỗi thứ 1 khung. Sheet v04: 12×4 ô 24×32 (PD-078). Minigame đối kháng dùng athlete nhìn ngang riêng (64×96, mặc look của người chơi).
 - **Paperdoll:** thân → quần → áo → **dây đeo thẻ** → tóc → phụ kiện; đổi màu bằng shader palette swap.
 - **Áo đồng phục UIT:** polo trắng, cổ và viền tay áo xanh dương, logo UIT ở ngực trái (ở 16px thể hiện bằng 1 chấm xanh). **Không chọn được lúc tạo nhân vật** – nhận qua nhiệm vụ đầu, nằm trong Tủ đồ.

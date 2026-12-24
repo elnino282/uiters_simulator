@@ -216,7 +216,7 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 - Không có server mà người chơi chọn xem thử: bảng phòng ghi "Ngoại tuyến" và "Không lưu tiến độ".
 - Trên cảm ứng, nút Menu nằm cạnh đồng hồ ở góc trên phải. Dưới màn hình là cần gạt tròn bên trái và nút Tương tác
   hình bàn tay bên phải, với Chat nằm liền bên trái nút Tương tác khi vào phòng. Mở Bản đồ từ Menu.
-- Khi đến gần cửa cạnh thang B ở tầng 1 Tòa C, cụm Tương tác và Chat dịch sang trái để chừa lối ra ở góc phải.
+- Khi đến gần cửa cạnh thang B ở tầng 1 Tòa C, cụm Tương tác, Nhảy và Chat dịch sang trái để chừa lối ra ở góc phải.
   Nếu dùng bàn phím, thanh phím tắt cũng dịch sang trái. Nhãn "Ra ngoài" nằm bên trái cửa. Các nút giữ nguyên
   kích thước và trở về chỗ cũ khi người chơi đi xa hoặc chuyển cảnh.
 
@@ -468,7 +468,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 - **Dòng ping và FPS** (Esc → Cài đặt › Hiển thị, mặc định tắt; `net_stats.tscn`): `HudChip` giữa mép dưới, cách mép
   8 px, "Ping 45 ms · 60 FPS" (ngoại tuyến chỉ có FPS), không nhận chạm, ẩn khi mở menu, hội thoại hoặc minigame.
 - **Cài đặt chat** (Esc → Cài đặt, mục Hiển thị): "Cỡ chữ" Thường/Lớn (log cỡ 10 hoặc 13; 2 dòng xem trước cao
-  theo), hàng "Chat hiện" với hai nút bật/tắt "Bong bóng" (bong bóng trên đầu) và "Vào/rời phòng" (các dòng "X đã vào
+  theo), hàng "Hiện trong chat" với hai nút bật/tắt "Bong bóng" (bong bóng trên đầu) và "Vào/rời phòng" (các dòng "X đã vào
   phòng"); mặc định Thường, cả hai bật. Hàng "Biểu cảm", tách khỏi bong bóng: "Giảm" (không hiện vỗ tay và thẻ mời vỗ tay) và
   "Chỉ từ bạn bè"; mặc định cả hai tắt. Đổi là lưu và áp dụng ngay.
 - **Trạng thái gửi** (PD-097): tin chưa được máy chủ xác nhận nằm cuối log: "Đang gửi: …" (`#674c3b`) hoặc "Chưa gửi: …"
@@ -567,10 +567,25 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   mỗi dòng một nút (cao 28 px, cảm ứng 44 px). Đủ người: hai ghế. Hàng cuối luôn là nút rời bên trái, bước kế tiếp
   (`OnlinePrimary`) bên phải; dòng ngay trên nó nói đang chờ gì. Người kia vắng: ghế ghi "Đang vắng", nút chính là "Chơi với máy
   trong lúc chờ".
+- **Chơi với người ở bóng bàn** dùng hai nút như bida. **Đấu tại chỗ** mở khung `VersusLobby` với hai ghế bên trái,
+  lời rủ bạn cùng phòng bên phải và hai nút Sẵn sàng, Bắt đầu ở dưới. **Mã, link, xếp hạng** mở `MatchLobby` với
+  hai ô tạo và nhập mã, và hàng dưới gồm Quay lại, Xếp hạng, BXH Elo.
+- **Đấu tại chỗ ở bóng đá** cũng dùng khung hai ghế `VersusLobby`, với nền sân bóng đá và luật của môn này.
+  Cột phải hiện thời gian chờ và nút chơi với máy khi còn ghế trống.
 - **Thẻ quay lại** (`ReturnCard`, PX-46): cùng khung và chỗ với thẻ rủ gặp, tối đa 3 dòng, "Chơi tiếp" (chính) / "Đóng", tự ẩn sau 6
   giây hoặc khi bấm phím; không chặn đi lại.
 - Mở chat: **T** hoặc **Enter** (action `chat_open`) khi đang đi lại; gõ chữ giữ mode MENU nên người chơi đứng yên.
   Enter gửi và giữ ô mở; Enter khi ô trống hoặc Esc đóng ô (Esc không mở menu tạm dừng).
+
+### Cài đặt
+
+- Khung gỗ 590×300 chia đôi bằng đường kẻ 1 px. Bên trái là Âm thanh và Hiển thị, bên phải là Điều khiển và
+  Minigame. Mỗi tiêu đề nhóm dùng `UiSection` trên nền giấy sẫm. Các cặp Bật/Tắt thẳng cột. Ánh sáng theo giờ thật
+  chỉ hiện nhãn Sắp có.
+- Mức âm lượng hiện bằng thanh xanh và phần trăm. Phần trăm có nền vàng khi thanh đang được chọn. Sau khi lưu,
+  chữ **Đã lưu** nằm giữa các tab và nút Đóng để vẫn đọc được khi cuộn.
+- Tên người chơi nằm riêng phía trên Đổi phòng và Đăng xuất. Bấm Đăng xuất lần đầu thì nút đổi thành câu xác nhận
+  ngay tại chỗ. Mở Cài đặt từ màn đăng nhập, chọn phòng hoặc tạm dừng trận thì ẩn nhóm tài khoản.
 
 ### Sổ tay (tab của menu, G10; bố cục 07/12/2026)
 
@@ -782,7 +797,8 @@ Trên cảm ứng, nhãn nút không kèm tên phím. Khi thắng, phối hợp 
   Ba thẻ cao hơn để các nút nằm gọn trong thẻ. Ô tên hiển thị nằm bên dưới ba thẻ.
 - **Tạo nhân vật:** nút xoay, Đi học, Thể thao, Ngẫu nhiên, Tiếp tục và ô nhập tên có vùng chạm tối thiểu 44×44.
 - **Thẻ bạn bè và Cài đặt:** mỗi nút trên thẻ bạn bè có ô riêng ít nhất 44×44. Thẻ cuộn khi nội dung dài hơn vùng an
-  toàn. Trang Cài đặt chính cuộn trong khung, có nút lớn ít nhất 50×50 và thanh âm lượng cao 50 px.
+  toàn. Trang Cài đặt chính cuộn trong khung, có nút ít nhất 50×50 và thanh âm lượng cao 52 px. Hai cột cuộn cùng
+  nhau. Mục Gợi ý nằm dưới tiêu đề Điều khiển, hướng dẫn thao tác nằm ngay dưới hàng Cảm ứng.
 - **Discord:** Cài đặt › Liên kết dùng các nút ít nhất 44×44 và cuộn nội dung khi cần, giữ Quay lại ở cuối khung.
   Hai nút Bật/Tắt ở Thẻ SV có vùng chạm riêng. Trên thẻ thu nhỏ của bạn bè, ô Discord và nút Chép nằm cạnh Thẻ SV.
 - **Bàn phím ảo & Compose Bar:** `TouchComposeBar` (`scripts/ui/touch/touch_compose_bar.gd`, gắn qua `TouchUi.ensure_compose_bar`) neo ở mép trên
@@ -794,9 +810,12 @@ Trên cảm ứng, nhãn nút không kèm tên phím. Khi thắng, phối hợp 
   Mở một trong hai ngăn sẽ cất bàn phím. Chọn emoji giữ ngăn mở để chạm tiếp. Chạm lại ô nhập sẽ đóng ngăn và mở bàn phím.
   Thanh soạn và khung chat chừa chiều cao bàn phím khi hệ điều hành hoặc vùng hiển thị của trình duyệt báo phần bị che.
 - **HUD campus:** cần gạt luôn ở góc trái dưới. Nút Tương tác 64×64 ở góc phải dưới, đổi sang động từ ngắn như Nói, Vào,
-  Chơi, Xem khi đứng gần đối tượng. Nút Chat 50×50 nằm liền bên trái nút Tương tác và chỉ hiện khi đã vào phòng. Nút Menu
+  Chơi, Xem khi đứng gần đối tượng. Chạm nhanh để tương tác, giữ để chạy nhanh. Nút nhảy **↑** 48×48 nằm cách
+  mép trên nút Tương tác 6 px. Nút Chat 50×50 nằm liền bên trái nút Tương tác và chỉ hiện khi đã vào phòng. Nút Menu
   50×50 ở góc trên phải, cạnh đồng hồ. Không có nút Bản đồ riêng: mở Bản đồ từ Menu. Nhắc kéo cần gạt tắt sau khi người
   chơi đi được 32 px trong phiên.
+- **Thể lực khi khám phá:** thanh 26×4 dưới chân nhân vật, viền mực, phần còn lại màu xanh `#a4bb72`. Khi cạn sức,
+  thanh hồi màu cam `#c46c56`. Thanh ẩn khi đầy, lúc ngồi và khi màn khác giữ điều khiển.
 - **Chat và emote trên cảm ứng:** 2 dòng chat gần nhất và nút "N tin riêng" cao 44 nằm phía trên cần gạt khi chat đóng.
   Hai dòng tự ẩn sau 8 giây. Nút `Chat` mở kênh phòng và ghi số tin chưa đọc ở góc trên phải (nền `#c46c56`,
   viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Bốn câu Nói nhanh nằm trong ngăn Nói nhanh của khung chat.

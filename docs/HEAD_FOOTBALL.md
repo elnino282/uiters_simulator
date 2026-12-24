@@ -10,7 +10,9 @@
 Đăng nhập, vào phòng và tới biển **Sân bóng đá**. Mở **Chơi bóng đá** bằng phím E hoặc nút tương tác.
 Ở hàng **Chơi với người**, chọn cách vào trận.
 
-- **Đấu tại chỗ** mở trận giao hữu cho hai người ở cùng sân trong cùng phòng campus. Cả hai chọn **Sẵn sàng**, chủ trận bấm **Bắt đầu**.
+- **Đấu tại chỗ** mở phòng chờ hai ghế trên nền sân bóng đá. Người còn lại đến cùng sân trong cùng phòng campus
+  và cũng chọn **Đấu tại chỗ**. Cả hai bấm **Sẵn sàng**, rồi chủ trận bấm **Bắt đầu**. Khi ghế thứ hai còn trống,
+  nút **Chơi với máy trong lúc chờ** ở cột bên phải cho phép đá với máy trong khi giữ ghế.
 - **Mã, link, xếp hạng → Tạo phòng** mở trận giao hữu riêng. Gửi mã, liên kết hoặc lời mời cho bạn ở phòng khác.
   Khách nhập mã trong **Bạn bè** hoặc nhận lời mời. Chủ trận có thể đá với máy trong lúc chờ. Khi khách vào, trận với máy dừng và chủ trận có thể bấm **Bắt đầu**.
 - Muốn tính Elo, cả hai tới cùng sân trong cùng phòng và chọn **Mã, link, xếp hạng → Xếp hạng**.

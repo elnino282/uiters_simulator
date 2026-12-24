@@ -59,7 +59,7 @@
 | Tem địa điểm (lần đầu tới một trong 10 nơi của `data/exploration/places.tres`) | +3 mỗi nơi (tối đa 30) | Một lần mỗi nơi |
 | Bí mật UIT (điểm ẩn) — **chưa có**: luật có nguồn `secret` nhưng chưa có điểm ẩn nào và chưa nối (§7) | +10 mỗi cái | Một lần mỗi cái |
 | Một lượt/trận minigame đã lưu lên server (Ném bóng Arcade, Piano, bóng rổ, bóng đá, cầu lông) | +2; +1 nếu đạt kỷ lục cá nhân hoặc thắng | Trần 20/ngày |
-| Mỗi thử thách ngày | +5; đủ 3 thì thêm +5 | Theo thử thách |
+| Mỗi thử thách ngày | +5 (chủ dự án chỉnh được từ 1 đến 10 cho từng thử thách trên trang quản trị, PD-125); đủ 3 thì thêm +5 | Theo thử thách |
 | UITERS BILLIONAIRE | Nhận điểm ở bậc 5–9, 10–14 hoặc 15 được lần lượt +3, +5 hoặc +8 ĐRL. Thủ khoa tuần +10 một lần/tuần | 2 lượt có thưởng/ngày |
 | Điểm danh | +3/ngày | Một lần/ngày |
 | Đủ 5 dấu điểm danh (§2.6) | +15 | Một lần mỗi thẻ 5 dấu |

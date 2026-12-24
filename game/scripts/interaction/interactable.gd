@@ -38,6 +38,11 @@ func shows_hint() -> bool:
 	return show_hint
 
 
+## The nearby point the detector scores when comparing this target to others in reach.
+func interaction_point(_from: Vector2) -> Vector2:
+	return global_position
+
+
 func _ready() -> void:
 	collision_layer = INTERACTION_LAYER
 	collision_mask = 0

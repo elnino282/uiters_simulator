@@ -13,6 +13,16 @@
 		client_ip_headers Cf-Connecting-Ip
 		trusted_proxies_strict
 	}
+	# Caddy's own log (errors such as "the game server is down") writes a failed request's headers. It hides Authorization
+	# and Cookie by itself; the admin site's requests also carry Cloudflare Access's token (PD-125).
+	log {
+		format filter {
+			wrap json
+			fields {
+				request>headers>Cf-Access-Jwt-Assertion delete
+			}
+		}
+	}
 }
 
 :80 {
@@ -103,5 +113,41 @@
 		file_server {
 			precompressed br gzip
 		}
+	}
+}
+
+# The admin page (PD-125), a site of its own so that a script injected into the game's page has nothing here to reach.
+# Only cloudflared opens it (tunnel hostname admin.vinci-048.tech -> http://caddy:8081, behind Cloudflare Access); compose
+# publishes no port for it. No `log` on purpose: its requests carry the tokens of Access and of the page's own session.
+# tools/admin_dev.py reads this site's headers from here.
+:8081 {
+	header Cache-Control "no-store"
+	header X-Robots-Tag "noindex, nofollow"
+	header X-Content-Type-Options "nosniff"
+	header X-Frame-Options "DENY"
+	header Referrer-Policy "strict-origin-when-cross-origin"
+	header Strict-Transport-Security "max-age=31536000"
+	header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+	# Google sign-in opens a popup that must be able to answer the page.
+	header Cross-Origin-Opener-Policy "same-origin-allow-popups"
+	# The page's own files and Google Identity's documented addresses, nothing else. Inline styles are allowed because
+	# Google's script writes its button's CSS into the page; inline scripts are not.
+	header Content-Security-Policy "default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+	# NetConfig's --admin-port (AdminHttpServer). X-Real-IP is the caller's address for the per-IP limit.
+	handle /api/admin/* {
+		reverse_proxy server:9083 {
+			header_up X-Real-IP {client_ip}
+			header_up -Cookie
+			header_up -Cf-Access-Jwt-Assertion
+			transport http {
+				response_header_timeout 30s
+			}
+		}
+	}
+
+	handle {
+		root * /srv-admin
+		file_server
 	}
 }

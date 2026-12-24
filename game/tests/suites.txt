@@ -51,6 +51,7 @@ suite | 2 | --fixed-fps 60 --script res://tests/gameplay_loop_test.gd | Gameplay
 suite | 3 | --fixed-fps 60 --script res://tests/level_swap_test.gd | Level swap (G5)
 suite | 2 | --fixed-fps 60 --script res://tests/orientation_quest_test.gd | First quest (G5; places closed until the student card)
 suite | 2 | --fixed-fps 60 --script res://tests/first_play_offer_test.gd | First play offer after the card and the polo (billiards, table tennis, later) and Đi nhanh (QuickTravel)
+suite | 3 | --fixed-fps 60 --script res://tests/minigame_approach_test.gd | Minigame approaches around the piano, court signs and classroom seats
 suite | 2 | --fixed-fps 60 --script res://tests/guide_route_test.gd | First quest arrow route: a bot follows the arrow from the gate A guard, and from side approaches, to Tòa A (MAP-01)
 suite | 4 | --fixed-fps 60 --script res://tests/progress_test.gd | Server progress (G5; quest events only where they happen, SEC-M4)
 suite | 4 | --fixed-fps 60 --script res://tests/wardrobe_screen_test.gd | Thẻ SV & Tủ đồ (G5b; StudentCard page, slots, grid, save on close, G12c/G12d)
@@ -153,6 +154,8 @@ suite | 2 | --fixed-fps 60 --script res://tests/android_platform_test.gd | Andro
 suite | 2 | --fixed-fps 60 --script res://tests/friends_test.gd | Friends on the server (parallel listeners, requests, both directions, limits, spam, presence; G10, PD-058)
 suite | 2 | --fixed-fps 60 --script res://tests/friends_page_test.gd | Friends tab (page, notices, shell with a real server; G10, Figma 100:140)
 suite | 2 | --fixed-fps 60 --script res://tests/moderation_test.gd | Blocking and reporting (store, migration, CLI with wipe-scores, server: block, report, merged and capped reports, mute, ban, ban check of online players; mini card, hidden chat, Đã chặn; PD-084; private message reports, unfiltered context, report retention, SEC-L7; deleted accounts file, SEC-L6)
+suite | 4 | --fixed-fps 60 --script res://tests/admin_test.gd | Admin page API (configuration, schema 11 → 12, audit, HTTP limits, Google login, sessions, reports, players, ban and log-out online, PD-125)
+suite | 3 | --fixed-fps 60 --script res://tests/admin_content_test.gd | Admin page content (questions: draft, check, publish, restore, a lesson under way; daily challenges: next day, rewards, preview, restart, PD-125)
 suite | 2 | --fixed-fps 60 --script res://tests/meet_test.gd | Meeting invitations (places, server: states to both, several at once, lapse, leaving, refusals, common; inbox, mini card Rủ gặp, invite card, pointer through doors and floors; PD-085, PD-098)
 suite | 2 | --fixed-fps 60 --script res://tests/social_privacy_test.gd | Privacy and blocking with three players, and the two-player demo (private message, greeting with one press, Ẩn tin, Chặn, invitation to clap; PD-084, PD-098, PX-27)
 suite | 4 | --fixed-fps 60 --script res://tests/discord_link_test.gd | Discord account linking (HTTP callback, PKCE, states, start URL and browser cookie, races, store, Settings row, load; visibility to friends, community buttons; PD-105, SEC-M7)
@@ -180,6 +183,7 @@ suite | 2 | --fixed-fps 60 --script res://tests/parking_area_test.gd | Motorbike
 suite | 1 | --fixed-fps 60 --script res://tests/sports_ground_test.gd | Sports ground overlays (main scene)
 suite | 2 | --fixed-fps 60 --script res://tests/gate_b_test.gd | Gate B art set (main scene)
 suite | 1 | --fixed-fps 60 --script res://tests/player_day2_test.gd | Player regression
+suite | 2 | --fixed-fps 60 --script res://tests/campus_movement_test.gd | Campus jump and sprint, stamina, controls and collision
 suite | 2 | --fixed-fps 60 --script res://tests/foot_box_sort_test.gd | Player foot box and Y-sort (GF-08: drawn in front of the props, desks and chairs it walks up to)
 suite | 1 | --fixed-fps 60 --script res://tests/fence_row_test.gd | Fence row regression
 suite | 7 | --fixed-fps 60 --script res://tests/campus_2d_prototype_test.gd | Campus 2D prototype (Phase 02)

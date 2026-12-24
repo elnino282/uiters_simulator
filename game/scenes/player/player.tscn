@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/overhead_labels.tscn" id="8_overhead"]
 [ext_resource type="PackedScene" path="res://scenes/characters/paperdoll.tscn" id="9_paperdoll"]
 [ext_resource type="Script" path="res://scripts/avatar/player_silhouette.gd" id="10_silhouette"]
+[ext_resource type="Texture2D" path="res://assets/minigames/basketball/side_v02/bb_side_v02_ball_shadow.png" id="11_shadow"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(12, 8)
@@ -27,6 +28,11 @@ script = ExtResource("1_script")
 position = Vector2(0, 3)
 shape = SubResource("RectangleShape2D_player")
 
+[node name="JumpShadow" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, 6)
+texture = ExtResource("11_shadow")
+
 [node name="Paperdoll" parent="." instance=ExtResource("9_paperdoll")]
 
 [node name="PlayerSilhouette" type="Node2D" parent="." node_paths=PackedStringArray("paperdoll")]
@@ -35,6 +41,23 @@ paperdoll = NodePath("../Paperdoll")
 
 [node name="OverheadLabels" parent="." instance=ExtResource("8_overhead")]
 position = Vector2(0, -24)
+
+[node name="Stamina" type="ColorRect" parent="."]
+visible = false
+z_index = 51
+offset_left = -13.0
+offset_top = 10.0
+offset_right = 13.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.133333, 0.12549, 0.203922, 1)
+
+[node name="Fill" type="ColorRect" parent="Stamina"]
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 25.0
+offset_bottom = 3.0
+mouse_filter = 2
 
 [node name="Camera2D" type="Camera2D" parent="."]
 process_physics_priority = 100

@@ -52,13 +52,14 @@ func run_tests() -> void:
 	flow = shell.minigames.pingpong
 	shell.level_host.enter(FLOOR, &"stair_3")
 	await ticks(4)
-	var at := PingpongScoreGame.PLACES.areas[COURT].get_center()
+	var at := Vector2(80, 88)  # Clear floor north of table 1.
 	shell.gameplay.player.global_position = at
 	check(await NetTestSupport.walk_on_server(self, server, host_id, at, FLOOR), "Host at table 1")
 	await _lobby()
 	await _match()
 	await _guest_ui()
 	await _same_room()
+	await _local_lobby()
 	await _expiry_and_block()
 	shell.net.disconnect_from_server()
 	shell.queue_free()
@@ -97,9 +98,17 @@ func _press(text: String) -> void:
 
 func _create() -> MatchLobby:
 	check(flow.open(COURT), "Open menu")
-	check(not (flow.screen.get_node("%Friend1v1") as Button).disabled, "Online is unlocked")
-	(flow.screen.get_node("%Friend1v1") as Button).pressed.emit()
+	var local := flow.screen.get_node("%Friend1v1") as Button
+	var matches_button := flow.screen.get_node("%Matches") as Button
+	check(local.visible and not local.disabled and local.text == "Đấu tại chỗ", "Same-table play has its own button")
+	check(matches_button.visible and not matches_button.disabled and matches_button.text == "Mã, link, xếp hạng",
+			"Private rooms and ranking share the second button")
+	matches_button.pressed.emit()
 	var page := shell.minigames.lobbies.screen as MatchLobby
+	var footer: Array[String] = []
+	for button: Button in page._rows.get_child(-1).get_children():
+		footer.append(button.text)
+	check_eq(footer, ["Quay lại", "Xếp hạng", "BXH Elo"], "The code page has no duplicate local play action")
 	_press("Tạo phòng")
 	check(await _wait(func() -> bool: return not page.state.is_empty()), "Created private lobby")
 	return page
@@ -384,6 +393,54 @@ func _same_room() -> void:
 	check(await _wait(func() -> bool: return flow.screen is VersusResult), "Full game result")
 	flow.close()
 	await ticks(5)
+
+
+func _local_lobby() -> void:
+	var at := Vector2(80, 88)
+	matches._limit.forget(server.login.account_of(host_id))
+	shell.gameplay.player.global_position = at
+	check(await NetTestSupport.walk_on_server(self, server, host_id, at, FLOOR), "Host stands at the table for local play")
+	check(flow.open(COURT), "Open the table menu for local play")
+	(flow.screen.get_node("%Friend1v1") as Button).pressed.emit()
+	var page := shell.minigames.lobbies.screen as MatchLobby
+	if not await _wait(func() -> bool: return page != null and page._local_lobby != null):
+		check(false, "Đấu tại chỗ opens the two-seat lobby directly")
+		return
+	var lobby := page._local_lobby
+	check(page.state.local and not page.state.rated and str(page.state.code).is_empty(), "Local lobby has no code or Elo")
+	check(lobby.get_node("%Rules").text.contains("11 điểm") and lobby.get_node("%Nobody").text.contains("Đấu tại chỗ"),
+			"Shared lobby uses the sport's rules and directs the opponent to the same table")
+	check(not page._center.visible and (lobby.get_node("%Start") as Button).disabled, "The solo host sees an empty seat and cannot start")
+	page.set_touch_enabled(true)
+	var ready := lobby.get_node("%Ready") as Button
+	var start := lobby.get_node("%Start") as Button
+	check(ready.custom_minimum_size.y >= 44 and start.custom_minimum_size.y >= 44, "Lobby buttons support touch")
+	await tap_action(&"pause")
+	check(await _wait(func() -> bool: return flow.screen is VersusModeMenu and matches.match_of(host_id) == null),
+			"Back releases the solo seat and returns to the table menu")
+	(flow.screen.get_node("%Friend1v1") as Button).pressed.emit()
+	page = shell.minigames.lobbies.screen as MatchLobby
+	check(await _wait(func() -> bool: return page._local_lobby != null), "The host can open the lobby again")
+	lobby = page._local_lobby
+	ready = lobby.get_node("%Ready") as Button
+	start = lobby.get_node("%Start") as Button
+	var peer: int = rival.net.api.get_unique_id()
+	rival.player.position = at
+	rival.net.set_level(FLOOR)
+	check(await NetTestSupport.walk_on_server(self, server, peer, at, FLOOR), "Opponent stands at the same table")
+	matches._limit.forget(server.login.account_of(peer))
+	var other := rival.lobby.get_node("Matches") as NetMatchLobby
+	other.request(A.LOCAL, String(COURT), 0, NetMatchLobby.PP)
+	check(await _wait(func() -> bool: return page.state.names.size() == 2), "The second player takes the empty seat")
+	ready.button_pressed = true
+	check(await _wait(func() -> bool: return page.state.ready == [true, false]), "Ready updates on the server")
+	check(start.disabled, "One ready seat cannot start")
+	other.request(A.READY, "", 1)
+	check(await _wait(func() -> bool: return not start.disabled), "Both ready seats enable the host's Start button")
+	start.pressed.emit()
+	check(await _wait(flow.is_online_match), "Start hands the same-table match to the table-tennis screen")
+	flow.close()
+	check(await _wait(func() -> bool: return matches.match_of(host_id) == null), "Leaving the game frees the table")
 
 
 func _expiry_and_block() -> void:

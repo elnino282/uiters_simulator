@@ -390,7 +390,8 @@
       },
       "pivot": null,
       "godot_scenes": [
-        "game/scenes/minigames/basketball/versus.tscn"
+        "game/scenes/minigames/basketball/versus.tscn",
+        "game/scenes/player/player.tscn"
       ],
       "art_status": "approved",
       "review_status": "approved",
@@ -1023,7 +1024,8 @@
       },
       "pivot": null,
       "godot_scenes": [
-        "game/scenes/minigames/basketball/versus_touch_hud.tscn"
+        "game/scenes/minigames/basketball/versus_touch_hud.tscn",
+        "game/scenes/ui/touch/campus_touch_hud.tscn"
       ],
       "art_status": "approved",
       "review_status": "approved",
