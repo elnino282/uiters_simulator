@@ -4,6 +4,7 @@ const R = preload("res://scripts/minigames/head_football/core/fives_rules.gd")
 
 
 func run_tests() -> void:
+	_disconnect()
 	_commands()
 	_snapshots()
 	_finish()
@@ -216,3 +217,23 @@ func _commands() -> void:
 	check_eq(sent.size(), 8, "Snapshots after three ticks")
 	check_eq(sent[4][2][0], 4, "Ack goes to its own seat")
 	check_eq(sent[5][2][0], 0, "No other input acknowledged")
+
+
+func _disconnect() -> void:
+	var server := FivesServerMatch.new(func(_peer: int, _kind: StringName, _data: Array) -> void:
+		pass, [10, 20, 30, 40], ["An", "Bảo", "Chi", "Duy"])
+	server.start(2)
+	server.game.countdown = 0
+	server.peers[1] = 0
+	for tick in 60:
+		server.tick()
+	check_eq(server.game.ticks_left, FivesMatch.DURATION, "Frozen during drop")
+	check_eq(server.away, 1740, "One second of grace used")
+	server.peers[1] = 50
+	server.resume(1)
+	check_eq(server.game.countdown, 120, "Countdown before resuming")
+	server.peers[1] = 0
+	for tick in 1739:
+		server.tick()
+	check_eq(server.away, 1, "Reconnect does not replenish grace")
+	check(server.tick(), "Expired match stops")
