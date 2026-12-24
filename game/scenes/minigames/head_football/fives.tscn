@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scripts/ui/touch/virtual_stick.gd" id="4_stick"]
 [ext_resource type="Script" path="res://scripts/ui/touch/touch_action_button.gd" id="5_action"]
 
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_pause.tscn" id="6_pause"]
+
 [node name="Fives" type="Control"]
 script = ExtResource("3_view")
 layout_mode = 3
@@ -95,3 +97,6 @@ script = ExtResource("5_action")
 action = &"fives_shoot"
 label_text = "Sút"
 accent = true
+
+[node name="Pause" parent="." instance=ExtResource("6_pause")]
+layout_mode = 1

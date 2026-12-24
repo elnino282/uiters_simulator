@@ -17,6 +17,17 @@ var _touch := false
 @onready var hud: FivesHud = $Hud
 
 
+@onready var menu: VersusPause = $Pause
+
+
+func _ready() -> void:
+	$PauseButton.pressed.connect(pause)
+	menu.resume_requested.connect(resume)
+	menu.leave_requested.connect(leave_requested.emit)
+	menu.settings_requested.connect(settings_requested.emit)
+	menu.get_node("%HowTo").hide()
+
+
 func start(remote: FivesClient) -> void:
 	client = remote
 	hud.client = client
@@ -32,7 +43,7 @@ func _physics_process(_delta: float) -> void:
 	for action: StringName in MOVES:
 		if Input.is_action_pressed(action):
 			mask |= int(MOVES[action])
-	client.advance(mask)
+	client.advance(0 if menu.visible else mask)
 	if _touch:
 		var can_pass := client.game.owner == client.game.controlled[client.seat]
 		($Touch/Pass as TouchActionButton).label_text = "Chuyền" if can_pass else "Cướp"
@@ -45,6 +56,17 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		TouchSettings.note_touch_event(event)
+	if event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		if finished:
+			leave_requested.emit()
+		elif menu.visible:
+			resume()
+		else:
+			pause()
+		return
+	if menu.visible:
+		return
 	for action: StringName in ACTIONS:
 		if event.is_action_pressed(action):
 			_presses |= int(ACTIONS[action])
@@ -52,5 +74,28 @@ func _input(event: InputEvent) -> void:
 
 func set_touch_enabled(on: bool) -> void:
 	_touch = on
-	$Touch.visible = on
+	$Touch.visible = on and not $Pause.visible
+	($Pause as VersusPause).set_touch_enabled(on)
 	($Hud as FivesHud).touch = on
+
+
+func pause() -> void:
+	if finished or menu.visible:
+		return
+	_presses = 0
+	$Touch.hide()
+	$PauseButton.hide()
+	menu.open(true)
+	(menu.get_node("%Leave") as Button).text = "Rời và hủy trận"
+
+
+func resume() -> void:
+	menu.close()
+	$Touch.visible = _touch
+	$PauseButton.show()
+	get_viewport().gui_release_focus()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and client != null:
+		pause()
