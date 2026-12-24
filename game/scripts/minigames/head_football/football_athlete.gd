@@ -106,23 +106,7 @@ func present(p: FootballPlayer, _ticks: int, reaction: StringName, ball: Vector2
 	elif not reaction.is_empty():
 		var shown_anim := (moves_art if moves_art.has_anim(stance) else art).anim(stance)
 		frame = int(_clock * float(shown_anim.get("fps", 8)) / 60.0) % int(shown_anim.get("count", 1))
-	var football := moves_art.has_anim(stance)
-	var shown: VersusArt = moves_art if football else art
-	var region := shown.frame_region(stance, frame)
-	for k in sheets.size():
-		sheets[k].visible = not football
-		move_sheets[k].visible = football
-	var layers := move_sheets if football else sheets
-	for sprite in layers:
-		sprite.region_rect = region
-	layers[1].texture = (right_jersey if p.facing > 0 else left_jersey)[1 if football else 0]
-	head_offset = shown.anchor(stance, &"head", frame)
-	var tilt := shown.tilt(stance, frame)
-	for gear in headgear:
-		var sprite := gear.sprite as Sprite2D
-		sprite.position = VersusArt.headgear_position(gear.entry, head_offset, tilt)
-		if not bool(gear.entry[1]):
-			_tuck_under(sprite, layers[layers.size() - 1])
+	_show_pose(p.facing)
 	# An overhead kick turns the athlete back about the hips (counter-clockwise when facing right).
 	var turn := 0.0
 	if stance == &"bicycle":
@@ -203,3 +187,23 @@ func _draw() -> void:
 		draw_rect(Rect2(head_offset + Vector2(14, -19), Vector2(12, 9)), Color("222034"))
 		draw_rect(Rect2(head_offset + Vector2(15, -18), Vector2(10, 7)), Color("eee5cf"))
 		draw_rect(Rect2(head_offset + Vector2(16, -17), Vector2(3, 4)), Color("0954d3"))
+
+
+func _show_pose(facing: int) -> void:
+	var football := moves_art.has_anim(stance)
+	var shown: VersusArt = moves_art if football else art
+	var region := shown.frame_region(stance, frame)
+	for k in sheets.size():
+		sheets[k].visible = not football
+		move_sheets[k].visible = football
+	var layers := move_sheets if football else sheets
+	for sprite in layers:
+		sprite.region_rect = region
+	layers[1].texture = (right_jersey if facing > 0 else left_jersey)[1 if football else 0]
+	head_offset = shown.anchor(stance, &"head", frame)
+	var tilt := shown.tilt(stance, frame)
+	for gear in headgear:
+		var sprite := gear.sprite as Sprite2D
+		sprite.position = VersusArt.headgear_position(gear.entry, head_offset, tilt)
+		if not bool(gear.entry[1]):
+			_tuck_under(sprite, layers[layers.size() - 1])
