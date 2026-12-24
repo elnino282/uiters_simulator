@@ -36,6 +36,7 @@ func run_tests() -> void:
 	check(lobby.get_node("%Ready").disabled, "A full lobby cannot start")
 	lobby.queue_free()
 	await _match_screen()
+	await _offline()
 	await ticks(2)
 
 
@@ -64,3 +65,39 @@ func _match_screen() -> void:
 	check_eq(screen.menu.get_node("Center/Card/Rows/Title").text, "Thắng!", "Winning result")
 	check(not screen.get_node("Touch").visible and screen.menu.visible, "Results cover controls")
 	screen.queue_free()
+
+
+func _offline() -> void:
+	var host := Control.new()
+	host.size = Vector2(640, 360)
+	root.add_child(host)
+	var flow := FootballWiring.new(ModeController.new(), host)
+	check(flow.open(&"loc_football_pitch"), "Local football menu")
+	for level: StringName in MatchEntry.LEVELS:
+		var menu := flow.screen as FootballModeMenu
+		check(menu.get_node("%Coop").disabled and not menu.get_node("%Solo").disabled, "Solo is always available")
+		menu.pick_fives_level(level)
+		menu.get_node("%Solo").pressed.emit()
+		var field := flow.screen as FivesScreen
+		check(field != null and not flow.is_online_match(), "Offline team match")
+		if field == null:
+			break
+		var game := field.client.game
+		check_eq(game.difficulty, level, "Selected opponent")
+		check(field.hud.banner().contains("3"), "Local countdown without a server")
+		field.pause()
+		await ticks(3)
+		check_eq(game.countdown, FivesMatch.COUNTDOWN, "Pause freezes the local game")
+		check(not field.menu.get_node("%OnlineNote").visible, "No online warning")
+		field.resume()
+		game.countdown = 0
+		game.ticks_left = 1
+		game.score[0] = 2
+		await ticks(3)
+		check(field.finished and field.menu.visible, "Full time")
+		check_eq(game.score, [2, 0], "Local score kept")
+		field.menu.get_node("%Leave").pressed.emit()
+		check_eq((flow.screen as FootballModeMenu).fives_level, level, "Same difficulty on return")
+	flow.close()
+	check(flow.modes.is_exploring(), "Campus controls released")
+	host.queue_free()
