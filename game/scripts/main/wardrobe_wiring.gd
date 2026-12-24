@@ -96,8 +96,9 @@ func close_screens() -> void:
 	wardrobe.close()
 
 
+## The graduation banner for a graduation line; any other announcement stays a toast and a chat line.
 func celebrate_announcement(text: String, here: bool) -> void:
-	if celebration != null:
+	if celebration != null and ChatRules.is_graduation_line(text):
 		celebration.celebrate(text, here, _just_graduated)
 		_just_graduated = false
 

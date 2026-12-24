@@ -40,6 +40,10 @@ const PAGE_DONE_JS := "(window.uitersOpening === undefined || window.uitersOpeni
 const SHUTTER_STEP := 20.0
 ## Seconds the prompt is shown, then hidden, while it waits for the press.
 const PROMPT_BLINK := 0.6
+## A gap this long between two frames (a tab in the background, a slow load) hides which probe opened first, or outlasts
+## them: they start again, up to PROBE_TRIES times in all.
+const PROBE_STALL_MS := 250
+const PROBE_TRIES := 3
 ## Set on Web and desktop once the intro has started on this device (ONB-02).
 const SEEN_SECTION := "boot"
 const SEEN_KEY := "intro_seen"
@@ -64,7 +68,8 @@ var opening_done: Callable
 ## The server to probe; empty probes nothing. Set from NetConfig in _ready unless a test set it first.
 var probe_url: String = "?"
 var state: State = State.WAIT_PAGE
-## True once a probe connection opened.
+## True once a probe connection opened. When the server has a second address (PD-126) both are probed, and the first to
+## open tells NetClient which way to go (NetConfig.own_address_first).
 var server_seen: bool = false
 var title: TitleScreen
 ## How many times the voice was started (tests).
@@ -91,8 +96,11 @@ var _blink: float = 0.0
 var _title_revealed: bool = false
 ## True once the player pressed for the game: the intro then ends in it.
 var _to_game: bool = false
-var _probe: WebSocketPeer
+## The probes still open, by address; the second address comes first, so it wins a draw.
+var _probes: Dictionary[String, WebSocketPeer] = {}
 var _probe_time: float = 0.0
+var _probe_tries: int = 0
+var _polled_at_ms: int = 0
 ## Kept so that the title's own load of the shell at Bắt đầu is a cache hit.
 var _preloaded: Dictionary[String, PackedScene] = {}
 
@@ -357,27 +365,44 @@ func _on_title_start() -> void:
 	create_tween().tween_property(_music, ^"volume_db", config.music_silent_db, config.music_out_seconds)
 
 
-## One short WebSocket connection to the game server: it wakes DNS and TLS up before NetClient's own connection.
+## One short WebSocket connection to each address of the game server: it wakes DNS and TLS up before NetClient's own
+## connection, and finds the shorter way.
 func _start_probe() -> void:
 	if probe_url.is_empty():
 		return
-	_probe = WebSocketPeer.new()
-	if _probe.connect_to_url(probe_url) != OK:
-		_probe = null
+	NetConfig.own_address_first = false
+	_probe_tries += 1
+	_probe_time = 0.0
+	_polled_at_ms = Time.get_ticks_msec()
+	for url: String in [NetConfig.fast_url(probe_url), probe_url]:
+		var probe := WebSocketPeer.new()
+		if not url.is_empty() and probe.connect_to_url(url) == OK:
+			_probes[url] = probe
 
 
 func _poll_probe(delta: float) -> void:
-	if _probe == null:
+	var now := Time.get_ticks_msec()
+	var stalled := now - _polled_at_ms > PROBE_STALL_MS
+	_polled_at_ms = now
+	if stalled and not server_seen and not _probes.is_empty() and _probe_tries < PROBE_TRIES:
+		for probe: WebSocketPeer in _probes.values():
+			probe.close()
+		_probes.clear()
+		_start_probe()
 		return
-	_probe.poll()
 	_probe_time += delta
-	match _probe.get_ready_state():
-		WebSocketPeer.STATE_OPEN:
-			server_seen = true
-			_probe.close()
-		WebSocketPeer.STATE_CLOSED:
-			_probe = null
-			return
-	if _probe_time > config.probe_timeout_seconds:
-		_probe.close()
-		_probe = null
+	for url: String in _probes.keys():
+		var probe := _probes[url]
+		probe.poll()
+		match probe.get_ready_state():
+			WebSocketPeer.STATE_OPEN:
+				if not server_seen:
+					server_seen = true
+					NetConfig.own_address_first = url == probe_url
+				probe.close()
+			WebSocketPeer.STATE_CLOSED:
+				_probes.erase(url)
+				continue
+		if _probe_time > config.probe_timeout_seconds:
+			probe.close()
+			_probes.erase(url)

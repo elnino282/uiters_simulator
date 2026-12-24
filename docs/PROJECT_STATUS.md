@@ -260,7 +260,8 @@ Nhạc, âm nền và tiếng bước chân trong trường (7,4 MB) tải sau, 
 12 MB chưa đạt: còn nhạc màn mở đầu và âm thanh minigame có thể tách tiếp.
 
 **Deploy.** VPS chạy Docker Compose (Caddy, server xuất headless, sao lưu, rollback), public tại
-`uiters.vinci-048.tech` qua Cloudflare Tunnel. Khi tải game lỗi, màn “Chưa thể vào trường” tự kiểm tra và tải lại
+`uiters.vinci-048.tech` qua Cloudflare Tunnel. Kết nối lúc chơi có thêm địa chỉ thứ hai `play.vinci-048.tech` (PD-126) để tránh
+tuyến Viettel hay mất gói: game thử cả hai lúc mở và dùng địa chỉ vào trước. Khi tải game lỗi, màn “Chưa thể vào trường” tự kiểm tra và tải lại
 trang khi bản Web sẵn sàng, giữ nguyên liên kết mời vào trận.
 Để hiện màn này cả khi VPS hoặc tunnel sập, cần bật riêng Cloudflare Worker (PD-117, chưa triển khai trên trang công khai).
 `deploy/deploy.sh` chỉ deploy commit đã vào `main` và CI xanh (khẩn cấp: `--skip-ci "<lý do>"`, được ghi lại), dựng trên

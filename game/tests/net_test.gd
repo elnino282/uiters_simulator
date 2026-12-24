@@ -23,6 +23,7 @@ func run_tests() -> void:
 	await _test_hidden_tab()
 	await _test_keepalive()
 	await _test_ping()
+	await _test_second_address()
 	await _test_main_wiring()
 	await _test_network()
 	_test_maintenance_rules()
@@ -52,6 +53,12 @@ func _test_config() -> void:
 	check_eq(NetConfig.pick_url(PackedStringArray(["--server", "ws://a:1"]), "ws://127.0.0.1:9081", NetConfig.SAME_ORIGIN), "ws://a:1", "--server still beats same-origin")
 	check_eq(str(ProjectSettings.get_setting(NetConfig.SETTING + ".hosted")), NetConfig.SAME_ORIGIN, "The hosted export asks for same-origin")
 	check_eq(NetConfig.setting_url(), "ws://127.0.0.1:9080", "Without the hosted feature the dev URL stays")
+	# PD-126: only the public server has a second address.
+	var public_url := str(ProjectSettings.get_setting(NetConfig.SETTING + ".android_hosted"))
+	check_eq(NetConfig.resolve_same_origin(NetConfig.SAME_ORIGIN, "https:", "uiters.vinci-048.tech"), public_url, "The site and the app name the public server alike")
+	check_eq(NetConfig.fast_url(public_url), "wss://play.vinci-048.tech/ws", "The public server has a second address")
+	for url: String in ["ws://127.0.0.1:9080", "ws://localhost:8060/ws", "wss://lan.test/ws", ""]:
+		check_eq(NetConfig.fast_url(url), "", "'%s' has none" % url)
 
 
 func _test_rules() -> void:
@@ -245,6 +252,63 @@ func _test_keepalive() -> void:
 	check((b.net as NetClient).is_online(), "The player on the login screen keeps its connection")
 	NetTestSupport.cleanup(server, [a, b])
 	await ticks(2)
+
+
+## PD-126: the second address is tried first; when it does not open, or an open connection by it drops at once, the client
+## goes by the server's own address.
+func _test_second_address() -> void:
+	var kept := [ProjectSettings.get_setting(NetConfig.FAST_SETTING), ProjectSettings.get_setting(NetConfig.FAST_OF_SETTING)]
+	var server := NetTestSupport.start_server(self)
+	var own := NetTestSupport.url(server)
+	var fast := own.replace("127.0.0.1", "localhost")
+	ProjectSettings.set_setting(NetConfig.FAST_OF_SETTING, own)
+	ProjectSettings.set_setting(NetConfig.FAST_SETTING, fast)
+	var a := _client("FastA")
+	var net := a.net as NetClient
+	var now := [100.0]
+	net.clock = func() -> float: return now[0]
+	var failed := record(net.connect_failed)
+	var lost := record(net.connection_lost)
+	var online := func() -> bool: return net.is_online()
+	net.connect_to(own)
+	check(await _wait(online) and net._on_fast, "The second address is tried first")
+	check_eq(net.server_url, own, "The server keeps its own address (links are made from it)")
+	now[0] += NetClient.FAST_TRIAL_SECONDS + 1.0
+	net._close_now()
+	check(await _wait(func() -> bool: return lost.size() == 1), "A connection that held is lost")
+	await ticks(2)
+	net.connect_to(own)
+	check(await _wait(online) and net._on_fast, "and picked up by the same way")
+	net._close_now()
+	check(await _wait(func() -> bool: return lost.size() == 2), "One that drops at once")
+	await ticks(2)
+	net.connect_to(own)
+	check(await _wait(online) and not net._on_fast, "sends the client to the server's own address")
+	ProjectSettings.set_setting(NetConfig.FAST_SETTING, "ws://127.0.0.1:1")
+	var b := _client("FastB")
+	var net_b := b.net as NetClient
+	var failed_b := record(net_b.connect_failed)
+	net_b.connect_to(own)
+	check(net_b._on_fast and await _wait(func() -> bool: return net_b.is_online(), NetClient.FAST_CONNECT_TIMEOUT + TIMEOUT)
+			and not net_b._on_fast, "A second address that does not open gives way to the server's own")
+	check(failed.is_empty() and failed_b.is_empty(), "and the player is told of no failure")
+	net_b.disconnect_from_server()
+	net_b.connect_to(own)
+	net_b.go_offline()
+	await _wait(func() -> bool: return false, 1.0)
+	check(net_b.api == null, "Going offline during the first try starts no second one")
+	NetTestSupport.cleanup(server, [a, b])
+	await ticks(2)
+	var c := _client("FastC")
+	var failed_c := record((c.net as NetClient).connect_failed)
+	(c.net as NetClient).connect_to(own)
+	check(await _wait(func() -> bool: return failed_c.size() == 1, 2.0 * TIMEOUT + NetClient.FAST_CONNECT_TIMEOUT), "Neither opens: one failure is told")
+	await ticks(5)
+	check(failed_c.size() == 1 and (c.net as NetClient).api == null, "and only one")
+	(c.holder as Node).free()
+	ProjectSettings.set_setting(NetConfig.FAST_SETTING, kept[0])
+	ProjectSettings.set_setting(NetConfig.FAST_OF_SETTING, kept[1])
+	await process_frame
 
 
 ## In a room the client times a ping every PING_SECONDS, one at a time; an answer that waited for a stopped game loop does
@@ -560,8 +624,8 @@ func _client(branch: String) -> Dictionary:
 
 
 ## Waits up to TIMEOUT real seconds for `condition`.
-func _wait(condition: Callable) -> bool:
-	var deadline := Time.get_ticks_msec() + int(TIMEOUT * 1000.0)
+func _wait(condition: Callable, seconds: float = TIMEOUT) -> bool:
+	var deadline := Time.get_ticks_msec() + int(seconds * 1000.0)
 	while not condition.call():
 		if Time.get_ticks_msec() > deadline:
 			return false

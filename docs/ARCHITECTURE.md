@@ -220,7 +220,9 @@ shell sets on Android).
 (`scripts/net/net_config.gd`) reads the options: `--port`, `--db <path>` (SQLite file, default `user://uiters.db`),
 `--google-client-id`, and the debug-only `--dev-login`, `--dev-mssv=<8 digits>` and `--event-now=<id>`. The client
 takes its server URL from `--server`, then the page query `?server=`, then the project setting
-`uiters/network/server_url` (`same-origin` in the hosted export, which ignores `?server=`). The server pings each
+`uiters/network/server_url` (`same-origin` in the hosted export, which ignores `?server=`). For the public server
+`BootSplash` probes its second address (`NetConfig.fast_url`, PD-126) along with its own, and `NetClient` goes by the one
+that opened first; when the second one does not open, `connect_to` goes on to the server's own. The server pings each
 client every 30 s (`HEARTBEAT_INTERVAL`) so proxies keep idle connections open. The browser answers those pings
 itself, so the server also sends each logged-in player a keepalive RPC every 5 s (`NetLobby._keepalive`, NET-13); a
 client that hears none for 15 s while its loop runs closes the connection and `ConnectionWiring` picks it up. On the Web a page being left (`pagehide`) closes its
@@ -1014,9 +1016,10 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   `checkin_week` (a weekly bonus before the cards); `week_checkins` stays in the state for older clients.
 - **School years and milestones (PD-076).** `DrlMilestoneList` (`data/progression/drl_milestones.tres`) gives items at
   each milestone through `ServerProgress.grant`. `RemotePlayer.year` shows a badge before the name; a graduation is
-  announced to every logged-in player (`Celebration`). `RewardDialog` shows milestone items, and the clothes a quest
-  gives (the polo and the cap) with a Mặc ngay button (`WardrobeWiring.wear`, saved through the profile online); it
-  ignores E and Enter (also on a focused button) for 0.3 s after a reward shows; after that Enter on a focused button
+  announced to every logged-in player (`Celebration`, for the lines `ChatRules.is_graduation_line` knows; any other
+  announcement, like the deploy's notice, is a toast and a chat line). `RewardDialog` shows milestone items, and the
+  clothes a quest gives (the polo and the cap) with a Mặc ngay button (`WardrobeWiring.wear`, saved through the profile
+  online); it ignores E and Enter (also on a focused button) for 0.3 s after a reward shows; after that Enter on a focused button
   presses that button (A11Y-05). `TitleRules.pick` chooses
   the title; it shows on the cards and in the wardrobe preview, not over the head.
 - **Student card.** `StudentCard` shows name, major, MSSV (the player's own card only, PD-100) and Khoá
