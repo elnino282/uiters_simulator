@@ -5,6 +5,7 @@ signal back_requested
 signal ready_requested(on: bool)
 
 var state := {}
+var _waiting := 10.0
 
 
 func _ready() -> void:
@@ -17,6 +18,7 @@ func _ready() -> void:
 
 
 func show_seats(data: Dictionary) -> void:
+	_waiting = 0.0
 	state = data
 	%Status.text = "%d/4 người   ·   Tự bắt đầu khi cả bốn sẵn sàng   ·   90 giây" % data.names.size()
 	for seat in FivesRules.SEATS:
@@ -49,7 +51,15 @@ func refused(reason: int) -> void:
 	closed(line)
 
 
+func _process(delta: float) -> void:
+	if _waiting > 0:
+		_waiting -= delta
+		if _waiting <= 0:
+			closed("Máy chủ chưa trả lời, hãy vào lại sân")
+
+
 func closed(line: String) -> void:
+	_waiting = 0.0
 	state = {}
 	%Ready.disabled = true
 	%Status.text = line
