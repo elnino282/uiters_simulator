@@ -583,13 +583,15 @@ func _close(t: Table, reason: String) -> void:
 
 func court_input(peer: int, seq: int, tick_no: int, packed: PackedInt32Array, game: String) -> void:
 	var t := match_of(peer)
-	if t != null and t.game == game and t.pair != null and not t.ended:
+	if t != null and t.game == game and t.fives != null:
+		t.fives.input(peer, seq, tick_no, packed)
+	elif t != null and t.game == game and t.pair != null and not t.ended:
 		t.pair.input(peer, seq, tick_no, packed)
 
 
 func court_leave(peer: int, game: String) -> void:
 	var t := match_of(peer)
-	if t != null and t.game == game and t.pair != null:
+	if t != null and t.game == game and (t.pair != null or t.fives != null):
 		peer_left(peer, false)
 
 
