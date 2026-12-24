@@ -318,7 +318,14 @@ func _snapshot(ack: int, tick: int, bytes: PackedByteArray) -> void:
 
 
 func _ended(result: Dictionary) -> void:
-	if not is_online_match():
+	if result.get("mode", "") == FivesRules.MODE:
+		if screen is FivesLobby and int(result.round_id) == 0:
+			(screen as FivesLobby).closed(result.reason)
+		elif _fives != null and int(result.round_id) == _fives.round_id:
+			_fives = null
+			(screen as FivesScreen).finish(result)
+		return
+	if _client == null or not is_online_match():
 		return
 	lobbies.ended(result)
 	report.ended(bool(result.saved))
