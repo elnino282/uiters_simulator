@@ -2,7 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/minigames/head_football/football_pitch_view.gd" id="1_pitch"]
 
+[ext_resource type="Script" path="res://scripts/minigames/head_football/view/fives_lobby.gd" id="2_view"]
+
 [node name="FivesLobby" type="Control"]
+script = ExtResource("2_view")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
