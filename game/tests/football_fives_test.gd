@@ -4,6 +4,7 @@ const R = preload("res://scripts/minigames/head_football/core/fives_rules.gd")
 
 
 func run_tests() -> void:
+	_prediction()
 	_disconnect()
 	_commands()
 	_snapshots()
@@ -237,3 +238,25 @@ func _disconnect() -> void:
 		server.tick()
 	check_eq(server.away, 1, "Reconnect does not replenish grace")
 	check(server.tick(), "Expired match stops")
+
+
+func _prediction() -> void:
+	var match_state := FivesMatch.new()
+	match_state.countdown = 0
+	var client := FivesClient.new({"round_id": 8, "seat": 0, "tick": 10}, FivesSnapshot.pack(match_state))
+	var inputs: Array = []
+	client.send_input = func(seq: int, at: int, mask: PackedInt32Array) -> void:
+		inputs.append([seq, at, mask])
+	var start := match_state.positions[3]
+	client.advance(R.Key.RIGHT)
+	check(client.feet[3].x > start.x, "Move before the next snapshot")
+	check_eq(inputs[0], [1, 10, PackedInt32Array([8, R.Key.RIGHT])], "Round and sequence sent")
+	for i in 60:
+		client.advance(R.Key.RIGHT)
+	check(client.feet[3].x - start.x < 24, "Prediction is bounded")
+	client.snapshot(61, 18, FivesSnapshot.pack(match_state, 30))
+	client.snapshot(61, 12, FivesSnapshot.pack(match_state))
+	check_eq(client.away, 30, "Stale update cannot cancel reconnect")
+	for i in 24:
+		client.advance(0)
+	check(client.feet[3].distance_to(start) < 0.01, "Reconciles after stopping")
