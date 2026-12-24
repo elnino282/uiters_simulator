@@ -4,6 +4,7 @@ const R = FivesRules
 
 
 func run_tests() -> void:
+	_goals()
 	_shape()
 	_delivery()
 	_seats()
@@ -83,3 +84,27 @@ func _shape() -> void:
 	check_eq(FivesAI.presser(0, game.positions, game.controlled, R.home(1)), 1, "Nearest bot presses")
 	game.positions[8] = game.positions[4]
 	check_eq(FivesAI.outlet(0, game.positions, game.controlled), 3, "Avoid marked player")
+
+
+func _goals() -> void:
+	var game := FivesMatch.new()
+	var keys: Array[int] = [R.Key.SHOOT, 0, 0, 0]
+	game.step(keys)
+	check_eq(game.ticks_left, FivesMatch.DURATION, "Intro costs no time")
+	check_eq(game.owner, 3, "No early shots")
+	game.countdown = 0
+	game.owner = -1
+	game.ball = Vector2(1, 60)
+	game.velocity = Vector2(-410, 0)
+	game.step(keys)
+	check(game.velocity.x > 0 and game.winner() == -1, "Wide shot rebounds")
+	game.ticks_left = 1
+	game.ball = Vector2(1, R.MID.y)
+	game.velocity = Vector2(-410, 0)
+	game.last_kicker = 1
+	game.step(keys)
+	check_eq(game.score, [0, 1], "Own goal counts on the last tick")
+	check_eq(game.winner(), 1, "White wins")
+	check_eq(game.owner, 3, "Red would restart")
+	game.step(keys)
+	check_eq(game.ticks_left, 0, "Final state is stable")
