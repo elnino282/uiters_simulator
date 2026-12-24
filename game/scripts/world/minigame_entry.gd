@@ -21,6 +21,12 @@ func _ready() -> void:
 		reach.shape = shape
 
 
+func interaction_point(from: Vector2) -> Vector2:
+	if not reach_rect.has_area():
+		return super(from)
+	return to_global(to_local(from).clamp(reach_rect.position, reach_rect.end))
+
+
 func interact(actor: Node2D) -> void:
 	super(actor)
 	minigame_requested.emit(game_id, court_id)

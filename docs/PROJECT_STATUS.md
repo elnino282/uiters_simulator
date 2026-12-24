@@ -182,6 +182,7 @@ còn cần nghe thử trên loa và tai nghe. Bản Web đạt ngưỡng hiệu 
 xem trận. Đã chơi thử ngoại tuyến trên điện thoại Android thật (`uiters_debug.apk`), gồm cả chế độ luyện tập mới, nút `Xếp lại bàn` 44 px và thanh HUD `24 px`; trận 1v1 online đã chạy trọn ván bằng hai cửa sổ thật trên một máy (trễ 200 ms, tắt hẳn một cửa sổ rồi vào lại); còn thiếu chơi thử online trên hai máy thật. Chi tiết: [POOL.md](POOL.md).
 
 **Bóng bàn.** Bốn bàn 3D ở Tòa A tầng 2 có đấu máy ba mức (`pingpong_npc`) và online 1v1 (`pingpong`).
+Có thể bấm E từ các phía có lối đi quanh bàn, tương tự bàn bida.
 Máy chủ tính điểm, giữ ghế 30 giây mỗi lần rớt mạng (tối đa 60 giây cả trận) và đổi người giao khi đấu lại. Chi tiết ở [PINGPONG.md](PINGPONG.md).
 
 **Đấu online 1v1 (PD-115).** Cả năm môn có mã trận riêng, liên kết Web, mời bạn xuyên phòng, đấu lại và bảng Elo
@@ -302,7 +303,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 188 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
+`game/tests/suites.txt` có 189 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
 là khi có 149 check, đã gồm bida: đạt; suite âm thanh bida thêm sau đó đã chạy riêng và đạt, và trên Windows các suite chạm, shell, chat, kết nối, lớp học, cầu lông, bóng rổ và bida đạt sau đợt chỉnh giao diện điện thoại. Cả danh sách chạy trên CI
 của mỗi PR. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).

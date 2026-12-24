@@ -707,10 +707,14 @@ the tutorial rules. Screens are in `scenes/minigames/<game>/`.
 it to `MinigamesWiring.open`, which opens the matching wiring: `basketball`, `football`, `badminton` (campus courts),
 `piano` (Tòa A), `classroom` (Tòa C seats), `pool` and `pingpong` (the four pool tables and the four table-tennis
 tables of Tòa A floor 2).
+Pool, table tennis and piano use a local `MinigameEntry.reach_rect` covering the furniture footprint. The piano
+rectangle also covers the bench approach. The player's circular detector overlaps the rectangle from any accessible
+side. The detector scores the closest point on the rectangle when several targets are in reach. The entry origin
+places the prompt and the guidance marker. The server's place boxes cover the resulting reach for online games.
 On the campus each court entry stands at a `MinigameSign` (`scenes/world/minigame_sign.tscn`, display only: the notice
 board with the court's name on a tag, set by its `title`) on the court's edge, where the server's court box plus its
-margin (`CourtAreas`) still takes the player as at the court. The campus court entries set `show_hint = false` and
-use the usual interaction prompt at the sign.
+margin (`CourtAreas`) still takes the player as at the court. The campus signs and classroom seats use a circular
+reach. The campus court entries set `show_hint = false` and use the usual interaction prompt at the sign.
 
 **Wirings.** `BasketballWiring` (with its `VersusWiring`), `FootballWiring`, `BadmintonWiring`, `PianoWiring`,
 `ClassroomWiring`, `PoolWiring` and `PingpongWiring` are `RefCounted` mediators made by `MinigamesWiring`

@@ -156,6 +156,14 @@ Các số này là **giả thuyết**, không dùng để chỉnh độ khó.
    nhảy của minigame, sau đó quay lại sân. Nhân vật không tự chạy hay nhảy.
 5. Nếu có hai máy cùng phòng, cho một người vừa chạy vừa nhảy. Máy kia thấy người đó chạy theo mặt đất.
 
+## Chơi thử vào minigame từ các phía
+
+1. Đến Tòa A tầng 2. Đứng sát cạnh trên, dưới, trái và phải của bàn bóng bàn. Mỗi lần thấy **Chơi bóng bàn**, bấm **E**
+   hoặc chạm nút bàn tay để mở đúng bàn, rồi thoát. Thử lại với bàn bida, lưu ý dải sàn hẹp sát tường.
+2. Lùi vài bước cho tới khi lời nhắc biến mất. Bấm **E** để kiểm tra bàn chỉ mở khi đứng gần.
+3. Ở tầng 1, thử đứng trước và hai bên piano. Ngoài sân, thử tiếp cận biển bóng rổ, bóng đá và cầu lông từ các phía
+   đi được. Trong lớp CLC, thử tới ghế từ lối đi trước và sau.
+
 ## Chơi thử cửa Tòa C phía Tòa E
 
 1. Đi sát tường Tòa C ở đoạn sân lát đá giữa Tòa C và Tòa E. Khi thấy **Vào Tòa C**, nhấn **E** hoặc chạm **Vào**.
