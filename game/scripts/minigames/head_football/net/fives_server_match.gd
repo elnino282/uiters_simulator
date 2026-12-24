@@ -10,6 +10,8 @@ var clock := 0
 var peers: Array[int]
 var names: Array[String]
 var _send: Callable
+var _budget: Array[int] = [GRACE, GRACE, GRACE, GRACE]
+var away := 0
 var _seq: Array[int] = [0, 0, 0, 0]
 var _keys: Array[int] = [0, 0, 0, 0]
 var _at: Array[int] = [0, 0, 0, 0]
@@ -29,7 +31,7 @@ func start(id: int) -> void:
 
 func _begin(seat: int, resumed: bool) -> void:
 	_send.call(peers[seat], &"started", [{"mode": FivesRules.MODE, "seat": seat, "names": names,
-			"round_id": round_id, "tick": clock, "resumed": resumed}, FivesSnapshot.pack(game)])
+			"round_id": round_id, "tick": clock, "resumed": resumed}, FivesSnapshot.pack(game, away)])
 
 
 func input(peer: int, seq: int, tick_no: int, packed: PackedInt32Array) -> void:
@@ -49,12 +51,31 @@ func tick() -> bool:
 	for seat in FivesRules.SEATS:
 		if clock - _at[seat] > 12:
 			_keys[seat] = 0
-	game.step(_keys)
+	away = 0
+	for seat in FivesRules.SEATS:
+		if peers[seat] == 0:
+			_budget[seat] -= 1
+			if _budget[seat] <= 0:
+				return true
+			away = mini(away, _budget[seat]) if away > 0 else _budget[seat]
+	if away == 0:
+		game.step(_keys)
+	else:
+		_keys.fill(0)
 	for seat in FivesRules.SEATS:
 		_keys[seat] &= ~FivesRules.PRESSES
 	if clock % INTERVAL == 0:
-		var bytes := FivesSnapshot.pack(game)
+		var bytes := FivesSnapshot.pack(game, away)
 		for seat in FivesRules.SEATS:
 			if peers[seat] != 0:
 				_send.call(peers[seat], &"snapshot", [_seq[seat], clock, bytes])
 	return game.ticks_left == 0
+
+
+func resume(seat: int) -> void:
+	_seq[seat] = 0
+	_keys.fill(0)
+	if not peers.has(0):
+		away = 0
+		game.countdown = maxi(120, game.countdown)
+	_begin(seat, true)
