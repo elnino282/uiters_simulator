@@ -26,6 +26,15 @@ text = "Máy phản ứng chậm, hay sút hụt"
 [node name="Npc1v1" parent="Cards/Npc1v1Card/Rows"]
 text = "Đá ngay · máy Dễ"
 
+[node name="Fives" type="Button" parent="Cards/Friend1v1Card/Row" index="2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 33)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlinePrimary"
+text = "Sân 5 · 2v2"
+disabled = true
+
 [node name="Line1" parent="Cards/TutorialCard/Row"]
 text = "2 chương · 8 bài ngắn"
 
