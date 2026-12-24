@@ -422,7 +422,8 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
 ### 5e. Five-a-side football on one machine
 
 Use the server and clients from the same revision. Start two clients for co-op or four for 2v2 with separate
-dev logins, join the same room and walk to `loc_football_pitch`. Follow the [playtest](PLAYTEST.md#chơi-thử-sân-5-giao-hữu-2v2).
+dev logins, join the same room and walk to `loc_football_pitch`. Follow the [co-op](PLAYTEST.md#chơi-thử-sân-5-đấu-máy) or
+[2v2 playtest](PLAYTEST.md#chơi-thử-sân-5-giao-hữu-2v2).
 The existing Football channel takes `friend_2v2`, `coop_easy`, `coop_normal` or `coop_hard` on the local court.
 The first co-op request sets the level. The server includes it in the optional `difficulty` field of the lobby
 and start dictionaries, including on resume. Both clients confirm readiness at that level. A 2v2 request

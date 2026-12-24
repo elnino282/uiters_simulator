@@ -322,12 +322,27 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
 - Cho ba người nghe hai bản theo thứ tự xen kẽ. Ghi riêng bản được chọn, độ dễ chịu, cảm giác chân thực
   và khả năng phân biệt sự kiện. Mục tiêu ít nhất hai người chọn bản mới.
 
+## Chơi thử Sân 5 đấu máy
+
+1. Tới sân bóng đá, nhấn E. Thử chọn mức khác nhau ở hai hàng 1v1 và Sân 5. Mỗi hàng giữ lựa chọn riêng.
+   Khi ngoại tuyến, **1 người đấu máy** vẫn sáng, **2 người đấu máy** và **2v2 · 4 người** bị khóa.
+2. Trong hàng Sân 5, thử lần lượt Dễ, Vừa, Khó. Vào trận một người, kiểm tra tên mức ở bảng tỉ số.
+   Thả phím hướng và nhấn J để chuyền. Khi đồng đội nhận bóng, tam giác vàng phải chuyển sang người nhận.
+   Dùng K để sút. Thử Esc, đồng hồ phải dừng. Bấm **Về chọn trận** và kiểm tra mức vừa chọn.
+3. Dùng hai tài khoản trên hai máy cùng phiên bản với máy chủ. Cả hai vào cùng phòng, đến sân.
+   A chọn Khó rồi **2 người đấu máy**. B chọn Dễ rồi **2 người đấu máy**. Cả hai phải thấy
+   tên mình ở Đỏ, đội Trắng do máy điều khiển và tiêu đề ghi máy Khó.
+4. A chọn **Sẵn sàng**, kiểm tra trận vẫn chờ B. B chọn **Sẵn sàng**. A chuyền cho B, B dùng nút
+   cảm ứng chuyền lại. A và B so đồng hồ, tỉ số và kết quả. Kiểm tra kết quả không vào lịch sử 1v1.
+5. Lặp lại với A chọn Dễ và Vừa. Quan sát tốc độ áp sát, vị trí sút của đội Trắng và thử mở lại
+   2v2 khi hết trận. Trên điện thoại, kiểm tra các nút ở cả hai hàng đều chạm được và chữ nằm gọn.
+
 ## Chơi thử Sân 5 giao hữu 2v2
 
 Dùng bốn tài khoản có thẻ sinh viên, ít nhất một máy tính và một điện thoại. Cả máy chủ và các máy chơi
 đều cần bản có [Sân 5](HEAD_FOOTBALL.md#sân-5-giao-hữu-2v2).
 
-1. Cùng vào một phòng, đến sân bóng đá. A, B, C, D lần lượt chọn **Sân 5 · 2v2**.
+1. Cùng vào một phòng, đến sân bóng đá. A, B, C, D lần lượt chọn **2v2 · 4 người** trong hàng Sân 5.
    A và B thấy mình ở đội Đỏ, C và D ở đội Trắng. Ba người sẵn sàng vẫn phải chờ người thứ tư.
 2. D quay lại rồi vào lại. Cả bốn kiểm tra đội, bấm **Sẵn sàng**. Kiểm tra có mười cầu thủ,
    hai thủ môn khác màu áo, đủ tên trong phòng chờ và mỗi người thấy một tam giác vàng riêng.

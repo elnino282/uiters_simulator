@@ -47,7 +47,7 @@ Khi đá một mình, tạm dừng sẽ dừng đồng hồ. Bấm **Về chọn
 Khi chơi qua mạng, mở bảng tạm dừng chỉ ngắt điều khiển của mình. Chủ động rời trận thì mọi người dừng chơi.
 Khi mất kết nối, trận đứng lại và máy chủ giữ ghế tối đa 30 giây cộng dồn mỗi người.
 Vào lại cùng tài khoản và cùng phòng để đá tiếp. Hết thời gian chờ, trận bị hủy.
-Xem [các bước chơi thử](PLAYTEST.md#chơi-thử-sân-5-giao-hữu-2v2).
+Xem cách thử [đấu máy](PLAYTEST.md#chơi-thử-sân-5-đấu-máy) và [giao hữu 2v2](PLAYTEST.md#chơi-thử-sân-5-giao-hữu-2v2).
 
 ## UIT Head Football 1v1
 

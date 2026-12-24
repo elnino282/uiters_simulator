@@ -171,8 +171,8 @@ Trong phòng, sao tính từ các trận server đã lưu nên đổi máy vẫn
 Bấm loạn phím bị chậm lại (hồi sau cú sút, nhảy mệt), bóng giằng co tự được gỡ. Online 1v1 có phòng chờ hai ghế khi
 giao hữu tại sân, mời bạn xuyên phòng,
 xếp hạng, đấu lại và giữ chỗ khi mất mạng. Máy chủ lưu trận `football` và tính Elo riêng, kể cả khi hòa.
-Sân 5 có giao hữu 2v2 cùng phòng, mỗi đội hai người điều khiển và ba cầu thủ máy, có chuyền, cướp, đổi người và sút.
-Trận 2v2 không tính Elo hay ĐRL. Độ khó Vừa và Khó của 1v1 chưa đo lại bằng người thật.
+Sân 5 có đấu máy Dễ, Vừa, Khó cho một người ngoại tuyến hoặc hai người cùng phòng, cùng đội. Bốn người
+cùng phòng có thể đá giao hữu 2v2. Sân 5 không tính Elo hay ĐRL. Các mức máy còn cần thử với người thật.
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
 
 **Cầu lông.** Hai khu sân trên campus (PD-074 a, b `Accepted`): menu đối kháng dùng chung, trận 1v1 với máy 3 mức, chạm
@@ -296,7 +296,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | G8R | Đối kháng làm lại nhìn ngang 1v1 (PD-059) | Xong (PR #74) |
 | G8S | Âm thanh, kiểu cầu thủ, Đang nóng, vật phẩm (PD-060) | S1 xong (PR #75); S2–S4 chưa làm |
 | G8T…T-5 | Lối chơi theo thể loại, thanh lực, khắc chế, Học chơi (PD-061…065) | Xong (PR #75) |
-| HF | [UIT Head Football](HEAD_FOOTBALL.md) trên campus (PD-066, PD-115) | Đã có đấu máy, online 1v1 và giao hữu Sân 5 2v2. Còn thử 1v1 và 2v2 trên thiết bị thật và phát hành cùng máy chủ. |
+| HF | [UIT Head Football](HEAD_FOOTBALL.md) trên campus (PD-066, PD-115) | Đã có 1v1, Sân 5 đấu máy một hoặc hai người và 2v2. Còn thử trên thiết bị thật và phát hành cùng máy chủ. |
 | BD | UIT Badminton trên campus (PD-074) | Đã merge (PR #100, #101); còn thiếu như mục Cầu lông |
 | NX | Nhà xe theo video của chủ dự án, điểm khám phá thứ 10 | Đã dựng, art đã duyệt; còn đo FPS ở nhà xe lớn trên điện thoại |
 | TC | Nội thất Tòa C 3 tầng theo video (PD-090), prototype Figma "Tòa C – Nội thất" | T1, T2, T3 xong, nối bằng thang A, B, C; bốn lối ra vào (cửa chính, torii, phía quán cafe và phía Tòa E); art đã duyệt |
