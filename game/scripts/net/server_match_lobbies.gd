@@ -1,6 +1,6 @@
 class_name ServerMatchLobbies
 extends RefCounted
-## PD-115. The table belongs to the host's room. Only its two peers receive state.
+## PD-115. The table belongs to the host's room. Only seated peers receive state.
 ## A shared link lives as long as its table (PX-26): inviting a friend means leaving the tab, so a private table waits
 ## HOLD seconds, and a seat whose player hid the tab or lost the connection is held as long (`away`). The other seat may
 ## play the computer meanwhile; the player who returns gets the seat back on any connection of the account. An absent
@@ -30,6 +30,7 @@ class Table:
 	var round_id := 0
 	var first := 0
 	var pair: ServerCourtPair
+	var fives: FivesServerMatch
 	var room: String
 	var court: String
 	var code: String
@@ -156,7 +157,7 @@ func request(peer: int, action: int, value: String, target: int, game: String) -
 		else:
 			_join(peer, value, action == A.ACCEPT)
 		return
-	if t == null:
+	if t == null or t.fives != null:
 		return
 	var seat := t.peers.find(peer)
 	if t.ended:
@@ -243,7 +244,7 @@ func _open(peer: int, game: String, court: String, action: int) -> void:
 		_close(t, EXPIRED)
 		t = null
 	if t != null or court_busy.call(game, room, court):
-		if t != null and local and t.local and t.ranked == ranked and t.round_id == 0 and t.peers.size() == 1 \
+		if t != null and t.fives == null and local and t.local and t.ranked == ranked and t.round_id == 0 and t.peers.size() == 1 \
 				and not blocked.call(login.account_of(peer), t.ids[0]):
 			_sit(t, peer)
 		else:
