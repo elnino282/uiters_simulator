@@ -20,6 +20,10 @@ func _ready() -> void:
 		look.set_id(&"hair_style", [&"side_part", &"short", &"curly", &"short", &"side_part"][i % 5])
 		look.set_id(&"hair_colour", [&"hair_black", &"hair_dark_brown", &"hair_brown"][i % 3])
 		look.set_id(&"skin", [&"skin_light", &"skin_medium", &"skin_tan"][i % 3])
+		var shadow := Sprite2D.new()
+		shadow.texture = art.part_texture("athlete_shadow")
+		shadow.show_behind_parent = true
+		athlete.add_child(shadow)
 		add_child(athlete)
 		athlete.setup(art, FivesRules.team(i), look)
 		_jersey(athlete, i)
