@@ -57,10 +57,11 @@ func _markers(game: FivesMatch) -> void:
 		var at := FivesPitch.ORIGIN + client.feet[game.controlled[seat]].round()
 		var color := GOLD if seat == client.seat else MINT if seat == (client.seat ^ 1) else PAPER
 		var width := 6 if seat == client.seat else 4
+		var top := maxf(36, at.y - 52)
 		for row in width:
-			var line := Rect2(at.x - width + row, at.y - 52 + row, 2 * (width - row), 1)
-			draw_rect(line.grow(1), INK)
-			draw_rect(line, color)
+			draw_rect(Rect2(at.x - width + row, top + row, 2 * (width - row), 1).grow(1), INK)
+		for row in width:
+			draw_rect(Rect2(at.x - width + row, top + row, 2 * (width - row), 1), color)
 		if seat == client.seat:
 			draw_rect(Rect2(at + Vector2(-9, 1), Vector2(18, 3)), INK)
 			draw_rect(Rect2(at + Vector2(-8, 2), Vector2(16, 1)), GOLD)
