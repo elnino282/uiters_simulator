@@ -62,6 +62,7 @@ func switch_player(seat: int) -> void:
 
 func receive(player: int, preferred: int = -1) -> void:
 	owner = player
+	release_ticks = 0
 	hold_ticks = 0
 	receiver = -1
 	passer = -1

@@ -4,6 +4,7 @@ const R = preload("res://scripts/minigames/head_football/core/fives_rules.gd")
 
 
 func run_tests() -> void:
+	_one_touch()
 	_prediction()
 	_disconnect()
 	_commands()
@@ -260,3 +261,13 @@ func _prediction() -> void:
 	for i in 24:
 		client.advance(0)
 	check(client.feet[3].distance_to(start) < 0.01, "Reconciles after stopping")
+
+
+func _one_touch() -> void:
+	var game := FivesMatch.new()
+	game.positions[4] = game.positions[3] + Vector2(0, 16)
+	game.pass_to(4, Vector2.ZERO)
+	game._roll()
+	game._roll()
+	check_eq(game.owner, 4, "Short pass was collected")
+	check_eq(game.release_ticks, 0, "No lingering kick after an early receipt")
