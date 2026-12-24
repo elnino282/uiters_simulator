@@ -16,6 +16,7 @@ func _draw() -> void:
 	var game := client.game
 	_markers(game)
 	_players(game)
+	_radar(game)
 	var seconds := ceili(game.ticks_left / 60.0)
 	_label(Rect2(12, 10, 59, 24), "%02d:%02d" % [int(seconds / 60.0), seconds % 60], INK, GOLD)
 	_label(Rect2(72, 10, 44, 24), "ĐỎ", RED, PAPER)
@@ -64,3 +65,19 @@ func _markers(game: FivesMatch) -> void:
 	draw_rect(Rect2(pos - Vector2(2, 1), Vector2(3, 3)), INK)
 	draw_rect(Rect2(pos + Vector2(1, -3), Vector2(2, 2)), INK)
 	draw_rect(Rect2(pos + Vector2(2, 2), Vector2(2, 1)), INK)
+
+
+func _radar(game: FivesMatch) -> void:
+	var box := Rect2(277, 319, 86, 37)
+	draw_rect(box, Color("365b3d"))
+	draw_rect(box, Color("9b9c91"), false, 1)
+	draw_rect(Rect2(320, 319, 1, 37), Color("9b9c91"))
+	draw_arc(box.get_center(), 6, 0, TAU, 20, Color("9b9c91"))
+	for i in game.positions.size():
+		var point := (box.position + box.size * game.positions[i] / FivesRules.SIZE).round()
+		var dot := Rect2(point - Vector2.ONE, Vector2(3, 3))
+		if game.controlled[client.seat] == i:
+			draw_rect(dot.grow(1), GOLD)
+		draw_rect(dot, Color("ec8a6e") if i < 5 else PAPER)
+	var ball := (box.position + box.size * game.ball / FivesRules.SIZE).round()
+	draw_rect(Rect2(ball, Vector2(2, 2)), INK)
