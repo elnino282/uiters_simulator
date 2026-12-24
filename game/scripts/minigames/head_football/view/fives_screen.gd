@@ -33,6 +33,9 @@ func _physics_process(_delta: float) -> void:
 		if Input.is_action_pressed(action):
 			mask |= int(MOVES[action])
 	client.advance(mask)
+	if _touch:
+		var can_pass := client.game.owner == client.game.controlled[client.seat]
+		($Touch/Pass as TouchActionButton).label_text = "Chuyền" if can_pass else "Cướp"
 	pitch.present(client)
 	hud.queue_redraw()
 
