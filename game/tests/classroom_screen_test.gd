@@ -4,7 +4,7 @@ extends SceneTreeTest
 ## in each phase, and that the lock waits for a pick.
 const A := ClassRules.Action
 const LINES: TeacherLines = preload("res://data/minigames/classroom/teacher_lines.tres")
-const QUESTION := {"phase": "question", "number": 7, "run": 1, "ms": 12000, "total_ms": 15000, "who": "Lan", "line": "Câu 7",
+const QUESTION := {"phase": "question", "number": 7, "run": 1, "ms": 12000, "total_ms": 20000, "who": "Lan", "line": "Câu 7",
 		"mine": true, "screen": {}, "hidden": [], "used": [], "queue": [], "position": -1, "friends": [], "look": "",
 		"text": "Trong hệ điều hành, thuật toán lập lịch nào có thể gây ra hiện tượng đói tài nguyên (starvation) khi hàng đợi luôn có việc ngắn?",
 		"choices": ["Round Robin", "Shortest Job First", "First Come First Served", "Hàng đợi nhiều mức có phản hồi"]}
@@ -199,6 +199,7 @@ func _cards(screen: ClassroomScreen) -> void:
 		await ticks(2)
 		_inside(screen, Rect2(30, 8, 580, 344) if narrow else Rect2(0, 0, 640, 360), "the rules card")
 		var guide := screen._body.get_node("Guide") as Label
+		check(guide.text.contains("Câu 1–5: 10 giây · Câu 6–10: 20 giây · Câu 11–15: 30 giây"), "The guide lists all three time limits")
 		check(guide.text.contains("50:50") and guide.get_line_count() <= guide.get_visible_line_count(),
 				"The rules show whole (narrow: %s, %d lines)" % [narrow, guide.get_line_count()])
 	screen.apply_safe_area({})
