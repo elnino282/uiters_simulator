@@ -644,7 +644,9 @@ clothes and accessories behind signs. Sheets (`assets/characters/char_paperdoll_
 of 24x32 cells (idle, blink, six walk frames, sit, raise hand, item overhead; down, left, right, up); the walk plays at
 `WALK_FPS` (9) at `full_speed` (120 px/s) and scales with actual speed from 35% to 140%.
 `CELL_OFFSET = (-12, -24)`, `HEAD_TOP = 24`. Skin and hair are recoloured by `paperdoll_swap.gdshader` from the
-catalog's key ramps. A full-body top hides the bottom; a hat that covers the hair uses the hair style's capped sheet.
+catalog's key ramps. At inspection zooms below 1x, the paperdoll material uses the eye columns and mouth row
+(`face_sample`) to shift all layers together by up to half a logical pixel when nearest sampling would skip them.
+A full-body top hides the bottom; a hat that covers the hair uses the hair style's capped sheet.
 The layers' frame and z order are set only when the shown sheet frame changes, not every frame (PERF-06).
 The local `Player` (`scenes/player/player.tscn`) has a 12x8 collision strip at the feet (-1 to +7 below the origin, GF-08). It is Y-sorted by
 its origin, 7 px above the feet: the strip reaches 1 px above the origin, so a player stopped against an object from

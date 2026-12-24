@@ -5,6 +5,7 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_swap"]
 shader = ExtResource("2_swap")
+shader_parameter/face_sample = Vector2(2.5, 12.5)
 
 [node name="Paperdoll" type="Node2D"]
 texture_filter = 1

@@ -124,6 +124,7 @@ func _run() -> void:
 
     if "--visual" in OS.get_cmdline_user_args():
         await _check_rendered_camera()
+        await _check_zoomed_face()
 
     world.queue_free()
     await process_frame
@@ -175,6 +176,31 @@ func _check_rendered_camera() -> void:
     _check(seen_frames.size() > 1, "Walk animation advances frames while moving")
     _release_actions()
     await _tick()
+
+
+## One wheel step out on campus used to skip both eye columns and the mouth row.
+func _check_zoomed_face() -> void:
+    root.size = WindowFit.BASE
+    camera.zoom = Vector2.ONE / 1.25
+    camera.call(&"snap_to_target")
+    player.set_physics_process(false)
+    sprite.set_process(false)
+    var body := sprite.layer_texture(&"body").get_image()
+    sprite.update_motion(Vector2.DOWN, Vector2.ZERO)
+    for step in range(-1, Paperdoll.WALK_COLUMNS.size()):
+        if step == 0:
+            sprite.update_motion(Vector2.DOWN, Vector2.DOWN * sprite.full_speed)
+        elif step > 0:
+            sprite._process(1.0 / Paperdoll.WALK_FPS)
+        await _tick()
+        await RenderingServer.frame_post_draw
+        var image := root.get_texture().get_image()
+        var centre := image.get_size() / 2
+        var frame := sprite.current_frame()
+        var bob := 1 if frame in [1, 4, 7] else 0
+        for x: int in [-2, 2]:
+            _check(image.get_pixelv(centre + Vector2i(x, -11 + bob)) == body.get_pixel(9, 10), "Eye visible at 80%% zoom, frame %d, x=%d" % [frame, x])
+        _check(image.get_pixelv(centre + Vector2i(0, -10 + bob)) == body.get_pixel(11, 11), "Mouth visible at 80%% zoom, frame %d" % frame)
 
 
 ## A square wall turned by `degrees`; the player stands against its upper-left face and pushes right, then down.
