@@ -1,6 +1,7 @@
-'use strict';
 // The admin page (PD-125). Its API is game/scripts/net/server_admin.gd: every request is a POST with a JSON body, the
 // session token in Authorization. Whatever a player wrote reaches the page through textContent only (el()).
+// Loaded as a module, so that none of its names becomes a global: open() would replace window.open, which Google's button
+// needs for its popup.
 
 const API = '/api/admin/';
 const TOKEN_KEY = 'uiters_admin';

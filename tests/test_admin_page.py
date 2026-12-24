@@ -20,7 +20,8 @@ class AdminPageTests(unittest.TestCase):
     def test_the_page_has_nothing_inline(self) -> None:
         html = read("game/web/admin/index.html")
         self.assertNotRegex(html, r"<style|\sstyle=|\son\w+=")
-        self.assertEqual(re.findall(r"<script([^>]*)>", html), [' src="admin.js" defer'])
+        # A module: as a plain script its open() would replace window.open, and Google's button could not open its popup.
+        self.assertEqual(re.findall(r"<script([^>]*)>", html), [' src="admin.js" type="module"'])
         self.assertIn('name="robots" content="noindex"', html)
 
     def test_player_text_never_becomes_html(self) -> None:
