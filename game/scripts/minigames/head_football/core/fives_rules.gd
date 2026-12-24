@@ -1,10 +1,12 @@
 class_name FivesRules
 extends RefCounted
-## Two people per side. Player indices are stable throughout the match.
+## Two active outfield slots per side. Player indices are stable throughout the match.
 enum Key { LEFT = 1, RIGHT = 2, UP = 4, DOWN = 8, PASS = 16, SHOOT = 32, SWITCH = 64, SPRINT = 128 }
 const PRESSES := Key.PASS | Key.SHOOT | Key.SWITCH
 const MASK := 255
 const MODE := &"friend_2v2"
+const SOLO := &"solo_fives"
+const COOP := {&"coop_easy": &"easy", &"coop_normal": &"normal", &"coop_hard": &"hard"}
 const PER_TEAM := 5
 const SEATS := 4
 const NAMES := [
@@ -48,7 +50,7 @@ static func direction(mask: int) -> Vector2:
 	return Vector2(x, y).normalized()
 
 
-## With no aim, pass to the other human. Aim to pick a better lane.
+## With no aim, pass to the partner. Aim to pick a better lane.
 static func receiver(points: Array[Vector2], player: int, partner: int, aim: Vector2) -> int:
 	if aim.is_zero_approx():
 		return partner
