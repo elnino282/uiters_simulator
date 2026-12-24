@@ -85,3 +85,8 @@ func _launch(destination: Vector2, speed: float) -> void:
 	release_ticks = 6
 	receiver = -1
 	passer = -1
+
+
+func shoot(aim: Vector2) -> void:
+	var target := Vector2(R.SIZE.x, R.MID.y + signf(aim.y) * (R.MOUTH - 6))
+	_launch(R.oriented(target, R.team(owner)), 490.0)
