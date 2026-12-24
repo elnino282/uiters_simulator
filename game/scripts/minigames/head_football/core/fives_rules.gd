@@ -65,3 +65,8 @@ static func receiver(points: Array[Vector2], player: int, partner: int, aim: Vec
 			best = value
 			target = i
 	return target
+
+
+static func motion(mask: int, carrier: bool) -> Vector2:
+	var speed := 148.0 if mask & Key.SPRINT else 114.0
+	return direction(mask) * (speed * 0.83 if carrier else speed)
