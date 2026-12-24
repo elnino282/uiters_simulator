@@ -116,3 +116,16 @@ func _move(keys: Array[int]) -> void:
 			target = ball + velocity * 0.07
 			speed = 109.0
 		positions[i] = R.in_play(positions[i].move_toward(target, speed / 60.0))
+	_separate()
+
+
+func _separate() -> void:
+	for i in positions.size():
+		for j in i:
+			var offset := positions[i] - positions[j]
+			if offset.length_squared() >= 15.0 * 15.0:
+				continue
+			var normal := Vector2.RIGHT if offset.is_zero_approx() else offset.normalized()
+			var push := normal * (15.0 - offset.length()) * 0.5
+			positions[i] = R.in_play(positions[i] + push)
+			positions[j] = R.in_play(positions[j] - push)
