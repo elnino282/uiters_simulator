@@ -4,6 +4,7 @@ const R = preload("res://scripts/minigames/head_football/core/fives_rules.gd")
 
 
 func run_tests() -> void:
+	_full_match()
 	_one_touch()
 	_prediction()
 	_disconnect()
@@ -276,3 +277,32 @@ func _one_touch() -> void:
 	game._roll()
 	check_eq(game.owner, 4, "Short pass was collected")
 	check_eq(game.release_ticks, 0, "No lingering kick after an early receipt")
+
+
+func _full_match() -> void:
+	var game := FivesMatch.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261225
+	var keys: Array[int] = [0, 0, 0, 0]
+	var live := 0
+	var valid := true
+	for tick in 14000:
+		if game.ticks_left == 0:
+			break
+		if tick % 15 == 0:
+			for seat in R.SEATS:
+				keys[seat] = rng.randi_range(0, R.MASK)
+		if game.countdown == 0:
+			live += 1
+		game.step(keys)
+		for seat in R.SEATS:
+			var player := game.controlled[seat]
+			valid = valid and R.team(player) == (seat >> 1) and not R.keeper(player)
+			valid = valid and game.controlled[seat ^ 1] != player
+			keys[seat] &= ~R.PRESSES
+		valid = valid and game.ball.is_finite() and game.ball == game.ball.clamp(Vector2.ZERO, R.SIZE)
+		for point in game.positions:
+			valid = valid and point.is_finite() and point == R.in_play(point)
+	check(valid, "All positions and assignments remain valid")
+	check_eq(live, 5400, "Exactly ninety seconds of live play")
+	check_eq(game.ticks_left, 0, "Mixed game ends")
