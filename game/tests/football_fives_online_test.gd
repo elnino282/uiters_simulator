@@ -213,6 +213,13 @@ func _coop(first: int, level: StringName) -> void:
 		if index == 0:
 			check(await _wait(func() -> bool: return waiting.state.ready[0]), "Host may wait ready")
 			check_eq(server.match_hub.playing(), 0, "No start with only one player")
+			if level == &"hard":
+				var visitor := shells[3].net.room.football
+				var refused := record(visitor.refused)
+				visitor.open(COURT, FivesRules.MODE)
+				check(await _wait(func() -> bool: return not refused.is_empty()), "2v2 cannot take a co-op seat")
+				check_eq(refused, [[ServerMatches.Refusal.BUSY]], "Different formats never mix")
+				check_eq(waiting.state.names.size(), 1, "Host still has an open seat for a teammate")
 	var started := await _wait(func() -> bool:
 		return _flow(first).screen is FivesScreen and _flow(first + 1).screen is FivesScreen)
 	check(started, "Both players started %s" % level)
@@ -221,6 +228,12 @@ func _coop(first: int, level: StringName) -> void:
 	var table := server.match_hub.lobbies.match_of(shells[first].net.api.get_unique_id())
 	var game := table.fives.game
 	check_eq(game.humans, 2, "Only two network seats")
+	if level == &"hard":
+		var extra := shells[3].net.room.football
+		var refused := record(extra.refused)
+		extra.open(COURT, &"coop_hard")
+		check(await _wait(func() -> bool: return not refused.is_empty()), "No third human")
+		check_eq(refused, [[ServerMatches.Refusal.FULL]], "White belongs to the computer")
 	check_eq(game.difficulty, level, "Server uses selected difficulty")
 	for i in 2:
 		var client := (_flow(first + i).screen as FivesScreen).client
