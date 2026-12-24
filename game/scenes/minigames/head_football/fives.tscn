@@ -5,6 +5,9 @@
 
 [ext_resource type="Script" path="res://scripts/minigames/head_football/view/fives_screen.gd" id="3_view"]
 
+[ext_resource type="Script" path="res://scripts/ui/touch/virtual_stick.gd" id="4_stick"]
+[ext_resource type="Script" path="res://scripts/ui/touch/touch_action_button.gd" id="5_action"]
+
 [node name="Fives" type="Control"]
 script = ExtResource("3_view")
 layout_mode = 3
@@ -34,3 +37,61 @@ offset_bottom = 52.0
 focus_mode = 0
 theme_type_variation = &"OnlineButton"
 text = "II"
+
+[node name="Touch" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Stick" type="Control" parent="Touch"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 266.0
+offset_right = 96.0
+offset_bottom = 352.0
+script = ExtResource("4_stick")
+radius = 39.0
+
+[node name="Switch" type="Control" parent="Touch"]
+layout_mode = 0
+offset_left = 390.0
+offset_top = 308.0
+offset_right = 442.0
+offset_bottom = 352.0
+script = ExtResource("5_action")
+action = &"fives_switch"
+label_text = "Đổi"
+
+[node name="Sprint" type="Control" parent="Touch"]
+layout_mode = 0
+offset_left = 448.0
+offset_top = 308.0
+offset_right = 500.0
+offset_bottom = 352.0
+script = ExtResource("5_action")
+action = &"fives_sprint"
+label_text = "Chạy"
+
+[node name="Pass" type="Control" parent="Touch"]
+layout_mode = 0
+offset_left = 506.0
+offset_top = 300.0
+offset_right = 567.0
+offset_bottom = 352.0
+script = ExtResource("5_action")
+action = &"fives_pass"
+label_text = "Chuyền"
+
+[node name="Shoot" type="Control" parent="Touch"]
+layout_mode = 0
+offset_left = 573.0
+offset_top = 294.0
+offset_right = 632.0
+offset_bottom = 352.0
+script = ExtResource("5_action")
+action = &"fives_shoot"
+label_text = "Sút"
+accent = true

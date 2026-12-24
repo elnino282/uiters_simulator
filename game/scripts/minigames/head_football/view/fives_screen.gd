@@ -40,6 +40,14 @@ func _physics_process(_delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if client == null or not is_visible_in_tree() or event.is_echo():
 		return
+	if event is InputEventScreenTouch:
+		TouchSettings.note_touch_event(event)
 	for action: StringName in ACTIONS:
 		if event.is_action_pressed(action):
 			_presses |= int(ACTIONS[action])
+
+
+func set_touch_enabled(on: bool) -> void:
+	_touch = on
+	$Touch.visible = on
+	($Hud as FivesHud).touch = on
