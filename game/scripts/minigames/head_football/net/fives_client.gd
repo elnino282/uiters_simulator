@@ -26,3 +26,11 @@ func snapshot(_ack: int, at: int, bytes: PackedByteArray) -> void:
 	away = remaining
 	tick = at
 	quiet = 0
+
+
+func advance(mask: int) -> void:
+	quiet += 1
+	if not send_input.is_valid() or tick < 0:
+		return
+	sequence += 1
+	send_input.call(sequence, tick, PackedInt32Array([round_id, mask]))
