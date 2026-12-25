@@ -54,6 +54,7 @@ offset_right = 90.0
 offset_bottom = -14.0
 grow_vertical = 0
 script = ExtResource("2_stick")
+floating = true
 base_texture = SubResource("AtlasTexture_base")
 knob_texture = SubResource("AtlasTexture_knob")
 
@@ -71,7 +72,7 @@ theme_type_variation = &"HudChip"
 
 [node name="Label" type="Label" parent="MoveHint"]
 layout_mode = 2
-text = "Kéo cần gạt để đi"
+text = "Kéo ở góc trái để đi"
 mouse_filter = 2
 
 [node name="RightButtons" type="Control" parent="."]
