@@ -3,7 +3,7 @@ extends SceneTreeTest
 ## Audit NET-08: ConnectionWiring picks a lost connection up for about two minutes (RETRY_DELAYS), counting down to the
 ## next attempt; the browser coming back online tries at once; Thử lại after the last attempt picks the session up
 ## again; a login refused because the server still lists the old connection (ALREADY_ONLINE) is tried again for as long
-## instead of ending at the login screen. A session another login took over (NET-07) is not picked up: the screen says
+## instead of ending at the login screen. A step the server never answers closes the connection. A session another login took over (NET-07) is not picked up: the screen says
 ## so and only Thử lại connects. A build older than the server (PD-082) opens the new build's download in an installed
 ## app instead of connecting again. A stand-in NetClient counts what it is asked to do.
 
@@ -14,6 +14,8 @@ const SCREEN := "res://scenes/ui/connection_screen.tscn"
 class CountingNet extends NetClient:
 	var connects: int = 0
 	var logins: int = 0
+	var joins: int = 0
+	var closed: int = 0
 
 	func connect_to(_url: String) -> Error:
 		connects += 1
@@ -22,6 +24,13 @@ class CountingNet extends NetClient:
 	func resume_login() -> bool:
 		logins += 1
 		return true
+
+	func resume_room() -> bool:
+		joins += 1
+		return true
+
+	func close_silent() -> void:
+		closed += 1
 
 
 var _net: CountingNet
@@ -36,6 +45,7 @@ func run_tests() -> void:
 	await _test_leaving_during_countdown()
 	await _test_try_now()
 	await _test_previous_session()
+	await _test_no_answer()
 	await _test_taken_over()
 	await _test_outdated()
 
@@ -172,6 +182,32 @@ func _test_previous_session() -> void:
 	_wiring._on_connected()
 	_wiring._on_login_refused(LoginRules.Refusal.BANNED)
 	check(not _wiring.is_resuming() and stopped.size() == 1, "Any other refusal ends at the login screen at once")
+	await _teardown()
+
+
+## The link dies again, or the server drops the join, at any step after the connection opened: the connection is closed,
+## which is heard as lost and tried again. Each step has SILENCE_SECONDS of its own.
+func _test_no_answer() -> void:
+	var steps: Array[Callable] = [func() -> void: _wiring._on_connected(), func() -> void: _wiring.resume_login(),
+			func() -> void: _wiring.resume_room()]
+	var silence := int(NetClient.SILENCE_SECONDS * 60.0)
+	for count in range(1, 4):
+		await _setup()
+		_wiring._on_lost()
+		for step in count:
+			await ticks(silence - 60)
+			steps[step].call()
+		check_eq(_net.closed, 0, "Answered in time, %d step(s) go on" % count)
+		await ticks(silence + 10)
+		check_eq(_net.closed, 1, "Step %d without an answer: the connection is closed" % count)
+		await _teardown()
+	await _setup()
+	_wiring._on_lost()
+	for step in steps:
+		step.call()
+	_net.room_joined.emit("UIT")
+	await ticks(silence + 10)
+	check(_net.closed == 0 and not _wiring.is_resuming(), "Back in the room: nothing is closed")
 	await _teardown()
 
 

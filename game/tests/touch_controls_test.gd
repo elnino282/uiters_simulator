@@ -14,6 +14,7 @@ func run_tests() -> void:
 	await _test_widgets()
 	await _test_slide_group()
 	await _test_running_jump()
+	await _test_door()
 	await _test_shell_integration()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
@@ -232,12 +233,20 @@ func _test_running_jump() -> void:
 	TouchInput.cancel_touch(2)
 	await ticks(2)
 	check(not Input.is_action_pressed(&"campus_sprint") and taps.is_empty(), "Cancelled sprint releases without a tap")
-	_finger(2, true, tap)
-	await ticks(2)
-	hud.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
-	await ticks(15)
-	check(not hand.is_pressed() and not Input.is_action_pressed(&"campus_sprint") and taps.is_empty(),
-			"Focus loss cancels the pending gesture")
+	for notice: int in [Node.NOTIFICATION_APPLICATION_FOCUS_OUT, Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+		_finger(1, true, stick)
+		_finger(2, true, tap)
+		await ticks(2)
+		hud.notification(notice)
+		await ticks(15)
+		check(not hand.is_pressed() and not Input.is_action_pressed(&"campus_sprint") and taps.is_empty(),
+				"%d: focus loss cancels the pending gesture" % notice)
+		check(player.velocity.is_zero_approx() and not Input.is_action_pressed(&"move_right"), "%d: and lets the stick go" % notice)
+		_finger(2, true, tap)
+		await ticks(15)
+		hud.notification(notice)
+		await ticks(2)
+		check(not Input.is_action_pressed(&"campus_sprint") and taps.is_empty(), "%d: and ends a held sprint" % notice)
 	_finger(1, true, stick)
 	_finger(2, true, tap)
 	_finger(3, true, up.get_center())
@@ -249,6 +258,109 @@ func _test_running_jump() -> void:
 	layer.queue_free()
 	player.queue_free()
 	await ticks()
+
+
+## A door hides the HUD while its curtain is closed and can change the view (PD-069). A thumb still on the stick then
+## walks the player on, as a held key does; a lifted one, a lost focus or a menu does not.
+func _test_door() -> void:
+	var layer := CanvasLayer.new()
+	root.add_child(layer)
+	var hud := (load("res://scenes/ui/touch/campus_touch_hud.tscn") as PackedScene).instantiate() as CampusTouchHud
+	layer.add_child(hud)
+	hud.configure(true, true, true)
+	await ticks(2)
+	var stick := hud.get_node("%Stick") as Control
+	var at := stick.get_global_rect().get_center()
+	var up := at + Vector2(0, -34)
+	_finger(0, true, at)
+	_drag(0, up)
+	await ticks(1)
+	check(Input.is_action_pressed(&"move_up"), "The thumb pushes up before the door")
+	hud.configure(true, true, true, true)
+	await ticks(1)
+	check(not hud.visible and not Input.is_action_pressed(&"move_up"), "The curtain hides the HUD and lets the direction go")
+	hud.configure(true, true, true)
+	await ticks(1)
+	check(is_equal_approx(Input.get_action_strength(&"move_up"), 1.0), "A thumb that never moved walks on after the curtain")
+	hud.configure(true, true, true, true)
+	_drag(0, at + Vector2(34, 0))
+	hud.configure(true, true, true)
+	await ticks(1)
+	check(Input.is_action_pressed(&"move_right") and not Input.is_action_pressed(&"move_up"), "A turn behind the curtain counts")
+	_drag(0, up)
+	await ticks(1)
+
+	# From a wide view to the 640x360 stage: the stick moves on the screen, the thumb does not.
+	_finger(0, false, up)
+	var window_size := root.size
+	root.size = Vector2i(2532, 1170)
+	WindowFit.apply(root, true)
+	await ticks(2)
+	at = stick.get_global_rect().get_center()
+	_finger(0, true, at)
+	_drag(0, at + Vector2(0, -34))
+	var thumb := root.get_final_transform() * (at + Vector2(0, -34))
+	await ticks(1)
+	hud.configure(true, true, true, true)
+	WindowFit.apply(root)
+	await ticks(1)
+	check(not (root.get_final_transform() * stick.get_global_rect()).has_point(thumb), "The stick moved from under the thumb")
+	hud.configure(true, true, true)
+	await ticks(1)
+	check_eq(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"), Vector2.UP, "The thumb still pushes up in the new view")
+	_drag(0, root.get_final_transform().affine_inverse() * (thumb + Vector2(1, 0)))
+	await ticks(1)
+	check(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").dot(Vector2.UP) > 0.99, "and so does its next small move")
+	_finger(0, false, at)
+
+	# The window itself changes under a held thumb (a phone browser's address bar folds away, the phone turns): the stick
+	# is steered from its new place.
+	for resized: Vector2i in [Vector2i(2532, 1020), Vector2i(1170, 2532)]:
+		root.size = Vector2i(2532, 1170)
+		WindowFit.apply(root, true)
+		await ticks(2)
+		at = stick.get_global_rect().get_center()
+		_finger(0, true, at)
+		_drag(0, at + Vector2(0, -34))
+		root.size = resized
+		WindowFit.apply(root, true)
+		await ticks(2)
+		_drag(0, stick.get_global_rect().get_center() + Vector2(0, -34))
+		await ticks(1)
+		check(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").dot(Vector2.UP) > 0.99,
+				"%s: up is up after the window changed" % resized)
+		_finger(0, false, at)
+	root.size = window_size
+	WindowFit.apply(root)
+	await ticks(2)
+
+	at = stick.get_global_rect().get_center()
+	for lost: Callable in [func() -> void: _finger(0, false, at), func() -> void: TouchInput.cancel_touch(0),
+			func() -> void: hud.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT),
+			func() -> void: hud.configure(true, false, true)]:
+		_finger(0, true, at)
+		_drag(0, at + Vector2(0, -34))
+		hud.configure(true, true, true, true)
+		await ticks(1)
+		lost.call()
+		await ticks(1)
+		hud.configure(true, true, true)
+		await ticks(1)
+		check(not Input.is_action_pressed(&"move_up"), "A thumb that left behind the curtain does not walk on")
+		_finger(0, true, at + Vector2(0, -20))
+		await ticks(1)
+		check(Input.is_action_pressed(&"move_up"), "and the stick takes the next one")
+		_finger(0, false, at)
+		await ticks(1)
+	layer.queue_free()
+	await ticks(1)
+
+
+func _drag(index: int, at: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = at
+	root.push_input(event, true)
 
 
 func _test_shell_integration() -> void:
@@ -301,14 +413,12 @@ func _test_shell_integration() -> void:
 	check(not game.wardrobe_screen.visible, "WardrobeScreen Close button closes Wardrobe")
 	await _test_tower_b_exit(game)
 	await _tap_seat(game, "campus/Benches_Item_003.1")
-	game.level_host.enter(&"level_toa_a", &"entrance")
-	await ticks(4)
+	await _walk_through_door(game)
 	await _tap_seat(game, "level_toa_a/BenchStone1.0")
 	game.queue_free()
 	await ticks(1)
 
 	var cal := (load("res://scenes/minigames/piano/piano_calibration.tscn") as PackedScene).instantiate() as PianoCalibration
-	cal.use_audio_clock = false
 	root.add_child(cal)
 	cal.open(0)
 	cal.clock.start(Time.get_ticks_usec(), 0)
@@ -319,6 +429,24 @@ func _test_shell_integration() -> void:
 	await ticks(1)
 	check_eq(cal.errors.size(), 1, "PianoCalibration BigKey accepts tap input")
 	cal.queue_free()
+	await ticks(1)
+
+
+## Into Tòa A with the thumb on the stick: it walks the player on once the curtain is open.
+func _walk_through_door(game: GameShell) -> void:
+	game.gameplay.state.has_student_card = true
+	var stick := (game.touch_hud.get_node("%Stick") as Control).get_global_rect().get_center()
+	_finger(1, true, stick)
+	_drag(1, stick + Vector2(0, -34))
+	game._on_exit_requested(&"level_toa_a", &"entrance")
+	await ticks(1)
+	check(game.scene_transition.is_playing() and not Input.is_action_pressed(&"move_up"), "The door's curtain closes and the player stops")
+	await through_door(game.scene_transition)
+	check_eq(game.level_host.facade().level_id, &"level_toa_a", "The door leads into Tòa A")
+	var at := game.gameplay.player.global_position
+	await ticks(10)
+	check(game.gameplay.player.global_position.y < at.y - 10.0, "The held thumb walks the player on in Tòa A")
+	_finger(1, false, stick)
 	await ticks(1)
 
 

@@ -153,11 +153,13 @@ func _on_start_pressed() -> void:
 
 
 ## Loads the shell, told which server to join: Bắt đầu here, and the press on the boot splash (ONB-02).
+## It names neither GameShell nor NetClient: a script compiles every class it names when it loads, and the boot splash
+## names this one, so their few hundred scripts would all compile before the game's first frame.
 static func enter_game(tree: SceneTree) -> void:
-	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	var game := (load(GAME_SCENE) as PackedScene).instantiate()
 	# Both entry paths already consumed the press before the campus player existed.
-	game.campus_audio.web_gate = false
-	(game.get_node(NET_PATH) as NetClient).server_url = NetConfig.server_url()
+	(game.get(&"campus_audio") as Node).set(&"web_gate", false)
+	game.get_node(NET_PATH).set(&"server_url", NetConfig.server_url())
 	tree.change_scene_to_node(game)
 
 

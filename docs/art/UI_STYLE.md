@@ -267,8 +267,9 @@ dấu tiếng Việt của nó khó đọc (chủ dự án). Chữ nổi trên s
 
 - **Menu lựa chọn** (từ 11/11/2026): khung chuẩn nằm phía trên, bên phải hộp thoại, cách 6 px. Mỗi lựa chọn là một
   `UiMenuButton` 288×24, xếp dọc cách nhau 4 px, nhãn rộng tối đa 268 px (Bold, chừa chỗ con trỏ ▸ hai bên). Menu chỉ hiện khi đã đọc xong trang cuối, thay
-  cho ▼. Các nút nhận phím sau khoảng khoá input (0,15 s), nên bấm dồn E không chọn nhầm. ↑/↓ để chọn, E hoặc Enter
-  để xác nhận, rê chuột để focus, click để chọn.
+  cho ▼. Các nút chỉ nhận chọn (và con trỏ ▸ mới hiện) sau 0,4 s không có lần bấm nào (`CHOICE_QUIET_SECONDS`; mỗi lần
+  bấm E, click hay chạm trong lúc đó tính lại từ đầu), nên bấm dồn không chọn nhầm. Bấm ↑/↓ thì menu nhận ngay. ↑/↓ để
+  chọn, E hoặc Enter để xác nhận, rê chuột để focus, click để chọn.
 
 ### Prompt [E] (trên đầu đối tượng)
 
@@ -375,7 +376,8 @@ Hai tab đầu của menu (GDD #14), là hai trang của cùng một màn (`Ward
 lần. Esc mở Thẻ SV, I mở thẳng Tủ đồ; I hoặc Esc đóng màn.
 - **Thanh tab** (x 31, đứng trên mép trên của bảng ở y 52, rộng tới x 420): `MenuTabBar`, 6 tab "Thẻ SV · Tủ đồ · Bản đồ ·
   Bạn bè · Sổ tay · Cài đặt" (tab chọn `#eee5cf`, tab thường `#dfbf8a`). Trên máy tính mỗi tab có phím của nó phía trước
-  ("1 Thẻ SV" … "6 Cài đặt"; phím 1–6 đổi tab khi menu mở), trên cảm ứng chỉ có tên. Góc phải: phím "Esc" và chữ "Đóng".
+  ("1 Thẻ SV" … "6 Cài đặt"; phím 1–6 đổi tab khi menu mở, trừ khi đang gõ trong một ô chữ; vì vậy tab Bạn bè
+  mở ra với tiêu điểm ở người bạn đầu tiên hoặc "Nhập mã trận", không ở ô "Thêm bạn"), trên cảm ứng chỉ có tên. Góc phải: phím "Esc" và chữ "Đóng".
 - **Bảng** `OnlinePanel` từ (25, 52) tới (615, 352); nội dung 560×270.
 
 #### Trang Thẻ SV
@@ -528,7 +530,10 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   "Kết bạn"; thẻ của một người bạn có "Nhắn riêng" (PD-097) thay "Kết bạn". Cuối hàng là nút nhỏ "···" (`OnlineButton`; ba
   dấu chấm giữa, vì font không có "⋯"). "Chào" thành "Chào lại" khi người kia đã chào trước, "Đã chào" (mờ) khi mình đã
   chào hôm nay; nút ẩn khi đang ẩn tin người đó hoặc có chặn. Dòng cuối là "Esc hoặc nhấn ra ngoài để đóng" (chạm: "Nhấn
-  ra ngoài để đóng"); nó nhường chỗ khi mở hàng an toàn, ba lý do hoặc chỗ hẹn. Esc chỉ đóng thẻ, không mở Menu.
+  ra ngoài để đóng"); nó nhường chỗ khi mở hàng an toàn, ba lý do hoặc chỗ hẹn. Esc chỉ đóng thẻ, không mở Menu. Thẻ nằm trên
+  dòng phím, lời nhắc [E] và đồng hồ.
+- **Gửi lời mời kết bạn** (thẻ người chơi và ô "Thêm bạn"): toast "Đã gửi lời mời…" chỉ hiện khi máy chủ đã lưu lời mời. Bị từ
+  chối thì chỉ hiện lý do; ô "Thêm bạn" giữ nguyên tên để sửa, thẻ hiện lại nút "Kết bạn".
 - **Điểm chung trên thẻ người chơi** (PD-085): ngay dưới hình thẻ sinh viên, trên dòng năm học (`OnlineTitle`, căn giữa:
   "Cùng ngành · Cùng khóa 2024"), thêm "Đã gặp hôm nay" khi hai bên đã chào nhau; ẩn khi không có gì chung.
 - **An toàn trên thẻ người chơi** (`MiniCard`, PD-084): "···" mở dưới hàng nút chính một hàng nút `OnlineButton` cách nhau

@@ -323,6 +323,8 @@ func _test_match() -> void:
 	if live == null:
 		return
 	check(live.get_node("%HUD").visible and not live.get_node("%Shade").visible and live.sim.phase == BadmintonMatch.Phase.COUNTDOWN, "The match opens on its 3-2-1, with no card of the playtest scene")
+	var hints := live.get_node_or_null("Coach") as MatchCoach
+	check(hints != null and hints.visible and hints.get_global_rect().position.y > BadmintonMatch.FLOOR + 2.0, "The first match's hints lie under the players' feet")
 	check_eq(live.settings_path, TEST_SETTINGS, "Stars and records go to the shell's settings file")
 	check(gameplay.modes.current() == ModeController.Mode.MINIGAME, "The campus stays held while the match runs")
 	_bot = BadmintonAI.new(load("res://data/minigames/badminton/ai_hard.tres"), 0, 5)
@@ -343,6 +345,7 @@ func _test_match() -> void:
 	check(live.page == Page.PAUSED and pause != null and pause.visible, "Esc opens the shared pause")
 	await ticks(10)
 	check_eq(live.sim.ticks, at, "The match waits while paused")
+	check(hints != null and not hints.is_physics_processing(), "and so do the first match's hints")
 	await PauseSettingsCheck.check_over_match(self, game, pause, "Badminton")
 	check(live.page == Page.PAUSED and live.sim.ticks == at, "Badminton: the match is still paused after Cài đặt")
 	await _press(pause.get_node("%HowTo"))
@@ -351,7 +354,7 @@ func _test_match() -> void:
 	await tap_action(&"pause")
 	check(pause.visible and not controls.visible and live.page == Page.PAUSED, "Esc on the controls goes back to the pause")
 	await _press(pause.get_node("%Resume"))
-	check(live.page == Page.LIVE and not pause.visible, "Tiếp tục carries on")
+	check(live.page == Page.LIVE and not pause.visible and hints.is_physics_processing(), "Tiếp tục carries on")
 	var count := 0
 	while badminton.screen == live and count < 40000:
 		await physics_frame

@@ -1,9 +1,8 @@
 class_name PianoVoices
 extends Node
 ## The sound of the piano minigame (G7, PD-051): a pool of players for the synthesised samples (one WAV per pitch,
-## tools/audio/make_piano_samples.py) on the Piano bus, the calibration tick, and the song's track: a silent stream
-## whose playback position is the audio clock PianoClock is steered by. Up to VOICES notes sound at once; one more fades
-## the note closest to its end out quickly. No rules here.
+## tools/audio/make_piano_samples.py) on the Piano bus, and the calibration tick. Up to VOICES notes sound at once; one
+## more fades the note closest to its end out quickly. No rules here.
 ## The samples are shared by every PianoVoices and kept for the session (PERF-03): each is loaded, and on the Web
 ## registered as a sample, once. A PianoVoices with `warms` set (the song list's) loads the ones not loaded yet in the
 ## background, one a frame, so that a play rarely has one left to load.
@@ -22,8 +21,6 @@ const CUT_S := 0.04
 const SWELL_S := 0.02
 const SWOLLEN_S := 0.15
 const SILENT_DB := 60.0
-## The silent track is low quality on purpose: only its position matters.
-const TRACK_RATE := 8000
 ## The pitches a sample may exist for (MIDI numbers).
 const LOWEST := 0
 const HIGHEST := 127
@@ -41,7 +38,6 @@ var warms: bool = false
 var _pool: Array[Voice] = []
 ## The number of the last note played.
 var _last_note: int = 0
-var _track: AudioStreamPlayer
 var _tick: AudioStreamPlayer
 
 
@@ -67,7 +63,6 @@ func _ready() -> void:
 		var voice := Voice.new()
 		voice.player = _player()
 		_pool.append(voice)
-	_track = _player()
 	_tick = _player()
 	_tick.stream = TICK
 	set_process(warms and not is_warm())
@@ -165,32 +160,6 @@ static func warm_one() -> bool:
 
 func play_tick() -> void:
 	_tick.play()
-
-
-## Starts the silent track of `seconds` at `from` seconds; its position is the audio clock.
-func start_track(seconds: float, from: float = 0.0) -> void:
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_8_BITS
-	stream.mix_rate = TRACK_RATE
-	var data := PackedByteArray()
-	data.resize(ceili(seconds * TRACK_RATE))
-	stream.data = data
-	_track.stream = stream
-	_track.play(maxf(from, 0.0))
-
-
-func stop_track() -> void:
-	_track.stop()
-
-
-## Milliseconds of the track that have been heard, or -1 while it is not playing (or has not started to sound).
-func track_ms() -> float:
-	if not _track.playing:
-		return -1.0
-	var position := _track.get_playback_position()
-	if position <= 0.0:
-		return -1.0
-	return (position + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()) * 1000.0
 
 
 func _player() -> AudioStreamPlayer:

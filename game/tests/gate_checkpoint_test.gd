@@ -38,6 +38,7 @@ func run_tests() -> void:
 	_test_outcomes()
 	_test_signals()
 	await _test_barrier()
+	_test_open_gate()
 	world.queue_free()
 	await ticks(1)
 
@@ -155,6 +156,23 @@ func _test_barrier() -> void:
 	checkpoint.finish_interaction()
 	await ticks(2)
 	check(not barrier.is_open(), "Refusal leaves the barrier closed")
+
+
+## The card counts at a gate that is open already (opened with the letter, or on an earlier day); it opens nothing.
+func _test_open_gate() -> void:
+	checkpoint.barrier = barrier
+	barrier.open()
+	var presented := record(checkpoint.card_presented)
+	var shown := record(checkpoint.card_shown)
+	var granted := record(checkpoint.passage_granted)
+	_set_papers(true, false)
+	check(not checkpoint.swipe() and presented.is_empty(), "Open gate, letter only: no card to present")
+	_set_papers(false, true)
+	check(not checkpoint.swipe() and presented.size() == 1, "Open gate: the card is presented")
+	check(shown.is_empty() and granted.is_empty(), "and neither greeted nor let through again")
+	barrier.close()
+	check(checkpoint.swipe() and presented.size() == 2 and shown.size() == 1 and granted.size() == 1,
+			"Closed gate: the card is presented once and opens it")
 
 
 ## The leaves slide to their pillars on whole pixels and give way to the folded stacks; slide() sets the pace.

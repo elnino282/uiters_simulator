@@ -30,7 +30,6 @@ func _test_piano_touch() -> void:
 	var chart := PianoChart.load_song(PianoChart.SONG_IDS[0])
 	var screen := (load(PIANO_SCENE) as PackedScene).instantiate() as PianoScreen
 	screen.settings = local
-	screen.use_audio_clock = false
 	var now_us := [1_000_000]
 	screen.now_usec = func() -> int: return now_us[0]
 	root.add_child(screen)
@@ -192,7 +191,6 @@ func _test_piano_screens_touch() -> void:
 
 	# PianoCalibration ignores DEVICE_ID_EMULATION click.
 	var cal := (load(CAL_SCENE) as PackedScene).instantiate() as PianoCalibration
-	cal.use_audio_clock = false
 	root.add_child(cal)
 	cal.set_touch_enabled(true)
 	cal.open(0)

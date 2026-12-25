@@ -203,6 +203,7 @@ func _private(game: String, court: StringName, flow: Variant) -> void:
 		check(await _wait(func() -> bool: return flow.screen is PoolScreen and t.first == 1), "Rematch changes breaker")
 		check(t.pair.simulation.game.turn == 1, "Guest breaks")
 		count += 1
+	await _silence(game, t)
 	_court(guest, game).leave()
 	check(await _wait(func() -> bool: return flow.screen is VersusResult), "Friendly result " + game)
 	check_eq(server.accounts.match_count(), count + 1, "Saved once " + game)
@@ -210,6 +211,24 @@ func _private(game: String, court: StringName, flow: Variant) -> void:
 	check((flow.screen.get_node("%Rematch") as Button).disabled, "Opponent left")
 	flow.close()
 	await ticks(5)
+
+
+## The guest sends keys once and then nothing, on a connection that stays open: its seat is held as if it had dropped,
+## but not at the pool table, where a player may think for as long as the shot clock lets it.
+func _silence(game: String, t: ServerMatchLobbies.Table) -> void:
+	var peer: int = guest.net.api.get_unique_id()
+	_court(guest, game).send_input(1, 0, PackedInt32Array([0]))
+	check(await _wait(func() -> bool: return server.match_hub._quiet.has(peer) or game == NetMatchLobby.POOL), "The guest plays " + game)
+	await ticks(ServerMatchHub.SILENT_TICKS + 30)
+	if game == NetMatchLobby.POOL:
+		check(t.peers[1] == peer and guest.net.is_online(), "Nobody hurries a pool player")
+		return
+	check(t.peers == [host, 0] and not t.ended, "The silent guest's seat is held in " + game)
+	check(await _wait(func() -> bool: return not guest.net.is_online()), "and its connection is closed")
+	guest = await _client("Back " + game, "Ngọc Anh", true)
+	check(await _wait(func() -> bool: return t.peers[1] == guest.net.api.get_unique_id()), "It gets the seat back")
+	await ticks(ServerMatchHub.SILENT_TICKS + 30)
+	check(t.peers[1] != 0, "and may take its time to load the game")
 
 
 func _ranked(game: String, court: StringName, flow: Variant) -> void:
@@ -232,6 +251,21 @@ func _ranked(game: String, court: StringName, flow: Variant) -> void:
 	check(await _wait(func() -> bool: return controller.screen.state.names.size() == 2), "Same-court ranked")
 	var count := server.accounts.match_count()
 	await _start(rival, flow)
+	if game == NetMatchLobby.PP:
+		var rival_peer: int = rival.net.api.get_unique_id()
+		t.play.countdown = 1000
+		other.move(t.round_id, 1, 0, 0)
+		await ticks(ServerMatchHub.SILENT_TICKS + 30)
+		check(t.peers[1] == rival_peer, "Nobody sends keys during the countdown")
+		t.play.countdown = 1
+		await ticks(ServerMatchHub.SILENT_TICKS + 30)
+		check(t.peers == [host, 0] and t.play.away[1] > 0, "A silent table tennis player's seat is held")
+		check(await _wait(func() -> bool: return not rival.net.is_online()), "and its connection is closed")
+		rival = await _client("LocalBack", "Quang Minh", false)
+		rival.player.position = shell.gameplay.player.global_position
+		rival.net.set_level(FLOOR)
+		check(await _wait(func() -> bool: return t.peers[1] == rival.net.api.get_unique_id()), "It gets the seat back")
+		other = _wire(rival)
 	other.request(A.LEAVE)
 	check(await _wait(func() -> bool: return flow.screen is VersusResult), "Ranked result " + game)
 	check_eq(server.accounts.match_count(), count + 1, "Saved one rated match")

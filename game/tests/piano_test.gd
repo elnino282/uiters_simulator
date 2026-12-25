@@ -40,7 +40,6 @@ func run_tests() -> void:
 	gameplay = game.gameplay
 	piano = game.minigames.piano
 	piano.now_usec = func() -> int: return now
-	piano.use_audio_clock = false
 	game.level_host.enter(&"level_toa_a", &"entrance")
 	await ticks(3)
 	await _test_entry()
@@ -60,6 +59,7 @@ func run_tests() -> void:
 	await _test_feedback()
 	await _test_skip_ending()
 	await _test_reduced_motion()
+	await _test_own_clock()
 	await _test_samples()
 	check(true, "Ran to the end")
 	game.queue_free()
@@ -242,6 +242,38 @@ func _test_reduced_motion() -> void:
 	piano.settings.set_value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false)
 	piano.close()
 	await ticks(2)
+
+
+## The song and the calibration keep to the clock they are given however long the sound card has been playing: on the Web
+## the engine reports a sample's position a second late, and a clock steered by one threw the song back in its first
+## notes. Nor do they make a sound as long as themselves, which a browser would keep for the session.
+func _test_own_clock() -> void:
+	var screen := await _start_play()
+	if screen == null:
+		check(false, "A play starts for its clock")
+		return
+	piano._play(PianoRun.phrase_of(screen.chart, &"easy", 1))
+	screen = piano.screen as PianoScreen
+	var at := screen.song_ms()
+	await _real_time(500)
+	check_eq(screen.song_ms(), at, "The song stands still while its clock does")
+	var calibration := screen.get_node("%Calibration") as PianoCalibration
+	calibration.now_usec = func() -> int: return now
+	calibration.open(0)
+	await _real_time(1500)
+	check_eq(calibration.clock.song_ms(now), -PianoCalibration.LEAD_MS, "and so does the calibration")
+	var longest := 0.0
+	for player: AudioStreamPlayer in screen.find_children("*", "AudioStreamPlayer", true, false):
+		longest = maxf(longest, player.stream.get_length() if player.stream != null else 0.0)
+	check(longest < 5.0, "No sound is longer than a note (%.1f s)" % longest)
+	piano.close()
+	await ticks(2)
+
+
+func _real_time(ms: int) -> void:
+	var from := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - from < ms:
+		await ticks(1)
 
 
 ## PERF-03: the samples are loaded (on the Web registered) once a session, in the background while the song list is open,
@@ -700,6 +732,14 @@ func _test_pause() -> void:
 	Input.parse_input_event(down)
 	await ticks(1)
 	check((screen.get_node("%Lanes") as PianoLanes).held[2] == 1, "A held key lights its lane")
+	game.net.connection_lost.disconnect(game.connection._on_lost)  # its screen is connection_screen_test's
+	game.net.connection_lost.emit()
+	check(pause.visible and screen.is_paused(), "A lost connection pauses the play under the connection screen (NET-06)")
+	game.net.connection_lost.connect(game.connection._on_lost)
+	screen.resume()
+	down.pressed = true
+	Input.parse_input_event(down.duplicate())
+	await ticks(1)
 	screen.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)  # the only one the Web build sends
 	await ticks(1)
 	check(pause.visible and screen.is_paused(), "Losing the window's focus pauses the play")
@@ -838,7 +878,6 @@ func _test_calibration() -> void:
 	var calibration := screen.get_node("%Calibration") as PianoCalibration
 	check(calibration.visible and screen.is_paused(), "Hiệu chỉnh độ trễ opens the calibration over the paused song")
 	calibration.now_usec = func() -> int: return now
-	calibration.use_audio_clock = false
 	calibration.restart()
 	check((calibration.get_node("%Save") as Button).disabled, "Lưu waits for the taps")
 	var lates := [300, -200, 40, 44, 38, 42, 46, 40, 36, 48, 42, 44]

@@ -17,7 +17,8 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] \
+			and is_node_ready():
 		release_all()
 
 
@@ -50,11 +51,14 @@ func set_move_hint(on: bool) -> void:
 	(%MoveHint as Control).visible = on
 
 
-func configure(touch_enabled: bool, exploring: bool, in_room: bool) -> void:
-	var show_hud := touch_enabled and exploring
-	visible = show_hud
-	if not show_hud:
+## `at_door`: a door's curtain is closed (PD-091). The HUD hides, which lets every action go, but the stick keeps the
+## thumb that holds it and walks on when the curtain opens, as a held key does.
+func configure(touch_enabled: bool, exploring: bool, in_room: bool, at_door: bool = false) -> void:
+	var usable := touch_enabled and exploring
+	visible = usable and not at_door
+	if not usable:
 		release_all()
+	if not visible:
 		return
 	_chat_btn.visible = in_room
 

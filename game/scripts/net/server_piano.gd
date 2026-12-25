@@ -4,8 +4,8 @@ extends RefCounted
 ## playing or stopped) and the notes it sounds to the other room members in the same level, so they hear the play and
 ## see who plays. Only a player with an open piano round of that song, standing at the piano, is relayed
 ## (ServerScores), and only a few batches a second (RateLimit); the notes reach the pianist's open round only through
-## these limits (notes). A member who walks in during a play gets the session
-## with the song time it has reached. Nothing is stored.
+## notes(), whose own limit lets the batches of a stalled link in when they arrive together. A member who walks in
+## during a play gets the session with the song time it has reached. Nothing is stored.
 ## The audience (PD-094): when the server saves a song a pianist finished, the others in the level are told and each
 ## may clap once in the next PianoRules.CLAP_SECONDS (plus CLAP_GRACE), unless the pianist plays again first. A clap
 ## goes to everyone in the level, the pianist included, but not across a block (PD-084), as the news of the song; a
@@ -13,6 +13,9 @@ extends RefCounted
 
 ## Note batches a pianist may send: a short burst, then twice the client's send rate.
 const BURST := 6.0
+## Batches the open round takes at once: all that a link can hold back before the client gives it up (NetClient sends
+## PIANO_SEND_RATE a second and drops a silent connection after SILENCE_SECONDS).
+const ROUND_BURST := NetRoom.PIANO_SEND_RATE * NetClient.SILENCE_SECONDS
 ## Seconds a clap may still travel after the listener's card is gone.
 const CLAP_GRACE := 2.0
 
@@ -34,6 +37,7 @@ var _applause: Dictionary[int, Dictionary] = {}
 ## Song tấu (PD-095): the guest's peer → the host's, whose session carries the notes of both to the people nearby.
 var _guests: Dictionary[int, int] = {}
 var _limit := RateLimit.new(NetRoom.PIANO_SEND_RATE * 2.0, BURST)
+var _round_limit := RateLimit.new(NetRoom.PIANO_SEND_RATE * 2.0, ROUND_BURST)
 
 
 func _init(piano_lobby: NetLobby, server_scores: ServerScores, peer_room: Callable, room_members: Callable) -> void:
@@ -66,15 +70,20 @@ func session(peer_id: int, playing: bool, at_ms: int, song_key: String, code: St
 
 ## A member sounded notes: [t_ms, midi, …]. Dropped unless it is in that room, the batch is small and not too soon.
 ## Its open round of the piano keeps them (ServerScores.notes_heard, the only way there: SEC-H2), also the last batch
-## of a play, which comes after the session ended; only while a session plays are they relayed to the people nearby.
+## of a play, which comes after the session ended; only while a session plays are they relayed to the people nearby,
+## no more at once than BURST and none from before the song time the session went on at.
 func notes(peer_id: int, batch: PackedInt32Array, code: String) -> void:
 	if room_of.call(peer_id) != code or batch.is_empty() or batch.size() % 2 != 0 \
-			or batch.size() > NetRoom.PIANO_BATCH_NOTES * 2 or not _limit.allow(peer_id, float(clock.call())):
+			or batch.size() > NetRoom.PIANO_BATCH_NOTES * 2 or not _round_limit.allow(peer_id, float(clock.call())):
 		return
 	scores.notes_heard(peer_id, batch)
+	if not _limit.allow(peer_id, float(clock.call())):
+		return
 	var pianist: int = _guests.get(peer_id, peer_id)
 	if not is_playing(pianist) or str(_sessions[pianist].code) != code:
 		return
+	if batch[batch.size() - 2] < int(_sessions[pianist].at_ms):
+		return  # sent again after a lost connection: the people nearby would hear them all at once
 	for listener in _listeners(pianist):
 		if listener != peer_id:
 			lobby.room(code).deliver_piano_notes(listener, pianist, batch)
@@ -152,6 +161,7 @@ func forget(peer_id: int) -> void:
 					room.deliver_piano_session(listener, peer_id, false, 0, str(entry.key))
 	_applause.erase(peer_id)
 	_limit.forget(peer_id)
+	_round_limit.forget(peer_id)
 
 
 func _may_play(peer_id: int, song_key: String) -> bool:

@@ -3,7 +3,7 @@ extends Control
 ## 05 · Minigame piano (G7, Figma 16:29, half scale): one play of a song. Notes fall down four lanes; the keys
 ## D F J K (actions pn_lane_2…5, PD-051) hit them on the red line. The tune never stops: a note sounds softly at its
 ## time, a hit sounds it in full (a soft one swells, an early one waits for the beat); the notes the
-## difficulty left out play by themselves. Song time comes from PianoClock (steered by the audio clock), never from
+## difficulty left out play by themselves. Song time comes from PianoClock, never from
 ## frame deltas; the saved latency offset moves both the judging and the falling notes. What is played is a PianoRun:
 ## the whole song (scored), which counts 3-2-1 over COUNT_IN_MS before its first note starts to fall (MG-piano-03,
 ## PX-41) and holds its final chord for TAIL_MS (any key, click or tap skips that and the rest of the ending, which the
@@ -80,8 +80,6 @@ const COUNT_IN_MS := 2000
 
 ## The monotonic clock (microseconds); tests give their own.
 var now_usec: Callable = Time.get_ticks_usec
-## Off in tests: the clock then runs on `now_usec` alone.
-var use_audio_clock: bool = true
 var run: PianoRun
 var chart: PianoChart
 var difficulty: StringName = &"normal"
@@ -105,10 +103,6 @@ var _sounded: Dictionary[int, int] = {}
 var _tune_cursor: int = 0
 ## Nghe mẫu: the next note the game presses itself.
 var _demo_cursor: int = 0
-## The song time at the start of the silent track (its position 0).
-var _track_origin_ms: int = 0
-## The song time the play started at.
-var _start_ms: int = 0
 ## The song time of the last sound, and whether the final chord fades, and whether the ending was skipped.
 var _last_ms: int = 0
 var _released: bool = false
@@ -185,13 +179,11 @@ func start(what: PianoRun, offset: int) -> void:
 	_show_offset()
 	_refresh_hud()
 	_load_sounds()
-	_start_ms = run.start_ms()
+	var from := run.start_ms()
 	if run.kind == PianoRun.Kind.FULL:
-		_start_ms = mini(_start_ms, _count_end() - COUNT_IN_MS)
-	_track_origin_ms = mini(-chart.lead_in_ms, _start_ms)
-	clock.start(now_usec.call(), _start_ms)
-	_start_track(_start_ms)
-	session_changed.emit(true, _start_ms)
+		from = mini(from, _count_end() - COUNT_IN_MS)
+	clock.start(now_usec.call(), from)
+	session_changed.emit(true, from)
 	_refresh_touch_hud()
 
 
@@ -228,7 +220,6 @@ func pause() -> void:
 		_refresh_touch_hud()
 		return
 	clock.pause(now_usec.call())
-	_voices.stop_track()
 	_counting_in = false
 	_lanes.held.fill(0)
 	_pause.open()
@@ -248,7 +239,6 @@ func resume() -> void:
 	var from := _resume_at - params.resume_ms
 	clock.resume(now_usec.call(), from)
 	_counting_in = true
-	_start_track(from)
 	session_changed.emit(true, from)
 	_refresh_touch_hud()
 
@@ -267,9 +257,6 @@ func _process(_delta: float) -> void:
 	if chart == null or finished or (is_paused() and not is_duet()):
 		return
 	var now: int = now_usec.call()
-	if use_audio_clock:
-		var heard := _voices.track_ms()
-		clock.sync(now, heard + _track_origin_ms if heard >= 0.0 else -1.0)
 	var at := clock.song_ms(now)
 	if run.is_practice() and at < run.from_ms and not _counting_in:
 		# The count-in before a phrase: a tick and the beats left on every beat.
@@ -514,7 +501,6 @@ static func _spaced(value: int) -> String:
 
 func _finish() -> void:
 	finished = true
-	_voices.stop_track()
 	(%Popup as Label).hide()
 	var summary := judge.summary()
 	session_changed.emit(false, song_ms())
@@ -558,12 +544,6 @@ func _load_sounds() -> void:
 		PianoVoices.load_sample(note.z)
 	for note in _backing:
 		PianoVoices.load_sample(note.y)
-
-
-## Starts the silent track (the audio clock) at song time `from`.
-func _start_track(from: int) -> void:
-	if use_audio_clock:
-		_voices.start_track((run.to_ms - _track_origin_ms + TAIL_MS) / 1000.0 + 1.0, (from - _track_origin_ms) / 1000.0)
 
 
 func _refresh_touch_hud() -> void:

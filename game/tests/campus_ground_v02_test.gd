@@ -25,6 +25,7 @@ func run_tests() -> void:
 	if overlay == null:
 		return
 	_test_display_only()
+	_test_runs()
 	_test_coverage()
 	_test_surfaces()
 	_test_phase1a_cleanup()
@@ -46,18 +47,49 @@ func _test_display_only() -> void:
 	check_eq(names, PackedStringArray(CampusGroundV02Builder.LAYERS), "Layers are in draw order")
 
 
-func _ids(layer_name: String) -> Dictionary:
+## Each canvas item of the ground costs a draw call and a cull in every frame outdoors, so consecutive outlines with the
+## same surface share one, and none of the 2,150 outlines is lost in it.
+func _test_runs() -> void:
+	var runs := overlay.find_children("*", "Polygon2D", true, false)
+	check(runs.size() < 60, "The ground is a few polygon nodes, not one for each outline (%d)" % runs.size())
+	check(overlay.global_transform == Transform2D.IDENTITY, "The overlay stands at the origin, so its pieces are in world coordinates")
+	var count := 0
+	for layer_name in CampusGroundV02Builder.LAYERS:
+		count += _pieces(layer_name).size()
+	check(count > 2000, "It draws every outline (%d)" % count)
+	check(builder.hidden_pieces.size() > 0, "The surface table names the outlines that are not drawn")
+	for path: String in builder.hidden_pieces:
+		check(_piece(path.get_slice("/", 0), path.get_slice("/", 1)) == null, "%s is not drawn" % path)
+
+
+func _pieces(layer_name: String) -> Array[CampusGroundV02Builder.Piece]:
+	return CampusGroundV02Builder.pieces(overlay.get_node(layer_name))
+
+
+func _piece(layer_name: String, piece_name: String) -> CampusGroundV02Builder.Piece:
+	for piece in _pieces(layer_name):
+		if piece.name == piece_name:
+			return piece
+	return null
+
+
+## The records drawn in a layer; with `hidden`, those with a piece the surface table hides too.
+func _ids(layer_name: String, hidden: bool = false) -> Dictionary:
 	var ids := {}
-	for node in overlay.get_node(layer_name).get_children():
-		ids[node.get_meta(&"campus_id", "")] = true
+	for piece in _pieces(layer_name):
+		ids[piece.campus_id] = true
+	if hidden:
+		for path: String in builder.hidden_pieces:
+			if path.get_slice("/", 0) == layer_name:
+				ids[path.get_slice("/", 1).rsplit("_", true, 1)[0]] = true
 	return ids
 
 
 func _test_coverage() -> void:
 	var missing := PackedStringArray()
-	var roads := _ids("Roads")
-	var kerbs := _ids("Kerbs")
-	var verges := _ids("Verges")
+	var roads := _ids("Roads", true)
+	var kerbs := _ids("Kerbs", true)
+	var verges := _ids("Verges", true)
 	for rec in result.records_in(["road"]):
 		var road_entry: Dictionary = builder.road_surfaces.get(rec.id, {})
 		if road_entry.get("surface", "road") == "none":
@@ -68,12 +100,12 @@ func _test_coverage() -> void:
 		if not (roads.has(rec.id) and kerbs.has(rec.id) and verges.has(rec.id)):
 			missing.append(rec.id)
 	check(missing.is_empty(), "Every road record has asphalt, a kerb and a paved verge (%s)" % [missing])
-	var lawns := _ids("Lawn")
+	var lawns := _ids("Lawn", true)
 	var lawn_missing := 0
 	for rec in result.records_in(["lawn"]):
 		lawn_missing += 0 if lawns.has(rec.id) else 1
 	check(lawn_missing == 0, "Every lawn record is drawn (%d missing)" % lawn_missing)
-	var paving := _ids("Pavement")
+	var paving := _ids("Pavement", true)
 	var paving_missing := PackedStringArray()
 	for rec in result.records_in(["pavement", "walkway", "ground_surface_unidentified"]):
 		var paving_entry: Dictionary = builder.paving_surfaces.get(rec.id, {})
@@ -103,8 +135,8 @@ func _test_surfaces() -> void:
 
 
 func _test_phase1a_cleanup() -> void:
-	var road_patch := overlay.get_node_or_null("Roads/road_cb2cbab6_7") as Polygon2D
-	var kerb_patch := overlay.get_node_or_null("Kerbs/road_cb2cbab6_7") as Polygon2D
+	var road_patch := _piece("Roads", "road_cb2cbab6_7")
+	var kerb_patch := _piece("Kerbs", "road_cb2cbab6_7")
 	var cafe_voi_gap := Vector2(-273.0, -2390.0)
 	check(road_patch != null and Geometry2D.is_point_in_polygon(cafe_voi_gap, road_patch.polygon),
 		"Café Vối road patch fills the isolated pavement cutout")
@@ -124,10 +156,9 @@ func _test_phase1a_cleanup() -> void:
 	]
 	var north_hits := 0
 	var toa_d_east_courtyard := false
-	for node in overlay.get_node("Pavement").get_children():
-		if node.get_meta(&"campus_id", "") != &"pavement_95957e27":
+	for poly in _pieces("Pavement"):
+		if poly.campus_id != "pavement_95957e27":
 			continue
-		var poly := node as Polygon2D
 		if Geometry2D.is_point_in_polygon(Vector2(290.0, -2580.0), poly.polygon):
 			toa_d_east_courtyard = true
 		for pt in north_spike_points:
@@ -142,10 +173,9 @@ func _test_phase1a_cleanup() -> void:
 		Vector2(-395.0, -1841.5),
 	]
 	var stray_hits := 0
-	for node in overlay.get_node("Pavement").get_children():
-		if node.get_meta(&"campus_id", "") != &"walkway_773fd6da":
+	for poly in _pieces("Pavement"):
+		if poly.campus_id != "walkway_773fd6da":
 			continue
-		var poly := node as Polygon2D
 		for pt in streak_points:
 			if Geometry2D.is_point_in_polygon(pt, poly.polygon):
 				stray_hits += 1
