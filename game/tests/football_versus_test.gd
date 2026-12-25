@@ -121,7 +121,7 @@ func _test_flow() -> void:
 	check(menu != null and gameplay.modes.current() == ModeController.Mode.MINIGAME, "E at the pitch opens Kiểu đấu in MINIGAME")
 	if menu == null:
 		return
-	check((menu.get_node("TitleFrame/Heading") as Label).text == "Bóng đá đầu to" and (menu.get_node("%Friend1v1") as Button).disabled,
+	check((menu.get_node("TitleFrame/Heading") as Label).text == "Bóng đá đối kháng" and (menu.get_node("%Friend1v1") as Button).disabled,
 			"Head football form disables online actions while offline")
 	await _press(menu.get_node("%Tutorial"))
 	check(football.screen is VersusTutorialMenu, "Học chơi opens the chapters")

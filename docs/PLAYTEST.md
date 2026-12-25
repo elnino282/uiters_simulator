@@ -324,7 +324,7 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
 
 ## Kiểm tra nút tạm dừng trên điện thoại
 
-Bật cảm ứng và mở lần lượt bóng đá đầu to, Sân 5, bóng rổ đối kháng, ném bóng, cầu lông, bóng bàn,
+Bật cảm ứng và mở lần lượt bóng đá đối kháng, Sân 5, bóng rổ đối kháng, ném bóng, cầu lông, bóng bàn,
 bi-a và piano. Kiểm tra nút **II** ở góc trên bên phải. Trên máy có tai thỏ, thử cả hai chiều ngang.
 Nút phải nằm trong vùng chạm được, không che điểm, tên người chơi hay các nút điều khiển khác.
 Chạm để mở bảng tạm dừng rồi tiếp tục chơi. Nếu có sơ đồ điều khiển, so vị trí **II** với trong trận.

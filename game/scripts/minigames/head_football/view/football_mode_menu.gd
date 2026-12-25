@@ -47,6 +47,9 @@ func show_page(next: Page) -> void:
 	$FivesCards.visible = page == Page.TEAM
 	$TeamGuide.visible = page == Page.GUIDE
 	$TitleFrame.visible = page != Page.GUIDE
+	var half_width := 126.0 if page == Page.DUEL else 104.0
+	$TitleFrame.offset_left = -half_width
+	$TitleFrame.offset_right = half_width
 	$BackPanel.visible = page != Page.GUIDE
 	match page:
 		Page.FORMATS:
@@ -56,7 +59,7 @@ func show_page(next: Page) -> void:
 				%Team.grab_focus()
 				return
 		Page.DUEL:
-			$TitleFrame/Heading.text = "Bóng đá đầu to"
+			$TitleFrame/Heading.text = "Bóng đá đối kháng"
 		Page.TEAM:
 			$TitleFrame/Heading.text = "Sân 5"
 			if previous == Page.GUIDE:

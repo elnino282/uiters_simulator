@@ -6,7 +6,7 @@ extends MenuScreensTest
 
 const DIR := "res://scenes/minigames/head_football/"
 const MODE_TEXT := {
-	"TitleFrame/Heading": "Bóng đá đầu to",
+	"TitleFrame/Heading": "Bóng đá đối kháng",
 	"Cards/Npc1v1Card/Rows/Head/Title": "Đấu với máy",
 	"Cards/Npc1v1Card/Rows/Line1": "Máy phản ứng chậm, hay sút hụt",
 	"%Npc1v1": "Đá ngay · máy Dễ",
@@ -53,7 +53,7 @@ func _test_entry() -> void:
 	menu.set_touch_enabled(true)
 	await ticks(2)
 	_check_screen(menu, {"TitleFrame/Heading": "Sân bóng đá", "Formats/Duel/Title": "Chơi đối kháng",
-			"Formats/Team/Title": "Chơi sân 5"}, "Two formats")
+			"Formats/Duel/Details": "Bóng đá đối kháng  ·  1v1  ·  60 giây", "Formats/Team/Title": "Chơi sân 5"}, "Two formats")
 	check(_focused() == menu.get_node("%Duel"), "Head football initially has focus")
 	check(not menu.get_node("Cards").visible and not menu.get_node("FivesCards").visible, "Forms initially hidden")
 	for choice: String in ["Duel", "Team"]:
@@ -101,10 +101,21 @@ func _test_entry() -> void:
 	await ticks(2)
 
 
+func _check_duel_columns(menu: FootballModeMenu) -> void:
+	var left := (menu.get_node("%Friend1v1") as Button).get_global_rect()
+	var right := (menu.get_node("%Matches") as Button).get_global_rect()
+	check_eq(left.size.x, right.size.x, "Both duel columns have equal width")
+	for path: String in ["%FirstShot", "%Tutorial"]:
+		var button := (menu.get_node(path) as Button).get_global_rect()
+		check_eq(button.size.x, left.size.x, "Equal button width " + path)
+		check_eq(button.position.x, left.position.x if path == "%FirstShot" else right.position.x, "Aligned " + path)
+
+
 func _test_mode_menu() -> void:
 	var menu := await _open("football_mode_menu", false) as FootballModeMenu
 	await _click(menu.get_node("%Duel"))
 	_check_screen(menu, MODE_TEXT, "Vào trận")
+	_check_duel_columns(menu)
 	_check_backdrop(menu)
 	check((menu.get_node("%Friend1v1") as Button).disabled, "Offline the pitch only offers practice and NPC games")
 	menu.set_online_enabled(true, 3, true)
@@ -133,6 +144,7 @@ func _test_mode_menu() -> void:
 	menu.show_levels(null, "football")
 	await ticks(2)
 	_check_screen(menu, {"%Line1": VersusModeMenu.PEOPLE_LINE % 3}, "Head football on touch")
+	_check_duel_columns(menu)
 	_check_touch_buttons(menu, ["%Easy", "%Normal", "%Hard", "%Npc1v1", "%Friend1v1", "%Matches", "%FirstShot", "%Tutorial"])
 	menu.show_page(FootballModeMenu.Page.FORMATS)
 	await ticks(2)

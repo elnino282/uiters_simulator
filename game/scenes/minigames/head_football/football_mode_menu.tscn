@@ -56,6 +56,12 @@ offset_right = 586.0
 [node name="Line1" parent="Cards/Npc1v1Card/Rows"]
 text = "Máy phản ứng chậm, hay sút hụt"
 
+[node name="Friend1v1" parent="Cards/Friend1v1Card/Row"]
+custom_minimum_size = Vector2(130, 33)
+
+[node name="Tutorial" parent="Cards/TutorialCard/Row"]
+custom_minimum_size = Vector2(130, 33)
+
 [node name="Line1" parent="Cards/TutorialCard/Row"]
 text = "2 chương · 8 bài ngắn"
 
@@ -109,7 +115,7 @@ offset_top = 196.0
 offset_right = 294.0
 offset_bottom = 218.0
 theme_type_variation = &"UiSection"
-text = "Bóng đá đầu to  ·  1v1  ·  60 giây"
+text = "Bóng đá đối kháng  ·  1v1  ·  60 giây"
 horizontal_alignment = 1
 vertical_alignment = 1
 

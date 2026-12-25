@@ -2,7 +2,7 @@
 
 Tới biển **Sân bóng đá** rồi nhấn E hoặc nút tương tác. Chọn một trong hai thẻ để mở màn chọn trận.
 
-- **Chơi đối kháng** mở Bóng đá đầu to 1v1, gồm đấu máy, chơi với người, thử sút và học chơi.
+- **Chơi đối kháng** mở Bóng đá đối kháng 1v1, gồm đấu máy, chơi với người, thử sút và học chơi.
 - **Chơi sân 5** mở các trận đá đội, gồm đấu máy một hoặc hai người và giao hữu 2v2.
 
 Nhấn Esc hoặc **Quay lại** ở mỗi màn để về hai thẻ. Nhấn lần nữa để trở lại campus.
@@ -123,7 +123,7 @@ Xem [cách thử với hai thiết bị](PLAYTEST.md#chơi-thử-giao-hữu-và-
 1. Vào game như bình thường. Đi tới sân bóng đá ở bãi cỏ giữa đường dọc Tòa C và quảng trường Tòa D, phía tây bắc hai sân bóng rổ.
 2. Tới biển **Sân bóng đá** ở mép sân, phía con đường dọc Tòa C. Khi hiện chữ **Chơi bóng đá**, bấm E.
 3. Chọn **Chơi đối kháng**. Trận đầu tiên có từng câu nhắc ngắn (chạy, sút, nhảy) trên sân; làm theo thì câu đó biến mất. Muốn tập trước thì chọn **Thử một cú sút** (xem dưới).
-4. Trên màn **Bóng đá đầu to**, chọn **Dễ / Vừa / Khó** (nhớ mức chơi lần trước) rồi **Đá ngay**. **Thử một cú sút** và **Học chơi** ở hàng cuối. Esc lùi lại một màn.
+4. Trên màn **Bóng đá đối kháng**, chọn **Dễ / Vừa / Khó** (nhớ mức chơi lần trước) rồi **Đá ngay**. **Thử một cú sút** và **Học chơi** ở hàng cuối. Esc lùi lại một màn.
 5. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. HUD giống bóng rổ: bảng điểm gỗ có mặt hai cầu thủ, đồng hồ nháy đỏ 10 giây cuối, ô **Siêu sút** hai bên, thanh phím ở dưới. Phím: A/D chạy, W nhảy, J sút, I siêu sút (một lần mỗi trận). Esc mở màn tạm dừng (Tiếp tục, Cách chơi, Rời trận). Chuyển tab hoặc rời cửa sổ thì trận tự tạm dừng và nhả mọi phím.
 6. Hết giờ thì hiện **Thắng! / Thua / Hòa!** kèm bảng thống kê hai bên: Bàn thắng, Phản lưới (bóng mình đưa vào lưới nhà), Sút trúng / sút, Đánh đầu, Vô-lê · móc bóng, Siêu sút, Cứu thua, Đệm bóng. Dưới bảng có một câu khen từ số liệu trận và, khi không thắng, một gợi ý. Chọn **Đấu lại** để chơi tiếp cùng mức, nút giữa để lên mức (khi thắng), thử mức dễ hơn hoặc **Thử một cú sút** (khi thua), hoặc rời sân để về campus.
 
