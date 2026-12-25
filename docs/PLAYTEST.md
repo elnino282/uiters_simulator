@@ -30,7 +30,7 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 | 1 | Tự vào game, làm "Trở thành Uiter". Không giải thích gì | Chỗ nào dừng lại quá 10 giây, hỏi gì |
 | 2 | Ném bóng: 3 lượt Arcade | Lượt đầu có hiểu "Vuốt về phía rổ" không; sau 3 cú khởi động có tự ước được lực không; tới giây 20 có nhận ra rổ di động và ném đón đầu không; số quả vào mỗi lượt |
 | 3 | Bóng rổ đối kháng, đấu máy: mức **Vừa** 3 trận. Thua cả 3 thì thêm **Dễ** 3 trận; thắng cả 3 thì thêm **Khó** 3 trận | Có xem "Học chơi" không; câu than phiền đầu tiên |
-| 4 | Bóng đá, đấu máy: làm như bước 3 (người mới tự chọn Thử một cú sút hay Đá ngay) | Như trên. Mỗi lần hụt, ghi thuộc loại nào: **không kịp chạm bóng** hay **chạm được nhưng không hiểu vì sao bóng bổng** |
+| 4 | Bóng đá, chọn **Chơi đối kháng** rồi làm như bước 3 (người mới tự chọn Thử một cú sút hay Đá ngay) | Như trên. Mỗi lần hụt, ghi thuộc loại nào: **không kịp chạm bóng** hay **chạm được nhưng không hiểu vì sao bóng bổng** |
 | 5 | Piano: một bài, mức tự chọn | Có nhận ra phím nào ứng với cột nào không |
 | 6 | Ghế nóng ở CLC Tòa C, cả nhóm cùng ngồi | Có tự chọn, chốt, xếp hàng và gửi gợi ý được không? |
 | 7 | Hỏi: "Mai bạn có mở lại game không? Vì sao?" và "Thẻ Thử thách hôm nay có làm bạn muốn chơi thêm không?" | Nguyên văn câu trả lời |
@@ -324,9 +324,11 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
 
 ## Chơi thử Sân 5 đấu máy
 
-1. Tới sân bóng đá, nhấn E. Thử chọn mức khác nhau ở hai hàng 1v1 và Sân 5. Mỗi hàng giữ lựa chọn riêng.
+1. Tới sân bóng đá, nhấn E hoặc chạm nút tương tác. Kiểm tra có hai thẻ **Chơi đối kháng** và **Chơi sân 5**.
+   Chạm hình hai cầu thủ, chọn Khó, nhấn Esc. Chọn **Chơi sân 5**, chọn Vừa rồi **Quay lại**.
+   Mở lại từng thẻ và kiểm tra mức đã chọn. Từ màn hai thẻ, nhấn Esc để về campus.
    Khi ngoại tuyến, **1 người đấu máy** vẫn sáng, **2 người đấu máy** và **2v2 · 4 người** bị khóa.
-2. Trong hàng Sân 5, thử lần lượt Dễ, Vừa, Khó. Vào trận một người, kiểm tra tên mức ở bảng tỉ số.
+2. Trong **Chơi sân 5**, thử lần lượt Dễ, Vừa, Khó. Vào trận một người, kiểm tra tên mức ở bảng tỉ số.
    Thả phím hướng và nhấn J để chuyền. Khi đồng đội nhận bóng, tam giác vàng phải chuyển sang người nhận.
    Dùng K để sút. Thử Esc, đồng hồ phải dừng. Bấm **Về chọn trận** và kiểm tra mức vừa chọn.
 3. Dùng hai tài khoản trên hai máy cùng phiên bản với máy chủ. Cả hai vào cùng phòng, đến sân.
@@ -335,14 +337,14 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
 4. A chọn **Sẵn sàng**, kiểm tra trận vẫn chờ B. B chọn **Sẵn sàng**. A chuyền cho B, B dùng nút
    cảm ứng chuyền lại. A và B so đồng hồ, tỉ số và kết quả. Kiểm tra kết quả không vào lịch sử 1v1.
 5. Lặp lại với A chọn Dễ và Vừa. Quan sát tốc độ áp sát, vị trí sút của đội Trắng và thử mở lại
-   2v2 khi hết trận. Trên điện thoại, kiểm tra các nút ở cả hai hàng đều chạm được và chữ nằm gọn.
+   2v2 khi hết trận. Trên điện thoại, kiểm tra cả hai màn chọn trận đều chạm được và chữ nằm gọn.
 
 ## Chơi thử Sân 5 giao hữu 2v2
 
 Dùng bốn tài khoản có thẻ sinh viên, ít nhất một máy tính và một điện thoại. Cả máy chủ và các máy chơi
 đều cần bản có [Sân 5](HEAD_FOOTBALL.md#sân-5-giao-hữu-2v2).
 
-1. Cùng vào một phòng, đến sân bóng đá. A, B, C, D lần lượt chọn **2v2 · 4 người** trong hàng Sân 5.
+1. Cùng vào một phòng, đến sân bóng đá. A, B, C, D lần lượt chọn **Chơi sân 5** rồi **2v2 · 4 người**.
    A và B thấy mình ở đội Đỏ, C và D ở đội Trắng. Ba người sẵn sàng vẫn phải chờ người thứ tư.
 2. D quay lại rồi vào lại. Cả bốn kiểm tra đội, bấm **Sẵn sàng**. Kiểm tra có mười cầu thủ,
    hai thủ môn khác màu áo, đủ tên trong phòng chờ và mỗi người thấy một tam giác vàng riêng.
@@ -360,7 +362,8 @@ Dùng bốn tài khoản có thẻ sinh viên, ít nhất một máy tính và m
 Dùng hai tài khoản đã có thẻ sinh viên, một máy tính và một điện thoại cùng máy chủ giao thức 33.
 Thử từng môn với hai người ở khác phòng campus, sau đó quay về cùng phòng.
 
-1. Đến sân hoặc bàn. Bóng bàn chọn **Bạn bè 1v1**. Bida, cầu lông và bóng đá chọn **Mã, link, xếp hạng**.
+1. Đến sân hoặc bàn. Bóng bàn chọn **Bạn bè 1v1**. Bida và cầu lông chọn **Mã, link, xếp hạng**.
+   Bóng đá chọn **Chơi đối kháng** rồi **Mã, link, xếp hạng**.
    Bóng rổ chọn **Đối kháng → Chơi với bạn bè**.
 2. Chọn **Tạo phòng**. Thử lần lượt nhập mã từ Bạn bè, mở liên kết khi chưa đăng nhập và nhận thẻ mời.
    Kiểm tra tên môn, tên chủ trận và dòng **Không Elo**. Đổi mã và thử lại mã cũ. Không đổi phòng hoặc vị trí.
@@ -584,7 +587,7 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt cho từng lượt; 
 - [ ] **Hướng dẫn:** mở **Học chơi** ở bóng rổ và bóng đá, **Chọn bài** và **Đàn tự do** ở piano. Làm theo chỉ dẫn
   chạm trên màn hình, rồi mở **Cách chơi** trong bảng tạm dừng của bóng bàn. Trong lúc bài học bóng rổ và bóng đá tự
   chạy mẫu, nút tạm dừng vẫn hiện và bấm được.
-- [ ] **Bóng đá:** lần đầu tới sân, chọn **Thử một cú sút**: thẻ ghi "Sút" (không ghi phím J), sút vào rồi **Vào trận 60
+- [ ] **Bóng đá:** lần đầu tới sân, chọn **Chơi đối kháng** rồi **Thử một cú sút**. thẻ ghi "Sút" (không ghi phím J), sút vào rồi **Vào trận 60
   giây**. Trong trận, giữ → và Nhảy rồi chạm Sút nhiều lần thật nhanh: cú nào cũng ăn. Đang giữ nút thì chuyển sang ứng
   dụng khác: trận tự tạm dừng, quay lại không có nút nào kẹt.
 - [ ] **Piano (Tòa A), bằng bàn phím trên Web và trên điện thoại:** chơi trọn "Ode an die Freude" mức Dễ, lần đầu chạy
