@@ -18,6 +18,7 @@ func run_tests() -> void:
 	await _entry()
 	await _waiting()
 	await _immediate()
+	await _touch()
 	ui.queue_free()
 	await ticks(2)
 
@@ -83,3 +84,21 @@ func _immediate() -> void:
 	await tap_action(&"cl_answer_3")
 	await tap_action(&"cl_answer_4")
 	check_eq(sent, [[-17, 1, A.RACE_ANSWER, 2]], "First key sends immediately")
+
+
+func _touch() -> void:
+	TouchSettings.note_touch_event(InputEventScreenTouch.new())
+	_play()
+	_show()
+	await ticks(2)
+	var wrong := (race.current_question().answer + 1) % 4
+	await tap_gui(ui._tiles[wrong].get_global_rect().get_center())
+	check_eq(sent, [[-17, 1, A.RACE_ANSWER, wrong]], "A tap submits once")
+	race.answer(0, wrong, race.deadline - 10)
+	_show()
+	check(ui._tiles[wrong].text.begins_with("Đã gửi") and ui._tiles[wrong].disabled, "Only my choice is marked")
+	race.answer(1, race.current_question().answer, race.deadline - 5)
+	_show()
+	check(ui._tiles[wrong].text.begins_with("Sai"), "Reveal shows wrong choice")
+	check((ui._body.get_node("RaceInfo") as Label).text.contains("Bảo +1"), "Scorer visible")
+	TouchSettings.reset_session_touch()
