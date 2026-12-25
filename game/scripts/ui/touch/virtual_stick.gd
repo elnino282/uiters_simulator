@@ -11,6 +11,8 @@ const FACE := Color("dfbf8a")
 const PRESSED := Color("e5ac69")
 const DEADZONE := 0.18
 
+## On the exploration HUD the thumb chooses its own starting point.
+@export var floating := false
 @export var radius: float = 34.0
 @export var knob_radius: float = 14.0
 @export var base_texture: Texture2D
@@ -92,7 +94,8 @@ func _contains_global(pos: Vector2) -> bool:
 
 func _take(finger: int, pos: Vector2) -> void:
 	_finger = finger
-	_window_size = Vector2i.ZERO
+	_window_size = get_window().size
+	_steer_from = get_viewport().get_final_transform() * pos if floating else _to_window() * (size * 0.5)
 	_update_from_global(pos)
 
 
@@ -141,8 +144,10 @@ func _apply_actions() -> void:
 
 func _draw() -> void:
 	var center := (size * 0.5).round()
+	if floating and _finger != -1:
+		center = (_to_window().affine_inverse() * _steer_from).round()
 	if base_texture != null and knob_texture != null:
-		draw_texture_rect(base_texture, Rect2(Vector2.ZERO, size), false)
+		draw_texture_rect(base_texture, Rect2(center - size * 0.5, size), false)
 		var knob_size := knob_texture.get_size()
 		var knob_pos := (center + _vector * (radius - knob_size.x * 0.5) - knob_size * 0.5).round()
 		draw_texture(knob_texture, knob_pos)
