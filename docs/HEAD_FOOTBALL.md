@@ -11,15 +11,17 @@ Khi chuyển giữa hai thẻ, mỗi kiểu chơi giữ mức máy đã chọn.
 ## Sân 5 giao hữu 2v2
 
 Chọn **Chơi sân 5**. Hàng **Đấu với máy** đặt hai nút một người và hai người cạnh nhau, dùng chung mức máy.
-Nếu các bạn đã ở cùng phòng campus, đến sân rồi chọn cùng kiểu đấu. Để chơi trong phòng riêng,
-chọn **Chơi với người** → **Tạo phòng, mã, link**.
+Để mời người ở phòng campus khác, chọn **Tạo phòng, mã, link** trong hàng **Chơi với người**.
 
-1. Chọn **Tạo phòng**. Khi máy chủ trả về mã 6 ký tự, chọn **Chép mã** hoặc **Chép link** rồi gửi cho bạn bè.
-   Nếu đang ở phòng riêng, có thể chia sẻ ngay mã hiện tại. Nút chép link cần địa chỉ Web của game.
-2. Bạn bè mở link để vào phòng sau khi đăng nhập, hoặc tới sân và nhập mã hay dán link vào ô **Vào phòng bạn**.
-   **Vào phòng** và **Tạo phòng** chuyển bạn sang phòng campus mới khi máy chủ chấp nhận. Nếu mã sai, bạn ở lại phòng cũ.
-3. Người đã ở sân chọn **Về Sân 5**. Người mới mở link tới biển sân bóng đá, chọn **Chơi sân 5**.
-   Cả nhóm chọn cùng kiểu đấu bên dưới. Mã phòng dùng chung cho đấu máy hai người và giao hữu 2v2.
+1. Chủ phòng chọn **Tạo phòng**. Mã trận gồm 6 ký tự. Chọn **Chép mã**, **Chép link** trên bản Web
+   hoặc mời bạn bè đang online. **Đổi mã** làm mã cũ hết hiệu lực.
+2. Khách nhập mã hoặc dán link vào ô **Có mã của bạn bè?** rồi bấm **Vào phòng**. Mở link trận trực tiếp
+   trong trình duyệt cũng vào được sau khi đăng nhập. Mỗi người vẫn ở phòng campus của mình.
+3. Phòng riêng giữ chỗ 10 phút. Có thể **Chơi với máy trong lúc chờ**. Khi đủ người, xem lại hai đội.
+   Hai người vào trước ở đội Đỏ, hai người sau ở đội Trắng. Khách chọn **Chờ mình chút** nếu cần
+   rồi bấm **Sẵn sàng** khi trở lại. Chủ phòng bấm **Bắt đầu** khi cả bốn đã sẵn sàng.
+
+Các lựa chọn còn lại trên màn Sân 5 gồm
 
 | Nút | Cách vào trận |
 |---|---|
@@ -31,7 +33,7 @@ Hai kiểu đấu máy dùng chung ba mức, chọn độc lập với 1v1. Máy
 Máy **Vừa** tăng tốc khi đuổi bóng và nhắm góc xa thủ môn. Máy **Khó** áp sát nhanh hơn, có thể sút từ xa,
 hậu vệ và thủ môn cũng di chuyển nhanh hơn. Trong trận 2v2, hai đội có cùng khả năng hỗ trợ.
 
-Khi chơi qua mạng, kiểm tra tên đồng đội và mức máy nếu có rồi bấm **Sẵn sàng**. Trận tự bắt đầu
+Khi đấu tại chỗ hoặc cùng đội đấu máy, kiểm tra tên đồng đội và mức máy nếu có rồi bấm **Sẵn sàng**. Trận tự bắt đầu
 khi đủ người sẵn sàng. Nếu có người rời phòng chờ, những người còn lại chọn lại **Sẵn sàng**
 sau khi kiểm tra đội mới. Phòng chờ mở tối đa 5 phút.
 

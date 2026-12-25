@@ -30,6 +30,10 @@ func _init(lobby: NetLobby, login: ServerLogin, accounts: AccountStore, scores: 
 		basketball.leave(peer_id)
 		badminton.leave(peer_id)
 	lobbies = ServerMatchLobbies.new(lobby.get_node("Matches") as NetMatchLobby, login, accounts, scores, room_of, name_of)
+	lobbies.send_team = func(peer: int, kind: StringName, payload: Array) -> void:
+		var room := lobby.room(room_of.call(peer))
+		if room != null:
+			room.football.deliver(peer, kind, payload)
 	lobbies.occupied = _occupied
 	lobbies.court_busy = _court_busy
 	lobbies.may_query = func(peer: int) -> bool: return may_query.call(peer)

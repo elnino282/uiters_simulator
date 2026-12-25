@@ -589,15 +589,17 @@ and contact events every three ticks to the two seats. `FootballMatchClient` pre
 A dropped seat freezes the match for up to 30 seconds per drop and 60 seconds total per player. Resuming takes two
 seconds. `FootballStats` counts the same moves and contacts for server matches and local matches against the computer.
 
-**Five-a-side football.** Team friendlies use the existing `NetRoom/Football` open, ready, leave,
-input and delivery methods. `ServerMatchLobbies` reserves the pitch in the same table list as 1v1. It checks
-the room, court, account and block list on entry and again before play. The first two seats play red.
-A co-op table fills white with CPU players at the host's difficulty. A 2v2 table takes two more human seats.
-Both run through `FivesServerMatch`. Its round number scopes input.
+**Five-a-side football.** At the pitch, co-op and local 2v2 use the existing `NetRoom/Football` open and
+ready methods. The server checks proximity and room membership for every local seat. For private 2v2,
+`MatchLobbyWiring` uses the existing football CREATE request with target 4. `ServerMatchLobbies` reserves
+the host's pitch and uses four ready and away flags. The host starts once all four seats are present and
+ready. The first two seats play red. In co-op, white is controlled by the CPU at the host's difficulty.
+All formats run through `FivesServerMatch`. `ServerMatchHub` routes private match events through each
+participant's own campus room. The round number scopes input.
 It keeps movement for up to 12 ticks and merges button presses received between ticks. Every third tick
 it sends a `FivesSnapshot` to each connected seat. `FivesClient` predicts local movement for up to 12 ticks,
 reconciles acknowledged commands and interpolates other runners and the ball. A disconnected account has
-30 seconds of cumulative grace. The match waits until all participants return to the room or one runs out of time.
+30 seconds of cumulative grace. The match waits until all participants reconnect or one runs out of time.
 A deliberate departure cancels play. The table releases all seats at full time and sends scores directly
 to each participant. This friendly has no rating, result write or reward.
 
@@ -895,13 +897,12 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   shootout round starts, and by the classroom. Focus loss (`NOTIFICATION_WM_WINDOW_FOCUS_OUT` on the Web)
   pauses a local game. Online it releases the controls while the server keeps playing. The rules against mashing (recovery after a kick, tired hops, the
   varied serve) and against jams live in the core, so a scripted, a computer and a remote seat meet the same ones.
-  The team form pairs the two CPU actions. Its `FivesRoomPanel` sends create and join requests through
-  `FootballWiring` to the existing campus room service. It shares the server-issued code through
-  `WebShare.ROOM`. Guests still enter the team lobby at the pitch. The 1v1 match code flow stays separate.
+  The team form pairs the two CPU actions. Private games use the shared `MatchLobby` entry, friend
+  invitations and `WebShare.MATCH` links. While waiting, the player can start a local solo game.
   Both the form and `FivesScreen` use `fives_how_to.tscn` with the keyboard and touch layouts in `VersusHowTo`.
   During play the guide returns to `VersusPause`. Both panels suspend solo simulation and send neutral
   input online while the server clock runs.
-  For co-op and 2v2, `FootballWiring` opens `FivesLobby` then `FivesScreen`. Solo opens the pitch directly.
+  For co-op and local 2v2, `FootballWiring` opens `FivesLobby` then `FivesScreen`. Solo opens the pitch directly.
   Its local `FivesClient` reads live positions, stops on pause and follows possession on red.
   In practice, `FivesPractice` runs four untimed drills on the solo simulation. Each step checks movement,
   reception, a change of controlled player or a goal. `VersusPause.open_done` offers replay, return or a

@@ -62,13 +62,11 @@ func bind_net(net: NetClient) -> void:
 		return
 	if is_instance_valid(_net):
 		_net.room_joined.disconnect(_on_room_joined)
-		_net.join_refused.disconnect(_on_room_refused)
 		_net.disconnected.disconnect(_on_disconnected)
 		_on_disconnected()
 	_net = net
 	report.bind_net(net)
 	net.room_joined.connect(_on_room_joined)
-	net.join_refused.connect(_on_room_refused)
 	net.disconnected.connect(_on_disconnected)
 
 
@@ -101,9 +99,7 @@ func _show_modes(page: FootballModeMenu.Page = Page.DUEL) -> void:
 	menu.pick_fives_level(_fives_level)
 	menu.show_levels(settings, SETTINGS_SECTION, report)
 	_refresh_online()
-	var rooms := menu.get_node("InviteCard") as FivesRoomPanel
-	rooms.create_requested.connect(_change_room)
-	rooms.join_requested.connect(_change_room)
+	menu.private_team_requested.connect(_private_team)
 	menu.matches_requested.connect(_open_lobby.bind(false))
 	menu.mode_chosen.connect(_on_mode_chosen)
 	menu.back_requested.connect(_back_from_menu)
@@ -115,11 +111,9 @@ func _show_modes(page: FootballModeMenu.Page = Page.DUEL) -> void:
 
 func _back_from_menu() -> void:
 	var menu := screen as FootballModeMenu
-	if menu.page == Page.INVITE and not (menu.get_node("InviteCard") as FivesRoomPanel).can_leave():
-		return
 	if menu.page == Page.FORMATS:
 		close()
-	elif menu.page == Page.INVITE or menu.page == Page.GUIDE:
+	elif menu.page == Page.GUIDE:
 		menu.show_page(Page.TEAM)
 	else:
 		menu.show_page(Page.FORMATS)
@@ -154,11 +148,17 @@ func _on_mode_chosen(chosen: StringName) -> void:
 
 
 ## A game against the computer while a guest is on the way.
-func play_first(court: StringName) -> bool:
+func play_first(court: StringName, team: bool = false) -> bool:
 	if is_open() or not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
 		return false
 	court_id = court
-	_play(MatchEntry.last_level(settings, SETTINGS_SECTION))
+	if team:
+		_open_solo(false)
+		var field := screen as FivesScreen
+		field.leave_requested.disconnect(_show_modes.bind(Page.TEAM))
+		field.leave_requested.connect(close)
+	else:
+		_play(MatchEntry.last_level(settings, SETTINGS_SECTION))
 	return true
 
 
@@ -265,30 +265,26 @@ func _refresh_online() -> void:
 		var online := is_instance_valid(_wire) and lobbies != null and _net.is_online()
 		var menu := screen as FootballModeMenu
 		menu.set_online_enabled(online, _net.others_in_room() if online else 0, lobbies != null)
-		var rooms := menu.get_node("InviteCard") as FivesRoomPanel
-		rooms.configure(online, _net.room_code if online else "", WebShare.page(_net.server_url) if online else "")
-		if menu.page == Page.INVITE:
-			rooms.focus_default()
 
 
-func _change_room(code: String = "") -> void:
-	var rooms := screen.get_node("InviteCard") as FivesRoomPanel
-	if not is_instance_valid(_wire) or not _net.is_online():
-		rooms.configure(false)
-		return
-	var player := _net.room.player_node(_net.api.get_unique_id())
-	if player == null:
-		rooms.show_status("Đang kết nối phòng. Thử lại sau giây lát.")
-	elif code.is_empty():
-		_net.create_room(player.display_name, false)
+func _private_team() -> void:
+	_fives_level = (screen as FootballModeMenu).fives_level
+	if is_instance_valid(_wire) and lobbies != null and _net.is_online():
+		close()
+		lobbies.open(NetMatchLobby.FOOTBALL, court_id, "", false, true)
 	else:
-		_net.join(player.display_name, code)
-
-
-func _on_room_refused(reason: RoomRules.Refusal) -> void:
-	if screen is FootballModeMenu and (screen as FootballModeMenu).page == Page.INVITE:
-		var rooms := screen.get_node("InviteCard") as FivesRoomPanel
-		rooms.show_status(RoomRules.refusal_text(reason))
+		var panel := MatchLobby.new()
+		panel.game = NetMatchLobby.FOOTBALL
+		panel.team = true
+		panel.offline = true
+		panel.court = court_id
+		var menu := screen
+		panel.back_requested.connect(func() -> void:
+			menu.remove_child(panel)
+			panel.queue_free()
+			menu.get_node("%Invite").grab_focus())
+		menu.add_child(panel)
+		panel.set_touch_enabled(TouchSettings.is_enabled(settings))
 
 
 func _open_lobby(local: bool) -> void:
@@ -348,7 +344,7 @@ func _show_gone() -> void:
 
 func _on_started(info: Dictionary, bytes: PackedByteArray) -> void:
 	if info.get("mode", "") == FivesRules.MODE:
-		if not screen is FivesLobby and not info.get("resumed", false):
+		if not screen is FivesLobby and not info.get("resumed", false) and (lobbies == null or not lobbies.accept_start(info)):
 			_wire.leave()
 			return
 	elif lobbies == null or not lobbies.accept_start(info):

@@ -4,8 +4,9 @@ extends VersusModeMenu
 
 signal first_shot_chosen
 signal practice_chosen
+signal private_team_requested
 
-enum Page { FORMATS, DUEL, TEAM, INVITE, GUIDE }
+enum Page { FORMATS, DUEL, TEAM, GUIDE }
 
 const CPU_LINES := {
 	&"easy": "Máy áp sát chậm, thường sút gần",
@@ -20,13 +21,11 @@ var fives_level := &"easy"
 
 func _ready() -> void:
 	super()
-	$InviteCard.bind_compose(TouchUi.ensure_compose_bar(self))
 	%Duel.pressed.connect(show_page.bind(Page.DUEL))
 	%Team.pressed.connect(show_page.bind(Page.TEAM))
 	%FirstShot.pressed.connect(first_shot_chosen.emit)
 	%Fives.pressed.connect(mode_chosen.emit.bind(FivesRules.MODE))
-	%Invite.pressed.connect(show_page.bind(Page.INVITE))
-	%GotIt.pressed.connect(back_requested.emit)
+	%Invite.pressed.connect(private_team_requested.emit)
 	%Learn.pressed.connect(practice_chosen.emit)
 	%TeamHelp.pressed.connect(show_page.bind(Page.GUIDE))
 	$TeamGuide.back_requested.connect(show_page.bind(Page.TEAM))
@@ -46,7 +45,6 @@ func show_page(next: Page) -> void:
 	$Formats.visible = page == Page.FORMATS
 	$Cards.visible = page == Page.DUEL
 	$FivesCards.visible = page == Page.TEAM
-	$InviteCard.visible = page == Page.INVITE
 	$TeamGuide.visible = page == Page.GUIDE
 	$TitleFrame.visible = page != Page.GUIDE
 	$BackPanel.visible = page != Page.GUIDE
@@ -61,12 +59,9 @@ func show_page(next: Page) -> void:
 			$TitleFrame/Heading.text = "Bóng đá đầu to"
 		Page.TEAM:
 			$TitleFrame/Heading.text = "Sân 5"
-			if previous == Page.INVITE or previous == Page.GUIDE:
-				var source := %Invite as Button if previous == Page.INVITE else %TeamHelp as Button
-				source.grab_focus()
+			if previous == Page.GUIDE:
+				%TeamHelp.grab_focus()
 				return
-		Page.INVITE:
-			$TitleFrame/Heading.text = "Phòng Sân 5"
 	focus_default()
 
 
@@ -78,8 +73,6 @@ func focus_default() -> void:
 			super()
 		Page.TEAM:
 			%Solo.grab_focus()
-		Page.INVITE:
-			$InviteCard.focus_default()
 		Page.GUIDE:
 			get_viewport().gui_release_focus()
 
@@ -106,7 +99,6 @@ func set_touch_enabled(on: bool) -> void:
 	super(on)
 	$FivesCards.theme_type_variation = $Cards.theme_type_variation
 	($TeamGuide as VersusHowTo).set_touch_enabled(on)
-	$InviteCard.set_touch_enabled(on)
 	%GuideHint.text = "Dùng cần gạt, chuyền, sút và đổi cầu thủ" if on else "Phím di chuyển, chuyền, sút và đổi cầu thủ"
 	for button: Button in [%Fives, %Invite, %TeamHelp, %Learn, %Solo, %Coop, %FivesEasy, %FivesNormal, %FivesHard]:
 		TouchUi.apply_min_height(button, on)

@@ -336,7 +336,7 @@ Chạm để mở bảng tạm dừng rồi tiếp tục chơi. Nếu có sơ đ
    Mở lại từng thẻ và kiểm tra mức đã chọn. Từ màn hai thẻ, nhấn Esc để về campus.
    Hai nút đấu máy phải nằm cạnh nhau. Khi ngoại tuyến, **1 người đấu máy** vẫn sáng,
    **2 người đấu máy** và **Đấu tại chỗ · 2v2** bị khóa. Mở **Tạo phòng, mã, link** và kiểm tra
-   nút tạo phòng, vào phòng và sao chép đều bị khóa rồi quay lại.
+   nút tạo phòng và vào phòng đều bị khóa rồi quay lại.
    Mở **Cách chơi** trên web với bàn phím rồi thử với cảm ứng. So bảng phím và sơ đồ với các nút trong trận.
 2. Trong **Chơi sân 5**, thử lần lượt Dễ, Vừa, Khó. Vào trận một người, kiểm tra tên mức ở bảng tỉ số.
    Thả phím hướng và nhấn J để chuyền. Khi đồng đội nhận bóng, tam giác vàng phải chuyển sang người nhận.
@@ -356,12 +356,12 @@ Chạm để mở bảng tạm dừng rồi tiếp tục chơi. Nếu có sơ đ
    Nhấn L khi đối phương cầm bóng, nhấn K để ghi bàn. Thử bấm K sớm, bài tập phải chờ đúng thao tác.
 2. Chọn **Tập lại** trên điện thoại. Dùng cần gạt rồi chạm **Chuyền**, **Đổi**, **Sút** theo từng bước.
    Thử mở hướng dẫn từ bảng tạm dừng rồi tiếp tục. Hoàn thành và chọn **Đấu máy · Khó** để vào trận mới.
-3. Dùng bốn tài khoản. A tới sân, chọn **Tạo phòng, mã, link** rồi **Tạo phòng**. Kiểm tra mã có 6 ký tự.
-   Trên Web, chép cả mã lẫn link. Thử dán vào ô nhập để kiểm tra mã trong link trùng mã hiển thị.
-4. B nhập mã sai rồi thử mã đúng. C dán link vào cùng ô trên điện thoại. D mở link từ trình duyệt,
-   đăng nhập và tới sân. Kiểm tra chỉ đổi phòng sau khi mã hợp lệ. Cả bốn phải thấy cùng mã.
-5. Trở về Sân 5. A và B thử đấu máy cùng đội, sau đó cả bốn thử 2v2 như bên dưới.
-   Người đã đứng ở sân phải vào được phòng chờ ngay sau khi đổi phòng.
+3. A, B, C, D dùng bốn tài khoản trong ít nhất hai phòng campus. A tới sân, chọn **Tạo phòng, mã, link**
+   rồi **Tạo phòng**. Kiểm tra mã 6 ký tự, đồng hồ, danh sách bạn và nút **Làm mới**. Đổi mã, thử mã cũ.
+4. A chọn **Chơi với máy trong lúc chờ**. B nhập mã mới, C dán link trận trên điện thoại, D mở link
+   từ trình duyệt. A phải trở lại phòng chờ. Kiểm tra hai đội và số người 4/4. D rời rồi vào lại.
+5. D bấm **Chờ mình chút**, kiểm tra A chưa thể bắt đầu. D bấm **Sẵn sàng**, A bấm **Bắt đầu**.
+   Kiểm tra bốn máy cùng vào sân và sau trận mọi người vẫn ở phòng campus ban đầu.
 
 ## Chơi thử Sân 5 giao hữu 2v2
 

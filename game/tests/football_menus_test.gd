@@ -70,10 +70,13 @@ func _test_entry() -> void:
 		else:
 			await _click(menu.get_node("%FivesNormal"))
 			await _click(menu.get_node("%Invite"))
-			_check_screen(menu, {"%GotIt": "Về Sân 5"}, "Inviting friends")
-			check(menu.get_node("InviteCard").visible, "Offline can still read how to join a room")
-			check(menu.get_node("%CreateRoom").disabled and menu.get_node("%JoinRoom").disabled, "Offline room actions locked")
-			_check_touch_buttons(menu, ["%CreateRoom", "%CopyCode", "%CopyLink", "%JoinRoom", "%GotIt"])
+			var panel := menu.get_child(-1) as MatchLobby
+			check(panel != null and panel.team and panel.offline, "Shared team entry is available offline")
+			check(not panel._field.editable, "No offline join")
+			for b: Button in panel.find_children("*", "Button", true, false):
+				if not b.is_visible_in_tree():
+					continue
+				check(b.size.y >= 44 and b.disabled == (b.text != "Quay lại"), "Offline action " + b.text)
 			await tap_action(&"pause")
 			check(menu.get_node("%Invite").has_focus(), "Invite back restores the team form")
 			await _click(menu.get_node("%TeamHelp"))
@@ -141,32 +144,28 @@ func _test_mode_menu() -> void:
 	var practice := record(menu.practice_chosen)
 	await _click(menu.get_node("%Learn"))
 	check_eq(practice.size(), 1, "Team practice is separate from 1v1 lessons")
+	var private_rooms := record(menu.private_team_requested)
 	await _click(menu.get_node("%Invite"))
-	var rooms := menu.get_node("InviteCard") as FivesRoomPanel
-	rooms.configure(true, "UIT", "https://game.example/")
-	check(not menu.get_node("%CreateRoom").disabled and menu.get_node("%CopyCode").disabled, "Create from a public room")
-	var joins := record(rooms.join_requested)
-	var entry := menu.get_node("%RoomInput") as LineEdit
-	entry.text = "https://game.example/#match=ABC234"
-	rooms.get_node("%JoinRoom").pressed.emit()
-	check(joins.is_empty(), "A match link cannot change the campus room")
-	entry.text = " abC-234 "
-	entry.text_submitted.emit(entry.text)
-	check_eq(joins, [["ABC234"]], "Normalized code with Enter")
-	check(not rooms.can_leave() and menu.get_node("%JoinRoom").disabled, "Wait for the answer")
-	rooms.get_node("ResponseTimer").timeout.emit()
-	check(rooms.can_leave() and not menu.get_node("%JoinRoom").disabled, "Timeout re-enables room actions")
-	rooms.configure(true, "ABC234", "https://game.example/")
+	check_eq(private_rooms.size(), 1, "Open the shared invitation flow")
+	var rooms := MatchLobby.new()
+	rooms.team = true
+	rooms.game = NetMatchLobby.FOOTBALL
+	rooms.court = &"loc_football_pitch"
+	rooms.set_touch_enabled(true)
+	root.add_child(rooms)
 	await ticks(2)
-	_check_screen(menu, {"%RoomTitle": "Mã  ABC234", "%CopyLink": "Chép link"}, "Private room")
-	check(not menu.get_node("%CopyCode").disabled and not menu.get_node("%CopyLink").disabled, "Share code and link")
-	entry.text = "ABC234"
-	entry.text_submitted.emit(entry.text)
-	check_eq(joins.size(), 1, "Joining the current room does not move the player")
-	var bar := menu.get_node("TouchComposeBar") as TouchComposeBar
-	bar.open_for(entry)
-	check(bar.is_open_for(entry) and not rooms.can_leave() and not bar.visible, "Back dismisses the mobile input first")
-	menu.show_page(FootballModeMenu.Page.TEAM)
+	var actions := record(rooms.requested)
+	rooms._join("https://game.example/#room=ABC234")
+	check(actions.is_empty(), "A campus code link cannot enter a match")
+	rooms._join(" abc-234 ")
+	rooms._join("https://game.example/#match=ABC234")
+	check_eq(actions.size(), 2, "Accept codes and match links")
+	check_eq(actions[0][1], "ABC234", "Normalize the code")
+	check_eq(actions[0], actions[1], "Link and code have identical effect")
+	rooms._compose.open_for(rooms._field)
+	check(rooms._compose.is_open_for(rooms._field), "Touch keyboard")
+	rooms._compose.dismiss()
+	rooms.queue_free()
 	await ticks(2)
 	var solo := (menu.get_node("%Solo") as Button).get_global_rect()
 	var pair := (menu.get_node("%Coop") as Button).get_global_rect()

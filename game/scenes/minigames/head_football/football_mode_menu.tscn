@@ -6,8 +6,6 @@
 
 [ext_resource type="PackedScene" path="res://scenes/minigames/head_football/fives_how_to.tscn" id="4_guide"]
 
-[ext_resource type="Script" path="res://scripts/minigames/head_football/view/fives_room_panel.gd" id="5_room"]
-
 [sub_resource type="StyleBoxFlat" id="chip_offline"]
 content_margin_left = 5.0
 content_margin_top = 1.0
@@ -358,105 +356,6 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"OnlineButton"
 text = "Học chơi"
-
-[node name="InviteCard" type="PanelContainer" parent="."]
-visible = false
-layout_mode = 0
-offset_left = 54.0
-offset_top = 68.0
-offset_right = 586.0
-offset_bottom = 68.0
-theme_type_variation = &"OnlinePanel"
-script = ExtResource("5_room")
-
-[node name="Rows" type="VBoxContainer" parent="InviteCard"]
-layout_mode = 2
-theme_type_variation = &"UiVStackLoose"
-
-[node name="Room" type="HBoxContainer" parent="InviteCard/Rows"]
-layout_mode = 2
-theme_type_variation = &"UiHStackLoose"
-
-[node name="RoomTitle" type="Label" parent="InviteCard/Rows/Room"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"UiSection"
-text = "Phòng riêng"
-
-[node name="CreateRoom" type="Button" parent="InviteCard/Rows/Room"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 44)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"OnlinePrimary"
-text = "Tạo phòng"
-
-[node name="CopyCode" type="Button" parent="InviteCard/Rows/Room"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(88, 44)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"OnlineButton"
-text = "Chép mã"
-
-[node name="CopyLink" type="Button" parent="InviteCard/Rows/Room"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(88, 44)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"OnlineButton"
-text = "Chép link"
-
-[node name="Status" type="Label" parent="InviteCard/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "Đăng nhập và kết nối máy chủ để tạo hoặc vào phòng."
-
-[node name="JoinTitle" type="Label" parent="InviteCard/Rows"]
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Vào phòng bạn"
-
-[node name="Join" type="HBoxContainer" parent="InviteCard/Rows"]
-layout_mode = 2
-theme_type_variation = &"UiHStackLoose"
-
-[node name="RoomInput" type="LineEdit" parent="InviteCard/Rows/Join"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_horizontal = 3
-placeholder_text = "Nhập mã 6 ký tự hoặc dán link phòng"
-max_length = 1024
-clear_button_enabled = true
-
-[node name="JoinRoom" type="Button" parent="InviteCard/Rows/Join"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 44)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"OnlinePrimary"
-text = "Vào phòng"
-
-[node name="Directions" type="Label" parent="InviteCard/Rows"]
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "Cùng đến sân bóng đá rồi chọn Sân 5. Hai người có thể đấu máy. Để đá 2v2, cả bốn chọn Đấu tại chỗ. Hai người vào trước cùng đội Đỏ."
-autowrap_mode = 3
-
-[node name="GotIt" type="Button" parent="InviteCard/Rows"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"OnlineButton"
-text = "Về Sân 5"
-
-[node name="ResponseTimer" type="Timer" parent="InviteCard"]
-wait_time = 12.0
-one_shot = true
 
 [node name="TeamGuide" parent="." instance=ExtResource("4_guide")]
 visible = false
