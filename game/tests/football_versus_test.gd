@@ -107,7 +107,13 @@ func _open_pitch() -> VersusModeMenu:
 	await ticks(6)
 	await tap_action(&"interact")
 	await ticks(2)
-	return football.screen as VersusModeMenu
+	var menu := football.screen as FootballModeMenu
+	if menu != null:
+		check(menu.page == FootballModeMenu.Page.FORMATS and menu.get_node("%Duel").is_visible_in_tree()
+				and menu.get_node("%Team").is_visible_in_tree(), "E opens the two football formats")
+		check(not menu.get_node("%Npc1v1").is_visible_in_tree(), "No match starts before choosing a format")
+		await _press(menu.get_node("%Duel"))
+	return menu
 
 
 func _test_flow() -> void:
@@ -115,14 +121,17 @@ func _test_flow() -> void:
 	check(menu != null and gameplay.modes.current() == ModeController.Mode.MINIGAME, "E at the pitch opens Kiểu đấu in MINIGAME")
 	if menu == null:
 		return
-	check((menu.get_node("TitleFrame/Heading") as Label).text == "Sân bóng đá" and (menu.get_node("%Friend1v1") as Button).disabled,
-			"Vào trận is the football one; playing with people is not there yet")
+	check((menu.get_node("TitleFrame/Heading") as Label).text == "Bóng đá đầu to" and (menu.get_node("%Friend1v1") as Button).disabled,
+			"Head football form disables online actions while offline")
 	await _press(menu.get_node("%Tutorial"))
 	check(football.screen is VersusTutorialMenu, "Học chơi opens the chapters")
 	await tap_action(&"pause")
 	check(football.screen is VersusModeMenu, "Esc on the chapters goes back to Kiểu đấu")
 	await tap_action(&"pause")
-	check(not football.is_open() and gameplay.modes.is_exploring(), "Esc on Kiểu đấu gives the campus back")
+	check(football.screen is FootballModeMenu and football.screen.get_node("%Duel").has_focus(),
+			"Esc from head football returns to the format choice")
+	await tap_action(&"pause")
+	check(not football.is_open() and gameplay.modes.is_exploring(), "Esc on format choice gives the campus back")
 	menu = await _open_pitch()
 	check_eq(menu.level(), &"easy", "Dễ is lit at first")
 	await _press(menu.get_node("%Hard"))

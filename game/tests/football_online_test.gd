@@ -51,8 +51,9 @@ func _play() -> void:
 		check(await NetTestSupport.walk_on_server(self, server, game.net.api.get_unique_id(), PITCH), "At the pitch")
 		var flow := game.minigames.football
 		check(flow.open(COURT), "Enter football")
+		flow.screen.get_node("%Duel").pressed.emit()
 		var local := flow.screen.get_node("%Friend1v1") as Button
-		check(not local.disabled, "Đấu tại chỗ is available")
+		check(local.is_visible_in_tree() and not local.disabled, "Đấu tại chỗ is available")
 		local.pressed.emit()
 		var lobby := game.minigames.lobbies.screen
 		check(await _wait(func() -> bool: return not lobby.state.is_empty()), "Local seat")
@@ -164,6 +165,7 @@ func _test_waiting(view: VersusLobby, table: ServerMatchLobbies.Table) -> void:
 	var left_lobby := func() -> bool:
 		return flow.screen is VersusModeMenu and server.match_hub.lobbies.match_of(host.net.api.get_unique_id()) == null
 	check(await _wait(left_lobby), "Back leaves the lobby and frees the pitch")
+	check(flow.screen.get_node("%Friend1v1").is_visible_in_tree(), "Return directly to the head football form")
 	(flow.screen.get_node("%Friend1v1") as Button).pressed.emit()
 	check(await _wait(func() -> bool: return wiring.screen != null and wiring.screen._local_lobby != null),
 			"The host can open the friendly lobby again")

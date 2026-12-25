@@ -5,6 +5,7 @@ extends SceneTreeTest
 func run_tests() -> void:
 	var menu := (load(FootballWiring.MODE_MENU) as PackedScene).instantiate() as FootballModeMenu
 	root.add_child(menu)
+	menu.get_node("%Team").pressed.emit()
 	check(menu.get_node("%Fives").disabled, "No offline team matchmaking")
 	menu.set_online_enabled(true, 3, true)
 	menu.set_touch_enabled(true)
@@ -14,10 +15,10 @@ func run_tests() -> void:
 	check(not button.disabled and button.size.y >= 44, "Team button on touch")
 	button.pressed.emit()
 	check_eq(choice, [[FivesRules.MODE]], "Independent choice")
-	check(menu.get_node("Cards").get_global_rect().end.x <= 632, "Menu fits")
+	check(Rect2(8, 8, 624, 344).encloses(menu.get_node("FivesCards").get_global_rect()), "Menu fits")
 	menu.set_online_enabled(true, 0, true)
 	await ticks(2)
-	check(menu.get_node("Cards").get_global_rect().end.x <= 632, "Solo host can reach every choice")
+	check(Rect2(8, 8, 624, 344).encloses(menu.get_node("FivesCards").get_global_rect()), "Solo host can reach every choice")
 	menu.queue_free()
 	var lobby := (load(FootballWiring.FIVES_LOBBY) as PackedScene).instantiate() as FivesLobby
 	lobby.set_touch_enabled(false)
@@ -73,6 +74,7 @@ func _offline() -> void:
 	root.add_child(host)
 	var flow := FootballWiring.new(ModeController.new(), host)
 	check(flow.open(&"loc_football_pitch"), "Local football menu")
+	flow.screen.get_node("%Team").pressed.emit()
 	for level: StringName in MatchEntry.LEVELS:
 		var menu := flow.screen as FootballModeMenu
 		check(menu.get_node("%Coop").disabled and not menu.get_node("%Solo").disabled, "Solo is always available")
@@ -98,6 +100,7 @@ func _offline() -> void:
 		check_eq(game.score, [2, 0], "Local score kept")
 		field.menu.get_node("%Leave").pressed.emit()
 		check_eq((flow.screen as FootballModeMenu).fives_level, level, "Same difficulty on return")
+		check(flow.screen.get_node("%Solo").has_focus(), "Return to the team form after solo play")
 	flow.close()
 	check(flow.modes.is_exploring(), "Campus controls released")
 	host.queue_free()

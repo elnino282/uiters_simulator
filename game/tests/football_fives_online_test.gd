@@ -22,6 +22,7 @@ func run_tests() -> void:
 	_flow(3).screen.get_node("%Back").pressed.emit()
 	check(await _wait(func() -> bool: return _flow(0).screen.state.names.size() == 3), "Guest left")
 	check_eq(_flow(0).screen.state.ready.count(true), 0, "No carried consent")
+	check(_flow(3).screen.get_node("%Fives").is_visible_in_tree(), "Lobby back returns to five-a-side")
 	_flow(3).screen.get_node("%Fives").pressed.emit()
 	check(await _wait(func() -> bool: return not _flow(3).screen.state.is_empty()), "Fourth seat refilled")
 	await _start()
@@ -75,6 +76,8 @@ func _queue() -> void:
 	for i in 4:
 		var flow := _flow(i)
 		check(flow.open(COURT), "Football at the pitch")
+		flow.screen.get_node("%Team").pressed.emit()
+		check(flow.screen.get_node("%Fives").is_visible_in_tree(), "2v2 on the team form")
 		flow.screen.get_node("%Fives").pressed.emit()
 		var lobby := flow.screen as FivesLobby
 		check(lobby != null, "Team lobby")
@@ -196,6 +199,8 @@ func _coop(first: int, level: StringName) -> void:
 		var flow := _flow(first + index)
 		check(flow.open(COURT), "Open co-op football")
 		var menu := flow.screen as FootballModeMenu
+		menu.get_node("%Team").pressed.emit()
+		check(menu.get_node("%Coop").is_visible_in_tree(), "Co-op on the team form")
 		# The host sets the difficulty. Both people see it before confirming.
 		menu.pick_fives_level(level if index == 0 else &"easy")
 		menu.get_node("%Coop").pressed.emit()
