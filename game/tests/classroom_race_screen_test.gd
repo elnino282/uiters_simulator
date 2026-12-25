@@ -22,6 +22,7 @@ func run_tests() -> void:
 	await _withdraw()
 	await _watch()
 	await _result()
+	await _safe_area()
 	ui.queue_free()
 	await ticks(2)
 
@@ -153,3 +154,21 @@ func _result() -> void:
 	check_eq(sent.back(), [-17, 18, A.RACE_LEAVE, -1], "Dismiss results")
 	ui.show_state(LOBBY)
 	check(not _buttons("Vào ghế nóng").is_empty(), "Original lobby restored")
+
+
+func _safe_area() -> void:
+	for area: Rect2 in [Rect2(0, 0, 640, 360), Rect2(80, 30, 480, 300)]:
+		ui.apply_safe_area({"left": area.position.x, "right": area.position.x, "top": area.position.y, "bottom": area.position.y})
+		_group(4)
+		for playing in [false, true]:
+			if playing:
+				_play()
+			_show()
+			await ticks(2)
+			for child: Node in ui._body.get_children():
+				if child is Control:
+					check(area.grow(0.5).encloses(child.get_global_rect()), "Inside safe area: %s" % child.name)
+				if child is Button:
+					check(child.size.y >= 44, "44px: %s" % child.text)
+				if child is Label:
+					check(child.get_line_count() <= child.get_visible_line_count(), "Full label: %s" % child.text)
