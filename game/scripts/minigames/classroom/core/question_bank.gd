@@ -128,6 +128,16 @@ func draw(rng: RandomNumberGenerator, seen: Dictionary) -> Array[ClassQuestion]:
 	return result
 
 
+## Reserve a shuffled question from a different final category. Even a minimal bank has all five.
+func tiebreaker(rng: RandomNumberGenerator, last: ClassQuestion) -> ClassQuestion:
+	var categories := CATEGORIES.duplicate()
+	categories.erase(String(last.category))
+	var category: String = categories[rng.randi_range(0, categories.size() - 1)]
+	var slot: Array = _slots["15/%s" % category]
+	var pick: ClassQuestion = slot[rng.randi_range(0, slot.size() - 1)]
+	return pick.shuffled(rng)
+
+
 static func _is_format(value: Variant) -> bool:
 	return typeof(value) in [TYPE_INT, TYPE_FLOAT] and int(value) == FORMAT
 
