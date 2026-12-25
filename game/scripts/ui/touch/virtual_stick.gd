@@ -88,6 +88,29 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Let buttons and the folded chat handle touches outside the home pad first.
+func _unhandled_input(event: InputEvent) -> void:
+	if not floating or _finger != -1 or not is_visible_in_tree():
+		return
+	var pos: Vector2
+	var finger: int
+	if event is InputEventScreenTouch and event.pressed and not event.canceled:
+		pos = event.position
+		finger = event.index
+	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION \
+			and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		pos = event.position
+		finger = -2
+	else:
+		return
+	var hud := get_parent_control()
+	var local := hud.get_global_transform_with_canvas().affine_inverse() * pos
+	var zone := hud.size * Vector2(0.5, 0.45)
+	if Rect2(Vector2(0, hud.size.y - zone.y), zone).has_point(local):
+		_take(finger, pos)
+		get_viewport().set_input_as_handled()
+
+
 func _contains_global(pos: Vector2) -> bool:
 	return Rect2(Vector2.ZERO, size).has_point(get_global_transform_with_canvas().affine_inverse() * pos)
 
