@@ -147,7 +147,7 @@ Mẫu: thẻ SV mới của UIT (không dùng mẫu cũ "Khóa 8 - 2013").
 | Hoa văn chìm | Vòng tròn mờ đơn giản |
 
 - **Thẻ thật không có năm học/danh hiệu**: các thông tin game nằm ở dải **"Hồ sơ Uiter"** dưới thẻ (huy hiệu năm, danh hiệu + nút Đổi, các huy hiệu 1·2·3·4·TN).
-- **Màn đăng nhập** đang là thẻ SV (Đậu Đậu làm ảnh) → dùng **chung một scene thẻ** (`StudentCard`) cho đăng nhập, tab Thẻ SV, thẻ thu nhỏ.
+- **Màn đăng nhập** đang là thẻ SV của Đậu Đậu (ảnh và tên) → dùng **chung một scene thẻ** (`StudentCard`) cho đăng nhập, tab Thẻ SV, thẻ thu nhỏ.
 - **Thẻ thực tập (Năm 4):** cùng bố cục; dải đầu đổi thành tên công ty giả lập, tiêu đề "THẺ THỰC TẬP SINH".
 - **Thẻ trên dây (sprite):** vài pixel: nền trắng, vạch xanh trên, chấm ảnh.
 - MSSV là dữ liệu tài khoản: server lấy từ ID token lúc đăng nhập, lưu cột `players.mssv`. **Chỉ chủ thẻ thấy MSSV của mình**; server không gửi MSSV cho người khác (chủ dự án chốt 08/12/2026).

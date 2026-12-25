@@ -31,6 +31,7 @@
   ],
   "depends_on": [],
   "integration": [
-    "game/scenes/levels/toa_a/toa_a_f1.tscn"
+    "game/scenes/levels/toa_a/toa_a_f1.tscn",
+    "game/scenes/ui/login_screen.tscn"
   ]
 }

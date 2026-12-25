@@ -12,7 +12,7 @@ Chỉ ghi trạng thái hiện tại; lịch sử thay đổi nằm trong mô t�
 ## Trạng thái theo mảng
 
 **Online (phòng, chat, bạn bè).** Server Godot headless, client nối qua WebSocket. Trên Web, chạm ở màn logo để vào game,
-khẩu hiệu phát trọn ở lần mở đầu tiên. Màn đăng nhập nói rõ game là gì và tài khoản Google nào cũng chơi được. Tài khoản mới tạo nhân vật xong thì vào thẳng Phòng UIT chung. Các lần
+khẩu hiệu phát trọn ở lần mở đầu tiên. Màn đăng nhập nói rõ game là gì (ba ảnh cắt từ game: chơi bóng, đánh đàn, gặp bạn). Tài khoản mới tạo nhân vật xong thì vào thẳng Phòng UIT chung. Các lần
 đăng nhập khác, màn phòng hỏi tên
 hiển thị (server từ chối tên có từ cấm, giả "Hệ thống", trộn chữ Latin với chữ Kirin hay Hy Lạp giống Latin, hoặc trùng tên người trong phòng riêng) và phòng: phòng chung UIT, phòng riêng theo mã 6 ký tự, hoặc phòng mới (tối đa 20 người; phòng chung
 đầy, hoặc đã có người trùng tên, thì tự sang "Phòng UIT chung 2", 3…). Người cùng phòng

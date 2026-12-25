@@ -7,6 +7,13 @@
 [ext_resource type="Texture2D" path="res://assets/minigames/basketball/side_v02/bb_side_v02_ball.png" id="7_ball"]
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_toa_a_piano_v01.png" id="8_piano"]
 [ext_resource type="PackedScene" path="res://scenes/characters/paperdoll.tscn" id="9_doll"]
+[ext_resource type="Texture2D" path="res://assets/minigames/basketball/side_v02/bb_side_v02_bg_sky.png" id="10_sky"]
+[ext_resource type="Texture2D" path="res://assets/minigames/basketball/side_v02/bb_side_v02_bg_campus.png" id="11_building"]
+[ext_resource type="Texture2D" path="res://assets/minigames/basketball/side_v02/bb_side_v02_bg_trees.png" id="12_trees"]
+[ext_resource type="Texture2D" path="res://assets/minigames/basketball/side_v02/bb_side_v02_hoop_back.png" id="13_hoop_back"]
+[ext_resource type="Texture2D" path="res://assets/minigames/basketball/side_v02/bb_side_v02_hoop_front.png" id="14_hoop_front"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/toa_a_f1_ground_v01.png" id="15_hall"]
+[ext_resource type="Texture2D" path="res://assets/ui/album/album_places_v01.png" id="16_places"]
 
 [sub_resource type="StyleBoxFlat" id="card"]
 bg_color = Color(0.933333, 0.898039, 0.811765, 1)
@@ -23,6 +30,18 @@ anti_aliasing = false
 [sub_resource type="AtlasTexture" id="ball"]
 atlas = ExtResource("7_ball")
 region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="hoop_front"]
+atlas = ExtResource("14_hoop_front")
+region = Rect2(0, 0, 32, 27)
+
+[sub_resource type="AtlasTexture" id="hall"]
+atlas = ExtResource("15_hall")
+region = Rect2(632, 449, 64, 48)
+
+[sub_resource type="AtlasTexture" id="gate"]
+atlas = ExtResource("16_places")
+region = Rect2(186, 38, 64, 48)
 
 [node name="LoginScreen" type="Control"]
 layout_mode = 3
@@ -69,7 +88,7 @@ offset_right = 240.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("card")
-metadata/note = "The login screen holds the shared StudentCard (G12c, PROGRESSION §2.8): the real UIT card layout in the UIT brand blues, Đậu Đậu (the UIT panda mascot) in the photo, the fields empty until the player signs in. Beside it (PX-07) the game says what it is: its name, one line and three pictures the game already has."
+metadata/note = "The login screen holds the shared StudentCard (G12c, PROGRESSION §2.8): the real UIT card layout in the UIT brand blues, Đậu Đậu (the UIT panda mascot) in the photo, with its name; the other fields are the player's. Beside it (PX-07) the game says what it is: its name, one line and three framed pictures of 64x48, each with a label, cut from the game's own scenes: the basketball court (side_v02, at its layout's positions), the piano in the hall of Tòa A, and two people at gate A (the album's picture)."
 
 [node name="Rows" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
@@ -101,51 +120,192 @@ size_flags_horizontal = 3
 theme_type_variation = &"UiVStackLoose"
 alignment = 1
 
-[node name="GameName" type="Label" parent="Panel/Rows/Body/Rows/Top/About"]
+[node name="Title" type="VBoxContainer" parent="Panel/Rows/Body/Rows/Top/About"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="GameName" type="Label" parent="Panel/Rows/Body/Rows/Top/About/Title"]
 layout_mode = 2
 theme_type_variation = &"OnlineHeading"
 theme_override_font_sizes/font_size = 20
 text = "UITERS SIMULATOR"
-horizontal_alignment = 1
 
-[node name="Tagline" type="Label" parent="Panel/Rows/Body/Rows/Top/About"]
+[node name="Tagline" type="Label" parent="Panel/Rows/Body/Rows/Top/About/Title"]
 layout_mode = 2
-text = "Đi học ở UIT phiên bản pixel: chơi bóng, đánh đàn, gặp bạn trong trường"
-horizontal_alignment = 1
-autowrap_mode = 3
+text = "Đi học ở UIT, phiên bản pixel"
 
-[node name="Pictures" type="HBoxContainer" parent="Panel/Rows/Body/Rows/Top/About"]
+[node name="Features" type="HBoxContainer" parent="Panel/Rows/Body/Rows/Top/About"]
 layout_mode = 2
-theme_override_constants/separation = 20
-alignment = 1
+theme_override_constants/separation = 4
 
-[node name="Ball" type="TextureRect" parent="Panel/Rows/Body/Rows/Top/About/Pictures"]
+[node name="Ball" type="VBoxContainer" parent="Panel/Rows/Body/Rows/Top/About/Features"]
 layout_mode = 2
-size_flags_vertical = 8
+theme_type_variation = &"UiVStackTight"
+
+[node name="Picture" type="Control" parent="Panel/Rows/Body/Rows/Top/About/Features/Ball"]
+clip_contents = true
+custom_minimum_size = Vector2(64, 48)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Sky" type="TextureRect" parent="Panel/Rows/Body/Rows/Top/About/Features/Ball/Picture"]
+layout_mode = 0
+offset_left = -24.0
+offset_top = -141.0
+offset_right = 616.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("10_sky")
+
+[node name="Building" type="TextureRect" parent="Panel/Rows/Body/Rows/Top/About/Features/Ball/Picture"]
+layout_mode = 0
+offset_left = -24.0
+offset_top = -49.0
+offset_right = 616.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("11_building")
+
+[node name="Trees" type="TextureRect" parent="Panel/Rows/Body/Rows/Top/About/Features/Ball/Picture"]
+layout_mode = 0
+offset_left = -24.0
+offset_top = -83.0
+offset_right = 1256.0
+offset_bottom = 53.0
+mouse_filter = 2
+texture = ExtResource("12_trees")
+
+[node name="HoopBack" type="TextureRect" parent="Panel/Rows/Body/Rows/Top/About/Features/Ball/Picture"]
+layout_mode = 0
+offset_left = -24.0
+offset_top = -31.0
+offset_right = 50.0
+offset_bottom = 178.0
+mouse_filter = 2
+texture = ExtResource("13_hoop_back")
+
+[node name="Ball" type="TextureRect" parent="Panel/Rows/Body/Rows/Top/About/Features/Ball/Picture"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 3.0
+offset_right = 56.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("ball")
 
-[node name="Piano" type="TextureRect" parent="Panel/Rows/Body/Rows/Top/About/Pictures"]
+[node name="HoopFront" type="TextureRect" parent="Panel/Rows/Body/Rows/Top/About/Features/Ball/Picture"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 25.0
+offset_right = 50.0
+offset_bottom = 52.0
+mouse_filter = 2
+texture = SubResource("hoop_front")
+
+[node name="Frame" type="Panel" parent="Panel/Rows/Body/Rows/Top/About/Features/Ball/Picture"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"UiOutline"
+
+[node name="Name" type="Label" parent="Panel/Rows/Body/Rows/Top/About/Features/Ball"]
 layout_mode = 2
-size_flags_vertical = 8
+theme_type_variation = &"OnlineTitle"
+text = "Chơi bóng"
+horizontal_alignment = 1
+
+[node name="Piano" type="VBoxContainer" parent="Panel/Rows/Body/Rows/Top/About/Features"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Picture" type="Control" parent="Panel/Rows/Body/Rows/Top/About/Features/Piano"]
+clip_contents = true
+custom_minimum_size = Vector2(64, 48)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Hall" type="TextureRect" parent="Panel/Rows/Body/Rows/Top/About/Features/Piano/Picture"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 64.0
+offset_bottom = 48.0
+mouse_filter = 2
+texture = SubResource("hall")
+
+[node name="Piano" type="TextureRect" parent="Panel/Rows/Body/Rows/Top/About/Features/Piano/Picture"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 1.0
+offset_right = 52.0
+offset_bottom = 45.0
 mouse_filter = 2
 texture = ExtResource("8_piano")
 
-[node name="Friends" type="Control" parent="Panel/Rows/Body/Rows/Top/About/Pictures"]
-custom_minimum_size = Vector2(44, 32)
+[node name="Frame" type="Panel" parent="Panel/Rows/Body/Rows/Top/About/Features/Piano/Picture"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"UiOutline"
+
+[node name="Name" type="Label" parent="Panel/Rows/Body/Rows/Top/About/Features/Piano"]
 layout_mode = 2
-size_flags_vertical = 8
+theme_type_variation = &"OnlineTitle"
+text = "Đánh đàn"
+horizontal_alignment = 1
+
+[node name="Friends" type="VBoxContainer" parent="Panel/Rows/Body/Rows/Top/About/Features"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Picture" type="Control" parent="Panel/Rows/Body/Rows/Top/About/Features/Friends"]
+clip_contents = true
+custom_minimum_size = Vector2(64, 48)
+layout_mode = 2
 mouse_filter = 2
 
-[node name="An" parent="Panel/Rows/Body/Rows/Top/About/Pictures/Friends" instance=ExtResource("9_doll")]
-unique_name_in_owner = true
-process_mode = 4
-position = Vector2(11, 24)
+[node name="Gate" type="TextureRect" parent="Panel/Rows/Body/Rows/Top/About/Features/Friends/Picture"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 64.0
+offset_bottom = 48.0
+mouse_filter = 2
+texture = SubResource("gate")
 
-[node name="Huy" parent="Panel/Rows/Body/Rows/Top/About/Pictures/Friends" instance=ExtResource("9_doll")]
+[node name="An" parent="Panel/Rows/Body/Rows/Top/About/Features/Friends/Picture" instance=ExtResource("9_doll")]
 unique_name_in_owner = true
 process_mode = 4
-position = Vector2(33, 24)
+position = Vector2(21, 37)
+
+[node name="Huy" parent="Panel/Rows/Body/Rows/Top/About/Features/Friends/Picture" instance=ExtResource("9_doll")]
+unique_name_in_owner = true
+process_mode = 4
+position = Vector2(43, 37)
+
+[node name="Frame" type="Panel" parent="Panel/Rows/Body/Rows/Top/About/Features/Friends/Picture"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"UiOutline"
+
+[node name="Name" type="Label" parent="Panel/Rows/Body/Rows/Top/About/Features/Friends"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Gặp bạn"
+horizontal_alignment = 1
 
 [node name="Google" type="Button" parent="Panel/Rows/Body/Rows"]
 unique_name_in_owner = true
@@ -154,12 +314,6 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"OnlinePrimary"
 text = "Đăng nhập bằng Google"
-
-[node name="AnyAccount" type="Label" parent="Panel/Rows/Body/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Tài khoản Google nào cũng chơi được"
-horizontal_alignment = 1
 
 [node name="DevRow" type="HBoxContainer" parent="Panel/Rows/Body/Rows"]
 unique_name_in_owner = true
