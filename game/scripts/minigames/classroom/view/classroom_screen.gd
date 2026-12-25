@@ -518,7 +518,11 @@ func _stage(w: float, h: float, wide: bool) -> void:
 			lines.append("… và %d bạn nữa" % (names.size() - 6))
 		_text("\n".join(lines) if not lines.is_empty() else "Ghế nóng đang trống.\nEm lên trước nhé!",
 				Rect2(inner.position + Vector2(0, 18), inner.size - Vector2(0, 18)))
-		_queue_button(Rect2(4, h - 100, w - 8, 46))
+		if state.has("race_run") and not practice:
+			_queue_button(Rect2(4, h - 100, w / 2 - 6, 46))
+			_race_button(Rect2(w / 2 + 2, h - 100, w / 2 - 6, 46))
+		else:
+			_queue_button(Rect2(4, h - 100, w - 8, 46))
 		var more: Array = [["Cách chơi", "guide"]]
 		if not practice:
 			more.append(["Bảng xếp hạng", "week"])
@@ -568,6 +572,13 @@ func _stage(w: float, h: float, wide: bool) -> void:
 	_button("Xem lại", Rect2(4 + action_width, h - 50, action_width - 4, 46), _open.bind("review"))
 	if not practice:
 		_button("Xếp hạng", Rect2(4 + action_width * 2, h - 50, action_width - 4, 46), _open.bind("week"))
+
+
+func _race_button(rect: Rect2) -> void:
+	var count := int(state.race_count)
+	var title := "Đấu kiến thức · %d/4" % count if count >= 0 else "Đang thi đấu"
+	var button := _button(title, rect, _race_act.bind(A.RACE_JOIN), &"OnlinePrimary")
+	button.disabled = count < 0 or count >= ClassRace.MAX_PLAYERS
 
 
 func _queue_button(rect: Rect2) -> void:
