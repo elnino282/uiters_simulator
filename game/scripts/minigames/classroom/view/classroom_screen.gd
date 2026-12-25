@@ -129,6 +129,12 @@ func show_board(data: Dictionary) -> void:
 
 
 func show_state(data: Dictionary) -> void:
+	if data.has("race"):
+		_show_race(data)
+		return
+	if state.has("race"):
+		state = {}
+		_menu = ""
 	# Online the state comes through JSON, whose numbers are floats, and has() tells 3.0 from 3.
 	data = data.duplicate()
 	for key: String in ["used", "hidden", "distribution"]:
@@ -184,6 +190,27 @@ func show_state(data: Dictionary) -> void:
 					_play_end()
 	if state.hidden.has(picked):
 		picked = -1
+	_render()
+
+
+func _show_race(data: Dictionary) -> void:
+	var previous: Dictionary = state.get("race", {})
+	var race: Dictionary = data.race
+	if previous.is_empty():
+		_menu = ""
+		_held = false
+		feel.stop()
+		music.apply({"phase": "lobby", "run": race.run, "number": 0})
+	if race.phase == "result":
+		_menu = ""
+	if race.phase != previous.get("phase") or race.number != previous.get("number"):
+		audio.stop_countdown()
+		if race.phase == "question":
+			audio.start_countdown(int(race.ms))
+	state = data
+	number = int(race.number)
+	_end = Time.get_ticks_msec() + int(race.ms)
+	_duration = maxi(1, int(race.get("total_ms", race.ms)))
 	_render()
 
 
