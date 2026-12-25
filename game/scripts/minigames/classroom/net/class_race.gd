@@ -9,6 +9,9 @@ const QUESTIONS := 15
 var phase := Phase.WAITING
 var run: int
 var players: Array[int] = []
+var number: int = 0
+var deadline: int = 0
+var _deck: Array[ClassQuestion] = []
 var _params: ClassParams
 var _rows: Dictionary[int, Dictionary] = {}
 
@@ -23,4 +26,17 @@ func join(seat: int, who: String, look: String) -> bool:
 		return false
 	players.append(seat)
 	_rows[seat] = {"name": who, "look": look, "score": 0}
+	return true
+
+
+func can_start(seat: int) -> bool:
+	return phase == Phase.WAITING and players.size() >= MIN_PLAYERS and players[0] == seat
+
+
+func start(seat: int, deck: Array[ClassQuestion], now: int) -> bool:
+	if not can_start(seat) or deck.size() != QUESTIONS + 1:
+		return false
+	_deck = deck
+	phase = Phase.INTRO
+	deadline = now + _params.intro_ms
 	return true
