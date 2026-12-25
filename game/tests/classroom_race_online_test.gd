@@ -85,6 +85,21 @@ func _contest() -> void:
 		now = session.race.deadline
 	check(await _reached("question", 16), "Two tied leaders after 6–6–3")
 	check(not states[2].race.can_answer and states[0].race.can_answer, "Only the tied leaders may answer")
+	for extra in [16, 17]:
+		now = session.race.deadline
+		check(await _reached("reveal", extra), "Playoff timeout")
+		now = session.race.deadline
+		check(await _reached("question", extra + 1), "Another playoff")
+	_act(1, A.RACE_ANSWER, session.race.current_question().answer)
+	check(await _reached("reveal", 18), "Finalist answers third playoff")
+	now = session.race.deadline
+	check(await _reached("result", 18), "All three see the result")
+	for i in 3:
+		check_eq(states[i].race.winner, NAMES[1], "Everyone sees Minh win")
+		check_eq(states[i].race.rows[1].score, 7, "Winning point included")
+	now = session.race.deadline
+	check(await NetTestSupport.wait_until(self, func() -> bool: return states[0].get("race_count") == 0), "Lobby reopens")
+	check_eq(server.classroom.lessons(), 0, "Server is idle after the result")
 
 
 func _act(index: int, action: int, value: int = -1) -> void:
