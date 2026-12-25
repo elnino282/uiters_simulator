@@ -72,6 +72,10 @@ func seat_of(peer: int) -> int:
 	return int(_seats[peer][0]) if _seats.has(peer) else -1
 
 
+func _racing(peer: int) -> bool:
+	return race != null and race.players.has(seat_of(peer))
+
+
 func sit(peer: int, who: String, seat: int, now: int) -> Refusal:
 	if seat < 0 or seat >= 36:
 		return Refusal.BAD_SEAT
@@ -87,8 +91,11 @@ func sit(peer: int, who: String, seat: int, now: int) -> Refusal:
 
 
 func stand(peer: int, now: int) -> void:
+	var seat := seat_of(peer)
 	if not _seats.erase(peer):
 		return
+	if race != null:
+		race.leave(seat, now)
 	_now = now
 	_held.erase(peer)
 	var was_first: bool = not _queue.is_empty() and _queue.front() == peer
