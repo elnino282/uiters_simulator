@@ -4,6 +4,8 @@ extends VersusModeMenu
 
 signal first_shot_chosen
 
+enum Page { FORMATS, DUEL, TEAM }
+
 const CPU_LINES := {
 	&"easy": "Máy áp sát chậm, thường sút gần",
 	&"normal": "Máy tăng tốc khi đuổi bóng, biết chọn góc sút",
@@ -11,22 +13,14 @@ const CPU_LINES := {
 }
 const CPU_BUTTONS := {&"easy": ^"%FivesEasy", &"normal": ^"%FivesNormal", &"hard": ^"%FivesHard"}
 
+var page := Page.FORMATS
 var fives_level := &"easy"
 
 
 func _ready() -> void:
-	# Bring the inherited online actions beside their 1v1 levels, and the room status into the footer.
-	var actions := $Cards/Npc1v1Card/Rows/Levels as HBoxContainer
-	actions.get_parent().move_child(actions, -1)
-	for button: Button in [%Npc1v1, %Friend1v1, %Matches]:
-		button.reparent(actions, false)
-	var status := $Cards/Friend1v1Card/Row as HBoxContainer
-	var footer := $Cards/TutorialCard/Row as HBoxContainer
-	$Cards/TutorialCard/Row/Line1.reparent($Cards/TutorialCard/Row/PracticeInfo, false)
-	status.reparent(footer, false)
-	footer.move_child(status, 0)
-	status.size_flags_horizontal = SIZE_EXPAND_FILL
 	super()
+	%Duel.pressed.connect(show_page.bind(Page.DUEL))
+	%Team.pressed.connect(show_page.bind(Page.TEAM))
 	%FirstShot.pressed.connect(first_shot_chosen.emit)
 	%Fives.pressed.connect(mode_chosen.emit.bind(FivesRules.MODE))
 	%Solo.pressed.connect(mode_chosen.emit.bind(FivesRules.SOLO))
@@ -39,10 +33,41 @@ func _ready() -> void:
 	pick_fives_level(fives_level)
 
 
+func show_page(next: Page) -> void:
+	var previous := page
+	page = next
+	$Formats.visible = page == Page.FORMATS
+	$Cards.visible = page == Page.DUEL
+	$FivesCards.visible = page == Page.TEAM
+	match page:
+		Page.FORMATS:
+			$TitleFrame/Heading.text = "Sân bóng đá"
+			if previous == Page.TEAM:
+				%Team.grab_focus()
+				return
+		Page.DUEL:
+			$TitleFrame/Heading.text = "Bóng đá đầu to"
+		Page.TEAM:
+			$TitleFrame/Heading.text = "Sân 5"
+	focus_default()
+
+
+func focus_default() -> void:
+	match page:
+		Page.FORMATS:
+			%Duel.grab_focus()
+		Page.DUEL:
+			super()
+		Page.TEAM:
+			%Solo.grab_focus()
+
+
 func pick_fives_level(level_id: StringName) -> void:
 	fives_level = level_id
 	(get_node(CPU_BUTTONS[level_id]) as Button).button_pressed = true
 	%CpuHint.text = CPU_LINES[level_id]
+	%Solo.text = "1 người đấu máy · %s" % MatchEntry.LEVEL_NAMES[level_id]
+	%Coop.text = "2 người đấu máy · %s" % MatchEntry.LEVEL_NAMES[level_id]
 
 
 func set_online_enabled(on: bool, others: int = 0, matches: bool = false) -> void:
@@ -51,11 +76,12 @@ func set_online_enabled(on: bool, others: int = 0, matches: bool = false) -> voi
 	%Matches.disabled = not on or not matches
 	%Fives.disabled = not on
 	%Coop.disabled = not on
-	if on and matches and others == 0:
-		%Line1.text = "Phòng vắng · Rủ bạn bằng mã"
+	%CoopHint.text = "Người mở trận chọn độ khó cho cả hai" if on else "Vào cùng phòng với một người bạn"
+	%FivesHint.text = "Mỗi đội hai người · Cùng tới sân để bắt đầu" if on else "Vào cùng phòng với ba người bạn"
 
 
 func set_touch_enabled(on: bool) -> void:
 	super(on)
+	$FivesCards.theme_type_variation = $Cards.theme_type_variation
 	for button: Button in [%Fives, %Solo, %Coop, %FivesEasy, %FivesNormal, %FivesHard]:
 		TouchUi.apply_min_height(button, on)

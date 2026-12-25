@@ -2,9 +2,8 @@ class_name FootballWiring
 extends RefCounted
 ## The head-football flow on the campus (PD-066), a Mediator laid out like the basketball versus flow (VersusWiring).
 ## The shell opens it when the player presses E at the football pitch's MinigameEntry; it holds ModeController's
-## MINIGAME mode while open and shows one screen at a time in the shell's MinigameHost: Vào trận (Đá ngay at the level
-## picked there; Chơi với người through the shared lobby; Thử một cú sút; Học chơi) → the match → the result (Đấu lại or Rời sân). Esc
-## goes one screen back; from Vào trận it leaves. Thử một cú sút (one goal on an empty net, nothing reported) leads into
+## MINIGAME mode while open and shows one screen at a time in the shell's MinigameHost.
+## The pitch opens a choice of head football or five-a-side. Esc backs out one page at a time. Thử một cú sút (one goal on an empty net, nothing reported) leads into
 ## a match at Dễ. The chapters finished are kept on this device (LocalSettings section `football`; without settings,
 ## tests, for the session). Matches against the computer run on this device and are not rated; `match_finished` reports
 ## each one, and online the server keeps its result (bind_net).
@@ -14,6 +13,7 @@ signal closed
 ## Cài đặt in a match screen's pause (VersusPause): the shell opens the page over the match (MENU-02).
 signal settings_requested
 
+const Page = FootballModeMenu.Page
 const SCENE_DIR := "res://scenes/minigames/head_football/"
 const MODE_MENU := SCENE_DIR + "football_mode_menu.tscn"
 const MATCH := SCENE_DIR + "football_versus.tscn"
@@ -74,11 +74,11 @@ func is_open() -> bool:
 	return screen != null
 
 
-func open(court: StringName) -> bool:
+func open(court: StringName, page: FootballModeMenu.Page = Page.FORMATS) -> bool:
 	if is_open() or not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
 		return false
 	court_id = court
-	_show_modes()
+	_show_modes(page)
 	return true
 
 
@@ -94,17 +94,25 @@ func close() -> void:
 	closed.emit()
 
 
-func _show_modes() -> void:
+func _show_modes(page: FootballModeMenu.Page = Page.DUEL) -> void:
 	var menu := _show(MODE_MENU) as FootballModeMenu
 	menu.pick_fives_level(_fives_level)
 	menu.show_levels(settings, SETTINGS_SECTION, report)
 	_refresh_online()
-	(menu as VersusModeMenu).matches_requested.connect(_open_lobby.bind(false))
-	menu.connect(&"mode_chosen", _on_mode_chosen)
-	menu.connect(&"back_requested", close)
-	menu.connect(&"tutorial_chosen", open_tutorial)
-	menu.connect(&"first_shot_chosen", _start_first_shot)
-	menu.call(&"focus_default")
+	menu.matches_requested.connect(_open_lobby.bind(false))
+	menu.mode_chosen.connect(_on_mode_chosen)
+	menu.back_requested.connect(_back_from_menu)
+	menu.tutorial_chosen.connect(open_tutorial)
+	menu.first_shot_chosen.connect(_start_first_shot)
+	menu.show_page(page)
+
+
+func _back_from_menu() -> void:
+	var menu := screen as FootballModeMenu
+	if menu.page == Page.FORMATS:
+		close()
+	else:
+		menu.show_page(Page.FORMATS)
 
 
 func _on_mode_chosen(chosen: StringName) -> void:
@@ -113,7 +121,7 @@ func _on_mode_chosen(chosen: StringName) -> void:
 		mode = chosen
 		var field := _show(FIVES_MATCH) as FivesScreen
 		field.settings = settings
-		field.leave_requested.connect(_show_modes)
+		field.leave_requested.connect(_show_modes.bind(Page.TEAM))
 		field.start(FivesClient.new({"mode": chosen, "difficulty": _fives_level}))
 		return
 	if chosen == FivesRules.MODE or FivesRules.COOP.has(chosen):
@@ -402,7 +410,7 @@ func _open_fives(chosen: StringName) -> void:
 	lobby.back_requested.connect(func() -> void:
 		if is_instance_valid(_wire):
 			_wire.leave()
-		_show_modes())
+		_show_modes(Page.TEAM))
 	_wire.open(court_id, chosen)
 
 

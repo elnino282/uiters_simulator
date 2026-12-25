@@ -99,6 +99,8 @@ func _back_to_court(game: String, court: StringName) -> void:
 	if game == NetMatchLobby.BASKETBALL:
 		if basketball.open(court):
 			basketball.versus.open(court)
+	elif game == NetMatchLobby.FOOTBALL:
+		football.open(court, FootballModeMenu.Page.DUEL)
 	else:
 		open(StringName(game), court)
 
