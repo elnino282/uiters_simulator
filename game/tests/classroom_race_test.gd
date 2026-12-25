@@ -27,6 +27,7 @@ func run_tests() -> void:
 	_privacy()
 	_departure()
 	_withdraw()
+	_withdraw_wait()
 
 
 func _reserve() -> void:
@@ -253,3 +254,15 @@ func _withdraw() -> void:
 	game.leave(1, 21)
 	check_eq(game.winner, 0, "Last standing contestant wins")
 	check_eq(game.phase, ClassRace.Phase.RESULT, "No unanswerable next question")
+
+
+func _withdraw_wait() -> void:
+	var game := _playing()
+	var wrong := (game.current_question().answer + 1) % 4
+	var at := game.deadline - 30
+	game.answer(1, wrong, at)
+	game.answer(2, wrong, at)
+	game.leave(0, at)
+	check_eq(game.phase, ClassRace.Phase.REVEAL, "No idle wait")
+	game.tick(game.deadline, rng)
+	check_eq(game.contenders, [1, 2], "Remaining two continue playing")
