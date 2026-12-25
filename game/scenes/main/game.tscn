@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="34_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/clock_panel.tscn" id="35_clock"]
 [ext_resource type="PackedScene" path="res://scenes/ui/connection_screen.tscn" id="36_connection"]
+[ext_resource type="PackedScene" path="res://scenes/ui/locked_screen.tscn" id="37_locked"]
 [ext_resource type="Script" path="res://scripts/ui/ui_audio.gd" id="37_ui_audio"]
 [ext_resource type="Script" path="res://scripts/audio/campus_audio.gd" id="ca_campus_audio"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_panel.tscn" id="20_room_panel"]
@@ -81,7 +82,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/scene_transition.tscn" id="p91_transition"]
 [ext_resource type="PackedScene" path="res://scenes/ui/gate_opening.tscn" id="px44_gate_opening"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "invite_card", "invite_badge", "return_card", "news_view", "clap_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "minigame_backdrop", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "scene_transition", "gate_opening", "bubble_arranger", "campus_audio", "net_stats")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "invite_card", "invite_badge", "return_card", "news_view", "clap_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "minigame_backdrop", "game_menu", "clock_panel", "connection_screen", "locked_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "scene_transition", "gate_opening", "bubble_arranger", "campus_audio", "net_stats")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -108,6 +109,7 @@ minigame_backdrop = NodePath("HUD/MinigameHost/Backdrop")
 game_menu = NodePath("HUD/GameMenu")
 clock_panel = NodePath("HUD/ClockPanel")
 connection_screen = NodePath("HUD/ConnectionScreen")
+locked_screen = NodePath("HUD/LockedScreen")
 ui_audio = NodePath("HUD/UiAudio")
 mini_card = NodePath("HUD/MiniCard")
 player_picker = NodePath("PlayerPicker")
@@ -294,6 +296,9 @@ metadata/note = "Opaque stepped pixel shutter curtain on doors that request a tr
 
 [node name="ConnectionScreen" parent="HUD" instance=ExtResource("36_connection")]
 metadata/note = "Server unreachable or connection lost (audit 2026-11-24): above the minigames, so it shows whatever was open."
+
+[node name="LockedScreen" parent="HUD" instance=ExtResource("37_locked")]
+metadata/note = "The account is locked (OPS-02): above everything the lock may interrupt, a minigame included."
 
 [node name="PauseMenu" parent="HUD" instance=ExtResource("19_pause")]
 listens = false

@@ -21,6 +21,11 @@ const reports = [{ id: 1, target: 7, reason: 'Spam' }, { id: 2, target: 8, reaso
 assert.deepEqual(lib.groupReports(reports).map((group) => [group.target, group.rows.map((row) => row.id)]), [[7, [1, 3, 4]], [8, [2]]]);
 assert.equal(lib.reasonsOf(lib.groupReports(reports)[0].rows), 'Spam, Quấy rối');
 assert.equal(lib.reasonsOf([]), '');
+assert.equal(lib.lockReason(reports.slice(0, 2)), 'spam');
+assert.equal(lib.lockReason(reports), '');
+assert.equal(lib.lockReason([], { detail: { why: 'cheating' } }), 'cheating');
+assert.equal(lib.lockReason([], { detail: { why: 'toString' } }), '');
+assert.equal(lib.lockReason([], undefined), '');
 
 // --- questions ---
 const question = (id, more) => ({ id, subject: 'net', category: 'tech', difficulty: 3, text: 'TCP là gì?', choices: ['Một', 'Hai', 'Ba', 'Bốn'], answer: 1, why: 'Vì', note: '', hidden: false, ...more });

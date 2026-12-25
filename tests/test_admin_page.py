@@ -77,6 +77,10 @@ class AdminPageTests(unittest.TestCase):
         numbers = read("game/web/admin/numbers.js").split("const SOURCES = {")[1].split("};")[0]
         for source in re.findall(r'(?m)^const \w+ := "(\w+)"', sources):
             self.assertRegex(numbers, rf"\b{source}: '")
+        reasons = read("game/scripts/net/account_lock.gd").split("const REASONS")[1].split("\n}")[0]
+        shown = read("game/web/admin/lib.js").split("const LOCK_REASONS = {")[1].split("};")[0]
+        self.assertEqual(re.findall(r'"(\w+)": "(.+)"', reasons), re.findall(r"(\w+): '(.+)'", shown))
+        self.assertGreater(len(re.findall(r'"(\w+)": "(.+)"', reasons)), 3)
         kept = re.search(r"const KEEP_DAYS := (\d+)", read("game/scripts/net/server_activity.gd")).group(1)
         self.assertIn(f"export const KEPT_DAYS = {kept};", read("game/web/admin/lib.js"))
 

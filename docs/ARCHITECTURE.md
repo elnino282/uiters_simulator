@@ -90,7 +90,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   `InteractionPrompt`, `DialogueBox`, `SignView`, `NewsView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
   `ClockPanel`, `MiniCard` (after the panels it can open over, so it draws above them and gets the mouse first), `RewardDialog`, `GameMenu`, `MinigameHost` (minigame screens are added to its `Stage`, 640x360 in the middle; its `Backdrop` fills the view
   around the stage while a game covers the screen),
-  `SceneTransition` (PD-091), `ConnectionScreen`, `GateOpening` (the first pass through gate A, section 2) and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
+  `SceneTransition` (PD-091), `ConnectionScreen`, `LockedScreen` (a locked account, OPS-02), `GateOpening` (the first pass through gate A, section 2) and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
 
 `GameShell` holds most of these as `@export` references (`GameplayRoot` holds the dialogue box, prompt, sign view,
 objective pointer and interact hints; nothing references `PauseMenu`) and creates the feature helpers (`RefCounted`, one
@@ -470,11 +470,20 @@ notice that it was sent, and the emptied name field, wait for the server's list 
 (`ServerModeration.cut`, set by `NetServer`: meeting and match invitations, and a walk under way; PD-099). `ServerChat` keeps each room's latest 50 lines for reports, as said (cleaned, before the word filter: SEC-L7). `_report_whispers(account, reason)` (PD-110, protocol 25) reports the private messages of a friend, a player with a request between the two, a blocked player or one whispered with in the last hour: the report takes the pair's latest 30 private messages that `ServerFriends` keeps in memory (`whispers_between`, an hour after the last one) and is saved with the room `ModerationRules.WHISPER_ROOM`, under the same rate, merge and open-report rules. The owner works on the live
 database with `ModerationCli`, run by the server binary itself: `-- --db <file> --mod <command>` makes `NetServer`
 hand over to `ModerationCli.main` and quit before listening (an exported build ignores `--script`); on the VPS
-`deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days), `rename` (back to "Sinh viên <id>"), `wipe-scores <account> [game]` (its `scores` and `ratings` rows), `discord-feed` and `discord-status` (print only). `ServerModeration.tick` reads the online players' bans every 60 s and has `NetServer` close a banned peer's connection; until then `ServerFriends`, `ServerMeets` and `ServerMatches` refuse its invitations (`is_banned`). A report of the same pair within 10 minutes joins the open row; a reporter has at most 10 open reports (OPS-02), then is refused with `FriendRules.Refusal.TOO_MANY_REPORTS`. `wipe-scores` that finds no row exits 1 and says so. On the
+`deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days), `rename` (back to "Sinh viên <id>"), `wipe-scores <account> [game]` (its `scores` and `ratings` rows), `discord-feed` and `discord-status` (print only). `ServerModeration.tick` reads the online players' bans every 60 s and has `NetServer._end_banned` tell a banned peer, clean it up at once and close its connection 2 s later (as a takeover, NET-07); until then `ServerFriends`, `ServerMeets` and `ServerMatches` refuse its invitations (`is_banned`). A report of the same pair within 10 minutes joins the open row; a reporter has at most 10 open reports (OPS-02), then is refused with `FriendRules.Refusal.TOO_MANY_REPORTS`. `wipe-scores` that finds no row exits 1 and says so. On the
 client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons) behind its "···" button; `ChatWiring` drops the chat of
 hidden peers until the next room; the Bạn bè tab lists the blocked players with Báo cáo and Bỏ chặn, and a picked friend's
 buttons end with Báo cáo; there Báo cáo shows the three reasons and Hủy in the row (`FriendsPage.report_requested` →
 `FriendsWiring` → `NetFriends.report_whispers`).
+
+**What a locked player is told (OPS-02).** `ServerModeration.tell_ban` sends an `AccountLock` (end, reason code, account, the
+server's time) as the friends channel's event `banned`, which older clients ignore: `ServerLogin` calls it just before it refuses
+a login with `BANNED`, `NetServer._end_banned` before it ends an online player's play. It is information only; the refusal and
+the close never depend on it, and only a login that proved the account gets it. The reason is one of the codes of
+`AccountLock.REASONS`, kept in the ban's audit row (`detail.why`, read by `AccountStore.ban_code`); the admins' own words, the
+reports and the reporters are never sent. After `AUDIT_KEEP_SECONDS` a longer ban has no reason left to show. `NetClient` answers
+with `account_locked` once its connection is closed (no `connection_lost`, nothing to resume); `OnlineScreensWiring` then forgets the
+remembered login and opens `LockedScreen` over everything.
 
 **Admin page (PD-125).** `game/web/admin` (plain HTML, CSS, JS) calls `/api/admin/<request>` on `AdminHttpServer`
 (`--admin-port`), which hands the request to `ServerAdmin.handle` and writes its answer. Pages: overview, reports,

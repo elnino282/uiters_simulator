@@ -481,8 +481,9 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
 
    `reports` shows the report with the room's chat; `find <name>` gives an account id; after `mute`, that player's next
    message is refused with "Bạn bị tạm khóa chat đến …"; `ban <account> <days>` refuses its next login, and a player
-   online is disconnected within a minute and lands on the login screen with "Tài khoản đang bị tạm khóa" (until then
-   its friend requests and invitations are refused). `wipe-scores <account> [game]` takes the account off the
+   online is disconnected within a minute; both get the lock's own screen with its end (until then
+   its friend requests and invitations are refused). `ban <account> <days> cheating` (or `harassment`, `offensive`, `spam`)
+   also gives the reason the player reads. `wipe-scores <account> [game]` takes the account off the
    leaderboards; with a mistyped game, or an account without scores, it says "Không có điểm nào…" and exits 1. A
    reporter with 10 open reports is told "Bạn đang có 10 báo cáo chờ xử lý". Reporting the same player again within 10 minutes adds to the open report (one row in `reports`). On
    the VPS the same commands run through `deploy/ctl.sh mod <command>`.
@@ -615,7 +616,7 @@ Google, works in debug builds only and listens on 127.0.0.1. Use a database of i
 1. A desktop client on port 9080 joins the room UIT: **Tổng quan** lists it with its room.
 2. Report a player in the game: **Báo cáo** shows the chat, one card per reported player. **Khóa tài khoản** closes that player's game
    at once and, with the box left checked, the reports. **Người chơi** then lists the player first; the player's page shows until when
-   and why, beside **Bỏ khóa tài khoản**.
+   and why, beside **Bỏ khóa tài khoản**. **Lý do người chơi thấy** is what the game shows that player; **Ghi chú nội bộ** stays on this page.
 3. **Câu hỏi**: edit one (Ctrl+S or ⌘S saves), **Xem và xuất bản** shows the old and the new words. The next lesson uses it, a lesson under way keeps its questions.
    **Các bản đã xuất bản** goes back to an older one.
 4. **Thử thách**: change a target or a reward and save. Today's three stay; the 14-day list shows tomorrow's.

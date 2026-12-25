@@ -132,6 +132,8 @@ func _exit_tree() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_DISABLED:
+		_show_arrow(true)  # stopped from outside mid-match (GameShell, a locked account): _process will not do it
 	if what in LEFT_NOTICES and page == Page.LIVE:
 		pause()
 

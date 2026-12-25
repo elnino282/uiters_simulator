@@ -246,7 +246,7 @@ func resume_room() -> bool:
 
 
 func _on_login_refused(reason: LoginRules.Refusal) -> void:
-	if not _resuming:
+	if not _resuming or reason == LoginRules.Refusal.BANNED:  # stand_down() follows
 		return
 	_login_tries += 1
 	if reason == LoginRules.Refusal.ALREADY_ONLINE and _login_tries < LOGIN_TRIES:
@@ -311,6 +311,16 @@ func give_up() -> void:
 		_resuming = false
 		_holds_menu = false
 		screen.close()
+
+
+## The account is locked: nothing is picked up any more, and LockedScreen takes over from this one.
+func stand_down() -> void:
+	_starting = false
+	_resuming = false
+	_waiting = false
+	_holds_menu = false
+	_plan += 1
+	screen.close()
 
 
 func _on_offline() -> void:

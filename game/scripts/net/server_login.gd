@@ -52,6 +52,9 @@ var discord: ServerDiscord
 ## why, cleaned up as a lost connection (its round, seats and room are held for the new one) and closed. Unset, such a
 ## login is refused with ALREADY_ONLINE.
 var take_over: Callable
+## Set by NetServer: tells a peer about the lock of its account, (peer, account, until), before the refusal
+## (ServerModeration.tell_ban). Unset or not, the login is refused.
+var tell_ban: Callable
 ## peer → account id, for logged-in peers.
 var _account_of: Dictionary[int, int] = {}
 ## The chat's blocked words, which a display name may not contain either (RoomRules.is_allowed_name). Set by NetServer.
@@ -196,7 +199,10 @@ func _mssv_of(account_id: int, claims: Dictionary) -> String:
 func _admit(peer_id: int, account: Dictionary, mssv: String, session_hash: String, now: int,
 		session_created: int = 0) -> LoginRules.Refusal:
 	# A ban set with the moderation CLI (PD-084).
-	if int(accounts.player(account.id).get("banned_until", 0)) > now:
+	var banned_until := int(accounts.player(account.id).get("banned_until", 0))
+	if banned_until > now:
+		if tell_ban.is_valid():
+			tell_ban.call(peer_id, account.id, banned_until)
 		return _refuse(peer_id, LoginRules.Refusal.BANNED)
 	var old := peer_of(account.id)
 	if old != 0:
