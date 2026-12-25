@@ -12,11 +12,11 @@ const Z_INDEX := -49
 ## Ramer-Douglas-Peucker tolerance in pixels: removes the 2.5 px raster steps and the mesh wobble of the exported
 ## outlines, so long edges become straight lines.
 const SIMPLIFY_PX := 3.0
-## Road outlines are the wobbliest part of the export; a larger tolerance makes kerbs straight.
-const ROAD_SIMPLIFY_PX := 5.0
+## Road outlines are the wobbliest part of the export; keep 3 px arc fidelity and straighten collinear wobbles.
+const ROAD_SIMPLIFY_PX := 3.0
 const KERB_PX := 2.0
-## Paved footpath band along every road (a game choice after the footpaths seen in the 2026 panoramas).
-const VERGE_PX := 12.0
+## Paved footpath band along every road: 2 px kerb + 19 px clear footpath (guarantees >= 18 px even on 45 deg diagonals, >= 1.25x the 14 px motorbike width).
+const VERGE_PX := 21.0
 const COURT_BORDER_PX := 6.0
 const KERB_COLOR := Color("9b9c91")
 const TEXTURES := {
@@ -31,7 +31,7 @@ const TEXTURES := {
 }
 ## Draw order, bottom to top: the v01 tile precedence (lawn < pavement < road), then courts, parking pads and
 ## their markings on top, where the Phase 02 placeholder fills used to be.
-const LAYERS: Array[String] = ["Base", "Lawn", "Pavement", "Verges", "Kerbs", "Roads", "Courts", "Markings"]
+const LAYERS: Array[String] = ["Base", "Lawn", "Edging", "Pavement", "Verges", "Kerbs", "Roads", "Courts", "Markings"]
 
 var result: CampusLayoutImporter.Result
 var conv: CampusCoordinateConverter
@@ -90,6 +90,18 @@ func build() -> Node2D:
 		if String(paving_surfaces.get(rec.id, {}).get("surface", "paver")) == "none":
 			continue
 		_add_record(root, layers["Pavement"], rec, "paver")
+	# The narrow duplicate paving ring inside the lawn by the covered walk
+	# shows as a broken stripe. Follow the actual lawn boundary up to the steps.
+	var east_lawn := _find_lawn_ring("lawn_f2e06fc5")
+	if not east_lawn.is_empty():
+		_polygon(root, layers["Pavement"], "EastWalkLawn", east_lawn, "grass", "lawn_f2e06fc5")
+	# Wrap the existing path around the west corner of BasketballCourtMarkings3.
+	# Tuck the inner edge under the concrete band to avoid a grass seam.
+	_polygon(root, layers["Pavement"], "BasketballWestApron", PackedVector2Array([
+		Vector2(-1813, -2149), Vector2(-1807, -2146), Vector2(-1802, -2141), Vector2(-1862, -2079),
+		Vector2(-1672, -1898), Vector2(-1660, -1892.5), Vector2(-1679, -1873),
+		Vector2(-1886, -2068),
+	]), "paver", "pavement_95957e27")
 	for rec in result.records_in(["court_or_plaza"]):
 		var surface := String(surfaces.get(rec.id, {}).get("surface", ""))
 		if surface == "":
@@ -107,7 +119,26 @@ func build() -> Node2D:
 		_add_record(root, layers["Verges"], rec, "paver", VERGE_PX, "", ROAD_SIMPLIFY_PX)
 		_add_record(root, layers["Kerbs"], rec, "", KERB_PX, "", ROAD_SIMPLIFY_PX)
 		_add_record(root, layers["Roads"], rec, "asphalt", 0.0, "", ROAD_SIMPLIFY_PX)
+	_add_edging(root, layers)
 	return root
+
+
+## Draw beneath all the paving so adjacent paths hide each other's borders.
+## Skip individual tiles and markings. The darker outer step meets the lawn.
+func _add_edging(root: Node2D, layers: Dictionary) -> void:
+	for width in [3.0, 1.5]:
+		for source in ["Pavement", "Verges"]:
+			for node in layers[source].get_children():
+				var path := node as Polygon2D
+				if path.texture.resource_path != TEXTURES.paver or _ring_bounds(path.polygon).size.length() < 96:
+					continue
+				for band in _offset(path.polygon, width, Geometry2D.JOIN_ROUND):
+					var points := _rounded(band)
+					if Geometry2D.triangulate_polygon(points).is_empty():
+						continue
+					var layer: Node2D = layers.Edging
+					var rim := _polygon(root, layer, "Edge%d" % layer.get_child_count(), points, "", path.get_meta(&"campus_id"))
+					rim.color = Color("606952") if width == 3.0 else Color("b1ae94")
 
 
 func _find_lawn_ring(target_id: String) -> PackedVector2Array:
@@ -128,14 +159,122 @@ func _is_excluded_hole(rec_id: String, poly_index: int, raw_hole: PackedVector2A
 	return false
 
 
+## Align the northwest pavers in world pixels. Match source corners on the output
+## half-pixel grid so unrelated vertices and hole bridges keep their precision.
+static func _align_court_paving(outer: PackedVector2Array, corners: Dictionary) -> void:
+	for i in outer.size():
+		var key := (outer[i] * 2.0).round() / 2.0
+		if corners.has(key):
+			outer[i] = corners[key]
+
+
+## Drop survey noise only between known junctions, including nearly vertical runs.
+static func _straighten_verge(outer: PackedVector2Array, start: Vector2, end: Vector2) -> void:
+	var axis := end - start
+	for i in range(outer.size() - 1, -1, -1):
+		var p := (outer[i] * 2.0).round() / 2.0
+		var along := (p - start).dot(axis)
+		if along > 0 and along < axis.length_squared() and absf(axis.cross(p - start)) <= 6.0 * axis.length():
+			outer.remove_at(i)
+
+
+## All three road layers start from the same outline, before the kerb and verge offsets.
+static func _align_avenues(ring: PackedVector2Array) -> void:
+	# South road, split at the junction with the diagonal.
+	_straighten_verge(ring, Vector2(-2087, -130.5), Vector2(-1964, -133.5))
+	_straighten_verge(ring, Vector2(-1886, -137), Vector2(-78, -177.5))
+	_straighten_verge(ring, Vector2(-1946, 96), Vector2(-378.5, 63))
+	# Both sides of the approach from Gate A.
+	_straighten_verge(ring, Vector2(-78, -177.5), Vector2(-94.5, -798))
+	_straighten_verge(ring, Vector2(50, -727), Vector2(67, -18))
+	_straighten_verge(ring, Vector2(-72.5, -13), Vector2(-77.5, -74))
+	# North parking aisle and the canteen approach.
+	_straighten_verge(ring, Vector2(-2081.5, -1749.5), Vector2(-1810.5, -1781))
+	_straighten_verge(ring, Vector2(-2076.5, -1695), Vector2(-1265.5, -1792))
+	_straighten_verge(ring, Vector2(-1691.5, -1794.5), Vector2(-1269, -1844.5))
+	_straighten_verge(ring, Vector2(-877.5, -2310), Vector2(-738.5, -2318.5))
+	_straighten_verge(ring, Vector2(-895.5, -2306), Vector2(-877.5, -2310))
+	_straighten_verge(ring, Vector2(-864, -2257.5), Vector2(-759, -2263.5))
+	_straighten_verge(ring, Vector2(-1234, -1666), Vector2(-1257, -1734))
+	_straighten_verge(ring, Vector2(-1263, -1902.5), Vector2(-1212, -2059.5))
+	_straighten_verge(ring, Vector2(665, -1390), Vector2(658, -1371.5))
+	# Leave one pixel for the inside of the fillet along the tree-lined B arc.
+	_align_court_paving(ring, {
+		Vector2(-1193, -1705): Vector2(-1194, -1705),
+		Vector2(-1168, -1642): Vector2(-1169, -1642),
+		Vector2(-1140, -1594): Vector2(-1141, -1594),
+		Vector2(-1108, -1553): Vector2(-1109, -1553),
+		Vector2(-1049, -1496.5): Vector2(-1050, -1496.5),
+	})
+
+
+## Fillet gentle turns on the source contours before bridging holes. A bridge is
+## an internal seam and must never be rounded into a notch in the asphalt.
+static func _round_bends(ring: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in ring.size():
+		var p := ring[i]
+		var a := ring[i - 1] - p
+		var b := ring[(i + 1) % ring.size()] - p
+		var reach := minf(21.0, minf(a.length(), b.length()) * 0.42)
+		var cosine := a.normalized().dot(b.normalized())
+		if reach < 6.0 or cosine < -0.997 or cosine > -0.60:
+			out.append(p)
+			continue
+		var start := p + a.normalized() * reach
+		var end := p + b.normalized() * reach
+		for step in 5:
+			var t := step * 0.25
+			out.append(start.lerp(p, t).lerp(p.lerp(end, t), t))
+	return out
+
+
 func _cleaned_outers(rec_id: String, poly_index: int, outer: PackedVector2Array) -> Array[PackedVector2Array]:
+	if rec_id == "ground_surface_unidentified_64ac554e" and poly_index == 0:
+		# Continue the end of the road verge straight down to the badminton plaza.
+		_align_court_paving(outer, {
+			Vector2(-2214, -2057.5): Vector2(-2214, -2072),
+			Vector2(-2138, -2137): Vector2(-2144, -2145.5),
+		})
 	# Unintended diagonal walkway ribbons on walkway_773fd6da overlap lawn_73ef113a east of Tòa B:
 	# poly[0]'s thin sliver along hole[11] and standalone L-ribbon poly[54].
 	if rec_id == "walkway_773fd6da" and (poly_index == 0 or poly_index == 54) and not _toa_b_east_lawn.is_empty():
-		return _clip_out_ccw(outer, [_toa_b_east_lawn])
+		# Snap the main outline before clipping so the lawn tip cannot collapse two
+		# vertices on the output grid. Keep the cutout precise to avoid a stray triangle.
+		return _clip_out_ccw(_rounded(outer) if poly_index == 0 else outer, [_toa_b_east_lawn])
+	# Four isolated 6-7 px^2 wall-base crumbs west of Tòa A exposed on open grass.
+	if rec_id == "walkway_b04c6b0e" and Rect2(-1080.0, -855.0, 10.0, 55.0).encloses(_ring_bounds(outer)):
+		return []
 	if rec_id == "pavement_95957e27":
 		# Two thin northern perimeter fence-base spikes protrude from poly[0]: NW of Gate B and east of Tòa D.
 		if poly_index == 0:
+			_straighten_verge(outer, Vector2(-1692, -1792), Vector2(-1266, -1841.5))
+			_straighten_verge(outer, Vector2(-1671, -1821.5), Vector2(-1490.5, -1843.5))
+			_align_court_paving(outer, {
+				# Match the outside of the eastern bend instead of alternating
+				# between the old paving outline and the new curved verge.
+				Vector2(677, -1530.5): Vector2(675, -1528),
+				Vector2(694, -1489): Vector2(686, -1492),
+				Vector2(692.5, -1476.5): Vector2(689, -1476),
+				Vector2(700.5, -1444): Vector2(691, -1444),
+				Vector2(697, -1440.5): Vector2(691, -1437),
+				Vector2(694.5, -1397): Vector2(685, -1397),
+				Vector2(689, -1391.5): Vector2(683, -1391),
+				Vector2(681, -1360.5): Vector2(674, -1362),
+				Vector2(665, -1336.5): Vector2(662, -1338),
+				# Square off the other end of the same verge.
+				Vector2(-2105, -2171.5): Vector2(-2114, -2177),
+				Vector2(-2085.5, -2192): Vector2(-2093, -2199),
+				# Centre both 28 px paths on the short ends of the upper courts.
+				Vector2(-1886, -2104.5): Vector2(-1850, -2142),
+				Vector2(-1923, -2139.5): Vector2(-1905, -2194.5),
+				Vector2(-1903.5, -2160): Vector2(-1885.5, -2215),
+				Vector2(-1866.5, -2124.5): Vector2(-1830.5, -2162.5),
+				Vector2(-1797.5, -2197): Vector2(-1761.5, -2235),
+				Vector2(-1834.5, -2232): Vector2(-1816.5, -2287.5),
+				Vector2(-1815, -2252.5): Vector2(-1797, -2308),
+				Vector2(-1778, -2217): Vector2(-1742, -2255.5),
+			})
 			var nw_fence_spike := PackedVector2Array([
 				Vector2(-530.0, -2910.0), Vector2(-97.0, -2910.0),
 				Vector2(-97.0, -2761.0), Vector2(-530.0, -2761.0),
@@ -176,14 +315,28 @@ func _add_record(root: Node2D, layer: Node2D, rec: Dictionary, surface: String, 
 	var index := 0
 	for poly_index in rec.footprint.polygons.size():
 		var poly: Dictionary = rec.footprint.polygons[poly_index]
+		# At 3 px the narrow lawn folds after rounding and the path loses its inner edge.
+		# Retain the 2.5 px source steps on these two outlines and their holes.
+		var detail := tolerance
+		if rec.id == "lawn_353e2a50" or (rec.id == "walkway_d88ad6ef" and poly_index == 28):
+			detail = 2.0
 		var holes: Array[PackedVector2Array] = []
 		for h in poly.holes:
 			var raw_hole: PackedVector2Array = conv.ring_to_2d(h)
 			if _is_excluded_hole(rec.id, poly_index, raw_hole):
 				continue
-			holes.append(simplify(raw_hole, tolerance))
-		var outers := _cleaned_outers(rec.id, poly_index, simplify(conv.ring_to_2d(poly.outer), tolerance))
+			var hole := simplify(raw_hole, detail)
+			if rec.id == "pavement_d535c37d" and poly_index == 0:
+				_straighten_verge(hole, Vector2(-2066, -1671), Vector2(-1475.5, -1741))
+			holes.append(hole)
+		var outers := _cleaned_outers(rec.id, poly_index, simplify(conv.ring_to_2d(poly.outer), detail))
 		for outer in outers:
+			if rec.id == "road_cb2cbab6" and index == 7:
+				_align_avenues(outer)
+				outer = _round_bends(outer)
+				for k in holes.size():
+					_align_avenues(holes[k])
+					holes[k] = _round_bends(holes[k])
 			var rings: Array[PackedVector2Array] = [CampusSceneBuilder.bridge_holes(outer, holes)]
 			if grow == 0.0 and Geometry2D.triangulate_polygon(rings[0]).is_empty():
 				# A ring with very many bridged holes may not triangulate. Draw the outline at the bottom of the layer
@@ -196,12 +349,23 @@ func _add_record(root: Node2D, layer: Node2D, rec: Dictionary, surface: String, 
 					index += 1
 					continue
 			if grow != 0.0:
-				rings = _offset(rings[0], grow)
+				var join := Geometry2D.JOIN_ROUND if grow >= VERGE_PX else Geometry2D.JOIN_MITER
+				rings = _offset(rings[0], grow, join)
 			for ring in rings:
-				if Geometry2D.triangulate_polygon(ring).is_empty():
+				var clean_paving: bool = layer.name == "Pavement" and rec.id != "pavement_d535c37d" and rec.id != "pavement_95957e27"
+				var final_ring := _remove_collinear_wobbles(ring, 2.5, 22.0) if clean_paving else ring
+				if Geometry2D.triangulate_polygon(final_ring).is_empty():
+					final_ring = ring
+				if layer.name == "Verges" and rec.id == "road_cb2cbab6" and index == 7:
+					# Keep the Gate B diagonal parallel to the kerb after simplifying the round end.
+					_align_court_paving(final_ring, {
+						Vector2(-102, -2549): Vector2(-100.5, -2547),
+						Vector2(-211, -2433): Vector2(-209.5, -2432.5),
+					})
+				if Geometry2D.triangulate_polygon(final_ring).is_empty():
 					skipped.append("%s/%s (%d points)" % [layer.name, rec.id, ring.size()])
 					continue
-				_polygon(root, layer, "%s%s_%d" % [rec.id, suffix, index], ring, surface, rec.id)
+				_polygon(root, layer, "%s%s_%d" % [rec.id, suffix, index], final_ring, surface, rec.id)
 				index += 1
 
 
@@ -222,11 +386,11 @@ func _polygon(root: Node2D, layer: Node2D, node_name: String, ring: PackedVector
 
 ## Grows (or shrinks) a ring that may carry bridged holes. Geometry2D returns outlines and holes as separate rings
 ## with opposite winding; holes are bridged back into the outline that contains them.
-static func _offset(ring: PackedVector2Array, delta: float) -> Array[PackedVector2Array]:
+static func _offset(ring: PackedVector2Array, delta: float, join: Geometry2D.PolyJoinType = Geometry2D.JOIN_MITER) -> Array[PackedVector2Array]:
 	var clockwise := Geometry2D.is_polygon_clockwise(ring)
 	var outers: Array[PackedVector2Array] = []
 	var holes: Array[PackedVector2Array] = []
-	for r in Geometry2D.offset_polygon(ring, delta, Geometry2D.JOIN_MITER):
+	for r in Geometry2D.offset_polygon(ring, delta, join):
 		if r.size() < 3:
 			continue
 		if Geometry2D.is_polygon_clockwise(r) == clockwise:
@@ -240,6 +404,31 @@ static func _offset(ring: PackedVector2Array, delta: float) -> Array[PackedVecto
 			if Geometry2D.is_point_in_polygon(h[0], outer):
 				inside.append(h)
 		out.append(CampusSceneBuilder.bridge_holes(outer, inside))
+	return out
+
+
+static func _remove_collinear_wobbles(ring: PackedVector2Array, max_perp_px: float, min_span_px: float) -> PackedVector2Array:
+	var out := ring.duplicate()
+	var changed := true
+	var passes := 0
+	while changed and out.size() > 4 and passes < 4:
+		changed = false
+		passes += 1
+		var i := out.size() - 1
+		while i >= 0 and out.size() > 4:
+			var n := out.size()
+			var p0 := out[(i - 1 + n) % n]
+			var p1 := out[i]
+			var p2 := out[(i + 1) % n]
+			var span := p0.distance_to(p2)
+			if span >= min_span_px:
+				var perp := p1.distance_to(Geometry2D.get_closest_point_to_segment(p1, p0, p2))
+				var v1 := (p0 - p1).normalized()
+				var v2 := (p2 - p1).normalized()
+				if perp <= max_perp_px and v1.dot(v2) < -0.95:
+					out.remove_at(i)
+					changed = true
+			i -= 1
 	return out
 
 

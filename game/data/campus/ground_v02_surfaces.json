@@ -11,10 +11,10 @@
     "court_or_plaza_96fd0bea": {"surface": "court", "basis": "as above; carries court markings in the model"},
     "court_or_plaza_ea31bca0": {"surface": "court", "basis": "court rectangle with markings in the model; game choice for the colour"},
     "court_or_plaza_f087a84d": {"surface": "court", "basis": "court rectangle with markings in the model; game choice for the colour"},
-    "court_or_plaza_2f155981": {"surface": "parking", "basis": "rectangle with bay lines in the model, beside the west parking lane; the owner's parking video and decision (2026-12-05)"},
+    "court_or_plaza_2f155981": {"surface": "none", "basis": "Owner review: straight north lot and entry in ParkingGround"},
     "court_or_plaza_3f2de18b": {"surface": "parking", "basis": "long strip with serrated bays beside the entrance road: the model's parking shed (Nhà xe)"},
-    "court_or_plaza_2e10ddfb": {"surface": "parking", "basis": "game choice: service strip at the west edge"},
-    "court_or_plaza_15730009": {"surface": "parking", "basis": "game choice: small strip at the west edge"},
+    "court_or_plaza_2e10ddfb": {"surface": "none", "basis": "Owner review: widened asphalt apron in ParkingGround"},
+    "court_or_plaza_15730009": {"surface": "none", "basis": "Owner review: retired checkpoint, reveal the west lane"},
     "court_or_plaza_3e061c18": {"surface": "parking", "basis": "game choice: small pad beside the road"},
     "court_or_plaza_a0bd1c64": {"surface": "granite", "basis": "Sân gạch between Tòa C and Tòa E: large granite slabs (panorama 19)"},
     "court_or_plaza_315260bc": {"surface": "paver", "basis": "game choice: small paved patch"},
@@ -24,9 +24,30 @@
   },
   "roads": {
     "road_1f7baa80": {"surface": "none", "basis": "Phase 01 northern perimeter fence base behind Toa D (same footprint as fence_617962b8); misclassified as road and renders as a torn asphalt fissure across the paved walkway"},
-    "road_31305141": {"surface": "none", "basis": "Phase 01 northern perimeter fence base west of Gate B (same footprint as fence_fa3dbe3f); misclassified as road and renders as a torn asphalt fissure across the northern grass"}
+    "road_31305141": {"surface": "none", "basis": "Phase 01 northern perimeter fence base west of Gate B (same footprint as fence_fa3dbe3f); misclassified as road and renders as a torn asphalt fissure across the northern grass"},
+    "road_d76f3d96": {"surface": "none", "basis": "17 fragmented Phase 01 Toa A west wall-base slivers (-876,-1075..-868,-934) misclassified as road; renders as a jagged vertical asphalt fissure on the paved sidewalk"},
+    "road_60e41b9d": {"surface": "none", "basis": "10 fragmented Phase 01 south-east frontage fence-base strips (116,-14..766,74) misclassified as road; leaks paver verge behind the white fence and protrudes east past Blocker/Edge4 (x=744)"},
+    "road_000342d4": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_16fdc493": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_170fb01c": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_380f0c68": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_3e05104e": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_649fbd4b": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_7cba825c": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_9151621a": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_9e9ef936": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_a612fdc7": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_a70cd15c": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_bbdbf369": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_bfdec858": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_c477c8d4": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_d0e0c7c2": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_e8f8a0d4": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_f826ab5e": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"},
+    "road_fb39a234": {"surface": "none", "basis": "Phase 01 Toa D perimeter trim fragment near Gate B misclassified as road; shows as torn asphalt under PlayerSilhouette"}
   },
   "paving": {
+    "ground_surface_unidentified_afab812e": {"surface": "none", "basis": "Scattered survey fragments along the north edge of the Gate 1 footpath. The continuous pavement_95957e27 covers this strip."},
     "ground_surface_unidentified_4e430567": {"surface": "none", "basis": "148 fragmented northern perimeter fence strips along fence_fa3dbe3f (-2233.3, -2900.2 .. -479.2, -2874.3); exposed as white pavement slivers across northern grass once road_31305141 is omitted"}
   }
 }
