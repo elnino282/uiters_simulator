@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_v02.png" id="1_paver"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_v03.png" id="1_paver"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bench.tscn" id="4_bench"]
 [ext_resource type="Texture2D" path="res://assets/tiles/uit_grass_v02.png" id="5_grass"]
 

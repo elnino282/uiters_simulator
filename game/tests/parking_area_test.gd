@@ -22,7 +22,7 @@ const ROUTE: Array[Vector2] = [
 
 ## Every roof of the parking that fades over the player (PD-027), relative to World/Landscape/Parking.
 const CANOPIES: Array[String] = [
-	"Gate1/Shed/CanopyFade", "Gate2/Shed/CanopyFade", "Lane/L1/CanopyFade", "Hall/CanopyFade",
+	"Gate1/Shed/CanopyFade", "Lane/L1/CanopyFade", "Hall/CanopyFade",
 	"SouthStrip/Roof0/CanopyFade", "SouthStrip/Roof1/CanopyFade", "SouthStrip/Roof2/CanopyFade",
 	"SouthStrip/Roof3/CanopyFade", "SouthStrip/Roof4/CanopyFade",
 ]
@@ -46,8 +46,6 @@ const PROP_RISE := {
 	"parking_cabinet.tscn": [0.9, 1.1],
 	"parking_fan.tscn": [0.7, 0.85],
 	"parking_umbrella.tscn": [1.3, 1.6],
-	"parking_pipe_barrier.tscn": [0.55, 0.7],
-	"parking_rail_ew.tscn": [0.55, 0.7],
 	"parking_rail_ns.tscn": [1.3, 1.55],
 	"parking_kiosk.tscn": [0.8, 0.95],
 	"parking_sign.tscn": [1.15, 1.35],
@@ -65,6 +63,9 @@ const REACH := {
 	"a way between the L1 bike blocks": Vector2(-2082, -1390),
 	"the second way across L1": Vector2(-2060, -1256),
 	"the parking lot east of L1": Vector2(-1900, -1480),
+	"the path beside the tree row from Gate1": Vector2(-1794, -1664),
+	"the bend into the northeast corner of the lot": Vector2(-1856, -1640),
+	"the second widening aisle": Vector2(-1950, -800),
 	"the aisle in the widening (L3)": Vector2(-2045, -700),
 	"the lane past the wall bikes (L4)": Vector2(-2112, -300),
 	"the hall's west aisle": Vector2(-2060, -40),
@@ -82,6 +83,8 @@ const OUT_OF_REACH := {
 	"inside the hall bikes": Vector2(-2007, -50),
 	"inside the strip's road-side row": Vector2(-1500, -20),
 	"inside the strip's eave row": Vector2(-1900, 50),
+	"inside the fourth row": Vector2(-1921, -800),
+	"inside the overflow row": Vector2(-1545, -68),
 	"inside the L3 bikes": Vector2(-2084, -960),
 	"inside the wall bikes": Vector2(-2141, -420),
 	"the bank west of L1": Vector2(-2190, -1300),
@@ -134,17 +137,19 @@ func _test_ground_overlay() -> void:
 	var off_grid := PackedStringArray()
 	for node in ground.find_children("*", "Polygon2D", true, false):
 		var poly := node as Polygon2D
-		if poly.texture != null and not CampusGroundV02Builder.TEXTURES.values().has(poly.texture.resource_path):
-			off_kit.append(poly.texture.resource_path)
+		if poly.texture != null:
+			var tp := poly.texture.resource_path
+			if not CampusGroundV02Builder.TEXTURES.values().has(tp) and tp != "res://assets/tiles/uit_paver_v03.png" and tp != "res://assets/tiles/uit_asphalt_v03.png":
+				off_kit.append(tp)
 		for v in poly.polygon:
 			if v * 2.0 != (v * 2.0).round():
 				off_grid.append("%s %s" % [poly.name, v])
 				break
-	check(off_kit.is_empty(), "ParkingGround uses only ground v02 textures (%s)" % [off_kit])
+	check(off_kit.is_empty(), "ParkingGround uses only ground v02/v03 textures (%s)" % [off_kit])
 	check(off_grid.is_empty(), "ParkingGround vertices are on half pixels (%s)" % [off_grid])
 	var not_asphalt := PackedStringArray()
 	for p in BEND_CENTRE:
-		var top := _top_polygon(p)
+		var top := _top_polygon_or_campus_v03(p)
 		if top == null or top.texture == null or not top.texture.resource_path.contains("asphalt"):
 			not_asphalt.append("%s %s" % [p, top.name if top != null else "nothing"])
 	check(not_asphalt.is_empty(), "The bend's centreline is asphalt on top (%s)" % [not_asphalt])
@@ -162,6 +167,33 @@ func _top_polygon(at: Vector2) -> Polygon2D:
 		var poly := node as Polygon2D
 		if poly.is_visible_in_tree() and Geometry2D.is_point_in_polygon(poly.to_local(at), poly.polygon):
 			top = poly
+	return top
+
+
+## Top-most ParkingGround polygon, falling back to the Phase 2B.3B CAD road overlay when ParkingGround bend layers are hidden.
+func _top_polygon_or_campus_v03(at: Vector2) -> Polygon2D:
+	var top := _top_polygon(at)
+	if top != null:
+		return top
+	var campus := main.get_node_or_null("CampusRoadRemasterGround") as Node2D
+	if campus == null:
+		return null
+	for node in campus.find_children("*", "Polygon2D", true, false):
+		var poly := node as Polygon2D
+		if not poly.is_visible_in_tree():
+			continue
+		var lp := poly.to_local(at)
+		var verts := poly.polygon
+		if poly.polygons.is_empty():
+			if Geometry2D.is_point_in_polygon(lp, verts):
+				top = poly
+		else:
+			for sl in poly.polygons:
+				var ring := PackedVector2Array()
+				for idx in sl:
+					ring.append(verts[idx])
+				if Geometry2D.is_point_in_polygon(lp, ring):
+					top = poly
 	return top
 
 
@@ -203,6 +235,42 @@ func _test_structure() -> void:
 	check(share <= NET_MAX_SOLID, "The shade net is see-through (%d %% solid)" % roundi(share * 100.0))
 	check(mesh.z_index + (mesh.get_parent() as CanvasItem).z_index >= 1, "The shade net draws above the player")
 
+	var old_gate := parking.get_node("Gate2")
+	check(old_gate.get_child_count() == 1 and old_gate.has_node("Reader/Offline"),
+		"Only the retired reader remains at the old checkpoint")
+	check(parking.has_node("Gate1/Reader/Ready") and not parking.has_node("Gate1/Reader/Offline")
+		and not parking.has_node("Gate1/Barrier") and not parking.has_node("Gate1/Rail"),
+		"The working reader is by the first checkpoint")
+	check(parking.get_node("RoadSide/Kiosk1").global_position == Vector2(-2035, -76),
+		"The hall reader is at the marked entrance")
+	for block in ["BikesD", "BikesE", "BikesF", "BikesG"]:
+		check(parking.has_node("Lane/L3/" + block + "/Bike00"), "The asphalt apron has row " + block)
+	var branch := ground.get_node("NorthLotPath") as Polygon2D
+	var linked := false
+	for piece in CampusGroundV02Builder.pieces(main.get_node("CampusGroundV02/Pavement")):
+		if piece.name == "pavement_d535c37d_0":
+			linked = not Geometry2D.intersect_polygons(branch.polygon, piece.polygon).is_empty()
+			break
+	check(linked and branch.texture != null and branch.texture.resource_path.ends_with("uit_paver_v03.png"),
+		"The link continues the tree-lined pavement from Gate1 with v03 tiles")
+	var uneven := PackedInt32Array()
+	for x in range(-1820, -1489, 8):
+		# Midpoints of the two tangent sections after snapping the corners to half pixels.
+		var middle := remap(float(x), -1829.75, -1486.25, -1661.75, -1704.25)
+		for offset in [-16, -14, 0, 14, 16]:
+			var inside := Geometry2D.is_point_in_polygon(Vector2(x, middle + offset), branch.polygon)
+			if inside != (absi(offset) <= 14):
+				uneven.append(x)
+				break
+	check(uneven.is_empty(), "Even width along the tree-lined path (irregular x positions %s)" % [uneven])
+	for point in [Vector2(-1824, -1661), Vector2(-1848, -1650), Vector2(-1856, -1630)]:
+		check(_top_polygon(point) == branch, "The bend reaches the northeast edge of the lot at %s" % point)
+	check(_top_polygon(Vector2(-1998, -1600)) == null, "No concrete link from the retired reader")
+	check(_top_polygon(Vector2(-1910, -1650)) == null, "No driveway cuts the lawn north of the lot")
+	for point in [Vector2(-1910, -908), Vector2(-1990, -785)]:
+		var top := _top_polygon(point)
+		check(top != null and top.texture != null and top.texture.resource_path.ends_with("uit_asphalt_v03.png"),
+			"Asphalt connects the parking at %s" % point)
 	_test_strip(parking)
 	_test_hall(parking)
 	_test_scale(parking)
@@ -239,7 +307,7 @@ func _test_strip(parking: Node2D) -> void:
 				var at := (block as Node2D).position + (bike as Sprite2D).position
 				if not _in_bay(at, bays):
 					off_bay.append("%s/%s %s" % [block.name, bike.name, at])
-	check(count >= 110 and off_bay.is_empty(), "Every bike of the strip (%d) stands in a yellow bay (%s)" % [count, off_bay])
+	check(count >= 140 and off_bay.is_empty(), "Every bike of the strip (%d) stands in a yellow bay (%s)" % [count, off_bay])
 	var side := parking.get_node("RoadSide")
 	var kiosks := side.get_children().filter(func(n: Node) -> bool: return String(n.name).begins_with("Kiosk"))
 	check_eq(kiosks.size(), 2, "A parking fee machine stands at each way in")
@@ -300,7 +368,7 @@ func _test_scale(parking: Node2D) -> void:
 		var sprite := node as Sprite2D
 		if sprite.texture != null and sprite.texture.resource_path.contains(BIKES_ATLAS):
 			bikes.append(sprite)
-	check(bikes.size() >= 200, "The parking holds about 230 bikes (%d)" % bikes.size())
+	check(bikes.size() >= 251, "The parking holds the existing bikes and the extra rows (%d)" % bikes.size())
 	var atlas: Image = null if bikes.is_empty() else bikes[0].texture.get_image()
 	var off_scale := PackedStringArray()
 	var plans: Array[Rect2] = []
@@ -355,13 +423,13 @@ func _test_scale(parking: Node2D) -> void:
 					blocked.append("%s on %s" % [bikes[i].get_path(), sprite.get_path()])
 	check(off_post.is_empty(), "Every post is as tall as the eave or the net it carries (%s)" % [off_post])
 	check(blocked.is_empty(), "No bike stands on a post or the tree (%s)" % [blocked])
-	_test_prop_scale(parking, h, eaves)
+	_test_prop_scale(parking, h)
 
 
 ## The props beside the player at their real size (owner, 2026-12-06): how far each sprite rises above its ground
-## line (front face plus top face, 3/4 projection), the guard cabin's walls under checkpoint 2's eave, and the tall
+## line (front face plus top face, 3/4 projection), and the tall
 ## white wall above the shade net.
-func _test_prop_scale(parking: Node2D, h: float, eaves: Dictionary) -> void:
+func _test_prop_scale(parking: Node2D, h: float) -> void:
 	var off_scale := PackedStringArray()
 	var seen_props := {}
 	for node in parking.find_children("*", "StaticBody2D", true, false):
@@ -376,12 +444,6 @@ func _test_prop_scale(parking: Node2D, h: float, eaves: Dictionary) -> void:
 			off_scale.append("%s %d px" % [parking.get_path_to(node), rise])
 	check_eq(seen_props.size(), PROP_RISE.size(), "Every kind of parking prop stands in the parking")
 	check(off_scale.is_empty(), "Every parking prop is drawn at its real size beside the player (%s)" % [off_scale])
-
-	var cabin := parking.get_node("Gate2/Shed/Cabin") as Sprite2D
-	var foot := ((parking.get_node("Gate2/Shed/CabinFoot") as CollisionShape2D).shape as RectangleShape2D).size
-	var walls := _used_height(cabin) - int(foot.y) - 2
-	var eave := float(eaves.get(NodePath("Gate2/Shed"), 0))
-	check(walls >= 1.3 * h and walls < eave, "The guard cabin's walls (%d px) stand above the player, under the eave (%d)" % [walls, eave])
 
 	var bank := main.get_node("World/Boundary/WestBank") as Node2D
 	var wall := float(bank.get_meta(&"wall_px", 0))

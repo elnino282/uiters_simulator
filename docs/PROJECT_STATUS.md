@@ -109,7 +109,9 @@ giờ Việt Nam, buổi và % khám phá (10 nơi); trong nhà, dưới giờ c
 từ `display_name` của level) để hẹn bạn đúng tầng. Tòa nhà mở ô cắt khi che người chơi (PD-073). Sân cờ có cột cờ, chữ UIT và biển chào v02.
 
 Các bãi cỏ bốn phía có hàng cây viền cách nhau khoảng 64 px; người chơi đi qua bãi cỏ được, chỉ gốc cây, đồ vật và mép bản đồ chặn lại. Cây bên trong mọc thành cụm so le.
-Hai hàng cây dọc lối vào Tòa A thẳng hàng, chừa khoảng trống quanh ghế. Xem [hướng dẫn chơi thử](LANDSCAPE_PLAYTEST.md).
+Hai hàng cây dọc lối vào Tòa A thẳng hàng, chừa khoảng trống quanh ghế. Toàn bộ đường nhựa, bó vỉa 3/4 và vỉa hè ngoài campus
+đã dựng lại bằng hình học CAD sạch (Phase 2B.3A tuyến Nhà Ăn → Tòa B và Phase 2B.3B toàn bộ 4 sector còn lại) trên nền tile
+`uit_asphalt_v03.png` / `uit_paver_v03.png` (ẩn lớp đường/vỉa hè v02 cũ, giữ nguyên `Lawn` và ranh campus). Vỉa hè nối tới lối phía bắc Tòa A và qua nhánh vào cửa phía tây. Đường nhựa nối qua cổng B, thanh chắn vẫn hoạt động như cũ. Hai sân bóng rổ sau Tòa C có mặt sân xanh và khu ném phạt màu đất nung. Xem [hướng dẫn chơi thử](LANDSCAPE_PLAYTEST.md).
 
 Lần đầu qua cổng A có cảnh ngắn khoảng 6 giây: cổng mở, máy quay lướt lên Sân cờ, tên trường và nhạc vào cùng lúc, bấm là bỏ qua; các lần
 sau cổng chỉ mở nhanh. Bình, bảo vệ Tòa B và Thầy Đông nói một câu ngắn mỗi lần, chọn theo điều kiện có thật và không lặp sớm; trí nhớ
@@ -129,14 +131,14 @@ cho phép ra sân khấu mini bằng O. Chưa vào được phòng học. Art ha
 [chơi thử và duyệt](PLAYTEST.md#chơi-thử-nội-thất-tòa-b-tầng-g-và-tầng-1).
 
 **Nhà xe.** Khu gửi xe máy dựng theo video đi bộ của chủ dự án (3/12): từ ngã ba cạnh Tòa B đi về tây qua trạm 1
-(mái tôn vắt qua đường, bàn gác, rào, biển cam "KHU VỰC KHÔNG ĐẬU XE" đọc được bằng E), gờ giảm tốc, cua đổ dốc có
-lan can đỏ-trắng, trạm 2, rồi làn phía tây dưới lưới che đen với mái tôn kèo vàng, các hàng xe, bờ ta-luy và tường
+(mái tôn vắt qua đường, bàn gác, trụ quét thẻ sáng đèn, biển cam "KHU VỰC KHÔNG ĐẬU XE" đọc được bằng E), gờ giảm tốc, cua đổ dốc có
+lan can đỏ-trắng, trụ quét thẻ đã tắt ở trạm 2, rồi làn phía tây dưới lưới che đen với mái tôn kèo vàng, các hàng xe, bờ ta-luy và tường
 trắng cao, chốt bảo vệ có dù, tới nhà xe lớn có cây xuyên mái và dãy mái liền dọc đường nam trên nền bê tông thẳng, xe đứng trong ô vạch vàng.
-Phía giáp đường có rào đỏ-trắng, hai lối vào có máy tính tiền gửi xe (đầu bắc nhà xe lớn, đầu đông dãy mái).
+Bãi tam giác có bốn hàng xe trên nền nhựa, bãi phía nam có thêm một hàng sát đường. Trụ thẻ chỉ hiển thị trạng thái. Phía giáp đường có rào đỏ-trắng, hai lối vào có máy tính tiền gửi xe (đầu bắc nhà xe lớn, đầu đông dãy mái).
 Mái mờ khi người chơi đứng dưới, xe và cột có va chạm, lối đi giữa các hàng xe. "Nhà xe" là điểm khám phá thứ 10.
 Xe, mái và đồ vật theo tỉ lệ nhân vật (người chơi 29 px ≈ 1,7 m): xe dài 32 px, 5 kiểu xe số và tay ga phổ biến theo ảnh
-chủ dự án gửi (không logo), mỗi kiểu 3 màu và 4 góc nhìn; mép mái 48 px, lưới 60 px; khoảng 236 xe. Bàn bảo vệ cao 1 m,
-tủ 1,2 m, quạt đứng 1,25 m, dù 2,4 m, cabin trạm 2 cao 2,35 m, biển cấm đậu tới 2,1 m, máy tính tiền 1,5 m, rào khoảng
+chủ dự án gửi (không logo), mỗi kiểu 3 màu và 4 góc nhìn; mép mái 48 px, lưới 60 px; 287 xe. Bàn bảo vệ cao 1 m,
+tủ 1,2 m, quạt đứng 1,25 m, dù 2,4 m, biển cấm đậu tới 2,1 m, máy tính tiền 1,5 m, rào khoảng
 1 m, tường trắng khoảng 6 m (102 px, cao hơn lưới).
 Art vẽ bằng code, chủ dự án đã duyệt; cách xếp xe, số mái và bố cục nhà xe lớn là lựa chọn game
 ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Motorbike parking). Kiểm tra bằng `parking_area_test`.
@@ -322,9 +324,24 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | DL | Liên kết Discord (PD-105): đợt 1 server, database, Cài đặt; đợt 2 nút Discord ở màn hình chính, Bạn bè thấy Bật/Tắt ở Thẻ SV, tên Discord trên thẻ của bạn bè, Mở Discord ở tab Bạn bè | Đã deploy và bật; còn chơi thử |
 | DB | Huy hiệu Discord (PD-107): Linked Roles theo năm học, tốt nghiệp, ĐRL, Elo; bảng `discord_role_sync` (schema 10), giao thức 22, `tools/discord/role_metadata.mjs` | Phần game đã deploy và bật; trên server Discord thật đã nối lại app và đặt điều kiện cho 6 vai trò, chưa thử bằng tài khoản thật (việc 9) |
 
+**Pixel Perfect khuôn viên — tạm dừng sau 2B.** Giữ bố cục hiện tại, ghi nhận các điểm cần sửa theo tọa độ
+trên bản đồ khi chơi. Khi có thêm tư liệu, đối chiếu lại tỷ lệ các khu đất trống và khoảng cách giữa các khu,
+nhất là gần sân bóng đá và cổng sau. Các bước đề xuất khi tiếp tục:
+
+- **2C** Đồng bộ cây, cau, bụi và thảm cỏ trước, sau đó rà bồn cây và các khoảng trống. Giữ lối đi và ranh va chạm.
+- **2D** Rà ghế đá, đèn, biển, thùng rác và hàng rào, giữ đúng vị trí tương tác.
+- **2E** Đồng bộ bảng màu, ánh sáng và bóng đổ.
+- **2F** Đi thử toàn tuyến, kiểm tra va chạm, độ đều điểm ảnh và rung camera. So sánh tốc độ khung hình,
+  thời gian mỗi khung, tải GPU và bộ nhớ trên máy tính, Web và điện thoại trong phạm vi đo được.
+
+**Việc để sau — bỏ viền đen trên Web máy tính.** Mở rộng nền quanh menu và trong nhà. Với mini-game PvP,
+chỉ vẽ thêm cảnh trang trí ngoài sân, giữ nguyên tầm nhìn và vùng điều khiển của hai người chơi. Giữ cách hiển thị
+hiện tại trên di động. Kiểm tra ở cửa sổ 1920×950 và 1366×650, bảo đảm hình ảnh vẫn phóng theo bội số nguyên,
+lọc điểm ảnh gần nhất và căn theo lưới pixel. Ở 1920×950, vùng thi đấu 1280×720 phải giữ nguyên từng pixel.
+
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 203 check Godot, gồm hai suite fuzz (`fuzz_rules_test`, `fuzz_server_test`). Lần chạy đủ gần
+`game/tests/suites.txt` có 205 check Godot, gồm hai suite fuzz (`fuzz_rules_test`, `fuzz_server_test`). Lần chạy đủ gần
 nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web) đạt cả 194 check lúc đó (chưa có `boot_order_test`); các check Python và test công cụ Discord đạt. Cả
 danh sách chạy trên CI của mỗi PR. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
@@ -342,8 +359,7 @@ danh sách chạy trên CI của mỗi PR. Chạy ở máy:
   cloudflared không ghi lý do (nghi phía Cloudflare hoặc mạng). Game tự nối lại và vào lại phòng.
 - Tòa nhà sắp xếp theo điểm chân trước nhất, nên người chơi sát tường trong hốc có thể bị tường che đỉnh đầu (Tòa A
   không còn lỗi này, PD-118).
-- Campus còn vài mảng nhựa đường (ví dụ gần cổng B); vỉa hè và đường chạy quá đầu hàng rào ở mép tây và đông; một
-  mảnh lối đi 12 điểm (`walkway_d88ad6ef`) không được vẽ.
+- Rìa tây có hai cột đèn (`Lamp_street_lamp_12/13`) và một dải vỉa hè rộng khoảng 20 px nằm sau ranh bản đồ (`Boundary/Blocker`), người chơi không bước lên được; hệ đường/vỉa hè hiển thị chính đã chuyển sang `CampusRoadRemasterGround` v03 sạch (cần đồng bộ lại `Ground v02` nếu dùng làm nguồn xuất về sau).
 - `main.tscn` ẩn ba placeholder layout sinh ra và tắt hai collision hàng rào theo tên; ID dữ liệu mới sẽ làm chúng hiện
   lại (`readable_sign_test.gd` và `gate_frontage_test.gd` kiểm việc này).
 - Phím debug của campus (`CampusDebugKeys`) vẫn là physical keycode; chuyển sang action InputMap là việc dọn dẹp tùy

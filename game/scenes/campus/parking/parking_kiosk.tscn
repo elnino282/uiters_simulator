@@ -14,11 +14,37 @@ metadata/art_status = "draft"
 metadata/note = "Parking fee machine at an entrance, 1.5 m high: grey steel cabinet with a monitor (owner's photo, 2026-12-05; not a UIT photo, look and place are a game choice). Origin = ground line, centre."
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+self_modulate = Color(0.43, 0.71, 1, 1)
 texture = ExtResource("1_tex")
 centered = false
 offset = Vector2(-7, -25)
 region_enabled = true
 region_rect = Rect2(61, 43, 14, 26)
+
+[node name="Screen" type="Polygon2D" parent="."]
+color = Color(0.11, 0.21, 0.3, 1)
+polygon = PackedVector2Array(-4, -24, 4, -24, 4, -20, -4, -20)
+
+[node name="Ready" type="Polygon2D" parent="."]
+color = Color(0.44, 1, 0.77, 1)
+polygon = PackedVector2Array(-2, -23, 2, -23, 2, -21, -2, -21)
+
+[node name="CardSlot" type="Polygon2D" parent="."]
+color = Color(0.98, 0.7, 0.24, 1)
+polygon = PackedVector2Array(-4, -15, 4, -15, 4, -14, -4, -14)
+
+[node name="Face" type="Polygon2D" parent="."]
+color = Color(0.08, 0.29, 0.53, 1)
+polygon = PackedVector2Array(-5, -10, 5, -10, 5, -3, -5, -3)
+
+[node name="U" type="Polygon2D" parent="Face"]
+polygon = PackedVector2Array(-5, -9, -4, -9, -4, -5, -3, -5, -3, -9, -2, -9, -2, -4, -5, -4)
+
+[node name="I" type="Polygon2D" parent="Face"]
+polygon = PackedVector2Array(-1, -9, 0, -9, 0, -4, -1, -4)
+
+[node name="T" type="Polygon2D" parent="Face"]
+polygon = PackedVector2Array(1, -9, 5, -9, 5, -8, 3, -8, 3, -4, 2, -4, 2, -8, 1, -8)
 
 [node name="Footprint" type="CollisionShape2D" parent="."]
 position = Vector2(0, -2)

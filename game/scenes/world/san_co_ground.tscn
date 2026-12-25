@@ -1,9 +1,16 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_v03.png" id="1_paver"]
+
 [node name="SanCoGround" type="Node2D"]
 z_index = -48
 texture_filter = 1
-metadata/note = "Display only, above CampusGroundV02 (PD-031): 8x8 courtyard maze inlaid directly along the 16 px campus paver seams in warm grey, south of the flagpoles and welcome sign."
+metadata/note = "Display only, above CampusGroundV02 (PD-031): 8x8 courtyard maze inlaid directly along the 16 px campus paver seams in warm grey, south of the flagpoles and welcome sign, plus seamless paver infill under the west oval planter."
+
+[node name="PlanterPaverPatch" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("1_paver")
+polygon = PackedVector2Array(-206, -246, -122, -246, -122, 38, -206, 38)
 
 [node name="MazeLines" type="Node2D" parent="."]
 

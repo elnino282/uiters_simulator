@@ -13,7 +13,7 @@ All art in the base is **code-drawn draft art** (no image model). It stands in f
 
 | Layer | Generated base | Source | What `main.tscn` shows |
 |---|---|---|---|
-| Ground | 34,488 16 px tiles (asphalt / pavement / grass, seam-proven Wang set) | Phase 01 road, pavement, walkway, court and lawn polygons | `CampusGroundV02` (PD-031) over the tiles, plus the grounds of the Tòa A forecourt, Sân cờ, the pitch, the courts, the parking and Gate B |
+| Ground | 34,488 16 px tiles (asphalt / pavement / grass, seam-proven Wang set) | Phase 01 road, pavement, walkway, court and lawn polygons | the lawns and courts of `CampusGroundV02` (PD-031) and the v03 road overlays over the tiles, plus the grounds of the Tòa A forecourt, Sân cờ, the pitch, the courts, the parking and Gate B |
 | Buildings | 7 code-drawn 3/4 drafts (Tòa A–E, Nhà ăn, Canteen, formerly Café Vối) | Real ground footprints. Facade 32 px per floor; floors estimated from 3D height (E 12, B 9, A/C 3, Nhà ăn/Café 2, D 1) | Their own art: `World/{ToaA,ToaB,ToaC,LinkCE,ToaD,ToaE,NhaAn,CafeVoi}`. The base drafts are hidden |
 | Trees | 58 tree props on the data tree positions | Phase 01 tree records | 13 of them, plus the trees of `World/{Landscape,GateFrontage,ToaAForecourt,Boundary}` |
 | Street lamps | 16 lamps on their data positions | Phase 01 lamp nodes | The same, plus the lamps of those areas |

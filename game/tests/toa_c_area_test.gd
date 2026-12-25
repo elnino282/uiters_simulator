@@ -77,10 +77,13 @@ func _test_layers() -> void:
 	check_eq(base.texture.resource_path, ART, "Base uses the v02 atlas")
 	check_eq(base.position, PIVOT, "Base sits at the building pivot")
 	check(base.region_enabled and not base.centered, "Base is an atlas region with a top-left offset")
-	var apron := set.get_node("Apron") as Sprite2D
+	var apron := set.get_node("Apron") as Polygon2D
 	check(base.z_index < 0, "Base is drawn under the player")
 	check(apron.z_index < base.z_index, "The apron draws under the building")
 	check_eq(apron.texture.resource_path, PROPS, "The apron uses the props atlas")
+	check(apron.uv == apron.polygon, "Apron clipping preserves the pixel grid")
+	check(not Geometry2D.is_point_in_polygon(apron.to_local(Vector2(458, -1386)), apron.polygon),
+		"No apron overhang on the east lawn")
 	var counts := {"UpperS": 0, "UpperW": 0}
 	var strip_pivots: Array[Vector2] = []
 	for upper in _uppers():

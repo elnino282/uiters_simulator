@@ -264,7 +264,7 @@ but which surface is which, how many courts each holds and their exact place are
 `placement_verified` stays false. The game draws one regulation doubles court in each, along the area's long
 axis (the owner's choice on 2026-12-05), and puts a `MinigameEntry` at each (PD-074 part b), at a sign on the paving
 (a game choice). Since 2026-12-08 both signs stand on the east side, which a player walking from Tòa B reaches first:
-court 1's at (-2006, -1920) on the paved corner between the two areas, court 2's at (-1908, -1884) by its east tip
+court 1's at (-2006, -1920) on the paved corner between the two areas, court 2's at (-1919, -1873) by its east tip
 beside the diagonal road; court 2's server box reaches 14 px past the area to take in its sign:
 
 | Polygon ID | Ground v02 centre (main-scene px) | Size and rotation | Bounding box used by the server | Entry point |
@@ -288,8 +288,8 @@ display-only overlays above the ground (PD-031, z -48, no collision); the genera
 - `scenes/world/basketball_court_markings.tscn`, one instance per court at its centre and rotation (-0.8087828):
   boundary, halfway line, centre circle, painted key with hash marks, free-throw half circle, three-point line and a
   lattice hoop stand (base behind the baseline, arm, backboard, orange rim) at each end. A `Surface` of the existing
-  `uit_concrete_flat_v01` texture (a light concrete band, a slightly darker play area and darker keys, owner's request
-  for a concrete tone) covers the whole generated court fill, including the green court markings and the hole in
+  `uit_concrete_flat_v01` texture (a blue-green band and play area, clay-red keys and centre circle; before that a plain
+  concrete tone) covers the whole generated court fill, including the green court markings and the hole in
   court 1's outline. The generated courts are only 176.6 × 74.2 px (about 16 × 6.7 m at 11 px/m), so the lines are
   stylised to fit (about 5.7 px/m along, 3.9 px/m across), after the owner's photo. A game choice; the real surface
   colour and line style beyond the photo are unknown.
@@ -312,7 +312,7 @@ How they were matched to Tòa C:
 - These are the only two court surfaces near Tòa C. The other `court` records (`1355dcb5`, `1736d837`, `22ede3f7`,
   `5c441083`, `84e3f98d`, `4a61f474`, `96fd0bea`) lie at layout x 1.8…4.3, by Nhà phục vụ sinh viên; `96fd0bea` is the
   third basketball court (above). The former court
-  record `2f155981`, by the west lane, is parking since 2026-12-05 (below).
+  record `2f155981`, by the west lane, is parking since 2026-12-05, drawn by `ParkingGround/NorthLot` (below).
 - Court 1 is `f087a84d` because it is on the side of Tòa C's west end (layout x -3.8) and nearer gate A. The owner said
   the courts need no order (2026-12-02), so this numbering is only the IDs' and stays.
 
@@ -349,7 +349,7 @@ south road. The owner confirmed this route on the map and allowed the changes be
 lane: about 120 m of video ↔ 1500 px, 12.5 px/m. The bikes and the roofs are drawn at character scale instead
 (`art/STYLE_GUIDE.md`, about 17 px/m: a bike 32 × 12 px, eaves 48 px, the net 60 px; owner, 2026-12-05), so fewer bikes
 fit than the real lane holds. The props follow the same scale (owner, 2026-12-06): desk 1.0 m, cabinet 1.2 m, fan
-1.25 m, umbrella 2.4 m, the checkpoint 2 cabin 1.4 × 1.2 m with 2.35 m walls, the sign board up to 2.1 m, fee machines
+1.25 m, umbrella 2.4 m, the sign board up to 2.1 m, fee machines
 1.5 m, barriers about 1 m; these heights are common sizes, **not measured** at UIT. The tall white wall is drawn about
 6 m high (102 px), an estimate from the video (several times a parked bike), **not measured**. The five bike types follow photos of common commuter bikes the owner shared in chat
 (2026-12-05), not bikes seen at UIT; no brand or logo is drawn.
@@ -357,23 +357,23 @@ fit than the real lane holds. The props follow the same scale (owner, 2026-12-06
 | Video | Game | Position (main-scene px) | Basis |
 |---|---|---|---|
 | 0:00 | start, the junction by Tòa B | (-1237, -1818) | the owner's marked spot |
-| 0:03–0:15 | `Parking/Gate1`: checkpoint 1 over the west road and its north footpath, desk, cabinet, fan, barriers, the readable no-parking sign `Gate1/Sign` | shed (-1512, -1740) on the 3D model's parking patch `3e061c18` | **observed** look and order; position **inferred** from the patch; prop spacing **game** |
+| 0:03–0:15 | `Parking/Gate1`: checkpoint 1 over the west road and its north footpath, desk, cabinet, fan, lit card reader (owner annotation), the readable no-parking sign `Gate1/Sign` | shed (-1512, -1740) on the 3D model's parking patch `3e061c18` | **observed** look and order; position **inferred** from the patch; prop spacing **game** |
 | 0:15 | speed bump | (-1606, -1810) | **observed**; distance **inferred** from timing |
-| 0:28–0:45 | the bend: `ParkingGround` repaints the old square corner as a continuous bend (display only), with a stop line, `WestBank/BendRail` on its outside | centre line through about (-1990, -1735), (-2130, -1690), (-2151, -1580) | bend and railing **observed**; curve shape **game** (the 3D road data and its blocker are unchanged) |
-| 0:45–0:53 | `Parking/Gate2`: checkpoint 2 with a cabin and barriers | (-2098, -1552) on patch `15730009` | **observed**; position **inferred** from the patch |
+| 0:28–0:45 | the bend: `CampusRoadRemasterGround` draws a continuous bend (display only; the filmed stop line went with checkpoint 2), `WestBank/BendRail` on its outside | centre line through about (-1990, -1735), (-2130, -1690), (-2151, -1580) | bend and railing **observed**; curve shape **game** (the 3D road data and its blocker are unchanged) |
+| 0:45–0:53 | `Parking/Gate2`: retired checkpoint with an unlit reader only | (-2139, -1579) | **owner** annotation supersedes the filmed cabin and rails for gameplay scenery. The reference photo guides styling, not campus verification |
 | 0:54–1:42 | `Lane/L1`: lane shed on the strip east of the lane; two columns of side-view bikes nose to nose fill it, with two ways across (y -1394…-1358 and -1274…-1226) and the aisle east of it | x -2110…-2046, y -1540…-1120 | **observed** shed and bikes; rows, counts and the aisle **game** (in the video the aisle is under the shed; at character scale the two columns fill its 64 px width) |
-| — | `Marks/LotBays*`: bay lines on the lot east of L1, the former court `2f155981` (parking in `ground_v02_surfaces.json` since 2026-12-05) | x -1969…-1895, y -1592…-1370 | the model draws bays there; the lot is not in the video, so it has no bikes |
-| 0:54–2:21 | `Lane/Net`: the shade net over the lane on teal posts | y -1596…-500 | **observed**; post spacing **game** |
+| — | `Marks/LotBays*`: straight bays east of L1 on `ParkingGround/NorthLot`, replacing `2f155981`. The tree-lined path from Gate1 curves into the northeast corner of the lot. | lot x -1980…-1828, y -1631…-1334 | Owner-directed connection. The model draws bays here. The lot is outside the video and has no bikes. |
+| 0:54–2:21 | `Lane/Net`: the shade net over the lane on teal posts | posts y -1404…-540 | **observed**; post spacing **game** |
 | 1:15–2:39 | `WestBank`: bank, then the tall white wall with vent slots, outside the west blocker; the boundary trees there were removed | y -1612…-130 | **observed**; the shrubs and the concrete retaining wall are not drawn |
-| 1:44–2:21 | `Lane/L2` (portable barriers, drain), `Lane/L3` (an open-air column along the lane in three runs, one in the triangle court) | y -1100…-474 | **observed**; layout **game** |
+| 1:44–2:21 | `Lane/L2` (portable barriers, drain), `Lane/L3` (four rows in the widened asphalt apron with a paved outer walk, per owner review) | y -1100…-474 | **observed**; layout **game** |
 | 2:24–2:39 | `Lane/L4`: bikes along the wall, guard umbrella, desk, chair, extinguisher | umbrella (-2064, -262) | **observed**; positions **game** |
-| 2:39–3:00, v2 | `Parking/Hall`, `HallBikes`: the big hall with yellow bay lines, arrows and the tree through its roof, one double column of bikes nose to nose down its middle between a west and an east aisle, a cross aisle round the tree; `Parking/SouthStrip`: one long roof from the hall to the east end over a straight pad (`ParkingGround/StripPad`), a row of 66 bikes along the barrier (seen from the rear) and one under the eave (seen from the front, 7 + 3 per segment with a way in from the verge between), every bike in a yellow bay, an aisle between | hall (-2016, 102) on `3f2de18b_0`; strip roof x -1946…-986, plan y -38…72 on `3f2de18b_1` | hall **observed**; aisles, bay layout, tree spot and the strip **game** (the strip is not in the video; one continuous roof, a straight pad and bikes in their bays on the owner's request, 2026-12-05) |
-| — | `Parking/RoadSide`: movable red-and-white barriers along the road side of the hall's north end and the whole strip, two ways in, each by a parking fee machine (`Kiosk1` at the hall's west aisle, `Kiosk2` at the strip's east end) | barriers y -84 (hall) and -39 (strip); kiosks (-2020, -84), (-976, -34) | the owner's annotated screenshot and a reference photo of a fee machine (chat 2026-12-05); the photo is not of UIT, so the machine's look and both places are **game** |
+| 2:39–3:00, v2 | `Parking/Hall`, `HallBikes`: the big hall with yellow bay lines, arrows and the tree through its roof, one double column of bikes nose to nose down its middle between a west and an east aisle, a cross aisle round the tree; `Parking/SouthStrip`: one long roof from the hall to the east end over a straight pad (`ParkingGround/StripPad`), 30 bikes on the extended apron, a row of 66 bikes under the roof (seen from the rear) and one under the eave (seen from the front, 7 + 3 per segment with a way in from the verge between), every bike in a yellow bay, an aisle between | hall (-2016, 102) on `3f2de18b_0`; strip roof x -1946…-986, plan y -38…72 on `3f2de18b_1` | hall **observed**; aisles, bay layout, tree spot and the strip **game** (the strip is not in the video; one continuous roof, a straight pad and bikes in their bays on the owner's request, 2026-12-05) |
+| — | `Parking/RoadSide`: movable red-and-white barriers along the road side of the hall's north end and the whole strip, two ways in, each by a parking fee machine (`Kiosk1` at the hall's west aisle, `Kiosk2` at the strip's east end) | barriers y -84 (hall) and -100 (strip); kiosks (-2035, -76), (-976, -94) | the owner's annotated screenshot and a reference photo of a fee machine (chat 2026-12-05); the photo is not of UIT, so the machine's look and both places are **game** |
 | — | `World/Locations/NhaXe` (`loc_nha_xe`, exploration place 10), r 40 | (-2064, -20), the hall's west aisle | identity **verified** (OSM way 493448423, "Nhà gửi xe" in the 360 tour); placement **game** |
 
 Not drawn, for lack of evidence or room: a shed on the east side of L4 (2:24–2:39; the east margin there stays open),
 the yellow boundary wall with barbed wire seen far ahead at 0:15–0:45, the bank's shrubs and retaining wall, the
-yard's retaining wall in video 2, bikes on the `2f155981` lot. Unknown: the real
+yard's retaining wall in video 2, bikes on the north lot. Unknown: the real
 lane width, the hall's size and post grid, the number of bays and the walls behind the white wall.
 
 ## Fence sprite reference review — 2026-11-04
