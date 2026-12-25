@@ -2,7 +2,7 @@
 # hash-locked tools/requirements-dev.txt made from this file; after a change here regenerate it (docs/DEPLOYMENT.md §1,
 # "Supply chain"):
 #   uv pip compile --generate-hashes --universal --python-version 3.11 tools/requirements-dev.in -o tools/requirements-dev.txt
-Pillow>=11.0,<13
+Pillow>=13.0.0,<14
 jsonschema>=4.23,<5
 # Used by tests/test_ground_v02.py and by tools/art/render_building_drafts.py,
 # tools/prepare_uit_fence.py and tools/audit/check_assets.py.
