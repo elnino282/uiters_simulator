@@ -1,6 +1,6 @@
 class_name ServerMatchLobbies
 extends RefCounted
-## PD-115. The table belongs to the host's room. Only its two peers receive state.
+## PD-115. The table belongs to the host's room. Only seated peers receive state.
 ## A shared link lives as long as its table (PX-26): inviting a friend means leaving the tab, so a private table waits
 ## HOLD seconds, and a seat whose player hid the tab or lost the connection is held as long (`away`). The other seat may
 ## play the computer meanwhile; the player who returns gets the seat back on any connection of the account. An absent
@@ -30,6 +30,7 @@ class Table:
 	var round_id := 0
 	var first := 0
 	var pair: ServerCourtPair
+	var fives: FivesServerMatch
 	var room: String
 	var court: String
 	var code: String
@@ -46,6 +47,7 @@ class Table:
 	var started: int
 	var ended := false
 
+var send_team: Callable
 var channel: NetMatchLobby
 var login: ServerLogin
 var accounts: AccountStore
@@ -95,7 +97,7 @@ func is_busy(peer: int) -> bool:
 
 func busy_for_invite(host: int, peer: int) -> bool:
 	var t := match_of(host)
-	return t != null and not t.local and t.round_id == 0 and t.peers.size() == 1 and (str(room_of.call(peer)).is_empty() or is_busy(peer))
+	return t != null and not t.local and t.round_id == 0 and t.peers.size() < t.ready.size() and (str(room_of.call(peer)).is_empty() or is_busy(peer))
 
 
 func playing() -> int:
@@ -152,11 +154,11 @@ func request(peer: int, action: int, value: String, target: int, game: String) -
 		elif t != null or occupied.call(peer) or held(account):
 			_notice(peer, BUSY)
 		elif action in [A.CREATE, A.LOCAL, A.RANKED]:
-			_open(peer, game, value, action)
+			_open(peer, game, value, action, action == A.CREATE and game == NetMatchLobby.FOOTBALL and target == FivesRules.SEATS)
 		else:
 			_join(peer, value, action == A.ACCEPT)
 		return
-	if t == null:
+	if t == null or t.fives != null:
 		return
 	var seat := t.peers.find(peer)
 	if t.ended:
@@ -185,10 +187,19 @@ func request(peer: int, action: int, value: String, target: int, game: String) -
 	elif action == A.CANCEL and value == t.code:
 		_end_invite(t, login.peer_of(target), "cancelled")
 		return
-	elif action == A.INVITE and t.peers.size() == 1:
+	elif action == A.INVITE and t.peers.size() < t.ready.size():
 		_invite(t, target)
 		return
-	elif action == A.KICK and t.peers.size() == 2:
+	elif action == A.START and t.ready.size() == FivesRules.SEATS:
+		if t.peers.size() == FivesRules.SEATS and true not in t.away and false not in t.ready:
+			for i in t.ids.size():
+				for j in i:
+					if blocked.call(t.ids[i], t.ids[j]):
+						_close(t, "Không thể ghép đội")
+						return
+			_start(t, 0)
+		return
+	elif action == A.KICK and t.ready.size() == 2 and t.peers.size() == 2:
 		_remove_guest(t, "Chủ trận đã mời bạn ra")
 		_rotate(t)
 	elif action == A.ROTATE:
@@ -226,7 +237,7 @@ func _near(peer: int, game: String, court: String) -> bool:
 	return node != null and scores.games[PLACES[game]].is_at(node, court)
 
 
-func _open(peer: int, game: String, court: String, action: int) -> void:
+func _open(peer: int, game: String, court: String, action: int, team: bool) -> void:
 	if not _near(peer, game, court):
 		_notice(peer, "Hãy tới đúng sân hoặc bàn để chơi")
 		return
@@ -243,7 +254,7 @@ func _open(peer: int, game: String, court: String, action: int) -> void:
 		_close(t, EXPIRED)
 		t = null
 	if t != null or court_busy.call(game, room, court):
-		if t != null and local and t.local and t.ranked == ranked and t.round_id == 0 and t.peers.size() == 1 \
+		if t != null and t.fives == null and local and t.local and t.ranked == ranked and t.round_id == 0 and t.peers.size() == 1 \
 				and not blocked.call(login.account_of(peer), t.ids[0]):
 			_sit(t, peer)
 		else:
@@ -251,6 +262,9 @@ func _open(peer: int, game: String, court: String, action: int) -> void:
 		return
 	t = Table.new()
 	t.game = game
+	if team:
+		t.ready.resize(FivesRules.SEATS)
+		t.away.resize(FivesRules.SEATS)
 	t.ranked = ranked
 	t.local = local
 	t.room = room
@@ -274,12 +288,15 @@ func _join(peer: int, raw: String, invited: bool) -> void:
 		return
 	if t == null or (invited and t.invitations.get(peer, 0) <= now):
 		_notice(peer, EXPIRED)
-	elif blocked.call(login.account_of(peer), t.ids[0]) or login.account_of(peer) in t.ids:
+	elif t.ids.any(func(id: int) -> bool: return blocked.call(login.account_of(peer), id)) or login.account_of(peer) in t.ids:
 		_notice(peer, "Không thể vào trận này")
-	elif t.peers.size() >= 2:
-		_notice(peer, "Trận đã đủ hai người")
+	elif t.peers.size() >= t.ready.size():
+		_notice(peer, "Trận đã đủ bốn người" if t.ready.size() == 4 else "Trận đã đủ hai người")
 	else:
-		_revoke(t)
+		if t.peers.size() + 1 == t.ready.size():
+			_revoke(t)
+		else:
+			t.invitations.erase(peer)
 		_sit(t, peer)
 
 
@@ -289,8 +306,8 @@ func _sit(t: Table, peer: int) -> void:
 	t.names.append(name_of.call(peer))
 	t.looks.append(login.avatar_of(peer))
 	_by_peer[peer] = t
-	if t.peers.size() == 2 and not t.local:
-		t.ready[1] = true  # asked to play by coming in; at the court both say so themselves
+	if not t.local and (t.peers.size() > 1 or t.ready.size() == 4):
+		t.ready[t.peers.size() - 1] = true  # asked to play by coming in; at the court both say so themselves
 	_withdraw_incoming(peer, "busy")
 	_lobby(t)
 
@@ -326,7 +343,12 @@ func _remember(t: Table) -> void:
 
 ## `back`: the peer that got its held seat back, whose client opens the lobby page for it.
 func _lobby(t: Table, back: int = 0) -> void:
+	if t.fives != null:
+		t.fives.lobby(t.ready, t.expires - int(clock.call()))
+		return
 	for seat in t.peers.size():
+		if t.peers[seat] == 0:
+			continue
 		channel.deliver(t.peers[seat], &"lobby", {"game": t.game, "local": t.local, "rated": t.ranked,
 				"seat": seat, "code": t.code, "court": t.court,
 				"names": t.names, "ready": t.ready, "away": t.away, "resumed": back != 0 and t.peers[seat] == back,
@@ -354,6 +376,8 @@ func _invite(t: Table, account: int) -> void:
 
 
 func _status(t: Table, peer: int, status: String) -> void:
+	if t.peers[0] == 0:
+		return
 	channel.deliver(t.peers[0], &"invite_status", {"code": t.code, "id": login.account_of(peer),
 			"name": name_of.call(peer), "status": status})
 
@@ -393,7 +417,8 @@ func _rotate(t: Table) -> void:
 	_codes[code] = t
 	t.code = code
 	t.expires = int(clock.call()) + HOLD
-	t.ready = [false, t.peers.size() == 2]
+	if t.ready.size() == 2:
+		t.ready = [false, t.peers.size() == 2]
 
 
 func _start(t: Table, first: int) -> void:
@@ -408,6 +433,10 @@ func _start(t: Table, first: int) -> void:
 	t.code = ""
 	_round += 1
 	t.round_id = _round
+	if t.ready.size() == FivesRules.SEATS:
+		t.fives = FivesServerMatch.new(send_team, t.peers, t.names)
+		t.fives.start(t.round_id)
+		return
 	t.first = first
 	t.started = int(clock.call())
 	t.ended = false
@@ -451,6 +480,10 @@ func tick() -> void:
 					elif is_busy(peer):
 						_end_invite(t, peer, "busy")
 			continue
+		if t.fives != null:
+			if t.fives.tick():
+				_close(t, "Hết thời gian kết nối lại" if t.peers.has(0) else "")
+			continue
 		if t.pair != null:
 			t.pair.tick()
 			continue
@@ -470,6 +503,40 @@ func peer_left(peer: int, dropped: bool) -> void:
 	_withdraw_incoming(peer, "offline")
 	var t := match_of(peer)
 	if t == null:
+		return
+	if not t.local and t.ready.size() == FivesRules.SEATS and t.round_id == 0 and not dropped:
+		var index := t.peers.find(peer)
+		if index == 0:
+			_close(t, "Chủ phòng đã rời trận")
+			return
+		_by_peer.erase(peer)
+		t.peers.remove_at(index)
+		t.names.remove_at(index)
+		t.ids.remove_at(index)
+		t.looks.remove_at(index)
+		t.ready.remove_at(index)
+		t.ready.append(false)
+		t.away.remove_at(index)
+		t.away.append(false)
+		_lobby(t)
+		return
+	if t.fives != null:
+		var index := t.peers.find(peer)
+		_by_peer.erase(peer)
+		if t.round_id == 0:
+			t.peers.remove_at(index)
+			t.names.remove_at(index)
+			t.ids.remove_at(index)
+			t.looks.remove_at(index)
+			t.ready.fill(false)
+			if t.peers.is_empty():
+				_close(t, "")
+			else:
+				_lobby(t)
+		else:
+			t.peers[index] = 0
+			if not dropped or t.peers.all(func(p: int) -> bool: return p == 0):
+				_close(t, "Có người đã rời trận")
 		return
 	if t.round_id == 0 and dropped and not t.local:
 		_by_peer.erase(peer)
@@ -505,11 +572,17 @@ func member_ready(peer: int, account: int) -> void:
 			if t.round_id == 0 and t.expires <= int(clock.call()):
 				_close(t, EXPIRED)
 				return
+			if t.local and t.fives != null and room_of.call(peer) != t.room:
+				_close(t, "Có người đã đổi phòng")
+				return
 			t.peers[seat] = peer
 			_by_peer[peer] = t
+			if t.fives != null:
+				t.fives.resume(seat)
+				return
 			if t.round_id == 0:
 				t.away[seat] = false
-				t.ready[seat] = seat == 1
+				t.ready[seat] = seat == 1 or t.ready.size() == 4
 				_lobby(t, peer)
 				return
 			if t.pair != null:
@@ -539,6 +612,9 @@ func _close(t: Table, reason: String) -> void:
 	_codes.erase(t.code)
 	_remember(t)
 	_tables.erase(t)
+	if t.fives != null:
+		t.fives.finish(reason)
+		reason = ""
 	for peer in t.peers:
 		if peer != 0:
 			_by_peer.erase(peer)
@@ -548,13 +624,15 @@ func _close(t: Table, reason: String) -> void:
 
 func court_input(peer: int, seq: int, tick_no: int, packed: PackedInt32Array, game: String) -> void:
 	var t := match_of(peer)
-	if t != null and t.game == game and t.pair != null and not t.ended:
+	if t != null and t.game == game and t.fives != null:
+		t.fives.input(peer, seq, tick_no, packed)
+	elif t != null and t.game == game and t.pair != null and not t.ended:
 		t.pair.input(peer, seq, tick_no, packed)
 
 
 func court_leave(peer: int, game: String) -> void:
 	var t := match_of(peer)
-	if t != null and t.game == game and t.pair != null:
+	if t != null and t.game == game and (t.pair != null or t.fives != null):
 		peer_left(peer, false)
 
 
@@ -610,3 +688,69 @@ func _save(t: Table, result: Dictionary) -> void:
 		match_saved.emit(saved.id, rewards, t.game if t.game == NetMatchLobby.BASKETBALL else PLACES[t.game])
 	if not rematch:
 		_close(t, "")
+
+
+## The same-court football button has no private code, rating or rematch vote.
+func open_fives(peer: int, court: String, mode: String, room: String, wire: NetMatch) -> void:
+	if room_of.call(peer) != room:
+		return
+	var account := login.account_of(peer)
+	if account == 0 or not _limit.allow(account, RemotePlayer.now()):
+		return
+	if (mode != FivesRules.MODE and not FivesRules.COOP.has(mode)) or paused or held(account) or occupied.call(peer):
+		wire.deliver(peer, &"refused", [ServerMatches.Refusal.BUSY])
+		return
+	if not _near(peer, NetMatchLobby.FOOTBALL, court):
+		wire.deliver(peer, &"refused", [ServerMatches.Refusal.NOT_AT_COURT])
+		return
+	var t := at(NetMatchLobby.FOOTBALL, room, court)
+	if t == null:
+		t = Table.new()
+		t.game = NetMatchLobby.FOOTBALL
+		t.local = true
+		t.court = court
+		t.room = room
+		var level: StringName = FivesRules.COOP.get(mode, &"")
+		t.fives = FivesServerMatch.new(wire.deliver, t.peers, t.names, level)
+		t.ready.resize(t.fives.game.humans)
+		t.expires = int(clock.call()) + WAIT
+		_tables.append(t)
+	elif t.fives == null or (mode == FivesRules.MODE) != t.fives.game.difficulty.is_empty():
+		wire.deliver(peer, &"refused", [ServerMatches.Refusal.BUSY])
+		return
+	elif t.peers.size() >= t.fives.game.humans:
+		wire.deliver(peer, &"refused", [ServerMatches.Refusal.FULL])
+		return
+	for other in t.ids:
+		if blocked.call(account, other):
+			wire.deliver(peer, &"refused", [ServerMatches.Refusal.BUSY])
+			return
+	_sit(t, peer)
+
+
+func ready_fives(peer: int, on: bool, room: String) -> void:
+	var t := match_of(peer)
+	if t == null or not t.local or t.fives == null or t.round_id != 0 or t.room != room:
+		return
+	var seat := t.peers.find(peer)
+	if t.ready[seat] == on or not _limit.allow(t.ids[seat], RemotePlayer.now()):
+		return
+	if paused or t.expires <= int(clock.call()):
+		_close(t, "Trận chưa thể bắt đầu")
+		return
+	t.ready[seat] = on
+	if t.peers.size() < t.fives.game.humans or false in t.ready:
+		_lobby(t)
+		return
+	for i in t.peers.size():
+		var member := t.peers[i]
+		if room_of.call(member) != room or not _near(member, t.game, t.court):
+			_close(t, "Mọi người cần ở sân bóng đá")
+			return
+		for j in i:
+			if blocked.call(t.ids[i], t.ids[j]):
+				_close(t, "Không thể ghép đội")
+				return
+	_round += 1
+	t.round_id = _round
+	t.fives.start(_round)

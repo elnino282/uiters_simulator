@@ -28,6 +28,8 @@ var share_base := ""
 var court: StringName
 var state: Dictionary = {}
 var opening_local := false
+var team := false
+var offline := false
 var member_look: Callable
 var _local_lobby: VersusLobby
 var _center: CenterContainer
@@ -111,7 +113,7 @@ func _entry() -> void:
 		_label("Nhập mã trận của bạn bè", &"OnlineTitle")
 		_code_entry(_rows)
 	else:
-		_label("%s  ·  Chơi với bạn bè" % NetMatchLobby.NAMES[game], &"OnlineTitle")
+		_label("%s  ·  Chơi với bạn bè" % ("Sân 5" if team else NetMatchLobby.NAMES[game]), &"OnlineTitle")
 		var columns := _row()
 		var create := _card(columns)
 		_label("Tạo phòng mới", &"OnlineTitle", create)
@@ -122,7 +124,11 @@ func _entry() -> void:
 		var enter := _card(columns)
 		_label("Có mã của bạn bè?", &"OnlineTitle", enter)
 		_code_entry(enter)
-	_footer(_entry_actions if not court.is_empty() else Callable())
+	_footer(_entry_actions if not court.is_empty() and not team else Callable())
+	if team:
+		message("Cần kết nối máy chủ để tạo hoặc vào phòng" if offline else "Giao hữu 2v2 · 4 người · Không Elo")
+	if offline:
+		return
 	if suggested.is_empty() and not _touch:
 		_field.grab_focus()
 
@@ -141,7 +147,8 @@ func _code_entry(parent: Control) -> void:
 	_field.name = "Code"
 	_field.text = suggested
 	_field.placeholder_text = "Mã 6 ký tự"
-	_field.max_length = 24
+	_field.max_length = 1024 if team else 24
+	_field.editable = not offline
 	_field.custom_minimum_size.y = 44
 	parent.add_child(_field)
 	_field.text_submitted.connect(_join)
@@ -150,7 +157,7 @@ func _code_entry(parent: Control) -> void:
 
 
 func _open(action: A) -> void:
-	requested.emit(action, String(court), 0)
+	requested.emit(action, String(court), FivesRules.SEATS if team else 0)
 
 
 func show_board(data: Dictionary) -> void:
@@ -176,6 +183,8 @@ func show_board(data: Dictionary) -> void:
 
 func _join(raw: String) -> void:
 	var code := RoomRules.normalize_code(raw)
+	if team and raw.contains("#"):
+		code = code_from_fragment(raw.substr(raw.find("#")).strip_edges())
 	if not RoomRules.is_private_code(code):
 		message("Mã trận gồm 6 chữ hoặc số, trừ I, O, 0, 1")
 		return
@@ -195,14 +204,22 @@ func show_lobby(data: Dictionary) -> void:
 		backdrop.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var was_waiting := _friend_list != null
 	_clear()
-	if state.get("code", "") != data.code or data.names.size() == 2:
+	team = data.ready.size() == FivesRules.SEATS
+	if state.get("code", "") != data.code or data.names.size() == data.ready.size():
 		_pending.clear()
 		_status = ""
 	state = data
+	if team:
+		for id: int in _pending.keys():
+			if _pending[id] in state.names:
+				_pending.erase(id)
+				_status = ""
 	var host := int(data.seat) == 0
-	var full: bool = data.names.size() == 2
+	var full: bool = data.names.size() == data.ready.size()
 	game = data.game
 	var title := "Phòng riêng · Không Elo"
+	if team:
+		title += "  ·  2v2  ·  %d/4" % data.names.size()
 	if data.local:
 		title = "Xếp hạng · Tính Elo" if data.rated else "Giao hữu · Không Elo"
 	var head := _row()
@@ -217,6 +234,18 @@ func show_lobby(data: Dictionary) -> void:
 	if waiting:
 		_share_card(columns)
 		_invite_card(columns)
+	elif team:
+		for side in 2:
+			var card := _card(columns)
+			_label("Đội Đỏ" if side == 0 else "Đội Trắng", &"OnlineTitle", card)
+			for i in range(side * 2, side * 2 + 2):
+				var taken: bool = i < data.names.size()
+				var role := "Chủ phòng" if i == 0 else "Khách"
+				if i == data.seat:
+					role += " · Bạn"
+				var name_line := _label(role + "  ·  " + str(data.names[i]) if taken else "Đang chờ…", &"OnlineTitle", card)
+				name_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+				_label("Ghế trống" if not taken else "Đang vắng" if data.away[i] else "Sẵn sàng" if data.ready[i] else "Chưa sẵn sàng", &"OnlineMeta", card)
 	else:
 		for i in 2:
 			_seat_card(columns, i)
@@ -225,6 +254,13 @@ func show_lobby(data: Dictionary) -> void:
 		message(_status if not _status.is_empty() else "Gửi link rồi sang tab khác cũng được, phòng giữ 10 phút")
 		if not was_waiting:
 			friends_requested.emit()
+	elif team:
+		if not full:
+			message("Đang chờ thêm %d người" % (4 - data.names.size()))
+		elif true in data.away or false in data.ready:
+			message("Chờ cả hai đội sẵn sàng")
+		else:
+			message("Đủ người rồi, bắt đầu thôi!" if host else "Chờ chủ phòng bắt đầu")
 	elif not full:
 		message("Chờ đối thủ chọn cùng chế độ tại đây")
 	elif _other_away():
@@ -275,7 +311,7 @@ func _show_local(data: Dictionary, scene: PackedScene) -> void:
 ## The buttons beside Rời phòng: the one thing this seat does next.
 func _lobby_action(row: Control) -> void:
 	var host := int(state.seat) == 0
-	var full: bool = state.names.size() == 2
+	var full: bool = state.names.size() == state.ready.size()
 	var ready := bool(state.ready[state.seat])
 	if _other_away() or not full:
 		_button(row, "Chơi với máy trong lúc chờ", wait_game_requested.emit, true)
@@ -285,12 +321,14 @@ func _lobby_action(row: Control) -> void:
 		_button(row, rest if ready else "Sẵn sàng",
 				func() -> void: requested.emit(A.READY, "", int(not ready)), not ready)
 	if host:
-		var can_start: bool = full and state.ready[1] and (state.ready[0] or not state.local)
+		var can_start: bool = not false in state.ready if team else full and state.ready[1] and (state.ready[0] or not state.local)
 		_button(row, "Bắt đầu" if full else "Đang chờ bạn…", _ask.bind(A.START), true).disabled = not can_start
 
 
 ## The other seat is held for a player who hid the tab or lost the connection.
 func _other_away() -> bool:
+	if team:
+		return true in state.away
 	return state.names.size() == 2 and bool(state.get("away", [false, false])[1 - int(state.seat)])
 
 
@@ -322,6 +360,8 @@ func _share_card(parent: Control) -> void:
 		field.editable = false
 		field.select_all_on_focus = true
 		field.text = link
+		if team:
+			field.add_theme_font_size_override("font_size", 9)
 		# The theme's read-only colour is not meant to be read on this panel.
 		field.add_theme_color_override(&"font_uneditable_color", field.get_theme_color(&"font_color", &"LineEdit"))
 		card.add_child(field)
@@ -403,7 +443,10 @@ func _friend_row(friend: Dictionary) -> void:
 	who.size_flags_horizontal = SIZE_EXPAND_FILL
 	who.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var button: Button
-	if _pending.has(id):
+	if team and friend.name in state.names:
+		button = _button(row, "Đã vào", Callable())
+		button.disabled = true
+	elif _pending.has(id):
 		button = _button(row, "Hủy mời", _cancel.bind(id))
 	elif friend.get("busy", false):
 		button = _button(row, "Đang bận", Callable())
@@ -416,7 +459,7 @@ func _friend_row(friend: Dictionary) -> void:
 
 
 func show_invite_status(data: Dictionary) -> void:
-	if data.code != state.get("code", "") or state.names.size() != 1:
+	if data.code != state.get("code", "") or state.names.size() >= state.ready.size():
 		return
 	if data.status == "pending":
 		_pending[data.id] = data.name
@@ -476,7 +519,10 @@ func _back() -> void:
 func _input(event: InputEvent) -> void:
 	if _local_lobby == null and event.is_action_pressed(&"pause") and is_visible_in_tree():
 		get_viewport().set_input_as_handled()
-		_back()
+		if team and _compose.visible:
+			_compose.dismiss()
+		else:
+			_back()
 
 
 func _label(text: String, variation: StringName = &"Label", parent: Control = _rows) -> Label:
@@ -509,6 +555,7 @@ func _card(parent: Control) -> VBoxContainer:
 func _button(parent: Control, text: String, action: Callable, primary: bool = false) -> Button:
 	var button := Button.new()
 	button.text = text
+	button.disabled = offline and text != "Quay lại"
 	button.theme_type_variation = &"OnlinePrimary" if primary else &"OnlineButton"
 	button.custom_minimum_size.y = 44
 	button.size_flags_horizontal = SIZE_EXPAND_FILL

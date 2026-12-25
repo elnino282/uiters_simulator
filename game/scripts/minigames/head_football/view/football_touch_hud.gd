@@ -1,7 +1,7 @@
 class_name FootballTouchHud
 extends Control
 ## Touch controls for 1v1 UIT Head Football (PD-068 Pha 3).
-## Left: Left, Right, Jump; Right: Kick, Super; Top-left: Pause.
+## Left: Left, Right, Jump; Right: Kick, Super; Pause sits at the upper right.
 
 @export var super_unready_texture: Texture2D
 

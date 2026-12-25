@@ -39,7 +39,11 @@ func _init(modes: ModeController, host: Control, net: NetClient, settings_path: 
 	lobbies = MatchLobbyWiring.new(net, host, modes)
 	lobbies.notice.connect(notice.emit)
 	lobbies.back_to_court.connect(_back_to_court)
-	lobbies.wait_game_requested.connect(func(game: String, court: StringName) -> void: play_first(StringName(game), court))
+	lobbies.wait_game_requested.connect(func(game: String, court: StringName) -> void:
+		if lobbies.team:
+			football.play_first(court, true)
+		else:
+			play_first(StringName(game), court))
 	lobbies.wait_game_over.connect(_close_wait_game)
 	basketball = BasketballWiring.new(modes, host)
 	basketball.bind_net(net)
@@ -99,6 +103,8 @@ func _back_to_court(game: String, court: StringName) -> void:
 	if game == NetMatchLobby.BASKETBALL:
 		if basketball.open(court):
 			basketball.versus.open(court)
+	elif game == NetMatchLobby.FOOTBALL:
+		football.open(court, FootballModeMenu.Page.TEAM if lobbies.team else FootballModeMenu.Page.DUEL)
 	else:
 		open(StringName(game), court)
 

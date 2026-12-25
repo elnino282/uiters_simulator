@@ -779,10 +779,14 @@ func _request_match(peer: int) -> void:
 			"football": NpcMatchScoreGame.FOOTBALL}[game])
 	var court := areas.areas.keys()[0] as StringName
 	if rng.randf() < 0.4:
-		# Two members open the same court and start.
-		for member in server.members(server.room_of(peer)).slice(0, 2):
+		# Members open the same court and start. A room here is too small for a 2v2 at the court: only _request_table
+		# starts one, by its code.
+		var mode := "friend_1v1"
+		if game == "football":
+			mode = String(_pick([FivesRules.MODE] + FivesRules.COOP.keys()))
+		for member in server.members(server.room_of(peer)).slice(0, FivesRules.SEATS if mode == String(FivesRules.MODE) else 2):
 			_place(member, LEVEL_POOL if game == "pool" else &"", areas.areas[court].get_center())
-			_send(game + " open", wire.open_requested, [member, String(court), "friend_1v1"])
+			_send(game + " open", wire.open_requested, [member, String(court), mode])
 			_send(game + " team", wire.team_requested, [member, rng.randi_range(0, 1)])
 			_send(game + " ready", wire.ready_requested, [member, true])
 		for member in server.members(server.room_of(peer)):
@@ -790,7 +794,7 @@ func _request_match(peer: int) -> void:
 	for index in rng.randi_range(1, 5):
 		match rng.randi_range(0, 11):
 			0:
-				_send(game + " open", wire.open_requested, [peer, _pick([String(court), _text()]), _pick(["friend_1v1", "ranked_1v1", "team_2v2", _text()])])
+				_send(game + " open", wire.open_requested, [peer, _pick([String(court), _text()]), _pick(["friend_1v1", "ranked_1v1", "team_2v2", "friend_2v2", "coop_hard", _text()])])
 			1:
 				_send(game + " team", wire.team_requested, [peer, _number()])
 			2:
@@ -818,11 +822,14 @@ func _request_table(peer: int) -> void:
 	var lobbies := server.match_hub.lobbies
 	if rng.randf() < 0.6 and lobbies.match_of(peer) == null:
 		_place(peer, LEVEL_POOL if game in [NetMatchLobby.POOL, NetMatchLobby.PP] else &"", areas.areas[court].get_center())
-		_send("table", wire.requested, [peer, NetMatchLobby.Action.CREATE, String(court), 0, game])
+		_send("table", wire.requested, [peer, NetMatchLobby.Action.CREATE, String(court), _pick([0, FivesRules.SEATS]), game])
 		var table := lobbies.match_of(peer)
 		var other := _somebody()
 		if table != null and other != peer:
-			_send("table", wire.requested, [other, NetMatchLobby.Action.JOIN, table.code, 0, game])
+			# A five-a-side table (football, four seats) needs everybody.
+			for guest: int in (server.login.logged_in_peers() if table.ready.size() == FivesRules.SEATS else [other]):
+				if guest != peer:
+					_send("table", wire.requested, [guest, NetMatchLobby.Action.JOIN, table.code, 0, game])
 			_send("table", wire.requested, [peer, NetMatchLobby.Action.START, "", 0, game])
 	for index in rng.randi_range(1, 5):
 		var seat := lobbies.match_of(peer)

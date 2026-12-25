@@ -46,6 +46,13 @@ func _test_piano_touch() -> void:
 	check(touch_hud.visible, "PianoTouchHud shows when touch mode is ON")
 	check(not (screen.get_node("%PauseHint") as Control).visible, "Piano PauseHint hides when ON")
 
+	var pause_rect := (touch_hud.get_node("%PauseBtn") as Control).get_global_rect()
+	check_eq(pause_rect, Rect2(588, 8, 44, 44), "Pause sits in the upper right")
+	touch_hud.apply_safe_area({"right": 25, "top": 16})
+	pause_rect = (touch_hud.get_node("%PauseBtn") as Control).get_global_rect()
+	check(pause_rect.end.y < (screen.get_node("ScorePanel") as Control).position.y, "Score clears pause below the notch")
+	touch_hud.apply_safe_area({})
+
 	# Simultaneous multi-touch chord on lanes 0 and 3.
 	var pad := touch_hud.get_node("%Pad") as Control
 	var rect := pad.get_global_rect()
