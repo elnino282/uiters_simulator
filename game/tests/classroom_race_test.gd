@@ -21,6 +21,7 @@ func run_tests() -> void:
 	_deadline()
 	_clean_win()
 	_two_leaders()
+	_late_win()
 
 
 func _reserve() -> void:
@@ -185,3 +186,13 @@ func _two_leaders() -> void:
 	_score(game, 1)
 	check_eq(game.winner, 1, "Fastest correct finalist wins")
 	check_eq(game.snapshot(2, game.deadline - 1).rows[1].score, 7, "Playoff earns a point")
+
+
+func _late_win() -> void:
+	for misses in [1, 2]:
+		var game := _tied()
+		for i in misses:
+			_skip(game)
+		check_eq(game.number, 16 + misses, "Still tied")
+		_score(game, 0)
+		check(game.phase == ClassRace.Phase.RESULT and not game.drawn and game.winner == 0, "A correct answer beats a draw")
