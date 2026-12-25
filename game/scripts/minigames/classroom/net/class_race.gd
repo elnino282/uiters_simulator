@@ -145,3 +145,21 @@ func tick(now: int, rng: RandomNumberGenerator) -> bool:
 		Phase.RESULT:
 			_reset()
 	return true
+
+
+func leave(seat: int, now: int) -> bool:
+	if not players.has(seat):
+		return false
+	players.erase(seat)
+	if players.is_empty():
+		_reset()
+	elif phase == Phase.WAITING:
+		_rows.erase(seat)
+	elif phase != Phase.RESULT and contenders.has(seat):
+		contenders.erase(seat)
+		_picks.erase(seat)
+		if contenders.size() == 1:
+			_finish(contenders[0], now)
+		elif phase == Phase.QUESTION and _picks.size() == contenders.size():
+			_reveal(now)
+	return true
