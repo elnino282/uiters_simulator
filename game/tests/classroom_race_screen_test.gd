@@ -17,6 +17,7 @@ func run_tests() -> void:
 	await ticks(2)
 	await _entry()
 	await _waiting()
+	await _immediate()
 	ui.queue_free()
 	await ticks(2)
 
@@ -71,3 +72,14 @@ func _waiting() -> void:
 	check_eq(dolls.size(), 4, "All players shown")
 	await tap_action(&"cl_lock")
 	check_eq(sent.back(), [-17, 0, A.RACE_START, -1], "Captain starts")
+
+
+func _immediate() -> void:
+	_play()
+	_show()
+	for key: StringName in [&"cl_half", &"cl_poll", &"cl_friend", &"cl_stop", &"cl_lock"]:
+		await tap_action(key)
+	check(sent.is_empty() and ui._menu == "", "No hot-seat shortcuts")
+	await tap_action(&"cl_answer_3")
+	await tap_action(&"cl_answer_4")
+	check_eq(sent, [[-17, 1, A.RACE_ANSWER, 2]], "First key sends immediately")
