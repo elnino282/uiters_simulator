@@ -85,3 +85,18 @@ static func _answers(ui: ClassroomScreen, race: Dictionary, w: float, h: float) 
 				ui._race_act.bind(A.RACE_ANSWER, i), &"OnlineButton", "cl_answer_%d" % (i + 1))
 		tile.disabled = not race.can_answer
 		ui._style_answer(tile, ground)
+
+
+static func _round(ui: ClassroomScreen, race: Dictionary, w: float, h: float) -> void:
+	_lineup(ui, race, Rect2(4, 47, w - 4, 42), true)
+	ui._project_question(race, Rect2(4, 92, w - 8, h - 228))
+	var info := "Chạm một đáp án để gửi ngay." if TouchSettings.is_enabled(ui.settings) else "Chọn A–D hoặc 1–4 để gửi ngay."
+	if race.phase == "reveal":
+		var award := "%s +1" % race.scorer if race.scorer != "" else "Không ai ghi điểm"
+		info = "%s  ·  %s" % [award, race.why]
+	elif race.choice >= 0:
+		info = "Đã gửi %s · Chờ các bạn còn lại…" % "ABCD"[int(race.choice)]
+	elif not race.can_answer:
+		info = "Bạn đang xem câu phụ. Chỉ các bạn đồng hạng nhất được trả lời."
+	ui._text(info, Rect2(6, h - 135, w - 12, 36), &"OnlineTitle", GOLD).name = "RaceInfo"
+	_answers(ui, race, w, h)
