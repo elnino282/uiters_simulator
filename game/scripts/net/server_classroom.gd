@@ -174,7 +174,8 @@ func tick() -> void:
 ## How many lessons are under way (the deploy's status, OPS-03).
 func lessons() -> int:
 	return _sessions.values().filter(func(classroom: ClassSession) -> bool:
-		return classroom.phase != ClassSession.Phase.LOBBY or classroom.race.phase != ClassRace.Phase.WAITING).size()
+		return classroom.phase != ClassSession.Phase.LOBBY \
+				or (classroom.race != null and classroom.race.phase != ClassRace.Phase.WAITING)).size()
 
 
 func _open(code: String) -> ClassSession:
