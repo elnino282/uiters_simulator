@@ -29,6 +29,7 @@ func run_tests() -> void:
 	_withdraw()
 	_withdraw_wait()
 	_withdraw_final()
+	_replay()
 
 
 func _reserve() -> void:
@@ -277,3 +278,17 @@ func _withdraw_final() -> void:
 	check_eq(game.winner, 0, "A finalist withdrawing decides the playoff")
 	game.leave(0, game.deadline - 5)
 	check_eq(game.phase, ClassRace.Phase.WAITING, "Empty group opens again")
+
+
+func _replay() -> void:
+	var game := _tied()
+	var old := game.run
+	_score(game, 1)
+	game.leave(1, game.deadline - 20)
+	check_eq(game.snapshot(0, game.deadline - 15).winner, "SV 1", "Winner remains visible after leaving")
+	game.tick(game.deadline, rng)
+	check(game.run != old and game.players.is_empty(), "Old run expired")
+	game.join(1, "New", "")
+	var state := game.snapshot(1, game.deadline)
+	check_eq(state.rows[0].score, 0, "Starts from zero")
+	check_eq(state.number, 0, "No old question")
