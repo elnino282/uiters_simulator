@@ -71,6 +71,20 @@ func _contest() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		return not states[3].has("race") and states[0].race.rows.size() == 3), "Fourth player withdraws")
 	check_eq(states[3].race_count, -1, "Cannot re-enter midmatch")
+	for i in 15:
+		if not await _reached("question", i + 1):
+			check(false, "Question %d reached by all remaining clients" % (i + 1))
+			return
+		check_eq(states[0].race.choices, states[2].race.choices, "Same options on the wire")
+		var scorer := i % 2 if i < 12 else 2
+		_act(scorer, A.RACE_ANSWER, session.race.current_question().answer)
+		if not await _reached("reveal", i + 1):
+			check(false, "Reveal %d" % (i + 1))
+			return
+		check_eq(states[1].race.scorer, NAMES[scorer], "Server chose scorer")
+		now = session.race.deadline
+	check(await _reached("question", 16), "Two tied leaders after 6–6–3")
+	check(not states[2].race.can_answer and states[0].race.can_answer, "Only the tied leaders may answer")
 
 
 func _act(index: int, action: int, value: int = -1) -> void:
