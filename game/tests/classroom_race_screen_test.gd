@@ -16,6 +16,7 @@ func run_tests() -> void:
 	sent = record(ui.action)
 	await ticks(2)
 	await _entry()
+	await _waiting()
 	ui.queue_free()
 	await ticks(2)
 
@@ -56,3 +57,17 @@ func _entry() -> void:
 	for count in [4, -1]:
 		ui.show_state(LOBBY.merged({"race_run": -17, "race_count": count}))
 		check(_buttons("Đấu kiến thức" if count == 4 else "Đang thi đấu")[0].disabled, "Closed group")
+
+
+func _waiting() -> void:
+	_group(1)
+	_show()
+	check(ui._buttons["cl_lock"].disabled, "Cannot start alone")
+	_group(4)
+	_show(2)
+	check(_buttons("Bắt đầu").is_empty(), "Guests wait")
+	_show()
+	var dolls := ui._body.get_children().filter(func(n: Node) -> bool: return n is Paperdoll)
+	check_eq(dolls.size(), 4, "All players shown")
+	await tap_action(&"cl_lock")
+	check_eq(sent.back(), [-17, 0, A.RACE_START, -1], "Captain starts")
