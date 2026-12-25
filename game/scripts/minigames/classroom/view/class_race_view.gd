@@ -36,3 +36,34 @@ static func _lineup(ui: ClassroomScreen, race: Dictionary, area: Rect2, compact:
 		if row.mine:
 			detail = "Bạn · " + detail
 		ui._text(detail, Rect2(x, y + 17, name_rect.size.x, 18), &"OnlineMeta", ink)
+
+
+static func _stage(ui: ClassroomScreen, race: Dictionary, w: float, h: float) -> void:
+	var result: bool = race.phase == "result"
+	var waiting: bool = race.phase == "waiting"
+	var count: int = race.rows.size()
+	var area := Rect2(4, 48, w - 8, h - 104)
+	ui._panel(area)
+	var title := "Sẵn sàng thi đấu!"
+	if waiting:
+		title = "Nhóm thi đấu  ·  %d / 4" % count
+	elif result:
+		title = "%s chiến thắng!" % race.winner
+	var title_rect := Rect2(12, 52, w - 24, 34)
+	ui._text(title, title_rect, &"OnlineSubheading", INK).name = "RaceTitle"
+	_lineup(ui, race, Rect2(14, 88, w - 24, h - 186), false)
+	var rules := "15 câu · Đúng nhanh nhất +1 điểm · Sai không mất điểm · Không trợ giúp"
+	if result:
+		rules = "Bốc thăm sau 3 câu phụ không có điểm" if race.drawn else "Kết quả trận đấu"
+	ui._text(rules, Rect2(14, h - 98, w - 28, 36), &"OnlineTitle", INK)
+	var action := Rect2(4, h - 50, w - 8, 46)
+	if result:
+		ui._button("Về sảnh lớp", action, ui._race_act.bind(A.RACE_LEAVE), &"OnlinePrimary", "cl_lock")
+	elif waiting and race.captain:
+		var ready := count >= ClassRace.MIN_PLAYERS
+		var start := ui._button("Bắt đầu" if ready else "Chờ thêm ít nhất 1 bạn", action,
+				ui._race_act.bind(A.RACE_START), &"OnlinePrimary", "cl_lock")
+		start.disabled = not ready
+	else:
+		var line := "Chờ %s bắt đầu…" % race.rows[0].name if waiting else "Chọn đáp án để gửi ngay."
+		ui._text(line, action, &"UiSection", PAPER)
