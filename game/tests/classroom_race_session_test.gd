@@ -13,6 +13,7 @@ func run_tests() -> void:
 	_no_aids()
 	_tags()
 	_relay()
+	_parallel()
 
 
 func _receive(peer: int, kind: StringName, data: Dictionary) -> void:
@@ -97,3 +98,16 @@ func _relay() -> void:
 	_send(3, A.RACE_ANSWER, right, now + 1)
 	check_eq(states[1].race.scorer, "SV 3", "Group sees scorer")
 	check_eq(states[2].race.answer, right, "Group sees answer")
+
+
+func _parallel() -> void:
+	_start()
+	game.friends = func(_a: int, _b: int) -> bool: return true
+	game.act(4, game.run_id, 0, A.JOIN, -1, 1800)
+	game.act(5, game.run_id, 0, A.JOIN, -1, 1800)
+	_send(4, A.RACE_JOIN, -1, 1800)
+	game.tick(game.deadline)
+	check_eq(states[4].friends, [[5, "SV 5"], [6, "SV 6"]], "Only classmates outside the match can help")
+	game.act(4, game.run_id, 1, A.POLL, -1, 3601)
+	check(not states[1].poll and states[5].poll, "Poll cannot interrupt the contest")
+	check_eq(states[1].race.number, 1, "Questions advance independently")
