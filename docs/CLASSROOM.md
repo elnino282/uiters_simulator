@@ -108,6 +108,10 @@ Hết giờ mà chưa chốt thì tính là sai, kể cả khi đã chọn một
 Từ câu 2, bấm X và xác nhận để dừng, giữ số điểm đã giành. Rời lớp giữa lượt sẽ bỏ lượt.
 Hàng dưới luôn ghi điểm của câu, số điểm còn lại nếu sai và số điểm giữ được nếu dừng.
 
+Trong **Đấu kiến thức**, chạm đáp án hoặc bấm A–D hay 1–4 là gửi ngay, không có bước Chốt.
+Bấm **Xin dừng** bất cứ lúc nào trong trận rồi xác nhận để rút khỏi nhóm và về sảnh lớp. Những người khác tiếp tục
+thi. Nếu chỉ còn một người đủ điều kiện tranh thắng, người đó thắng. Người rút không được bốc thăm.
+
 ## 5. Nhịp chơi
 
 Sau 1,8 giây mở màn, người chơi có 10 giây mỗi câu để suy nghĩ và chốt đáp án ở câu 1–5,
