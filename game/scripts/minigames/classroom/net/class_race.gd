@@ -115,3 +115,33 @@ func _finish(seat: int, now: int) -> void:
 	winner = seat
 	phase = Phase.RESULT
 	deadline = now + _params.result_ms
+
+
+func _reset() -> void:
+	run -= 1
+	phase = Phase.WAITING
+	players.clear()
+	contenders.clear()
+	_rows.clear()
+	_picks.clear()
+	_deck = []
+	number = 0
+	deadline = 0
+	scorer = -1
+	winner = -1
+	drawn = false
+
+
+func tick(now: int, rng: RandomNumberGenerator) -> bool:
+	if phase == Phase.WAITING or now < deadline:
+		return false
+	match phase:
+		Phase.INTRO:
+			_ask(now)
+		Phase.QUESTION:
+			_reveal(now)
+		Phase.REVEAL:
+			_advance(now, rng)
+		Phase.RESULT:
+			_reset()
+	return true
