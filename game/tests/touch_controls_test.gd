@@ -162,6 +162,13 @@ func _test_floating_follow_and_deadzone() -> void:
 	var center_within := stick.get_global_transform_with_canvas() * stick.stick_center()
 	check(center_within.distance_to(origin) < 0.5, "Center stays fixed while thumb remains within radius")
 
+	# 3. Diagonal normalization (strictly unit length).
+	_drag(0, origin + Vector2(20.0, -20.0))
+	await ticks(1)
+	var diag := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	check(is_equal_approx(diag.length(), 1.0) and diag.x > 0.7 and diag.y < -0.7,
+			"Diagonal drag outputs unit-normalized vector (never faster than cardinal)")
+
 	# 4. Follow radius: dragging 90 px right moves center +56 px so distance == radius (34 px).
 	var far_pos := origin + Vector2(90.0, 0.0)
 	_drag(0, far_pos)
