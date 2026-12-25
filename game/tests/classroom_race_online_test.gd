@@ -11,12 +11,19 @@ var clients: Array[Dictionary] = []
 var channels: Array[NetClassroom] = []
 var states: Array[Dictionary] = [{}, {}, {}, {}]
 var session: ClassSession
+## The fourth client uses the real classroom screen for entry, answering and withdrawal.
+var host := Control.new()
+var wiring := ClassroomWiring.new(ModeController.new(), host)
 
 
 func run_tests() -> void:
 	server = NetTestSupport.start_server(self)
 	server.classroom.clock = func() -> int: return now
+	root.add_child(host)
+	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await _contest()
+	wiring.close()
+	host.queue_free()
 	NetTestSupport.cleanup(server, clients)
 	await ticks(2)
 
@@ -33,6 +40,8 @@ func _seat(index: int) -> bool:
 	net.connect_to(NetTestSupport.url(server))
 	if not await NetTestSupport.wait_until(self, net.is_online) or not await NetTestSupport.login(self, client, NAMES[index]):
 		return false
+	if index == 3:
+		wiring.bind_net(net)
 	net.join(NAMES[index], ROOM)
 	if not await NetTestSupport.wait_until(self, func() -> bool: return net.room != null):
 		return false
@@ -44,7 +53,11 @@ func _seat(index: int) -> bool:
 	net.set_level(PLACES.level_id)
 	if not await NetTestSupport.walk_on_server(self, server, net.api.get_unique_id(), at, PLACES.level_id):
 		return false
-	channel.sit(index)
+	if index == 3:
+		if not wiring.open(ClassroomPlaces.seat_id(index)):
+			return false
+	else:
+		channel.sit(index)
 	return await NetTestSupport.wait_until(self, func() -> bool: return states[index].has("race_run"))
 
 
@@ -53,7 +66,10 @@ func _contest() -> void:
 		if not await _seat(i):
 			check(false, "Client %d reaches a classroom seat" % i)
 			return
-		channels[i].act(int(states[i].race_run), 0, A.RACE_JOIN, -1)
+		if i == 3:
+			await _tap_button("Đấu kiến thức")
+		else:
+			channels[i].act(int(states[i].race_run), 0, A.RACE_JOIN, -1)
 		if not await NetTestSupport.wait_until(self, func() -> bool: return states[i].has("race")):
 			check(false, "Client %d joins the group" % i)
 			return
@@ -114,3 +130,12 @@ func _reached(phase: String, number: int, count: int = 3) -> bool:
 			if race.get("phase") != phase or race.get("number") != number:
 				return false
 		return true)
+
+
+func _tap_button(title: String) -> void:
+	await ticks(1)
+	for node in wiring.screen._body.get_children():
+		if node is Button and node.text.begins_with(title):
+			await tap_gui(node.get_global_rect().get_center())
+			return
+	check(false, "Missing button " + title)
