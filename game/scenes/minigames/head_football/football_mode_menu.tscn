@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://scripts/minigames/head_football/football_pitch_view.gd" id="2_pitch"]
 [ext_resource type="Script" path="res://scripts/minigames/head_football/view/football_mode_menu.gd" id="3_menu"]
 
+[ext_resource type="PackedScene" path="res://scenes/minigames/head_football/fives_how_to.tscn" id="4_guide"]
+
 [sub_resource type="StyleBoxFlat" id="chip_offline"]
 content_margin_left = 5.0
 content_margin_top = 1.0
@@ -253,43 +255,24 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 
-[node name="Solo" type="Button" parent="FivesCards/Computer/Rows"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-theme_type_variation = &"OnlinePrimary"
-text = "1 người đấu máy · Dễ"
-
-[node name="CoopCard" type="PanelContainer" parent="FivesCards"]
-layout_mode = 2
-theme_type_variation = &"OnlinePanel"
-
-[node name="Row" type="HBoxContainer" parent="FivesCards/CoopCard"]
+[node name="Play" type="HBoxContainer" parent="FivesCards/Computer/Rows"]
 layout_mode = 2
 theme_type_variation = &"UiHStackLoose"
 
-[node name="Text" type="VBoxContainer" parent="FivesCards/CoopCard/Row"]
+[node name="Solo" type="Button" parent="FivesCards/Computer/Rows/Play"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"UiVStackTight"
+theme_type_variation = &"OnlinePrimary"
+text = "1 người đấu máy · Dễ"
 
-[node name="Title" type="Label" parent="FivesCards/CoopCard/Row/Text"]
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Cùng đội đấu máy"
-
-[node name="CoopHint" type="Label" parent="FivesCards/CoopCard/Row/Text"]
+[node name="Coop" type="Button" parent="FivesCards/Computer/Rows/Play"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "Vào cùng phòng với một người bạn"
-
-[node name="Coop" type="Button" parent="FivesCards/CoopCard/Row"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(177, 40)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"OnlineButton"
+size_flags_horizontal = 3
+theme_type_variation = &"OnlinePrimary"
 text = "2 người đấu máy · Dễ"
 disabled = true
 
@@ -309,19 +292,128 @@ theme_type_variation = &"UiVStackTight"
 [node name="Title" type="Label" parent="FivesCards/FivesCard/Row/Text"]
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
-text = "Giao hữu 2v2"
+text = "Chơi với người"
 
 [node name="FivesHint" type="Label" parent="FivesCards/FivesCard/Row/Text"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "Bốn người cùng phòng, mỗi đội hai người"
+text = "Vào cùng phòng với ba người bạn"
 
 [node name="Fives" type="Button" parent="FivesCards/FivesCard/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(177, 40)
+custom_minimum_size = Vector2(122, 36)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"OnlineButton"
-text = "2v2 · 4 người"
+text = "Đấu tại chỗ · 2v2"
 disabled = true
+
+[node name="Invite" type="Button" parent="FivesCards/FivesCard/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(122, 36)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineButton"
+text = "Cách rủ bạn"
+
+[node name="Instructions" type="PanelContainer" parent="FivesCards"]
+layout_mode = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Row" type="HBoxContainer" parent="FivesCards/Instructions"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Text" type="VBoxContainer" parent="FivesCards/Instructions/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackTight"
+
+[node name="Title" type="Label" parent="FivesCards/Instructions/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Hướng dẫn Sân 5"
+
+[node name="GuideHint" type="Label" parent="FivesCards/Instructions/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Phím di chuyển, chuyền, sút và đổi cầu thủ"
+
+[node name="TeamHelp" type="Button" parent="FivesCards/Instructions/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(122, 36)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineButton"
+text = "Cách chơi"
+
+[node name="InviteCard" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 54.0
+offset_top = 80.0
+offset_right = 586.0
+offset_bottom = 80.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="InviteCard"]
+layout_mode = 2
+theme_type_variation = &"UiVStackLoose"
+
+[node name="Room" type="VBoxContainer" parent="InviteCard/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Title" type="Label" parent="InviteCard/Rows/Room"]
+layout_mode = 2
+theme_type_variation = &"UiSection"
+text = "1. Vào cùng phòng"
+
+[node name="Line" type="Label" parent="InviteCard/Rows/Room"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Cùng chọn một phòng UIT chung. Nếu chơi phòng riêng, một bạn chọn Tạo mã phòng rồi gửi mã hoặc link ở góc trên trái cho cả nhóm. Bạn bè mở link hoặc nhập mã và chọn Vào phòng bạn."
+autowrap_mode = 3
+
+[node name="Court" type="VBoxContainer" parent="InviteCard/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Title" type="Label" parent="InviteCard/Rows/Court"]
+layout_mode = 2
+theme_type_variation = &"UiSection"
+text = "2. Gặp nhau ở sân bóng đá"
+
+[node name="Line" type="Label" parent="InviteCard/Rows/Court"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Cả nhóm đến cùng biển sân bóng đá rồi chọn Chơi sân 5. Nếu chỉ có hai người, chọn 2 người đấu máy. Người mở trận chọn mức máy."
+autowrap_mode = 3
+
+[node name="Teams" type="VBoxContainer" parent="InviteCard/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Title" type="Label" parent="InviteCard/Rows/Teams"]
+layout_mode = 2
+theme_type_variation = &"UiSection"
+text = "3. Chọn đội và sẵn sàng"
+
+[node name="Line" type="Label" parent="InviteCard/Rows/Teams"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Để đá 2v2, cả bốn chọn Đấu tại chỗ. Hai người vào trước là đội Đỏ, hai người vào sau là đội Trắng. Kiểm tra đồng đội rồi cùng bấm Sẵn sàng."
+autowrap_mode = 3
+
+[node name="GotIt" type="Button" parent="InviteCard/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Về Sân 5"
+
+[node name="TeamGuide" parent="." instance=ExtResource("4_guide")]
+visible = false
+layout_mode = 1

@@ -111,6 +111,8 @@ func _back_from_menu() -> void:
 	var menu := screen as FootballModeMenu
 	if menu.page == Page.FORMATS:
 		close()
+	elif menu.page == Page.INVITE or menu.page == Page.GUIDE:
+		menu.show_page(Page.TEAM)
 	else:
 		menu.show_page(Page.FORMATS)
 
