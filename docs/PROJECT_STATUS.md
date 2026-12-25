@@ -166,7 +166,7 @@ Bóng bàn có Tập 5 quả (dưới 40 giây), bida có 3 cú mẫu trong Luy�
 Mỗi mức có ba sao (thắng, một điều kiện kỹ năng, một pha đẹp); điều kiện ghi sẵn ở màn vào trận, sao hiện ở đó, ở màn kết quả và trong Sổ tay.
 Trong phòng, sao tính từ các trận server đã lưu nên đổi máy vẫn còn.
 
-**Bóng đá.** E ở sân bóng đá mở menu chọn chế độ. Head Football có trận 1v1 với máy (Dễ / Vừa / Khó, 60 giây, một Siêu sút, có hòa), dùng khung UI
+**Bóng đá.** Nhấn E ở sân bóng đá để chọn **Chơi đối kháng** hoặc **Chơi sân 5**. Mỗi thẻ mở màn chọn trận riêng. Head Football có trận 1v1 với máy (Dễ / Vừa / Khó, 60 giây, một Siêu sút, có hòa), dùng khung UI
 đối kháng của bóng rổ, có thống kê (gồm "Phản lưới"), Thử một cú sút cho người mới (kèm 2 bài tập thêm), Học chơi 2 chương 8 bài; lượt đấu máy lưu `football_npc`.
 Bấm loạn phím bị chậm lại (hồi sau cú sút, nhảy mệt), bóng giằng co tự được gỡ. Online 1v1 có phòng chờ hai ghế khi
 giao hữu tại sân, mời bạn xuyên phòng,

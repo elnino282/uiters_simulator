@@ -886,7 +886,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `FootballAI`, `FootballVersusScreen` with `FootballHud`, Học chơi from `football_course.tres`, Thử một cú sút and its
   optional Tập thêm (the same `FootballTutorial`, from `football_first_shot.tres`, no server round), and a standalone playtest scene
   (`FootballScreen`). Results use `football_npc` against the computer and `football` online in 1v1. `FootballModeMenu` extends the
-  shared mode menu with separate 1v1 and five-a-side controls and a practice row. "Giảm chuyển động (mọi môn)"
+  shared mode menu. Entry at the sign shows two format cards with static pitch previews. Each opens its own
+  form with independent difficulty controls. Practice belongs to head football. Back restores focus to the
+  last format card. Leaving a waiting room goes directly to its form. "Giảm chuyển động (mọi môn)"
   (`SettingsPage.FOOTBALL_REDUCED`) is read when a match (football, badminton, basketball, pool, table tennis) or a
   shootout round starts, and by the classroom. Focus loss (`NOTIFICATION_WM_WINDOW_FOCUS_OUT` on the Web)
   pauses a local game. Online it releases the controls while the server keeps playing. The rules against mashing (recovery after a kick, tired hops, the

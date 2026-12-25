@@ -61,6 +61,7 @@
 
 ### Sân 5 giao hữu 2v2
 
+Nhấn E ở sân bóng đá, chọn **Chơi đối kháng** cho Bóng đá đầu to 1v1 hoặc **Chơi sân 5** cho đá đội.
 [Sân 5](HEAD_FOOTBALL.md#sân-5-giao-hữu-2v2) cho phép đá một mình hoặc cùng một bạn trong phòng
 đấu với máy ở ba mức Dễ, Vừa, Khó. Bốn người cùng phòng có thể chia hai đội đá 2v2.
 Mỗi bên có năm cầu thủ phối hợp chuyền, đổi người và dứt điểm.
