@@ -10,6 +10,7 @@ func run_tests() -> void:
 	_reserve()
 	_published()
 	_capacity()
+	_duplicate()
 
 
 func _reserve() -> void:
@@ -35,3 +36,11 @@ func _capacity() -> void:
 		check(game.join(seat, "An", ""), "An empty slot accepts a player")
 	check(not game.join(4, "Bình", ""), "A full group rejects a fifth")
 	check_eq(game.players, [0, 1, 2, 3], "The first four stay in order")
+
+
+func _duplicate() -> void:
+	var game := ClassRace.new(ClassParams.new(), 18)
+	check(not game.join(-1, "An", ""), "Must sit first")
+	game.join(0, "An", "")
+	check(not game.join(0, "An", ""), "Repeated request")
+	check_eq(game.players.size(), 1, "Only one place taken")
