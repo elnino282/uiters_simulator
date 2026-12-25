@@ -13,6 +13,7 @@ func run_tests() -> void:
 	_duplicate()
 	_minimum()
 	_captain()
+	_incomplete()
 
 
 func _reserve() -> void:
@@ -76,3 +77,9 @@ func _captain() -> void:
 	check(game.start(0, _deck(), 12), "First player starts")
 	check(not game.join(3, "Late", ""), "Registration closed")
 	check(not game.start(0, _deck(), 20), "Start cannot reset an active round")
+
+
+func _incomplete() -> void:
+	var game := _group(2)
+	check(not game.start(0, bank.draw(rng, {}), 0), "All three playoff questions must be ready")
+	check(game.can_start(0), "The host can retry")
