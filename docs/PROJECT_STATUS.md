@@ -313,7 +313,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 194 check Godot, gồm hai suite fuzz (`fuzz_rules_test`, `fuzz_server_test`). Lần chạy đủ gần
+`game/tests/suites.txt` có 198 check Godot, gồm hai suite fuzz (`fuzz_rules_test`, `fuzz_server_test`). Lần chạy đủ gần
 nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web) đạt cả 194; các check Python và test công cụ Discord đạt. Cả
 danh sách chạy trên CI của mỗi PR. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
