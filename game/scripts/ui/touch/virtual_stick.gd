@@ -13,6 +13,8 @@ const PRESSED := Color("e5ac69")
 ## Outputs a unit direction past the deadzone so Input.get_vector()'s 0.2 deadzone never double-clips.
 const FLOATING_DEADZONE := 0.14
 const FIXED_DEADZONE := 0.18
+const IDLE_ALPHA := 0.58
+const ACTIVE_BASE_ALPHA := 0.90
 
 ## On the exploration HUD the thumb chooses its own starting point.
 @export var floating := false
@@ -198,16 +200,19 @@ func _apply_actions() -> void:
 
 func _draw() -> void:
 	var center := stick_center().round()
+	var active := _finger != -1
+	var base_col := Color(1.0, 1.0, 1.0, (ACTIVE_BASE_ALPHA if active else IDLE_ALPHA) if floating else 1.0)
+	var knob_col := Color(1.0, 1.0, 1.0, IDLE_ALPHA if floating and not active else 1.0)
 	if base_texture != null and knob_texture != null:
-		draw_texture_rect(base_texture, Rect2(center - size * 0.5, size), false)
+		draw_texture_rect(base_texture, Rect2((center - size * 0.5).round(), size), false, base_col)
 		var knob_size := knob_texture.get_size()
 		var knob_pos := (center + _visual_vector * (radius - knob_size.x * 0.5) - knob_size * 0.5).round()
-		draw_texture(knob_texture, knob_pos)
+		draw_texture(knob_texture, knob_pos, knob_col)
 		return
 	draw_circle(center, radius + 1.0, INK)
 	draw_circle(center, radius, WOOD)
-	draw_circle(center, radius - 3.0, Color(FACE.r, FACE.g, FACE.b, 0.72))
+	draw_circle(center, radius - 3.0, Color(FACE.r, FACE.g, FACE.b, 0.72 if active or not floating else 0.45))
 	var knob_pos := (center + _visual_vector * (radius - knob_radius * 0.5)).round()
 	draw_circle(knob_pos, knob_radius + 1.0, INK)
-	draw_circle(knob_pos, knob_radius, PRESSED if _finger != -1 else FACE)
+	draw_circle(knob_pos, knob_radius, PRESSED if active else FACE)
 
