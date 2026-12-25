@@ -229,6 +229,11 @@ func _race_action(peer: int, question: int, action: int, value: int) -> void:
 	if action == A.RACE_JOIN and peer != host and not _queue.has(peer) and phase != Phase.HELP:
 		if race.join(seat, _seats[peer][2], avatar_of.call(peer)):
 			_publish_race(true)
+	elif action == A.RACE_START and race.can_start(seat):
+		var deck := _bank.draw(_rng, _seen) if fixed_lesson.is_empty() else fixed_lesson.duplicate()
+		deck.append_array(_bank.playoffs(_rng, deck.back()))
+		if race.start(seat, deck, _now):
+			_publish_race(true)
 
 
 func _friend_ids() -> Array[int]:
