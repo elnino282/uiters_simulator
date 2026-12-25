@@ -18,6 +18,7 @@ func run_tests() -> void:
 	_maintenance()
 	_drop()
 	_quit()
+	_demo()
 
 
 func _receive(peer: int, kind: StringName, data: Dictionary) -> void:
@@ -161,3 +162,17 @@ func _quit() -> void:
 	check_eq(states[2].race.winner, "SV 2", "Last contestant wins")
 	check_eq(game.seat_of(1), 6, "Still in the classroom")
 	check(not states[1].has("race"), "Returns to the normal screen")
+
+
+func _demo() -> void:
+	_room(3)
+	game.fixed_lesson = bank.demo_lesson()
+	_send(1, A.RACE_START)
+	game.set_bank(QuestionBank.load_bank([&"practice"]))
+	game.tick(game.race.deadline)
+	for question in game.fixed_lesson:
+		check_eq(game.race.current_question().id, question.id, "The prepared deck stays intact")
+		game.tick(game.race.deadline)
+		game.tick(game.race.deadline)
+	check_eq(game.fixed_lesson.size(), 15, "No reserves appended to the shared demo")
+	check_eq(game.race.number, 16, "Playoff follows the demo")
