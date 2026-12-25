@@ -366,6 +366,16 @@ class Lobbies:
 			if peer != 0:
 				sent.append([peer, kind, data])
 
+	## Five-a-side speaks through the football wire of the room. Peer 0 would be everybody there.
+	class TeamWire:
+		extends NetMatch
+		var astray := false
+		var starts := 0
+
+		func deliver(peer_id: int, kind: StringName, _payload: Array) -> void:
+			astray = astray or peer_id == 0
+			starts += int(kind == &"started")
+
 	class Login:
 		extends ServerLogin
 		var by_peer: Dictionary[int, int] = {}
@@ -399,12 +409,17 @@ class Lobbies:
 
 	var _lobby := NetLobby.new()
 	var _channel := Channel.new()
+	var _team := TeamWire.new()
+	## Five-a-side matches that began in all cases: a run that never starts one has not tried them.
+	var team_starts: int:
+		get: return _team.starts
 	var _store := AccountStore.new()
 	var _accounts: Array[int] = []
 
 	func _init() -> void:
 		add_child(_lobby)
 		add_child(_channel)
+		add_child(_team)
 		_store.open(AccountStore.MEMORY)
 		for index in 6:
 			_accounts.append(int(_store.find_or_create("sub%d" % index, "P%d" % index).id))
@@ -426,6 +441,7 @@ class Lobbies:
 		tables.occupied = func(_peer: int) -> bool: return false
 		tables.court_busy = func(_game: String, _room: String, _court: String) -> bool: return false
 		tables.may_query = func(_peer: int) -> bool: return true
+		tables.send_team = _team.deliver
 		var now := [1000000 + gen.below(1000)]
 		tables.clock = func() -> int: return now[0]
 		tables._limit = RateLimit.new(1000.0, 100000.0)
@@ -447,7 +463,7 @@ class Lobbies:
 			var peers := login.by_peer.keys()
 			var peer: int = gen.pick(peers)
 			var table := tables.match_of(peer)
-			match gen.below(12):
+			match gen.below(15):
 				0:
 					now[0] += gen.pick([1, 5, 130, 700])
 				1:
@@ -478,6 +494,23 @@ class Lobbies:
 					if gen.chance(0.05):
 						log.append(["court leave", peer, game])
 						tables.court_leave(peer, game)
+				5:
+					var mode: String = gen.pick([FivesRules.MODE, FivesRules.MODE, "coop_easy", "coop_hard", gen.text(8)])
+					log.append(["open team", peer, mode])
+					tables.open_fives(peer, "loc_1", mode, "UIT", _team)
+				6:
+					# Everybody at one team table says ready, which starts it when all its seats are taken.
+					for member: int in (table.peers.duplicate() if table != null and gen.chance(0.7) else [peer]):
+						log.append(["ready team", member])
+						tables.ready_fives(member, gen.chance(0.9), "UIT")
+				7:
+					# Everybody without a table tries one that is open: more people than it has seats.
+					if not tables._codes.is_empty():
+						var code: String = gen.pick(tables._codes.keys())
+						for guest: int in peers:
+							if tables.match_of(guest) == null:
+								log.append(["ask", guest, NetMatchLobby.Action.JOIN, code, 0, ""])
+								tables.request(guest, NetMatchLobby.Action.JOIN, code, 0, "")
 				_:
 					var action := gen.below(NetMatchLobby.Action.size() + 1)
 					if table != null and gen.chance(0.4):
@@ -485,13 +518,15 @@ class Lobbies:
 					var value: String = gen.pick(codes) if gen.chance(0.6) else gen.pick(["loc_1", "loc_2", gen.text(8)])
 					if action in [NetMatchLobby.Action.CREATE, NetMatchLobby.Action.LOCAL, NetMatchLobby.Action.RANKED]:
 						value = gen.pick(["loc_1", "loc_2"])
-					var target: int = gen.pick([0, 1, 1, gen.pick(_accounts), gen.whole()])
+					var target: int = gen.pick([0, 1, 1, FivesRules.SEATS, gen.pick(_accounts), gen.whole()])
 					var game: String = table.game if table != null else gen.pick(GAMES)
 					log.append(["ask", peer, action, value, target, game])
 					tables.request(peer, action, value, target, game)
 			for message: Array in _channel.sent:
 				if not str(message[2].get("code", "")).is_empty():
 					codes.append(message[2].code)
+			if _team.astray:
+				return "a team message goes to peer 0, which is everybody"
 			var problem := _problem(tables, login)
 			if not problem.is_empty():
 				return problem
@@ -513,8 +548,13 @@ class Lobbies:
 	static func _problem(tables: ServerMatchLobbies, login: Login) -> String:
 		var seen := {}
 		for table in tables._tables:
-			if table.peers.size() != table.ids.size() or table.peers.size() > 2 or table.names.size() != table.peers.size():
+			# A 2v2 at football has four seats, from a private code or at the court; every other table has two.
+			var seats := 4 if table.ready.size() == FivesRules.SEATS and table.game == NetMatchLobby.FOOTBALL else 2
+			if table.peers.size() != table.ids.size() or table.names.size() != table.peers.size() \
+					or table.looks.size() != table.peers.size() or table.peers.size() > seats or table.ready.size() != seats:
 				return "a table's seats do not agree"
+			if table.fives != null and table.round_id != 0 and table.peers.size() != table.fives.game.humans:
+				return "a team match runs with an empty seat"
 			if table.peers.is_empty():
 				return "a table without a seat"
 			for seat in table.peers.size():

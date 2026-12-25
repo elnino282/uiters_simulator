@@ -327,7 +327,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 Một lệnh cho mọi loại test: `python tools/test.py` (chạy phần mà nhánh thay đổi; `all` là toàn bộ, `doctor` cho biết máy
 còn thiếu gì). Các lớp, báo cáo và luật nằm ở [TESTING_STRATEGY.md](TESTING_STRATEGY.md).
 
-`game/tests/suites.txt` có 213 check Godot (154.914 phép kiểm trong 204 suite). Lần chạy đủ gần nhất ở máy (macOS, Godot
+`game/tests/suites.txt` có 213 check Godot (154.915 phép kiểm trong 204 suite). Lần chạy đủ gần nhất ở máy (macOS, Godot
 4.7.2, gồm check bản xuất Web) đạt cả 213; các check Python và test công cụ Discord đạt. Ngoài ra có lớp `net` (server và
 người chơi là các tiến trình riêng: rớt mạng, `kill -9`, dữ liệu xấu), lớp `e2e` (bản Web thật trong Chromium) và phần chạy
 hằng đêm (fuzz với seed mới, chạy dài, tìm test chập chờn, cài bug giả để thử bộ test). CI chạy cả danh sách trên mỗi PR.

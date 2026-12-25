@@ -460,6 +460,26 @@
 			"suites": [
 				"minigame_outcomes_test"
 			]
+		},
+		{
+			"id": "fives-fifth-player-court",
+			"file": "game/scripts/net/server_match_lobbies.gd",
+			"old": "elif t.peers.size() >= t.fives.game.humans:",
+			"new": "elif t.peers.size() > t.fives.game.humans:",
+			"why": "One more player than there are seats opens the team match at the court.",
+			"suites": [
+				"fuzz_rules_test"
+			]
+		},
+		{
+			"id": "fives-fifth-player-code",
+			"file": "game/scripts/net/server_match_lobbies.gd",
+			"old": "elif t.peers.size() >= t.ready.size():",
+			"new": "elif t.peers.size() > t.ready.size():",
+			"why": "One more player than there are seats comes in with the code of a private match.",
+			"suites": [
+				"fuzz_rules_test"
+			]
 		}
 	]
 }

@@ -544,4 +544,5 @@ func _match_targets() -> void:
 	var lobbies := FuzzMatches.Lobbies.new()
 	root.add_child(lobbies)
 	_target("match lobbies", 25, lobbies.run)
+	check(lobbies.team_starts > 0, "match lobbies: five-a-side matches start too")
 	lobbies.free()
