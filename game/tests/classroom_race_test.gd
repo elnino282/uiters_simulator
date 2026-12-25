@@ -9,6 +9,7 @@ func run_tests() -> void:
 	rng.seed = 71
 	_reserve()
 	_published()
+	_capacity()
 
 
 func _reserve() -> void:
@@ -26,3 +27,11 @@ func _published() -> void:
 	var original := live.questions(extra.subject).filter(func(q: ClassQuestion) -> bool: return q.id == extra.id)
 	check_eq(original.size(), 1, "Drawn from the live bank")
 	check_eq(extra.choices[extra.answer], original[0].choices[original[0].answer], "Right answer follows the shuffle")
+
+
+func _capacity() -> void:
+	var game := ClassRace.new(ClassParams.new(), 31)
+	for seat in 4:
+		check(game.join(seat, "An", ""), "An empty slot accepts a player")
+	check(not game.join(4, "Bình", ""), "A full group rejects a fifth")
+	check_eq(game.players, [0, 1, 2, 3], "The first four stay in order")
