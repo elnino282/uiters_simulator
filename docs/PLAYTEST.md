@@ -71,6 +71,21 @@ Mở server thử nghiệm với `--class-demo` để đi lại cùng một đ�
 - [ ] P8. So kỷ lục tuần, mọi thời gian, điểm môn cũ, thử thách và ĐRL sau ba lượt có thưởng tiềm năng. Bản demo không được ghi điểm.
 - [ ] P9. Thử 20 người trên Web và Desktop, ghi FPS, trễ khi bình chọn, lỗi âm thanh và thời gian chờ. Ghi số người tự chơi được không cần hướng dẫn.
 
+### Đấu kiến thức trong lớp
+
+- [ ] Dùng 4 tài khoản vào cùng phòng, đến CLC Tòa C, ngồi 4 ghế và chọn **Đấu kiến thức**. Khi chỉ có một người,
+  nút **Bắt đầu** bị khóa. Khi đủ 4 người, thử vào bằng tài khoản thứ 5. Chỉ trưởng nhóm được bắt đầu.
+- [ ] Thử **Xin dừng**, chọn **Quay lại**, rồi xin dừng lần nữa và xác nhận. Người rút vẫn ngồi trong lớp.
+  Ba người còn lại tiếp tục cùng câu. Thử A–D, 1–4 và chạm. Một người bấm sai rồi bấm lại, hai người khác
+  chọn đúng. Chỉ người đúng đầu tiên được 1 điểm. Thử F, P, H để kiểm tra không có trợ giúp.
+- [ ] Để thử hòa với ba người, dùng đề cố định `--class-demo`. Cho hai người lần lượt trả lời đúng 12 câu đầu,
+  người thứ ba trả lời đúng 3 câu cuối. Ở tỉ số 6–6–3, kiểm tra người thứ ba chỉ xem. Cho cả hai người dẫn đầu
+  bỏ qua 2 câu phụ rồi một người trả lời đúng câu phụ thứ 3. Cả ba máy phải thấy cùng người thắng với 7 điểm.
+- [ ] Thử lại, lần này để cả 3 câu phụ hết giờ. Kiểm tra kết quả ghi bốc thăm, người thắng thuộc nhóm 6 điểm
+  và không ai được cộng điểm. Thử **Về sảnh lớp** rồi chơi Ghế nóng, kiểm tra kỷ lục không đổi vì trận vừa rồi.
+- [ ] Thử rút khi chỉ còn hai người tranh thắng. Người còn lại thắng. Thử mất mạng rồi kết nối lại trong 30 giây
+  sau khi đã gửi đáp án sai. Kiểm tra đúng điểm, đồng hồ và không được gửi lại đáp án ở câu đó.
+
 ## Lấy số liệu
 
 ```bash
