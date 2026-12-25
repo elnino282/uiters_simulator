@@ -288,8 +288,8 @@ display-only overlays above the ground (PD-031, z -48, no collision); the genera
 - `scenes/world/basketball_court_markings.tscn`, one instance per court at its centre and rotation (-0.8087828):
   boundary, halfway line, centre circle, painted key with hash marks, free-throw half circle, three-point line and a
   lattice hoop stand (base behind the baseline, arm, backboard, orange rim) at each end. A `Surface` of the existing
-  `uit_concrete_flat_v01` texture (a light concrete band, a slightly darker play area and darker keys, owner's request
-  for a concrete tone) covers the whole generated court fill, including the green court markings and the hole in
+  `uit_concrete_flat_v01` texture (a blue-green band and play area, clay-red keys and centre circle; before that a plain
+  concrete tone) covers the whole generated court fill, including the green court markings and the hole in
   court 1's outline. The generated courts are only 176.6 × 74.2 px (about 16 × 6.7 m at 11 px/m), so the lines are
   stylised to fit (about 5.7 px/m along, 3.9 px/m across), after the owner's photo. A game choice; the real surface
   colour and line style beyond the photo are unknown.
@@ -312,7 +312,7 @@ How they were matched to Tòa C:
 - These are the only two court surfaces near Tòa C. The other `court` records (`1355dcb5`, `1736d837`, `22ede3f7`,
   `5c441083`, `84e3f98d`, `4a61f474`, `96fd0bea`) lie at layout x 1.8…4.3, by Nhà phục vụ sinh viên; `96fd0bea` is the
   third basketball court (above). The former court
-  record `2f155981`, by the west lane, is parking since 2026-12-05 (below).
+  record `2f155981`, by the west lane, is parking since 2026-12-05, drawn by `ParkingGround/NorthLot` (below).
 - Court 1 is `f087a84d` because it is on the side of Tòa C's west end (layout x -3.8) and nearer gate A. The owner said
   the courts need no order (2026-12-02), so this numbering is only the IDs' and stays.
 
@@ -359,7 +359,7 @@ fit than the real lane holds. The props follow the same scale (owner, 2026-12-06
 | 0:00 | start, the junction by Tòa B | (-1237, -1818) | the owner's marked spot |
 | 0:03–0:15 | `Parking/Gate1`: checkpoint 1 over the west road and its north footpath, desk, cabinet, fan, lit card reader (owner annotation), the readable no-parking sign `Gate1/Sign` | shed (-1512, -1740) on the 3D model's parking patch `3e061c18` | **observed** look and order; position **inferred** from the patch; prop spacing **game** |
 | 0:15 | speed bump | (-1606, -1810) | **observed**; distance **inferred** from timing |
-| 0:28–0:45 | the bend: `ParkingGround` repaints the old square corner as a continuous bend (display only), with a stop line, `WestBank/BendRail` on its outside | centre line through about (-1990, -1735), (-2130, -1690), (-2151, -1580) | bend and railing **observed**; curve shape **game** (the 3D road data and its blocker are unchanged) |
+| 0:28–0:45 | the bend: `CampusRoadRemasterGround` draws a continuous bend (display only; the filmed stop line went with checkpoint 2), `WestBank/BendRail` on its outside | centre line through about (-1990, -1735), (-2130, -1690), (-2151, -1580) | bend and railing **observed**; curve shape **game** (the 3D road data and its blocker are unchanged) |
 | 0:45–0:53 | `Parking/Gate2`: retired checkpoint with an unlit reader only | (-2139, -1579) | **owner** annotation supersedes the filmed cabin and rails for gameplay scenery. The reference photo guides styling, not campus verification |
 | 0:54–1:42 | `Lane/L1`: lane shed on the strip east of the lane; two columns of side-view bikes nose to nose fill it, with two ways across (y -1394…-1358 and -1274…-1226) and the aisle east of it | x -2110…-2046, y -1540…-1120 | **observed** shed and bikes; rows, counts and the aisle **game** (in the video the aisle is under the shed; at character scale the two columns fill its 64 px width) |
 | — | `Marks/LotBays*`: straight bays east of L1 on `ParkingGround/NorthLot`, replacing `2f155981`. The tree-lined path from Gate1 curves into the northeast corner of the lot. | lot x -1980…-1828, y -1631…-1334 | Owner-directed connection. The model draws bays here. The lot is outside the video and has no bikes. |
@@ -373,7 +373,7 @@ fit than the real lane holds. The props follow the same scale (owner, 2026-12-06
 
 Not drawn, for lack of evidence or room: a shed on the east side of L4 (2:24–2:39; the east margin there stays open),
 the yellow boundary wall with barbed wire seen far ahead at 0:15–0:45, the bank's shrubs and retaining wall, the
-yard's retaining wall in video 2, bikes on the `2f155981` lot. Unknown: the real
+yard's retaining wall in video 2, bikes on the north lot. Unknown: the real
 lane width, the hall's size and post grid, the number of bays and the walls behind the white wall.
 
 ## Fence sprite reference review — 2026-11-04

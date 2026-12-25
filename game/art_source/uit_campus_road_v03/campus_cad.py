@@ -679,12 +679,13 @@ def _extract_sector_plazas_and_lawns() -> tuple[dict[str, list[list[Pt]]], dict[
     # (D) San Co + Toa A East Wing & Forecourt & Central Axis A-E Plaza (strictly north of Main Ave/East Road asphalt y <= -804!)
     plazas["SectorSouthGateA"].append([
         (-305.0, -1245.0), (118.0, -1245.0), (118.0, -882.0), (65.0, -829.0), (50.0, -812.0), (24.0, -804.0),
-        (-145.0, -804.0), (-145.0, -792.0), (-305.0, -792.0)
+        (-106.0, -804.0), (-106.0, -792.0), (-305.0, -792.0)
     ])
     # (D2) Central plaza bridging StageCourt / Toa A north wing / San Co / Tòa E SE skirt cleanly inside lawn_64e4f076_0!
+    # Its south-east side follows PlazaEdge of toa_a_forecourt.tscn, where the lawn begins.
     plazas["SectorEastToaEAxis"].append([
         (-660.0, -1390.0), (-220.0, -1390.0), (35.0, -1185.0), (35.0, -805.0),
-        (-220.0, -805.0), (-260.0, -715.0), (-780.0, -715.0), (-780.0, -1210.0), (-720.0, -1290.0)
+        (-220.0, -805.0), (-268.0, -792.0), (-276.0, -790.0), (-334.0, -715.0), (-780.0, -715.0), (-780.0, -1210.0), (-720.0, -1290.0)
     ])
     # (E) Toa A Forecourt South & East skirt + Tòa A West/SW Perimeter Sidewalk around hole0
     plazas["SectorSouthGateA"].append([
@@ -739,7 +740,7 @@ def _extract_sector_plazas_and_lawns() -> tuple[dict[str, list[list[Pt]]], dict[
 
     # 2. Import ONLY non-sliver interior Pavement subpolygons (skip tiny/thin strips & replaced fragmented strips)
     skip_giant_bases = {"pavement_95957e27_0", "pavement_d535c37d_0", "pavement_1db55909_0", "ground_surface_unidentified_64ac554e_0"}
-    keep_holes = {f"pavement_95957e27_0_hole{i}" for i in [2, 6, 7, 8, 9, 10, 12, 13, 14, 15, 22, 23, 24, 25, 26, 27, 28, 29]}
+    keep_holes = {f"pavement_95957e27_0_hole{i}" for i in [6, 7, 8, 9, 10, 12, 13, 14, 15, 22, 23, 24, 25, 26, 27, 28, 29]}
     for layer, name, pts, cx, cy, is_grass in ground:
         if layer != "Pavement":
             continue
@@ -768,7 +769,8 @@ def _extract_sector_plazas_and_lawns() -> tuple[dict[str, list[list[Pt]]], dict[
     for layer, name, pts, cx, cy, _ in ground:
         if layer != "Lawn" or name not in keep_explicit_lawns:
             continue
-        sec = _assign_sector(cx, cy)
+        # Sectors draw in order: this lawn reaches over plaza D2 of the next sector, so it draws there.
+        sec = "SectorEastToaEAxis" if name == "lawn_36c788bf_0" else _assign_sector(cx, cy)
         lawns[sec].append(ensure_ccw(pts))
 
     return plazas, lawns

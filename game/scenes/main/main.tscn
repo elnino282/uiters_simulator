@@ -9548,9 +9548,6 @@ position = Vector2(-32, -2741)
 
 [node name="CampusGroundV02" parent="." instance=ExtResource("71_ground_v02")]
 
-[node name="Edging" parent="CampusGroundV02"]
-visible = false
-
 [node name="Pavement" parent="CampusGroundV02"]
 visible = false
 

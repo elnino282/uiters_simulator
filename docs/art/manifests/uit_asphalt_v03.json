@@ -15,7 +15,7 @@
   "campus_verified": false,
   "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) for Phase 2B.3A pilot route at owner's authorization. Source: game/art_source/uit_pilot_road_v03/draw_pilot_textures_v03.py. Palette upl_core_v1 only, opaque, seamless 128x128 tile.",
   "rights": "Original art made for this project at the user's request; owner authorized Phase 2B.3A road & sidewalk visual remaster pilot.",
-  "reviewer": "Codex reviewed campus renders at 1x and 2x and checked the pilot and campus road suites.",
+  "reviewer": "Codex reviewed campus renders at 1x and 2x and checked the pilot and campus road suites. Project owner approved the road, paving and layout remaster from before and after renders, 2026-12-26.",
   "files": [
     {
       "path": "game/assets/tiles/uit_asphalt_v03.png",

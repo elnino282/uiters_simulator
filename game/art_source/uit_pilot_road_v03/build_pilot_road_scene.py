@@ -467,7 +467,7 @@ def build_synced_sidewalk_and_edge(edge_pts: list[tuple[float, float]], width_fn
     return e, w, verge
 
 
-def main() -> None:
+def main() -> int:
     sol = cad.solve_pilot_geometry()
     raw_ne, raw_in, raw_sw = cad.build_boundaries(sol)
 
@@ -723,10 +723,16 @@ def main() -> None:
             '',
         ]
 
+    text = "\n".join(lines)
+    if "--check" in sys.argv[1:]:
+        fresh = SCENE_OUT.exists() and SCENE_OUT.read_text(encoding="utf-8") == text
+        print(f"{'FRESH' if fresh else 'STALE'}: {SCENE_OUT}")
+        return 0 if fresh else 1
     SCENE_OUT.parent.mkdir(parents=True, exist_ok=True)
-    SCENE_OUT.write_text("\n".join(lines), encoding="utf-8")
+    SCENE_OUT.write_text(text, encoding="utf-8")
     print(f"Generated {SCENE_OUT}: {n_layers} Polygon2D layers, total vertices={total_verts}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

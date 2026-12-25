@@ -359,13 +359,16 @@ func run_tests() -> void:
 	check_eq(campus.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "CampusRoadRemasterGround uses Nearest filtering")
 	check(campus.find_children("*", "CollisionObject2D", true, false).is_empty(), "CampusRoadRemasterGround has zero collision bodies")
 
-	# Legacy road/verge/kerb/edging layers hidden cleanly without breaking Lawn or props
+	# Legacy road/verge/kerb layers hidden cleanly without breaking Lawn or props
 	var cg := main.get_node_or_null("CampusGroundV02") as Node2D
 	check(cg != null, "CampusGroundV02 exists for Lawn + metadata preservation")
 	if cg != null:
-		for hidden_layer in ["Edging", "Pavement", "Verges", "Kerbs", "Roads"]:
+		for hidden_layer in ["Pavement", "Verges", "Kerbs", "Roads"]:
 			var ln := cg.get_node_or_null(hidden_layer) as CanvasItem
 			check(ln != null and not ln.visible, "Legacy CampusGroundV02/%s is hidden" % hidden_layer)
+		# Without this line an exported build drops the overrides and draws the old layers again.
+		check(FileAccess.get_file_as_string("res://scenes/main/main.tscn").contains("[editable path=\"CampusGroundV02\"]"),
+			"main.tscn keeps CampusGroundV02 editable, so exports hide its legacy layers")
 		var lawn := cg.get_node_or_null("Lawn") as CanvasItem
 		check(lawn != null and lawn.visible, "CampusGroundV02/Lawn stays visible underneath CampusRoadRemasterGround")
 

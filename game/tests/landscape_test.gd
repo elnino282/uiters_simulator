@@ -384,6 +384,18 @@ func _test_trees() -> void:
 	for layer in ["Roads", "Kerbs"]:
 		for piece in CampusGroundV02Builder.pieces(main.get_node("CampusGroundV02/" + layer)):
 			asphalt.append(piece.polygon)
+	# The roads the player sees: the v03 overlays draw over the hidden v02 layers.
+	for overlay in ["PilotRoadRemasterGround", "CampusRoadRemasterGround"]:
+		var drawn := main.get_node(overlay).find_children("Asphalt", "Polygon2D", true, false)
+		check(not drawn.is_empty(), "%s draws asphalt" % overlay)
+		for node: Polygon2D in drawn:
+			if node.polygons.is_empty():
+				asphalt.append(node.polygon)
+			for ring: PackedInt32Array in node.polygons:
+				var points := PackedVector2Array()
+				for index in ring:
+					points.append(node.polygon[index])
+				asphalt.append(points)
 	var close := PackedStringArray()
 	var on_road := PackedStringArray()
 	for i in trees.size():

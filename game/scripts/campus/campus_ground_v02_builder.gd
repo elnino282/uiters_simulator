@@ -19,7 +19,6 @@ const KERB_PX := 2.0
 const VERGE_PX := 21.0
 const COURT_BORDER_PX := 6.0
 const KERB_COLOR := Color("9b9c91")
-const SOLID_COLORS := {"": KERB_COLOR, "edge_outer": Color("606952"), "edge_inner": Color("b1ae94")}
 const TEXTURES := {
 	"grass": "res://assets/tiles/uit_grass_v02.png",
 	"paver": "res://assets/tiles/uit_paver_v02.png",
@@ -32,14 +31,14 @@ const TEXTURES := {
 }
 ## Draw order, bottom to top: the v01 tile precedence (lawn < pavement < road), then courts, parking pads and
 ## their markings on top, where the Phase 02 placeholder fills used to be.
-const LAYERS: Array[String] = ["Base", "Lawn", "Edging", "Pavement", "Verges", "Kerbs", "Roads", "Courts", "Markings"]
+const LAYERS: Array[String] = ["Base", "Lawn", "Pavement", "Verges", "Kerbs", "Roads", "Courts", "Markings"]
 
 ## One outline of a layer. A run of outlines with the same surface is one Polygon2D (_draw_runs): each canvas item is
 ## culled and drawn on its own, and one for each of the 2,150 outlines was a third of the campus's draw calls.
 class Piece extends RefCounted:
 	var name: String
 	var campus_id: String
-	## A key of TEXTURES or SOLID_COLORS.
+	## A key of TEXTURES, or "" for the kerb colour.
 	var surface: String
 	var polygon: PackedVector2Array
 
@@ -144,26 +143,9 @@ func build() -> Node2D:
 			errors.append("Hidden piece %s of %s does not exist" % [path, SURFACES_PATH])
 		else:
 			in_layer.remove_at(index)
-	_add_edging(pieces)
 	for layer_name in LAYERS:
 		_draw_runs(root, layers[layer_name], pieces[layer_name])
 	return root
-
-
-## Draw beneath all the paving so adjacent paths hide each other's borders.
-## Skip individual tiles and markings. The darker outer step meets the lawn.
-func _add_edging(pieces_by_layer: Dictionary[String, Array]) -> void:
-	var edging: Array[Piece] = pieces_by_layer["Edging"]
-	for width: float in [3.0, 1.5]:
-		var surface := "edge_outer" if width == 3.0 else "edge_inner"
-		for source in ["Pavement", "Verges"]:
-			for path: Piece in pieces_by_layer[source]:
-				if path.surface != "paver" or _ring_bounds(path.polygon).size.length() < 96:
-					continue
-				for band in _offset(path.polygon, width, Geometry2D.JOIN_ROUND):
-					var points := _rounded(band)
-					if not Geometry2D.triangulate_polygon(points).is_empty():
-						edging.append(_piece("Edge%d" % edging.size(), points, surface, path.campus_id))
 
 
 func _find_lawn_ring(target_id: String) -> PackedVector2Array:
@@ -425,8 +407,8 @@ func _draw_runs(root: Node2D, layer: Node2D, pieces: Array[Piece]) -> void:
 		node.name = "Run%02d" % layer.get_child_count()
 		node.polygon = points
 		node.polygons = outlines
-		if SOLID_COLORS.has(surface):
-			node.color = SOLID_COLORS[surface]
+		if surface == "":
+			node.color = KERB_COLOR
 		else:
 			node.texture = load(TEXTURES[surface])
 			node.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -447,7 +429,7 @@ static func pieces(layer: Node) -> Array[Piece]:
 			var ring := PackedVector2Array()
 			for index: int in run.polygons[i]:
 				ring.append(run.polygon[index])
-			out.append(_piece(names[i], ring, TEXTURES.find_key(run.texture.resource_path) if run.texture != null else SOLID_COLORS.find_key(run.color), ids[i]))
+			out.append(_piece(names[i], ring, TEXTURES.find_key(run.texture.resource_path) if run.texture != null else "", ids[i]))
 	return out
 
 

@@ -341,7 +341,7 @@ lọc điểm ảnh gần nhất và căn theo lưới pixel. Ở 1920×950, vù
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 203 check Godot, gồm hai suite fuzz (`fuzz_rules_test`, `fuzz_server_test`). Lần chạy đủ gần
+`game/tests/suites.txt` có 205 check Godot, gồm hai suite fuzz (`fuzz_rules_test`, `fuzz_server_test`). Lần chạy đủ gần
 nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web) đạt cả 194 check lúc đó (chưa có `boot_order_test`); các check Python và test công cụ Discord đạt. Cả
 danh sách chạy trên CI của mỗi PR. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
@@ -359,7 +359,7 @@ danh sách chạy trên CI của mỗi PR. Chạy ở máy:
   cloudflared không ghi lý do (nghi phía Cloudflare hoặc mạng). Game tự nối lại và vào lại phòng.
 - Tòa nhà sắp xếp theo điểm chân trước nhất, nên người chơi sát tường trong hốc có thể bị tường che đỉnh đầu (Tòa A
   không còn lỗi này, PD-118).
-- Hai rìa đông/tây có vài cột đèn (`Lamp_street_lamp_12/13`) nằm trong hành lang kỹ thuật sau hàng rào nhà xe tây (`Boundary/Blocker`); hệ đường/vỉa hè hiển thị chính đã chuyển sang `CampusRoadRemasterGround` v03 sạch (cần đồng bộ lại `Ground v02` nếu dùng làm nguồn xuất về sau).
+- Rìa tây có hai cột đèn (`Lamp_street_lamp_12/13`) và một dải vỉa hè rộng khoảng 20 px nằm sau ranh bản đồ (`Boundary/Blocker`), người chơi không bước lên được; hệ đường/vỉa hè hiển thị chính đã chuyển sang `CampusRoadRemasterGround` v03 sạch (cần đồng bộ lại `Ground v02` nếu dùng làm nguồn xuất về sau).
 - `main.tscn` ẩn ba placeholder layout sinh ra và tắt hai collision hàng rào theo tên; ID dữ liệu mới sẽ làm chúng hiện
   lại (`readable_sign_test.gd` và `gate_frontage_test.gd` kiểm việc này).
 - Phím debug của campus (`CampusDebugKeys`) vẫn là physical keycode; chuyển sang action InputMap là việc dọn dẹp tùy
