@@ -224,7 +224,16 @@ func _race_action(peer: int, question: int, action: int, value: int) -> void:
 		if race.leave(seat, _now):
 			_publish_race(true)
 		return
-	if question != race.number or paused:
+	if question != race.number:
+		return
+	if action == A.RACE_ANSWER:
+		if race.answer(seat, value, _now):
+			if race.phase == ClassRace.Phase.REVEAL:
+				_publish_race(false)
+			else:
+				send_state_to(peer)
+		return
+	if paused:
 		return
 	if action == A.RACE_JOIN and peer != host and not _queue.has(peer) and phase != Phase.HELP:
 		if race.join(seat, _seats[peer][2], avatar_of.call(peer)):
