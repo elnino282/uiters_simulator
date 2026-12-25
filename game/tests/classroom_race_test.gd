@@ -8,6 +8,7 @@ var rng := RandomNumberGenerator.new()
 func run_tests() -> void:
 	rng.seed = 71
 	_reserve()
+	_published()
 
 
 func _reserve() -> void:
@@ -16,3 +17,12 @@ func _reserve() -> void:
 		var extra := bank.tiebreaker(rng, deck.back())
 		check_eq(extra.difficulty, 15, "The playoff uses final difficulty")
 		check(not deck.any(func(q: ClassQuestion) -> bool: return q.id == extra.id), "No repeat on the smallest bank")
+
+
+func _published() -> void:
+	var live := QuestionBank.load_bank(QuestionBank.SUBJECTS)
+	var last: ClassQuestion = live.demo_lesson().back()
+	var extra := live.tiebreaker(rng, last)
+	var original := live.questions(extra.subject).filter(func(q: ClassQuestion) -> bool: return q.id == extra.id)
+	check_eq(original.size(), 1, "Drawn from the live bank")
+	check_eq(extra.choices[extra.answer], original[0].choices[original[0].answer], "Right answer follows the shuffle")
