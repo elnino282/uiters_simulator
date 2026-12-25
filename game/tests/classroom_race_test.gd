@@ -16,15 +16,18 @@ func run_tests() -> void:
 func _reserve() -> void:
 	for i in 20:
 		var deck := bank.draw(rng, {})
-		var extra := bank.tiebreaker(rng, deck.back())
-		check_eq(extra.difficulty, 15, "The playoff uses final difficulty")
-		check(not deck.any(func(q: ClassQuestion) -> bool: return q.id == extra.id), "No repeat on the smallest bank")
+		var extra := bank.playoffs(rng, deck.back())
+		check_eq(extra.size(), 3, "Three spare questions")
+		for q in extra:
+			check_eq(q.difficulty, 15, "The playoff uses final difficulty")
+			check(not deck.any(func(old: ClassQuestion) -> bool: return old.id == q.id), "No repeat on the smallest bank")
+			deck.append(q)
 
 
 func _published() -> void:
 	var live := QuestionBank.load_bank(QuestionBank.SUBJECTS)
 	var last: ClassQuestion = live.demo_lesson().back()
-	var extra := live.tiebreaker(rng, last)
+	var extra := live.playoffs(rng, last)[0]
 	var original := live.questions(extra.subject).filter(func(q: ClassQuestion) -> bool: return q.id == extra.id)
 	check_eq(original.size(), 1, "Drawn from the live bank")
 	check_eq(extra.choices[extra.answer], original[0].choices[original[0].answer], "Right answer follows the shuffle")

@@ -128,14 +128,17 @@ func draw(rng: RandomNumberGenerator, seen: Dictionary) -> Array[ClassQuestion]:
 	return result
 
 
-## Reserve a shuffled question from a different final category. Even a minimal bank has all five.
-func tiebreaker(rng: RandomNumberGenerator, last: ClassQuestion) -> ClassQuestion:
+## Three different final categories left after question 15, even in a minimum-size bank.
+func playoffs(rng: RandomNumberGenerator, last: ClassQuestion) -> Array[ClassQuestion]:
+	var result: Array[ClassQuestion] = []
 	var categories := CATEGORIES.duplicate()
 	categories.erase(String(last.category))
-	var category: String = categories[rng.randi_range(0, categories.size() - 1)]
-	var slot: Array = _slots["15/%s" % category]
-	var pick: ClassQuestion = slot[rng.randi_range(0, slot.size() - 1)]
-	return pick.shuffled(rng)
+	for i in ClassRules.PLAYOFF_LIMIT:
+		var category: String = categories.pop_at(rng.randi_range(0, categories.size() - 1))
+		var slot: Array = _slots["15/%s" % category]
+		var pick: ClassQuestion = slot[rng.randi_range(0, slot.size() - 1)]
+		result.append(pick.shuffled(rng))
+	return result
 
 
 static func _is_format(value: Variant) -> bool:

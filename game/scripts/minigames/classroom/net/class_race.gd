@@ -34,7 +34,7 @@ func can_start(seat: int) -> bool:
 
 
 func start(seat: int, deck: Array[ClassQuestion], now: int) -> bool:
-	if not can_start(seat) or deck.size() != QUESTIONS + 1:
+	if not can_start(seat) or deck.size() != QUESTIONS + ClassRules.PLAYOFF_LIMIT:
 		return false
 	_deck = deck
 	phase = Phase.INTRO
