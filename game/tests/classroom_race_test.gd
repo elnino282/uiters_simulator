@@ -24,6 +24,7 @@ func run_tests() -> void:
 	_late_win()
 	_draw()
 	_four_way()
+	_privacy()
 
 
 func _reserve() -> void:
@@ -222,3 +223,16 @@ func _four_way() -> void:
 	check_eq(game.contenders.size(), 4, "All four still have a chance")
 	_score(game, 3)
 	check_eq(game.winner, 3, "Fourth seat can decide it")
+
+
+func _privacy() -> void:
+	var game := _playing()
+	var at := game.deadline - 300
+	var pick := (game.current_question().answer + 1) % 4
+	game.answer(1, pick, at)
+	var mine := game.snapshot(1, at)
+	var theirs := game.snapshot(0, at)
+	check(mine.choice == pick and not mine.can_answer, "Server confirms the private lock")
+	check(theirs.choice == -1 and theirs.can_answer, "Opponent learns no choice")
+	check(not theirs.has("answer") and not theirs.has("why"), "Solution withheld")
+	check(game.snapshot(5, at).is_empty(), "No deck for outsiders")
