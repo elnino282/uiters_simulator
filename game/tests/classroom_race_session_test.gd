@@ -12,6 +12,7 @@ func run_tests() -> void:
 	_cap()
 	_no_aids()
 	_tags()
+	_relay()
 
 
 func _receive(peer: int, kind: StringName, data: Dictionary) -> void:
@@ -83,3 +84,16 @@ func _tags() -> void:
 	_send(6, A.RACE_ANSWER, pick, at)
 	check(game.race.can_answer(6) and game.race.scorer < 0, "No stale or foreign score")
 	check(not states[6].has("race"), "No content for a nonparticipant")
+
+
+func _relay() -> void:
+	_start()
+	var now := game.race.deadline - 5
+	var right := game.race.current_question().answer
+	check_eq(states[1].race.choices, states[3].race.choices, "Same shuffle for the entire group")
+	_send(1, A.RACE_ANSWER, (right + 1) % 4, now)
+	game.send_state_to(2)
+	check_eq(states[2].race.choice, -1, "Cannot read a rival’s guess on refresh")
+	_send(3, A.RACE_ANSWER, right, now + 1)
+	check_eq(states[1].race.scorer, "SV 3", "Group sees scorer")
+	check_eq(states[2].race.answer, right, "Group sees answer")
