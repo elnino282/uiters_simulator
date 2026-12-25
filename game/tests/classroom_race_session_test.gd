@@ -9,6 +9,7 @@ var game: ClassSession
 func run_tests() -> void:
 	_local_only()
 	_eligibility()
+	_cap()
 
 
 func _receive(peer: int, kind: StringName, data: Dictionary) -> void:
@@ -50,3 +51,12 @@ func _eligibility() -> void:
 	check(not states[7].has("race_run"), "Standing player has no invitation")
 	_send(7, A.RACE_JOIN)
 	check_eq(game.race.players, [6], "Standing player cannot join")
+
+
+func _cap() -> void:
+	_room(5)
+	check_eq(states[5].race_count, 4, "Fifth sees a full group")
+	_send(1, A.RACE_START)
+	_send(1, A.RACE_LEAVE)
+	_send(5, A.RACE_JOIN)
+	check(not states[5].has("race") and states[5].race_count == -1, "Withdrawals do not reopen an active game")
