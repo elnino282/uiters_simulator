@@ -34,7 +34,7 @@ Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời
 chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
 phòng, nguyên văn trước khi lọc từ cấm; báo cáo cùng một người trong 10 phút gộp một dòng, mỗi người tối đa 10 báo cáo chưa xử lý).
 Tab Bạn bè có Báo cáo cho bạn bè và người đã chặn: báo cáo kèm 30 tin nhắn riêng gần nhất giữa hai người (server chỉ giữ
-trong bộ nhớ, một giờ sau tin cuối; PD-110). Báo cáo đã xử lý tự xóa sau 180 ngày. Chủ dự án xem báo cáo và khóa chat, khóa tài khoản (người đang online bị ngắt trong vòng 60 giây) hoặc xóa điểm xếp hạng trên trang quản trị hoặc bằng `deploy/ctl.sh mod`.
+trong bộ nhớ, một giờ sau tin cuối; PD-110). Báo cáo đã xử lý tự xóa sau 180 ngày. Chủ dự án xem báo cáo và khóa chat, khóa tài khoản (người đang online bị ngắt trong vòng 60 giây; người bị khóa thấy màn riêng có thời điểm mở lại, lý do và email hỗ trợ) hoặc xóa điểm xếp hạng trên trang quản trị hoặc bằng `deploy/ctl.sh mod`.
 Rủ gặp (PD-085, PD-098): trên thẻ người chơi (hoặc nút Rủ chơi của một người bạn cùng phòng trong tab Bạn bè) chọn "Chỗ
 mình", Bóng rổ, Bóng đá, Cầu lông, Piano hoặc Lớp học. Lời rủ chờ 2 phút, giữ trong phiên: người được rủ đang đi lại thì
 thấy thẻ mời 15 giây, sau đó (hoặc khi đang bận) nó nằm ở "Lời mời đang chờ" trong tab Bạn bè, kèm chấm đỏ; nhiều lời rủ

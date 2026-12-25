@@ -3,8 +3,7 @@ extends SceneTreeTest
 ## Audit 2026-11-24: the ConnectionScreen (texts, Thử lại, Xem thử trường, the waiting state) and the shell flow
 ## against a closed port and a real server. An unreachable server holds the controls and offers both ways on; Thử lại
 ## reaches the login screen; a lost connection asks again; Xem thử trường lets the player walk, with "Ngoại tuyến" where
-## the room would show. Leaving the page frees the account at once. A ban that ends the session ends at the login screen,
-## which says why (OPS-02). A connection lost on Tòa C floor 2 is picked up on that floor, where the player stood.
+## the room would show. Leaving the page frees the account at once (a ban: locked_screen_test.gd). A connection lost on Tòa C floor 2 is picked up on that floor, where the player stood.
 ## A connection lost mid Ném bóng round pauses the round, and its open round is the new connection's once picked up; a
 ## match against the computer pauses too (NET-06).
 
@@ -27,7 +26,6 @@ func run_tests() -> void:
 	await _test_retry_and_lost()
 	await _test_resume()
 	await _test_resume_private()
-	await _test_resume_banned()
 	await _test_resume_indoors()
 	await _test_page_left()
 	await _test_lost_mid_round()
@@ -259,25 +257,6 @@ func _test_resume_private() -> void:
 	check_eq((game.room_screen.get_node("%Status") as Label).text, RoomRules.refusal_text(RoomRules.Refusal.NO_SUCH_ROOM),
 			"The room screen says why")
 	check(not screen.visible and not game.connection.is_resuming(), "The connection screen is gone")
-	game.queue_free()
-	server.free()
-	await ticks(2)
-
-
-## OPS-02: the owner bans a player who is in a room. The server's next ban check ends the connection; picking it up is
-## refused, and the login screen says why.
-func _test_resume_banned() -> void:
-	var server := NetTestSupport.start_server(self)
-	var game := await _start(NetTestSupport.url(server))
-	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "The player logs in")
-	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
-	check(await _wait(func() -> bool: return game._in_room and game.gameplay.modes.is_exploring()), "and joins the shared room")
-	var account := server.login.account_of(game.net.api.get_unique_id())
-	server.accounts.set_banned_until(account, int(Time.get_unix_time_from_system()) + 86400)
-	server.moderation.uptime = func() -> float: return 1.0e9  # the next ban check is due now
-	check(await _wait(func() -> bool: return game.login_screen.visible), "The ban check ends the connection; the login screen takes over")
-	check_eq(game.login_screen.status_text(), LoginRules.refusal_text(LoginRules.Refusal.BANNED), "and says the account is banned")
-	check(not game.connection_screen.visible and not game.connection.is_resuming(), "The connection screen is gone")
 	game.queue_free()
 	server.free()
 	await ticks(2)

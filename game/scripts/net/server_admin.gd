@@ -40,7 +40,7 @@ var login: ServerLogin
 var room_of: Callable = func(_peer: int) -> String: return ""
 ## {matches, lessons} being played now.
 var playing: Callable = func() -> Dictionary: return {"matches": 0, "lessons": 0}
-## Closes a peer's connection (ServerModeration.kick) and logs a peer out everywhere (NetServer).
+## Ends a banned peer's connection (ServerModeration.kick) and logs a peer out everywhere (NetServer).
 var kick: Callable = func(_peer: int) -> void: pass
 var log_out: Callable = func(_peer: int) -> void: pass
 ## Unix seconds (tests replace it).
@@ -364,6 +364,7 @@ func _ban(body: Dictionary, actor: String) -> Dictionary:
 	return answer
 
 
+## A ban may carry `why`, the reason the player reads (a code of AccountLock.REASONS); `reason` stays with the admins.
 ## A hold can close reports about the player with it (`reports`: their IDs): both are saved, in one audit row, or neither.
 func _hold(body: Dictionary, actor: String, action: String, write: Callable) -> Dictionary:
 	var id := _id(body)
@@ -379,6 +380,9 @@ func _hold(body: Dictionary, actor: String, action: String, write: Callable) -> 
 			return _error("Đây là tài khoản quản trị, không khóa được.", 422)
 		if reason.is_empty():
 			return _error("Cần ghi lý do.", 422)
+	var why: Variant = body.get("why", "") if action == "ban" else ""
+	if not why is String or (not why.is_empty() and not AccountLock.REASONS.has(why)):
+		return _error("Lý do cho người chơi không có trong danh sách.", 422)
 	var now := int(clock.call())
 	var until := now + int(hours) * 3600 if int(hours) > 0 else 0
 	var listed := _open_reports_of(body.get("reports", []) if until > 0 else [], id)
@@ -388,6 +392,8 @@ func _hold(body: Dictionary, actor: String, action: String, write: Callable) -> 
 	var detail := {"until": until} if until > 0 else {}
 	if not open.is_empty():
 		detail.reports = open
+	if until > 0 and not why.is_empty():
+		detail.why = why
 	if not accounts.audited(actor, action if until > 0 else "un" + action, AccountStore.audit_player(id), reason, detail, now,
 			func() -> bool: return write.call(id, until) and open.all(accounts.set_report_handled)):
 		return _error(BUSY, 503)

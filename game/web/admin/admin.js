@@ -8,8 +8,8 @@
 // a request that changes something runs, the page (locked()) or the dialog (ask()) cannot be typed in.
 
 import {
-	ago, challengeChanges, changesText, filterQuestions, groupReports, missesTarget, oneLine, questionChanges, reasonsOf,
-	sameChallenges, usualCategories,
+	LOCK_REASONS, ago, challengeChanges, changesText, filterQuestions, groupReports, lockReason, missesTarget, oneLine,
+	questionChanges, reasonsOf, sameChallenges, usualCategories,
 } from './lib.js';
 import { bars } from './charts.js';
 import {
@@ -558,14 +558,15 @@ async function hold(action, player, open) {
 	showUntil();
 	const last = running && (player.audit || []).find((one) => one.action === action);
 	const reason = line({ maxLength: 200, required: ban, value: reasonsOf(open) || (last ? last.reason : '') });
+	const why = ban ? select([['', 'Không nêu, người chơi hỏi đội hỗ trợ'], ...Object.entries(LOCK_REASONS)], lockReason(open, last)) : null;
 	const close = open.length ? el('input', { type: 'checkbox', checked: true }) : null;
 	const result = await ask({ title: `${running ? 'Đổi thời hạn: ' : ''}${what}: ${player.name}`,
 		body: [el('p', {}, ban ? 'Người này bị ngắt kết nối ngay và không vào được game đến khi hết hạn.' : 'Người này vẫn chơi được nhưng không gửi được tin nhắn đến khi hết hạn.'),
-			field('Trong bao lâu', hours), until],
-		fields: [['reason', `Lý do${ban ? ' (bắt buộc)' : ''}, người chơi không thấy`, reason],
+			field('Trong bao lâu', hours), until, why ? field('Lý do người chơi thấy', why) : null],
+		fields: [['reason', `${ban ? 'Ghi chú nội bộ (bắt buộc)' : 'Lý do'}, người chơi không thấy`, reason],
 			...(close ? [['close', open.length > 1 ? `Đánh dấu đã xử lý ${open.length} báo cáo về người này` : 'Đánh dấu đã xử lý báo cáo về người này', close]] : [])],
 		ok: running ? 'Đổi thời hạn' : what, bad: ban,
-		send: (values) => api(action, { id: player.id, hours: Number(hours.value), reason: values.reason, reports: values.close ? open.map((row) => row.id) : [] }) });
+		send: (values) => api(action, { id: player.id, hours: Number(hours.value), reason: values.reason, reports: values.close ? open.map((row) => row.id) : [], ...(ban ? { why: why.value } : {}) }) });
 	if (!result) return;
 	toast(`Đã khóa đến ${time(result.until)}${result.closed ? `, đóng ${result.closed} báo cáo` : ''}.`);
 	after(mine);
@@ -664,6 +665,7 @@ function auditDetail(row) {
 	const detail = row.detail || {};
 	const parts = [];
 	if (detail.until) parts.push(`đến ${time(detail.until)}`);
+	if (detail.why) parts.push(`báo người chơi: ${LOCK_REASONS[detail.why] || detail.why}`);
 	const reports = detail.reports || (detail.report ? [detail.report] : []);
 	if (reports.length) parts.push(`đóng báo cáo ${reports.map((id) => `#${id}`).join(', ')}`);
 	if (row.action === 'wipe_scores' && 'game' in detail) parts.push(detail.game ? game(detail.game) : 'mọi trò chơi');

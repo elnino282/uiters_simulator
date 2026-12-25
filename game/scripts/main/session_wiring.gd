@@ -63,6 +63,7 @@ func refused(reason: LoginRules.Refusal) -> void:
 
 
 func forget() -> void:
+	_trying = false
 	if persist and not saved_token().is_empty():
 		_write("")
 	if not last_room().is_empty():

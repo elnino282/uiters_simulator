@@ -41,6 +41,9 @@ signal profile_refused(reason: LoginRules.Refusal)
 ## The account's progress (GameState JSON) and look, after login and after each reported quest event (G5).
 signal progress_received(progress_json: String, avatar_json: String)
 signal login_refused(reason: LoginRules.Refusal)
+## The account is locked (AccountLock): the login was refused for it, or the lock ended the running game. The connection
+## is closed by now (`disconnected` came first, connection_lost does not) and there is no session left to pick up.
+signal account_locked(lock: AccountLock)
 ## A session token to log in with next time (PD-088); the shell's SessionWiring keeps it.
 signal session_received(token: String)
 ## Join protocol (relayed from the NetLobby).
@@ -150,6 +153,9 @@ var outdated: bool = false
 ## True after the server said a login somewhere else took this session over (NET-07): the lost connection that follows
 ## is not picked up by itself (ConnectionWiring) and no level connects again; a new connect_to() clears it.
 var taken_over: bool = false
+## What the server said about the account's lock, null when nothing: with it no level connects again by itself; a new
+## connect_to() clears it.
+var lock: AccountLock
 ## The lobby's friends channel (G10).
 var friends: NetFriends:
 	get:
@@ -237,7 +243,7 @@ func bind_level(level: LevelFacade) -> void:
 		lobby = level.net_lobby
 	if level.presence != null:
 		level.presence.bind(self, level.level_id)
-	if not offline and not taken_over and not server_url.is_empty() and lobby != null and api == null:
+	if not offline and not taken_over and lock == null and not server_url.is_empty() and lobby != null and api == null:
 		connect_to(server_url)
 
 
@@ -270,6 +276,7 @@ func _open(address: String, url: String, fast: bool) -> Error:
 	api.multiplayer_peer = peer
 	outdated = false
 	taken_over = false
+	lock = null
 	_accepted = false
 	_logging_out = false
 	api.auth_callback = _on_auth
@@ -278,7 +285,7 @@ func _open(address: String, url: String, fast: bool) -> Error:
 	api.connection_failed.connect(_on_failed)
 	api.server_disconnected.connect(_on_lost)
 	for pair: Array in [[lobby.auth_info_received, auth_info.emit], [lobby.logged_in, logged_in.emit],
-			[lobby.logged_in, _on_logged_in], [lobby.login_refused, login_refused.emit], [lobby.profile_saved, profile_saved.emit],
+			[lobby.logged_in, _on_logged_in], [lobby.login_refused, _on_login_refused], [lobby.profile_saved, profile_saved.emit],
 			[lobby.profile_refused, profile_refused.emit], [lobby.progress_received, progress_received.emit],
 			[lobby.room_info_received, _on_room_info], [lobby.joined, _on_joined],
 			[lobby.refused, _on_refused], [lobby.member_count_changed, _on_member_count],
@@ -287,7 +294,8 @@ func _open(address: String, url: String, fast: bool) -> Error:
 			[lobby.announcement_received, announcement.emit], [lobby.profile_received, _on_profile],
 			[lobby.session_received, _on_session], [lobby.discord_link_url_received, discord_link_url.emit],
 			[lobby.discord_status_received, _on_discord_status], [lobby.keepalive_received, _on_keepalive],
-			[lobby.pong_received, _on_pong], [lobby.taken_over_received, _on_taken_over]]:
+			[lobby.pong_received, _on_pong], [lobby.taken_over_received, _on_taken_over],
+			[friends.event_received, _on_friends_event]]:
 		if not (pair[0] as Signal).is_connected(pair[1]):
 			(pair[0] as Signal).connect(pair[1])
 	return OK
@@ -736,6 +744,38 @@ func _on_taken_over() -> void:
 	_close_now.call_deferred()
 
 
+## The server tells of a lock (AccountLock) just before it refuses the login, which is waited for, or while the player is
+## in the game, which ends here.
+func _on_friends_event(kind: String, text: String) -> void:
+	if kind != AccountLock.EVENT:
+		return
+	lock = AccountLock.parse(text)
+	if _heard_at >= 0.0:
+		_leave_locked.call_deferred(api)
+
+
+## A server older than the notice refuses without one: the lock is shown without its end and reason.
+func _on_login_refused(reason: LoginRules.Refusal) -> void:
+	if reason == LoginRules.Refusal.BANNED:
+		if lock == null:
+			lock = AccountLock.parse("")
+		_leave_locked.call_deferred(api)
+	else:
+		lock = null
+	login_refused.emit(reason)
+
+
+## Trying again could only be refused again: the connection closes and the login is forgotten, after this message is
+## handled, unless something else happened to that connection meanwhile.
+func _leave_locked(locked_api: SceneMultiplayer) -> void:
+	if api != locked_api or api == null or lock == null:
+		return
+	forget_session()
+	disconnect_from_server()
+	disconnected.emit()
+	account_locked.emit(lock)
+
+
 ## SILENCE_SECONDS without a keepalive (NET-13), or without an answer while ConnectionWiring picks the session up: drop()
 ## says goodbye, but a dead link never answers it, so the connection is closed here as well. The next poll hears it as
 ## lost (_on_lost), and ConnectionWiring takes over.
@@ -796,6 +836,9 @@ func _open_own_address(failed_api: SceneMultiplayer) -> void:
 
 
 func _on_lost() -> void:
+	if lock != null:  # not lost: the server closed it after the notice, or this client did
+		_leave_locked.call_deferred(api)
+		return
 	if _on_fast and not _logging_out and not taken_over and float(clock.call()) - _fast_since < FAST_TRIAL_SECONDS:
 		_use_fast = false
 	_disconnect_if_same.call_deferred(api)

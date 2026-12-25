@@ -223,6 +223,17 @@ dấu tiếng Việt của nó khó đọc (chủ dự án). Chữ nổi trên s
   hoặc "Mất kết nối máy chủ", một đoạn giải thích tối đa 3 dòng (chữ thân `#3f3f55`), "Thử lại" (`OnlinePrimary`), "Xem thử
   trường (không lưu)" (`OnlineButton`), dòng trạng thái "Đang kết nối…".
 
+### Tài khoản bị khóa (`LockedScreen`, không có frame Figma)
+
+- Cùng nền với màn đăng nhập (tranh Sân cờ, lớp phủ `#222034` 50%) để đọc như một cánh cửa; một thẻ `OnlinePanel` rộng 340 ở
+  giữa, nằm trên mọi màn khác, kể cả minigame. Không dùng đỏ, mascot, biểu tượng cảnh báo hay câu đùa.
+- Từ trên xuống: tiêu đề (`OnlineHeading`) "Tài khoản đang tạm khóa"; ô `UiTile` với "Mở lại lúc 21:30 ngày 28/12/2026"
+  (`OnlineSubheading`, luôn có năm, giờ Việt Nam) và "Còn 2 ngày 3 giờ" (chữ thân, hai đơn vị lớn nhất, không đếm giây);
+  "Lý do: …" (`OnlineTitle`); "Tiến độ và vật phẩm của bạn vẫn được giữ nguyên."; địa chỉ email hỗ trợ và mã tài khoản;
+  "Gửi email hỗ trợ" và "Chép thông tin" (`OnlineButton`); "Về màn hình chính" (`OnlinePrimary`, giữ tiêu điểm bàn phím).
+- Điều chưa biết thì nói là chưa biết ("Chưa rõ thời điểm mở lại", "Lý do: chưa được ghi rõ"), không để trống. Không hứa rút ngắn
+  thời hạn. Hết hạn khi màn đang mở: tiêu đề "Đã hết thời gian khóa", bỏ phần hỗ trợ, nút chính thành "Đăng nhập lại".
+
 ### Bản đồ: điểm chơi (24/11/2026)
 
 - Mỗi điểm chơi là một ô vuông 8×8 `#a4bb72` viền mực 1 px; chú giải thêm "Điểm chơi" sau "Nhiệm vụ".

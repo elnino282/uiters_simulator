@@ -180,8 +180,18 @@ func _test_previous_session() -> void:
 	stopped = record(_wiring.resume_stopped)
 	_wiring._on_lost()
 	_wiring._on_connected()
-	_wiring._on_login_refused(LoginRules.Refusal.BANNED)
+	_wiring._on_login_refused(LoginRules.Refusal.NO_DATABASE)
 	check(not _wiring.is_resuming() and stopped.size() == 1, "Any other refusal ends at the login screen at once")
+	await _teardown()
+
+	# A locked account (OPS-02) has its own screen: no login screen, and nothing goes on underneath.
+	await _setup()
+	stopped = record(_wiring.resume_stopped)
+	_wiring._on_lost()
+	_wiring._on_connected()
+	_wiring._on_login_refused(LoginRules.Refusal.BANNED)
+	_wiring.stand_down()
+	check(not _wiring.is_resuming() and stopped.is_empty() and not _wiring.screen.visible, "A lock opens no login screen and leaves nothing to pick up")
 	await _teardown()
 
 

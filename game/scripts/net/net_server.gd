@@ -51,7 +51,8 @@ const KEEPALIVE_SECONDS := 5.0
 ## Seconds an account whose connection ended in a shared room ("UIT2"…) is sent back to that room when it asks for the
 ## shared room, while the room has a place for it (NET-12), so that a short drop does not move it to "UIT".
 const ROOM_HOLD_SECONDS := 30.0
-## Seconds a connection whose session another login took over stays open for the notice to arrive (NET-07, _take_over).
+## Seconds a connection stays open for the notice to arrive when another login took its session over (NET-07, _take_over)
+## or its account was banned (OPS-02, _end_banned).
 const TAKE_OVER_CLOSE_SECONDS := 2.0
 ## Seconds a connection may stay without logging in (SEC-L1); checked with each keepalive round. The login screen opens
 ## only once connected, so this leaves a player time to read it, open the privacy page or pass Google's checks.
@@ -198,7 +199,8 @@ var class_demo: bool = false
 var dev_mssv: String = ""
 ## Where each member inside an interior left the campus.
 var _campus_position: Dictionary[int, Vector2] = {}
-## Peers whose session a new login took over (NET-07): already cleaned up while their connection closes.
+## Peers whose session a new login took over (NET-07) or whose account was banned (OPS-02): already cleaned up while
+## their connection closes.
 var _taken_over: Dictionary[int, bool] = {}
 ## Account → {code, until: uptime}: the shared room its connection ended in (ROOM_HOLD_SECONDS).
 var _room_holds: Dictionary[int, Dictionary] = {}
@@ -341,7 +343,8 @@ func start() -> Error:
 	moderation.list_changed = friends.push
 	moderation.whispers_between = friends.whispers_between
 	# OPS-02: a ban written while the player is online ends its connection; it cannot log in again (ServerLogin).
-	moderation.kick = func(peer_id: int) -> void: api.multiplayer_peer.disconnect_peer(peer_id)
+	moderation.kick = _end_banned
+	login.tell_ban = moderation.tell_ban
 	if not get_tree().physics_frame.is_connected(moderation.tick):
 		get_tree().physics_frame.connect(moderation.tick)
 	friends.banned = moderation.is_banned
@@ -563,12 +566,26 @@ func _on_peer_disconnected(peer_id: int) -> void:
 ## connection closed at once may lose the notice on its way: a client drops what it has not read when it sees the close).
 func _take_over(old_peer: int) -> void:
 	lobby.send_taken_over(old_peer)
-	_clean_up(old_peer)
-	_taken_over[old_peer] = true
+	_end_told(old_peer)
+
+
+## The account of an online peer was banned (OPS-02): the client is told until when and why, so that it shows the lock
+## and not a lost connection, and the peer is out of the game at once. The server closes the connection as above.
+func _end_banned(peer_id: int) -> void:
+	var account := login.account_of(peer_id)
+	if account != 0:
+		moderation.tell_ban(peer_id, account, int(accounts.restrictions(account).get("banned_until", 0)))
+	_end_told(peer_id)
+
+
+## Ends the play of a peer that was just told why; the connection closes TAKE_OVER_CLOSE_SECONDS later.
+func _end_told(peer_id: int) -> void:
+	_clean_up(peer_id)
+	_taken_over[peer_id] = true
 	var closing := api
 	get_tree().create_timer(TAKE_OVER_CLOSE_SECONDS).timeout.connect(func() -> void:
-		if api == closing and api.get_peers().has(old_peer):
-			api.multiplayer_peer.disconnect_peer(old_peer))
+		if api == closing and api.get_peers().has(peer_id):
+			api.multiplayer_peer.disconnect_peer(peer_id))
 
 
 ## What a peer whose connection ended leaves behind: its room as a drop, its login and what it waited for.
@@ -732,7 +749,7 @@ func check_maintenance() -> void:
 ## A login held back by the rate counts as refused; a connection with MAX_LOGIN_REFUSALS of them is closed (SEC-M6).
 func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
 	if _taken_over.has(peer_id):
-		return  # this connection is being closed (NET-07): nothing would clean up after another login
+		return  # this connection is being closed (NET-07, OPS-02): nothing would clean up after another login
 	if not _login_limit.allow(peer_id, float(uptime.call())):
 		_count_login_refusal(peer_id)
 		return

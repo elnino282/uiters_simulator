@@ -1,0 +1,149 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/locked_screen.gd" id="1_locked"]
+[ext_resource type="Texture2D" path="res://assets/ui/title/ui_title_flag_yard_v01.png" id="2_backdrop"]
+
+[node name="LockedScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_locked")
+metadata/note = "No Figma frame: the login screen's backdrop and overlay, so that it reads as the same door, with one OnlinePanel."
+
+[node name="Backdrop" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_backdrop")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.133333, 0.12549, 0.203922, 0.5)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -170.0
+offset_right = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_type_variation = &"UiVStackLoose"
+
+[node name="Title" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Tài khoản đang tạm khóa"
+horizontal_alignment = 1
+
+[node name="Term" type="PanelContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiTile"
+
+[node name="Rows" type="VBoxContainer" parent="Panel/Rows/Term"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Until" type="Label" parent="Panel/Rows/Term/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineSubheading"
+text = "Mở lại lúc 21:30 ngày 28/12/2026"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Left" type="Label" parent="Panel/Rows/Term/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Còn 2 ngày 3 giờ"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Why" type="VBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Reason" type="Label" parent="Panel/Rows/Why"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Lý do: Quấy rối người chơi khác"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Kept" type="Label" parent="Panel/Rows/Why"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Tiến độ và vật phẩm của bạn vẫn được giữ nguyên."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Help" type="VBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Support" type="Label" parent="Panel/Rows/Help"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Nếu bạn cho rằng có nhầm lẫn, hãy viết cho đội hỗ trợ:
+uiters.simulator.support@gmail.com"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Account" type="Label" parent="Panel/Rows/Help"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Mã tài khoản của bạn: 128"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Email" type="Button" parent="Panel/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Gửi email hỗ trợ"
+
+[node name="Copy" type="Button" parent="Panel/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Chép thông tin"
+
+[node name="Exit" type="Button" parent="Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Về màn hình chính"
+
+[node name="Tick" type="Timer" parent="."]
