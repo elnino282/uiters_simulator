@@ -206,6 +206,29 @@ func _test_floating_follow_and_deadzone() -> void:
 			and Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").is_zero_approx(),
 			"Release stops movement immediately and returns floating stick to rest")
 
+	# 9. Fixed stick (floating = false) never moves its center even when dragged far beyond radius.
+	var fixed := VirtualStick.new()
+	fixed.floating = false
+	fixed.size = Vector2(76, 76)
+	layer.add_child(fixed)
+	await ticks(1)
+	var fixed_rest := fixed.stick_center()
+	_finger(2, true, fixed_rest)
+	_drag(2, fixed_rest + Vector2(6, 0))
+	await ticks(1)
+	check(not Input.is_action_pressed(&"move_right"), "Fixed stick keeps its original 18% deadzone")
+	_drag(2, fixed_rest + Vector2(17, 0))
+	await ticks(1)
+	check(is_equal_approx(Input.get_action_strength(&"move_right"), 0.5),
+			"Half a radius on a fixed stick still sends half strength")
+	_drag(2, fixed_rest + Vector2(100.0, 0.0))
+	await ticks(1)
+	check(fixed.stick_center().distance_to(fixed_rest) < 0.5,
+			"Fixed minigame stick center never drifts when dragged beyond radius")
+	TouchInput.cancel_touch(2)
+	await ticks(1)
+	check(not fixed.is_active(), "Touch cancel releases fixed stick cleanly")
+
 	layer.queue_free()
 	await ticks(1)
 
