@@ -11,6 +11,8 @@ var run: int
 var players: Array[int] = []
 var number: int = 0
 var deadline: int = 0
+var contenders: Array[int] = []
+var _picks: Dictionary[int, int] = {}
 var _deck: Array[ClassQuestion] = []
 var _params: ClassParams
 var _rows: Dictionary[int, Dictionary] = {}
@@ -37,6 +39,22 @@ func start(seat: int, deck: Array[ClassQuestion], now: int) -> bool:
 	if not can_start(seat) or deck.size() != QUESTIONS + ClassRules.PLAYOFF_LIMIT:
 		return false
 	_deck = deck
+	contenders.assign(players)
 	phase = Phase.INTRO
 	deadline = now + _params.intro_ms
 	return true
+
+
+func current_question() -> ClassQuestion:
+	return _deck[number - 1] if number > 0 else null
+
+
+func _duration() -> int:
+	return _params.times_ms[(mini(number, QUESTIONS) - 1) / 5]
+
+
+func _ask(now: int) -> void:
+	number += 1
+	_picks.clear()
+	phase = Phase.QUESTION
+	deadline = now + _duration()
