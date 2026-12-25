@@ -163,7 +163,6 @@ func _shot_piano() -> void:
 	var screen := _open("res://scenes/minigames/piano/piano_screen.tscn") as PianoScreen
 	await process_frame
 	var frame := [0]
-	screen.use_audio_clock = false
 	screen.now_usec = func() -> int: return frame[0] * 1_000_000 / 60
 	screen.show_player(_look(), "Bạn")
 	# capture.sh names the song (--song): a file under tests/ may not name one that the song tool can remove.

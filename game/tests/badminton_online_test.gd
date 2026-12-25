@@ -513,6 +513,19 @@ func _test_missed_result() -> void:
 func _test_dropping_holds_the_seat() -> void:
 	var count := results["A"].size()
 	var found := await _start("A", "C")
+	# Silent on an open connection (a dead link, a hidden tab): held, and the one who stays does not lose its own seat.
+	var silent := _peer("C")
+	_bd("A").send_input(1, 0, PackedInt32Array([0]))
+	_bd("C").send_input(1, 0, PackedInt32Array([0]))
+	for tick in ServerMatchHub.SILENT_TICKS + 30:
+		_bd("A").send_input(tick + 2, 0, PackedInt32Array([0]))
+		await ticks(1)
+	check(found.seat_of(silent) < 0 and found.people() == [_peer("A")] and found.is_still(), "C falls silent: its seat is held, the match stands still")
+	await ticks(ServerMatchHub.SILENT_TICKS + 30)
+	check(found.people() == [_peer("A")], "A, who waits, keeps its seat")
+	check(await _wait(func() -> bool: return not _net("C").is_online()), "C's connection is closed")
+	(clients["C"].holder as Node).free()
+	check(await _connect("C", "Gia Huy") and await _wait(func() -> bool: return found.people().size() == 2), "C is back in its seat")
 	var account := _account("C")
 	var heard := events["A"].size()
 	server.api.multiplayer_peer.disconnect_peer(_peer("C"))

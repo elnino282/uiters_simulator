@@ -381,11 +381,19 @@ func _test_server() -> void:
 	await ticks(20)
 	check_eq(notes_b.size(), 1, "A batch that is too large or uneven is dropped")
 	var before := notes_b.size()
+	var kept := func() -> int: return (server.scores._round_of(a_id).get("notes", PackedInt32Array()) as PackedInt32Array).size() / 2
+	var kept_before: int = kept.call()
 	for index in 40:
 		room.call().piano_notes_submitted.emit(a_id, PackedInt32Array([index, 60]))
 	await ticks(30)
 	var passed := notes_b.size() - before
 	check(passed >= 1 and passed <= int(ServerPiano.BURST) + 2, "A flood of batches is limited (%d of 40 passed)" % passed)
+	check_eq(kept.call(), kept_before + 40, "but the pianist's round keeps them all: a stalled link delivers as many at once")
+	for index in 400:
+		room.call().piano_notes_submitted.emit(a_id, PackedInt32Array([index, 60]))
+	check(kept.call() - kept_before <= int(ServerPiano.ROUND_BURST), "up to a limit of its own (%d)" % (kept.call() - kept_before))
+	await ticks(20)
+	check_eq(notes_b.size() - before, passed, "The listeners get none of those")
 	room.call().piano_notes_submitted.emit(net_b.api.get_unique_id(), PackedInt32Array([0, 60]))
 	await ticks(20)
 	check_eq(notes_c.size(), passed, "Notes from someone who is not playing are not relayed")
@@ -399,6 +407,15 @@ func _test_server() -> void:
 	(clients[1].holder as Node).add_child(listener)
 	net_a.send_piano_session(false, 3000, KEY)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return sessions_b.size() == 2 and sessions_b[1][1] == false), "A pause reaches the listeners")
+	# After a lost connection the notes of the round come again (NetClient._on_joined) while the song may be going on.
+	net_a.send_piano_session(true, 5000, KEY)
+	await ticks(10)
+	kept_before = kept.call()
+	room.call().piano_notes_submitted.emit(a_id, PackedInt32Array([0, 60, 600, 61]))
+	await ticks(20)
+	check(kept.call() == kept_before + 2 and notes_b.size() == before + passed, "Notes from before the song went on reach the round, not the listeners")
+	net_a.send_piano_session(false, 5000, KEY)
+	await ticks(10)
 	net_a.send_piano_session(true, 0, KEY)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return listener.is_hearing(a_id)), "The listener follows the play when it continues")
 	check(net_b.room.player_node(a_id).playing_piano, "and marks the pianist as playing")

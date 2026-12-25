@@ -9,7 +9,7 @@ extends SceneTreeTest
 ## PERF-02: a full-screen minigame (basketball) hides and stops the level under it, its NetLobby and the NetClient still
 ## processing, and closing it shows and runs the level again; the piano leaves the level on show.
 ## PERF-06: the login screen covers the level the same way, and with a minigame over it too the level shows again only
-## when neither covers it.
+## when neither covers it. Showing it again redraws none of its scenery, and no name tag shows while it is covered.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const INTERIOR := "res://scenes/levels/toa_a/toa_a_f1.tscn"
@@ -47,6 +47,11 @@ func _test_definitions() -> void:
 	interior.free()
 
 
+## A stopped level is off the screen without being hidden (LevelHost._stop): its root is in no visibility layer.
+func _on_screen(level: Node) -> bool:
+	return (level as CanvasItem).visible and (level as CanvasItem).visibility_layer != 0
+
+
 func _test_minigame_cover() -> void:
 	var campus := host.current
 	var layer := campus.get_node("HUD") as CanvasLayer
@@ -54,17 +59,26 @@ func _test_minigame_cover() -> void:
 	check(game.minigames.open(&"basketball", &"court_test"), "The basketball court menu opens")
 	await ticks(2)
 	check(game.minigames.covers_screen(), "It covers the whole screen")
-	check(not (campus as CanvasItem).visible and not campus.can_process(), "The campus under it is hidden and not processing")
+	check(not _on_screen(campus) and not campus.can_process(), "The campus under it is hidden and not processing")
 	check(not layer.visible, "with its canvas layers hidden")
 	check(lobby.can_process() and game.net.can_process() and game.net.is_processing(), "Its NetLobby and the NetClient still process")
 	check(host.current == campus and host.cached == null, "The campus stays the current level")
+	var facade := host.facade()
+	var tag := facade.player.overhead()
+	check(not tag.is_visible_in_tree() and not facade.npcs.is_visible_in_tree() and not lobby.is_visible_in_tree(), "No name tag is left over the minigame")
+	var redrawn := [0]
+	var scenery := campus.get_node("CampusGroundV02").find_children("*", "Polygon2D", true, false)
+	for polygon: Polygon2D in scenery:
+		polygon.draw.connect(func() -> void: redrawn[0] += 1)
 	game.minigames.basketball.close()
 	await ticks(2)
-	check((campus as CanvasItem).visible and campus.can_process() and layer.visible, "Closing it shows and runs the campus again")
+	check(_on_screen(campus) and campus.can_process() and layer.visible, "Closing it shows and runs the campus again")
+	check(tag.is_visible_in_tree() and facade.npcs.is_visible_in_tree() and lobby.is_visible_in_tree(), "with everyone's name tag")
+	check(scenery.size() > 0 and redrawn[0] == 0, "and redraws none of its ground (%d of %d polygons)" % [redrawn[0], scenery.size()])
 	check(game.gameplay.modes.is_exploring(), "and gives the controls back")
 	if game.minigames.open(&"piano", &"piano_test"):
 		await ticks(2)
-		check(not game.minigames.covers_screen() and (campus as CanvasItem).visible and campus.can_process(), "The piano leaves the campus on show")
+		check(not game.minigames.covers_screen() and _on_screen(campus) and campus.can_process(), "The piano leaves the campus on show")
 		game.minigames.piano.close()
 		await ticks(2)
 	else:
@@ -77,13 +91,13 @@ func _test_login_cover() -> void:
 	check(not game.login_screen.visible and not host.is_covered(), "Nothing covers the campus at first")
 	game.login_screen.show()
 	await ticks(1)
-	check(host.is_covered() and not campus.visible and not campus.can_process(), "The login screen covers the campus (PERF-06)")
+	check(host.is_covered() and not _on_screen(campus) and not campus.can_process(), "The login screen covers the campus (PERF-06)")
 	host.cover(true)
 	game.login_screen.hide()
 	await ticks(1)
-	check(host.is_covered() and not campus.visible, "A minigame still over it keeps it covered when the login screen closes")
+	check(host.is_covered() and not _on_screen(campus), "A minigame still over it keeps it covered when the login screen closes")
 	host.cover(false)
-	check(not host.is_covered() and campus.visible and campus.can_process(), "and it shows and runs again once neither covers it")
+	check(not host.is_covered() and _on_screen(campus) and campus.can_process(), "and it shows and runs again once neither covers it")
 
 func _connections(sig: Signal) -> int:
 	return sig.get_connections().size()
@@ -110,7 +124,7 @@ func _test_round_trip() -> void:
 	check_eq(facade.player.global_position, facade.spawn_point(&"entrance").global_position, "The player stands on the entrance spawn")
 	check(facade.camera.is_current(), "The interior's camera is current")
 	check(campus.is_inside_tree() and host.cached == campus, "The campus stays cached in the tree")
-	check(not (campus as CanvasItem).visible and not campus.can_process(), "hidden and not processing")
+	check(not _on_screen(campus) and not campus.can_process(), "hidden and not processing")
 	check(not (campus.get_node("HUD") as CanvasLayer).visible, "with its canvas layers hidden")
 	check(lobby.can_process(), "Its NetLobby still processes (PD-049)")
 	check(game.net.player == facade.player and game.net.lobby == lobby and game.net.away, "Net keeps the campus lobby and is away")
@@ -129,7 +143,7 @@ func _test_round_trip() -> void:
 	Input.parse_input_event(release)
 	await ticks(1)
 	check(away.is_visible_in_tree() and (campus.get_node("HUD") as CanvasLayer).visible, "M opens the campus map indoors, on its own layer")
-	check(not (campus as CanvasItem).visible and not campus.can_process(), "while the campus itself stays parked")
+	check(not _on_screen(campus) and not campus.can_process(), "while the campus itself stays parked")
 	check_eq(gameplay.modes.current(), ModeController.Mode.MAP, "The map holds the MAP mode")
 	check_eq(away.player_marker_position(), away._to_map(campus_facade.player.global_position).round(), "The pin is where the player left the campus")
 	check(game.menu.menu.over_map, "with the menu's tab bar over it")
@@ -150,7 +164,7 @@ func _test_round_trip() -> void:
 	await ticks(3)
 	check(back == campus_facade and host.current == campus and host.cached == null, "The way out returns to the cached campus")
 	check(not is_instance_valid(interior) or interior.is_queued_for_deletion(), "The interior is freed")
-	check((campus as CanvasItem).visible and campus.can_process(), "The campus shows and runs again")
+	check(_on_screen(campus) and campus.can_process(), "The campus shows and runs again")
 	check((campus.get_node("HUD") as CanvasLayer).visible, "with its canvas layers")
 	check_eq(campus_facade.player.global_position, campus_facade.spawn_point(&"toa_a_door").global_position, "The player stands at the Tòa A door")
 	check(campus_facade.camera.is_current(), "The campus camera is current again")

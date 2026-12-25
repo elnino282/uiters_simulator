@@ -231,11 +231,11 @@ func _start_match() -> void:
 	screen.settings = settings
 	screen.my_look = _player_look()
 	screen.start(mode, difficulty, rng_seed)
-	MatchEntry.coach(screen, settings, SETTINGS_SECTION, [
+	screen.coach = MatchEntry.coach(screen, settings, SETTINGS_SECTION, [
 		["A, D: chạy tới, lùi lại", "Nút trái, phải: chạy tới, lùi lại", MatchCoach.pressed([&"move_left", &"move_right"])],
 		["J: ném khi có bóng, cướp khi không", "Nút Ném: ném khi có bóng, cướp khi không", MatchCoach.pressed([&"bb_throw"])],
 		["W: nhảy lên chặn bóng", "Nút Nhảy: nhảy lên chặn bóng", MatchCoach.pressed([&"bb_jump"])],
-	])
+	], true)
 	report.begin(MatchEntry.marks(settings, SETTINGS_SECTION, difficulty, report))
 	# The server notes the match (ServerScores, NpcMatchScoreGame); offline nothing is sent.
 	if _net != null:

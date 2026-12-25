@@ -4,7 +4,8 @@ extends SceneTreeTest
 ## private room created and joined by its code, wrong codes and names, a full room, rooms that do not see each other,
 ## member counts, a private room freed when its last member leaves, a second player with the same name placed in the
 ## next shared room (SEC-04), a repeated room_ready that spawns nothing (NET-02) and a short drop that goes back to the
-## same shared room (NET-12).
+## same shared room (NET-12), a room change that keeps the player's place, and private rooms that come back after a
+## server restart (OpenRooms).
 
 var server: NetServer
 var clients: Array = []
@@ -17,6 +18,8 @@ func run_tests() -> void:
 	await _test_same_name()
 	await _test_room_ready_twice()
 	await _test_shared_room_hold()
+	await _test_change_keeps_place()
+	await _test_restart_keeps_private_rooms()
 
 
 func _test_rules() -> void:
@@ -403,6 +406,115 @@ func _test_shared_room_hold() -> void:
 			check(await _wait(func() -> bool: return nets[2].room_code == "UIT"), "Too late it goes to the first shared room with a place, as anyone")
 	NetTestSupport.cleanup(server, clients)
 	await ticks(2)
+
+
+## A player at the basketball court changes room: the server holds it there at once, not at the gate, and the court is
+## open to it. Changing rooms is no way to move: somewhere else is walked to.
+func _test_change_keeps_place() -> void:
+	clients.clear()
+	server = NetTestSupport.start_server(self)
+	var client: Dictionary = NetTestSupport.make_client(self, "Mover")
+	clients.append(client)
+	var net := client.net as NetClient
+	var player := client.player as Node2D
+	net.connect_to(NetTestSupport.url(server))
+	check(await _wait(net.is_online) and await NetTestSupport.login(self, client, "Khach P"), "A client logs in")
+	net.join("Phong", RoomRules.PUBLIC_CODE)
+	var peer := net.api.get_unique_id()
+	var court := Vector2(478, -1886)
+	player.position = court
+	check(await NetTestSupport.walk_on_server(self, server, peer, court), "It stands at the basketball court")
+	net.create_room("Phong", false)
+	check(await _wait(func() -> bool: return net.room_code != RoomRules.PUBLIC_CODE and server.lobby.room(net.room_code).player_node(peer) != null),
+			"It moves to a private room")
+	var node := server.lobby.room(net.room_code).player_node(peer)
+	check_eq(node.net_position, court, "and stands at the court there from the start")
+	net.room.match.open(&"loc_basketball_court_1", &"friend_1v1")
+	check(await _wait(func() -> bool: return server.match_hub.basketball.match_of(peer) != null), "where it opens a match")
+	await ticks(20)
+	check(node.net_position.distance_to(court) < 1.0, "Its first report leaves it there")
+	net.set_process(false)  # only the position below
+	net.join("Phong", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer) != null and net.room != null), "Back in UIT")
+	node = server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer)
+	for far: Vector2 in [court + Vector2(0, 150), NetServer.SPAWN]:
+		server._on_position_submitted(peer, far, RemotePlayer.now(), RoomRules.PUBLIC_CODE)
+	check(node.net_position.distance_to(court) <= NetMovementRules.MAX_BUDGET, "A first report elsewhere, the gate included, is only walked towards (%.0f px)"
+			% node.net_position.distance_to(court))
+	NetTestSupport.cleanup(server, clients)
+	await ticks(2)
+
+
+## A deploy: the private room two friends were in is open again on the new server, for them and nobody who only guesses;
+## one that nobody comes back to closes and is forgotten.
+func _test_restart_keeps_private_rooms() -> void:
+	clients.clear()
+	var dir := OS.get_user_data_dir().path_join("test_open_rooms")
+	DirAccess.make_dir_recursive_absolute(dir)
+	DirAccess.remove_absolute(dir.path_join(OpenRooms.FILE_NAME))
+	server = NetTestSupport.start_server(self)
+	server.maintenance_dir = dir
+	for index in 3:
+		clients.append(NetTestSupport.make_client(self, "Deploy%d" % index))
+	check(await _enter(0, "An", ""), "An makes a private room")
+	var code: String = clients[0].net.room_code
+	check(await _enter(1, "Binh", code), "Bình joins it")
+	check(await _enter(2, "Chi", ""), "Chi makes another")
+	var lonely: String = clients[2].net.room_code
+	check(await _enter(2, "Chi", ""), "and one more, which closes the one it was alone in")
+	check_eq(OpenRooms.read(dir), PackedStringArray([code, clients[2].net.room_code]), "The file holds the two open rooms")
+	lonely = clients[2].net.room_code
+	var port := server.port
+	server.stop()
+	server.free()
+	for client: Dictionary in clients:
+		client.net.disconnect_from_server()
+	server = (load(NetTestSupport.SERVER_SCENE) as PackedScene).instantiate() as NetServer
+	server.start_on_ready = false
+	server.dev_login = true
+	server.port = port
+	server.maintenance_dir = dir
+	server.empty_room_grace = 60.0
+	root.add_child(server)
+	check_eq(server.start(), OK, "The server starts again")
+	check(await _enter(0, "An", code), "An is back in the same room")
+	server._closing[lonely].timeout.emit()  # its grace is over
+	check(await _enter(1, "Binh", code), "and so is Bình")
+	check(server.members(code).size() == 2 and not server._closing.has(code), "The room is theirs again, not about to close")
+	var refused := record(clients[2].net.join_refused)
+	for gone: String in [lonely, "ZZZZZZ"]:
+		check(not await _enter(2, "Chi", gone), "Nobody gets into %s" % ("a room nobody came back to" if gone == lonely else "a code that was never open"))
+	check_eq(refused, [[RoomRules.Refusal.NO_SUCH_ROOM], [RoomRules.Refusal.NO_SUCH_ROOM]], "with the same answer")
+	check_eq(OpenRooms.read(dir), PackedStringArray([code]), "The closed room is forgotten")
+	NetTestSupport.cleanup(server, clients)
+	for damaged: String in ["", "[\"ABC", "{}", "[1, \"UIT\", \"abc\", null]"]:
+		var file := FileAccess.open(dir.path_join(OpenRooms.FILE_NAME), FileAccess.WRITE)
+		file.store_string(damaged)
+		file.close()
+		check(OpenRooms.read(dir).is_empty(), "A damaged file opens no room: '%s'" % damaged)
+	DirAccess.remove_absolute(dir.path_join(OpenRooms.FILE_NAME))
+	check(OpenRooms.read(dir).is_empty() and OpenRooms.read("").is_empty(), "nor does a missing one")
+	DirAccess.remove_absolute(dir)
+	await ticks(2)
+
+
+## Client `index`, connected and logged in when it is not yet, asks for room `code` ("": a new private one); whether it
+## got in.
+func _enter(index: int, display_name: String, code: String) -> bool:
+	var net := clients[index].net as NetClient
+	if not net.is_online():
+		net.connect_to(NetTestSupport.url(server))
+		if not await _wait(net.is_online) or not await NetTestSupport.login(self, clients[index], "Khach " + display_name):
+			return false
+	var answers := [0]
+	net.room_joined.connect(func(_code: String) -> void: answers[0] = 1, CONNECT_ONE_SHOT)
+	net.join_refused.connect(func(_reason: RoomRules.Refusal) -> void: answers[0] = 2, CONNECT_ONE_SHOT)
+	if code.is_empty():
+		net.create_room(display_name, false)
+	else:
+		net.join(display_name, code)
+	await _wait(func() -> bool: return answers[0] != 0)
+	return answers[0] == 1 and (code.is_empty() or net.room_code == code)
 
 
 func _wait(condition: Callable) -> bool:

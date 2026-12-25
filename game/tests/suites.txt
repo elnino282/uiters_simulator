@@ -18,6 +18,7 @@ suite | 1 | --fixed-fps 60 --script res://tests/dialogue_box_test.gd | Dialogue 
 suite | 2 | --fixed-fps 60 --script res://tests/hud_widgets_test.gd | HUD widgets
 suite | 3 | --fixed-fps 60 --script res://tests/ui_screens_test.gd | UI screens
 suite | 2 | --fixed-fps 60 --script res://tests/boot_splash_test.gd | Boot splash (config, Web press gate, per-platform slogan and scene loading, skip, hosted title and music, PD-071; the address that opens first, PD-126)
+suite | 3 | --fixed-fps 60 --script res://tests/boot_order_test.gd | Boot order (the splash is drawn before the game's scripts compile, PD-071, PD-113)
 suite | 1 | --script res://tests/quest_tracker_test.gd | Quest tracker
 suite | 2 | --script res://tests/inventory_system_test.gd | Inventory and quest rewards
 suite | 8 | --script res://tests/fuzz_rules_test.gd | Fuzz: parsers, rules, score games and match state machines (seeded; no script error, no broken invariant, nothing left in memory)

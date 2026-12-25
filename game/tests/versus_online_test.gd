@@ -219,8 +219,13 @@ func _test_match_and_elo() -> void:
 func _test_drop_and_return() -> void:
 	var found := await _start_1v1()
 	var account := _account("B")
-	_net("B").disconnect_from_server()
-	check(await _wait(func() -> bool: return found.people().size() == 1), "B drops out of the match")
+	# B falls silent on an open connection (a dead link, a hidden tab) while A plays on.
+	_match("B").send_input(1, 0, PackedInt32Array([0]))
+	for tick in ServerMatchHub.SILENT_TICKS + 30:
+		_match("A").send_input(tick + 1, 0, PackedInt32Array([0]))
+		await ticks(1)
+	check(found.people() == [_peer("A")], "B drops out of the match")
+	check(await _wait(func() -> bool: return not _net("B").is_online()), "and its connection is closed")
 	check(found.seat_of_account(account) == 1 and found.phase == ServerMatch.Phase.PLAYING, "Its seat waits for the account")
 	# Plays B does not see.
 	found.sim.event.emit(found.sim.tick, &"shot", 1, 60)

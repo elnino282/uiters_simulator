@@ -139,8 +139,8 @@ def chaos(case: Case) -> None:
     # The server may still hold the old connections: the new login takes the session over.
     same_room(case, both, everybody, 10, "Half-open: nobody is there twice")
     noticed = wait_until(lambda: new.state()[NEW]["lost"] == 1, frozen + 22 - time.monotonic())
-    case.known_bug("TB-15", noticed, "A player whose link dies right after the login, before the first keepalive, notices the "
-                   f"silence as the others do (not after {time.monotonic() - frozen:.0f} s)")
+    case.check(noticed, "A player whose link dies right after the login, before the first keepalive, notices the silence as the "
+               f"others do (after {time.monotonic() - frozen:.0f} s)")
     new.close()
     # The dead connection of the newcomer is still open for the server.
     case.until(lambda: server.status().get("online") in (6, 7), 12, "status.json counts nobody twice")

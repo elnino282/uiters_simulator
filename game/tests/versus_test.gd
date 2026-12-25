@@ -33,6 +33,7 @@ func run_tests() -> void:
 	await _test_match()
 	await _test_pause()
 	await _test_result()
+	await _test_hints_left_alone()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
@@ -108,10 +109,19 @@ func _test_hints(screen: VersusScreen) -> void:
 	if coach == null:
 		return
 	check(coach.get_index() < screen.get_node("VersusPause").get_index(), "The hints lie under the pause")
-	check(Rect2(8, 8, 624, 344).encloses(coach.get_global_rect()), "and inside the screen (%s)" % coach.get_global_rect())
+	var rect := coach.get_global_rect()
+	check(Rect2(8, 0, 624, 360).encloses(rect) and rect.position.y > screen.art.floor_y() + 2.0, "and under the players' feet, inside the screen (%s)" % rect)
+	var strip := screen.get_node("%Hints") as Control
+	await ticks(1)
+	check(not strip.visible, "The key strip gives way to them")
 	var least := int(MatchCoach.LEAST_SECONDS * 60.0) + 4
 	await ticks(least)
 	check_eq(coach.line(), "A, D: chạy tới, lùi lại", "It stays until the player moves")
+	screen.pause()
+	await ticks(roundi(MatchCoach.MOST_SECONDS * 60.0))
+	screen.resume()
+	await ticks(1)
+	check_eq(coach.line(), "A, D: chạy tới, lùi lại", "A pause does not use up its time")
 	for step: Array in [[&"move_right", "J: ném khi có bóng, cướp khi không"], [&"bb_throw", "W: nhảy lên chặn bóng"], [&"bb_jump", ""]]:
 		_hold(step[0], true)
 		await ticks(4)
@@ -119,6 +129,23 @@ func _test_hints(screen: VersusScreen) -> void:
 		await ticks(least)
 		check_eq(coach.line(), step[1], "After %s the next line shows" % step[0])
 	check(bool(LocalSettings.new(TEST_SETTINGS).value("basketball", MatchEntry.COACHED_KEY, false)), "All done: this device keeps it")
+	check(strip.visible, "and the key strip is back")
+
+
+## In a side-view game a line nobody acts on goes by itself, and the hints are not learned; elsewhere it stays.
+func _test_hints_left_alone() -> void:
+	var never := func() -> bool: return false
+	for low: bool in [true, false]:
+		var coach := MatchCoach.new()
+		root.add_child(coach)
+		coach.low = low
+		var learned := record(coach.learned)
+		coach.begin([["first", "first", never], ["second", "second", never]], false)
+		await ticks(roundi(MatchCoach.MOST_SECONDS * 60.0) + 4)
+		check_eq(coach.line(), "second" if low else "first", "A line left alone %s" % ("goes after some seconds" if low else "stays in the other games"))
+		await ticks(roundi(MatchCoach.MOST_SECONDS * 60.0) + 4)
+		check(coach.line() == ("" if low else "first") and learned.is_empty(), "and the hints are not kept as learned")
+		coach.queue_free()
 
 
 func _test_match() -> void:

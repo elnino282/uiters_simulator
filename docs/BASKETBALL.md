@@ -124,7 +124,7 @@
 ## 4. Đối kháng
 Kiểu đấu: **Đấu NPC 1v1** (offline, 3 mức Dễ / Vừa / Khó) và **Đấu tại sân** hoặc **Chơi với bạn bè** khi online.
 Luồng: màn vào trận (chọn mức, nhớ mức lần trước; **Chơi ngay**, chơi với người, Học chơi, Thử 30 giây) → trận, hoặc Phòng
-chờ khi chơi với người → Kết quả. Trận đầu có từng câu nhắc ngắn trên sân. Có thêm **Học chơi** (mục 4.5).
+chờ khi chơi với người → Kết quả. Trận đầu có từng câu nhắc ngắn dưới chân cầu thủ (thay chỗ dải phím; không làm theo thì câu tự mất sau 8 giây). Có thêm **Học chơi** (mục 4.5).
 
 ### 4.1 Luật trận
 - 1v1 nhìn ngang, mỗi người tấn công rổ của đối thủ; Đỏ (ghế 0) tấn công rổ phải. Sàn từ x 20 tới 620, vành ở x 58 và
@@ -195,7 +195,10 @@ dùng chung trang này.
 - **Trên không:** W rồi giữ J (ngoài vùng úp rổ): thanh lực là chính cú nhảy (62 tick), tick ngọt là đỉnh nhảy (31);
   vùng xanh tính như ném dưới đất (`air_green_scale` 1,0). Vẫn lái được; nhả J để ném, chạm đất thì tự ném kém.
 - Chất lượng quyết định điểm rơi lệch tâm vành (1 px khi tối đa, 60 px khi bằng 0, cộng thêm khi xa hơn 120 px). Vào
-  hay trượt vẫn do vật lý `BallSim` (bóng bán kính 9, vẽ phóng ×1,5).
+  hay trượt vẫn do vật lý `BallSim` (bóng bán kính 9, vẽ phóng ×1,5). Cách vành hơn 180 px thì đường bóng cao dần
+  (`arc_per_px` 0,18) để bóng rơi xuống lòng vành; bảng rổ nảy mạnh (`board_restitution` 0,8) để cú ném quá tay không tự
+  rơi vào. Tỉ lệ vào đo được khi không ai kèm (200 cú mỗi cự ly): HOÀN HẢO! 100 % tới 440 px, 93 % ở 480 px, 73 % ở
+  520 px; lệch 4 tick 47–100 %; ném bừa (chất lượng 0) không quá 24 % ở mọi cự ly.
 
 **Úp rổ**
 - Bấm J trên không khi cách vành ≤ 70 px và chân cao ≥ 35: lướt 16 tick tới vành rồi úp; vào 90 %, hụt thì bóng dội ra
@@ -228,7 +231,8 @@ dùng chung trang này.
   **lướt đâm vào thế thủ** thì ngã, choáng 40 tick, mất bóng cho người thế thủ ("ĐÂM ĐỔ!"); lướt không bóng thì dừng lại.
 
 **Siêu ném**
-- **I dưới đất** khi đầy năng lượng: lấy đà 20 tick trên sàn (bị cướp được trong lúc này), rồi ném không sai số.
+- **I dưới đất** khi đầy năng lượng: lấy đà 20 tick trên sàn (bị cướp được trong lúc này), rồi ném không sai số: vào từ mọi chỗ trên
+  sân.
 - **W rồi I:** treo người 12 tick (báo trước; đối thủ cướp trên không được), rồi sát rổ là **siêu úp** (không chặn được,
   không hụt), xa rổ là siêu ném từ trên không.
 
@@ -321,7 +325,7 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
 - **Đấu lại:** vào thẳng phòng chờ của sân, ai vào trước chờ người kia; trận chỉ bắt đầu khi cả hai Sẵn sàng. Người xem thì
   về Kiểu đấu.
 - **Người xem:** sân đang có trận thì người khác chỉ vào xem; người xem nhận snapshot và không gửi gì.
-- **Rớt mạng:** ghế giữ theo tài khoản; máy chơi thay; vào lại trong 30 giây thì nhận lại ghế. Quá hạn hoặc bấm Rời trận
+- **Rớt mạng** (kể cả khi máy không gửi phím quá 5 giây, như đứt sóng hay ẩn tab): ghế giữ theo tài khoản; máy chơi thay; vào lại trong 30 giây thì nhận lại ghế. Quá hạn hoặc bấm Rời trận
   là rời trận: tính thua và trận kết thúc ngay. **Cả hai cùng rớt:** ai quay lại thì chơi tiếp, và thắng khi hết hạn của
   người kia; không ai quay lại, hoặc hết giờ trận khi cả hai đang vắng, thì hủy trận, không tính Elo. Bấm Rời trận lúc
   mất mạng thì vào lại phòng là rời trận. Quay lại quá muộn thì thấy thẻ "Trận đã kết thúc" và nút Về sân.

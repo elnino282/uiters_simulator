@@ -68,7 +68,7 @@
 			"id": "TB-10",
 			"title": "A server whose port is taken stays alive without listening",
 			"severity": "medium",
-			"source": "game/scripts/net/net_server.gd:234",
+			"source": "game/scripts/net/net_server.gd:240",
 			"evidence": "Second server on a used port logs 'cannot listen on port' and is still running 5 s later, so nothing restarts it.",
 			"test": "tests/net/lifecycle.py",
 			"fix_hint": "End the process with exit code 1 when start() fails; get_tree().quit(1) there made the test report it as fixed."
@@ -77,7 +77,7 @@
 			"id": "TB-11",
 			"title": "SIGTERM loses the measurements of the players who are online",
 			"severity": "low",
-			"source": "game/scripts/net/net_server.gd:436",
+			"source": "game/scripts/net/net_server.gd:448",
 			"evidence": "SIGTERM with 3 players online writes 0 of their 3 visit lines; measure.close_all() in stop() has no effect on this path.",
 			"test": "tests/net/lifecycle.py",
 			"fix_hint": "Stop the server through a request that runs stop() before the process ends, or write open visits regularly."
@@ -95,7 +95,7 @@
 			"id": "TB-13",
 			"title": "The server sends to connections that are already closed when several players drop together",
 			"severity": "low",
-			"source": "game/scripts/net/net_server.gd:897",
+			"source": "game/scripts/net/net_server.gd:915",
 			"evidence": "14 clients killed at once: 141 engine errors 'ready_state != STATE_OPEN' from despawn_player, send_member_count and deliver_system.",
 			"test": "tests/net/crowd.py",
 			"fix_hint": "Skip peers whose socket is not open when telling a room that someone left."
@@ -108,15 +108,6 @@
 			"evidence": "32 POSTs whose body never comes, sent from the machine's own network address: GET /internal/health from 127.0.0.1 is closed without an answer; it works again once they are gone.",
 			"test": "tests/net/fuzz.py",
 			"fix_hint": "Keep a place for loopback requests, or drop the oldest unfinished request when full."
-		},
-		{
-			"id": "TB-15",
-			"title": "A client whose link dies before the first keepalive never notices it",
-			"severity": "medium",
-			"source": "game/scripts/net/net_client.gd:631",
-			"evidence": "Link frozen right after login: no connection_lost after 22 s, though SILENCE_SECONDS is 15. In an earlier run three clients were still on dead links after 46 s and their chat never arrived. _heard_at stays -1 until the first keepalive, up to 5 s after login.",
-			"test": "tests/net/chaos.py",
-			"fix_hint": "Start the silence clock at login; doing so in a copy made the client notice after 15 s."
 		},
 		{
 			"id": "TB-16",
@@ -140,8 +131,8 @@
 			"id": "TB-30",
 			"title": "A page that stalls for more than 3 s while it connects is dropped by the server and never gets in by itself",
 			"severity": "high",
-			"source": "game/scripts/net/net_server.gd:237",
-			"evidence": "The server creates its SceneMultiplayer without setting auth_timeout, so Godot's default of 3 s applies, while the client waits as long as its connection timeout (game/scripts/net/net_client.gd:265). A page frozen for 5 s right after the game's socket opens (a slow phone building the campus) never gets its login screen: 5 of 5 runs. The same page and stall get in when the server waits 30 s: 5 of 5. On a first connection the page shows the lost-server screen and does not try again until the player presses Thu lai.",
+			"source": "game/scripts/net/net_server.gd:243",
+			"evidence": "The server creates its SceneMultiplayer without setting auth_timeout, so Godot's default of 3 s applies, while the client waits as long as its connection timeout (game/scripts/net/net_client.gd:268). A page frozen for 5 s right after the game's socket opens (a slow phone building the campus) never gets its login screen: 5 of 5 runs. The same page and stall get in when the server waits 30 s: 5 of 5. On a first connection the page shows the lost-server screen and does not try again until the player presses Thu lai.",
 			"test": "tests/e2e/specs/handshake.spec.mjs",
 			"fix_hint": "Set api.auth_timeout in NetServer.start() to at least the client's connection timeout; 15 s was enough in a trial copy. Then replace knownBug() with expect(...).toBe(true) and remove this entry."
 		}

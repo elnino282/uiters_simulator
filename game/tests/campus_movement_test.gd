@@ -12,6 +12,7 @@ func run_tests() -> void:
 	await _test_run(player)
 	await _test_wall(player)
 	await _test_locks(player)
+	await _test_focus_loss(player)
 	player.queue_free()
 	await ticks()
 
@@ -104,6 +105,31 @@ func _test_locks(player: Player) -> void:
 	player.set_controls_enabled(true)
 	await ticks(3)
 	check(not Input.is_action_pressed(&"campus_sprint") and player.paperdoll().position.y == 0, "No stale input on resume")
+
+
+## The key-up of a held key goes to the window that took the focus; the Web build reports that loss as WM_WINDOW_FOCUS_OUT.
+func _test_focus_loss(player: Player) -> void:
+	for notice: int in [Node.NOTIFICATION_APPLICATION_FOCUS_OUT, Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT, Node.NOTIFICATION_APPLICATION_PAUSED]:
+		_key(KEY_D, true)
+		_key(KEY_SHIFT, true)
+		_key(KEY_SPACE, true)
+		await ticks(5)
+		check(player.velocity.x > player.move_speed and player.paperdoll().position.y < 0.0, "%d: running and jumping before" % notice)
+		player.notification(notice)
+		await ticks(2)
+		var at := player.position
+		await ticks(30)
+		check(player.position == at and player.paperdoll().position.y == 0.0, "%d: a lost focus stops the player" % notice)
+		check(not Input.is_action_pressed(&"campus_sprint") and not Input.is_action_pressed(&"campus_jump"),
+				"%d: sprint and jump are let go" % notice)
+		for code: Key in [KEY_D, KEY_SHIFT, KEY_SPACE]:
+			_key(code, false)
+		await ticks(2)
+		_key(KEY_D, true)
+		await ticks(5)
+		check_eq(player.velocity.x, player.move_speed, "%d: the key walks again after the focus returns" % notice)
+		_key(KEY_D, false)
+		await ticks(2)
 
 
 func _key(code: Key, pressed: bool) -> void:

@@ -3,7 +3,7 @@ extends SceneTreeTest
 ## The server's limits against abusive clients (security audit 2026-12-12), with a real server and clients in one process
 ## and the server's clock in the test's hands: RateLimit's check without spending and its full buckets aging out; huge
 ## chat lines, whispers, names and profiles refused before any work (SEC-H1); no relay between clients (SEC-M1); the
-## chat rate kept by account across a room change, accepted joins, database requests, logins per connection and a
+## chat rate kept by account across a room change, accepted joins, all joins asked for, database requests, logins per connection and a
 ## repeated block (SEC-M6); the room info only after login and the connection closed without one (SEC-L1); one login at
 ## a time and keys that cannot be fetched not hanging a login (SEC-L2).
 
@@ -152,6 +152,17 @@ func _test_limits(net_a: NetClient, net_b: NetClient) -> void:
 	code = net_a.room_code
 	net_b.join("Binh", code)
 	check(await _wait(func() -> bool: return net_b.room_code == code), "B joins A's room")
+
+	# Refused joins cost none of those, but they are not free either: past JOIN_TRY_BURST nothing is even read.
+	clock[0] += 10.0
+	var b_refused := record(clients[1].lobby.refused)
+	for i in int(NetServer.JOIN_TRY_BURST) + 5:
+		server._on_join_requested(peer_b, "Binh", "ZZZZZZ", false, false)
+	await ticks(30)
+	check_eq(b_refused.size(), int(NetServer.JOIN_TRY_BURST), "A flood of joins with a wrong code: the burst is answered, the rest dropped")
+	clock[0] += 1.0 / NetServer.JOIN_TRY_RATE
+	net_b.join("Binh", "ZZZZZZ")
+	check(await _wait(func() -> bool: return b_refused.size() == int(NetServer.JOIN_TRY_BURST) + 1), "A moment later a mistyped code is answered again")
 
 	# One limit of database requests per account: twenty at once, then two a second.
 	clock[0] += 10.0

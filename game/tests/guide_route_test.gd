@@ -4,7 +4,8 @@ extends SceneTreeTest
 ## a bot holds only the move keys the guidance shows (the edge arrow's 8 directions, or towards the "!"), as a player
 ## would, and must get the door's "Vào tòa A" prompt within 25 s without standing stuck for more than 1 s, from the
 ## middle and from either side of the guard's check. The waypoints are hand-placed in main.tscn
-## (World/GuideRoutes/ToaADoor, LevelExit.guide_route).
+## (World/GuideRoutes/ToaADoor, LevelExit.guide_route). On that way, and on every other one through the gate, the player
+## visits Cổng A where the server counts it (ServerProgress.SPOTS).
 
 const QUEST_ID := &"quest_orientation_day"
 const TEST_SETTINGS := "user://test_guide_route_settings.cfg"
@@ -14,11 +15,17 @@ const STUCK_SECONDS := 1.0
 const STUCK_DISTANCE := 8.0
 ## Where a player can stand to talk to the guard, from the gate check (its reach is 24 px; the guard stands right).
 const STANDS: Array[Vector2] = [Vector2(0, 14), Vector2(-24, 14), Vector2(18, 24)]
+const GATE_PLACE := &"loc_gate_a_arrival"
+## Ways through the open gate: where the player starts and the keys held, the outermost ones along its pillars.
+const WAYS: Array[Array] = [[Vector2(-68, 40), Vector2i(0, -1)], [Vector2(-36, 40), Vector2i(0, -1)], [Vector2(4, 40), Vector2i(0, -1)],
+		[Vector2(36, 40), Vector2i(0, -1)], [Vector2(60, 40), Vector2i(0, -1)], [Vector2(-30, 20), Vector2i(-1, -1)],
+		[Vector2(30, 20), Vector2i(1, -1)]]
 
 var game: GameShell
 var gameplay: GameplayRoot
 var box: DialogueBox
 var prompt: InteractionPrompt
+var _gate_visit: Callable
 
 
 func run_tests() -> void:
@@ -34,6 +41,7 @@ func run_tests() -> void:
 	await _test_route_wiring()
 	for stand in STANDS:
 		await _test_bot_follows_arrow(stand)
+	await _test_ways_through_the_gate()
 	await _test_approach_from_the_side()
 	_release_keys()
 	game.queue_free()
@@ -90,6 +98,7 @@ func _test_bot_follows_arrow(stand: Vector2) -> void:
 	gameplay.guidance.refresh()
 	await ticks(2)
 	check_eq(pointer.passed, 0, "From %s: no waypoint passed yet" % stand)
+	var visits := _record_gate_visits()
 	# Stuck: less than STUCK_DISTANCE covered over the last STUCK_SECONDS (sliding into a corner jitters a little).
 	var window := int(STUCK_SECONDS * FPS)
 	var trail: Array[Vector2] = []
@@ -111,6 +120,41 @@ func _test_bot_follows_arrow(stand: Vector2) -> void:
 			% [stand, LIMIT_SECONDS, reached_at / float(FPS), player.global_position.round()])
 	check(stuck_at == Vector2.INF, "From %s: never stuck for more than %.0f s (stuck at %s)" % [stand, STUCK_SECONDS, stuck_at])
 	check_eq(pointer.passed, pointer.route.size(), "From %s: every waypoint was passed on the way" % stand)
+	_check_gate_visit(visits, "From %s, the arrow's way" % stand)
+
+
+func _test_ways_through_the_gate() -> void:
+	var player := gameplay.player
+	for way in WAYS:
+		player.global_position = way[0]
+		await ticks(3)
+		var visits := _record_gate_visits()
+		_hold(way[1])
+		for frame in 2 * FPS:
+			await ticks(1)
+			if player.global_position.y < -120.0:
+				break
+		_release_keys()
+		check(player.global_position.y < -100.0, "From %s the player gets through the gate (at %s)" % [way[0], player.global_position.round()])
+		_check_gate_visit(visits, "From %s, heading %s" % way)
+
+
+## Where the player stands each time Cổng A is visited, from now on.
+func _record_gate_visits() -> Array[Vector2]:
+	var at: Array[Vector2] = []
+	var locations := game.level_host.facade().locations
+	if _gate_visit.is_valid():
+		locations.location_entered.disconnect(_gate_visit)
+	_gate_visit = func(id: StringName) -> void:
+		if id == GATE_PLACE:
+			at.append(gameplay.player.global_position)
+	locations.location_entered.connect(_gate_visit)
+	return at
+
+
+func _check_gate_visit(visits: Array[Vector2], way: String) -> void:
+	check(visits.size() == 1 and visits[0].distance_to(ServerProgress.SPOTS[GATE_PLACE][1]) <= ServerProgress.REACH,
+			"%s: Cổng A is visited once, within the server's reach (%s)" % [way, visits])
 
 
 func _test_approach_from_the_side() -> void:
