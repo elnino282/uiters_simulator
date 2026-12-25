@@ -26,6 +26,7 @@ func run_tests() -> void:
 	_four_way()
 	_privacy()
 	_departure()
+	_withdraw()
 
 
 func _reserve() -> void:
@@ -244,3 +245,11 @@ func _departure() -> void:
 	check(game.leave(0, 40) and game.can_start(1), "Captain passes to next player")
 	check(game.join(0, "New", ""), "Vacated seat may join at the back")
 	check_eq(game.snapshot(0, 50).rows[2].name, "New", "No stale name")
+
+
+func _withdraw() -> void:
+	var game := _group(2)
+	game.start(0, _deck(), 20)
+	game.leave(1, 21)
+	check_eq(game.winner, 0, "Last standing contestant wins")
+	check_eq(game.phase, ClassRace.Phase.RESULT, "No unanswerable next question")
