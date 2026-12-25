@@ -17,6 +17,7 @@ var _touch := false
 @onready var pitch: FivesPitch = $Pitch
 @onready var hud: FivesHud = $Hud
 @onready var menu: VersusPause = $Pause
+@onready var guide: VersusHowTo = $HowTo
 
 
 func _ready() -> void:
@@ -25,7 +26,25 @@ func _ready() -> void:
 	menu.resume_requested.connect(resume)
 	menu.leave_requested.connect(leave_requested.emit)
 	menu.settings_requested.connect(settings_requested.emit)
-	menu.get_node("%HowTo").hide()
+	menu.how_to_requested.connect(_show_guide)
+	guide.back_requested.connect(_back_to_pause)
+	MobilePlatform.bind_viewport_safe_area(self, _apply_safe_area)
+	_apply_safe_area()
+
+
+func _apply_safe_area() -> void:
+	MobilePlatform.apply_anchored_safe_area($PauseButton, MobilePlatform.viewport_safe_insets(self), -1, 1)
+
+
+func _show_guide() -> void:
+	menu.hide()
+	guide.show()
+
+
+func _back_to_pause() -> void:
+	guide.hide()
+	menu.show()
+	(menu.get_node("%HowTo") as Button).grab_focus()
 
 
 func start(session: FivesClient) -> void:
@@ -36,14 +55,15 @@ func start(session: FivesClient) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if client == null or finished or (client.game.humans == 1 and menu.visible):
+	var paused := menu.visible or guide.visible
+	if client == null or finished or (client.game.humans == 1 and paused):
 		return
 	var mask := _presses
 	_presses = 0
 	for action: StringName in MOVES:
 		if Input.is_action_pressed(action):
 			mask |= int(MOVES[action])
-	client.advance(0 if menu.visible else mask)
+	client.advance(0 if paused else mask)
 	if _touch:
 		var can_pass := client.game.owner == client.game.controlled[client.seat]
 		var action := $Touch/Pass as TouchActionButton
@@ -63,6 +83,8 @@ func _input(event: InputEvent) -> void:
 		TouchSettings.note_touch_event(event)
 		if not _touch and TouchSettings.is_enabled(settings):
 			set_touch_enabled(true)
+	if guide.visible:
+		return
 	if event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		if finished:
@@ -81,14 +103,15 @@ func _input(event: InputEvent) -> void:
 
 func set_touch_enabled(on: bool) -> void:
 	_touch = on
-	$Touch.visible = on and not $Pause.visible
+	$Touch.visible = on and not $Pause.visible and not $HowTo.visible and not finished
+	($HowTo as VersusHowTo).set_touch_enabled(on)
 	($Pause as VersusPause).set_touch_enabled(on)
 	($Hud as FivesHud).touch = on
 	$Hud.queue_redraw()
 
 
 func pause() -> void:
-	if finished or menu.visible:
+	if finished or menu.visible or guide.visible:
 		return
 	_presses = 0
 	$Touch.hide()
@@ -96,9 +119,8 @@ func pause() -> void:
 	var online := client.game.humans > 1
 	menu.open(online)
 	if online:
-		(menu.get_node("%Leave") as Button).text = "Rời và hủy trận"
-	else:
-		(menu.get_node("%Leave") as Button).text = "Về chọn trận"
+		(menu.get_node("%Leave") as Button).text = "Rời trận"
+		(menu.get_node("%OnlineNote") as Label).text = "Trận online vẫn đang chạy.\nRời trận sẽ hủy trận cho cả nhóm."
 
 
 func resume() -> void:
@@ -115,6 +137,7 @@ func _notification(what: int) -> void:
 
 func finish(result: Dictionary) -> void:
 	finished = true
+	guide.hide()
 	hud.ended = true
 	hud.queue_redraw()
 	client.send_input = Callable()

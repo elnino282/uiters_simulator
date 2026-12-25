@@ -10,6 +10,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_pause.tscn" id="6_pause"]
 
+[ext_resource type="PackedScene" path="res://scenes/minigames/head_football/fives_how_to.tscn" id="7_guide"]
+
 [node name="Fives" type="Control"]
 script = ExtResource("3_view")
 layout_mode = 3
@@ -31,11 +33,15 @@ mouse_filter = 2
 script = ExtResource("2_hud")
 
 [node name="PauseButton" type="Button" parent="."]
-layout_mode = 0
-offset_left = 580.0
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -52.0
 offset_top = 8.0
-offset_right = 632.0
+offset_right = -8.0
 offset_bottom = 52.0
+grow_horizontal = 0
 focus_mode = 0
 theme_type_variation = &"OnlineButton"
 text = "II"
@@ -99,4 +105,8 @@ label_text = "Sút"
 accent = true
 
 [node name="Pause" parent="." instance=ExtResource("6_pause")]
+layout_mode = 1
+
+[node name="HowTo" parent="." instance=ExtResource("7_guide")]
+visible = false
 layout_mode = 1
