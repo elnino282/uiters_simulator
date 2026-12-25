@@ -139,7 +139,7 @@ func take_back(old: int, peer: int, now: int) -> bool:
 
 func act(peer: int, run: int, question: int, action: int, value: int, now: int) -> void:
 	tick(now)
-	if not _seats.has(peer) or _held.has(peer) or run != run_id or number != question:
+	if not _seats.has(peer) or _held.has(peer) or _racing(peer) or run != run_id or number != question:
 		return
 	if action == A.JOIN and not paused:
 		if phase == Phase.RESULT and peer == host and _queue.is_empty():
@@ -199,7 +199,8 @@ func act(peer: int, run: int, question: int, action: int, value: int, now: int) 
 				_votes.clear()
 				_eligible.clear()
 				for other: int in _seats:
-					if other != host and not _held.has(other) and (action == A.POLL or other == value):
+					if other != host and not _held.has(other) and not _racing(other) \
+							and (action == A.POLL or other == value):
 						_eligible[identity.call(other)] = true
 				_enter(Phase.HELP, _params.help_ms, "Bạn nào có thể giúp em ấy?")
 				if _eligible.is_empty():
@@ -214,7 +215,7 @@ func act(peer: int, run: int, question: int, action: int, value: int, now: int) 
 func _friend_ids() -> Array[int]:
 	var ids: Array[int] = []
 	for peer: int in _seats:
-		if peer != host and not _held.has(peer) and friends.call(host, peer):
+		if peer != host and not _held.has(peer) and not _racing(peer) and friends.call(host, peer):
 			ids.append(peer)
 	return ids
 
