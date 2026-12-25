@@ -51,7 +51,7 @@ func _test_flags() -> void:
 	fresh.has_student_card = true
 	check(fresh.has_flag(&"has_student_card"), "has_flag follows the current value")
 	check_eq(GameState.ITEM_FLAGS, [&"has_admission_letter", &"has_student_card"] as Array[StringName], "Known item flags")
-	# Expected to print one "unknown flag" error.
+	expect_error("unknown flag 'has_no_such_flag'")
 	check(not fresh.has_flag(&"has_no_such_flag"), "Unknown flag reads as false")
 
 

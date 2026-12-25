@@ -155,7 +155,7 @@ func _art_on_court() -> void:
 		if i == 0:
 			check_eq([athlete.stance, athlete.frame], [&"slide", 0], "The dash key shows the slide")
 	check_eq([save.last_shot, athlete.stance, athlete.frame], [&"save", &"slide", 1], "A save is made sliding low")
-	check(court.audio.played.has(&"slide") and court.dust_ticks >= 0, "The slide is heard")
+	check(court.audio.played.has(&"slide") and court.dust_ticks > 0, "The slide is heard, and raises dust")
 	check(athlete.stamina_share < 0.7 and athlete.stamina_share > 0.6, "The bar shows what the slide cost (%.2f)" % athlete.stamina_share)
 	save.players[0].stamina = save.params.slide_cost - 5.0
 	_advance(court, save)

@@ -44,6 +44,7 @@ func _test_story_flags() -> void:
 	check(state.has_flag(&"map_unlocked") and state.flags.get(&"map_unlocked", false), "set_flag sets a story flag")
 	state.set_flag(&"map_unlocked", false)
 	check(not state.has_flag(&"map_unlocked"), "set_flag can clear it")
+	expect_error("unknown story flag 'has_student_card'")
 	state.set_flag(&"has_student_card")
 	check(not state.has_student_card and not state.flags.has(&"has_student_card"), "Item flags cannot be set as story flags")
 
@@ -59,6 +60,7 @@ func _test_inventory() -> void:
 	check(inventory.give(GameState.STUDENT_CARD), "Giving a new item changes the bag")
 	check(state.has_student_card, "The card is in GameState")
 	check(not inventory.give(GameState.STUDENT_CARD), "Giving an owned item changes nothing")
+	expect_error("unknown item 'item_missing'")
 	check(not inventory.give(&"item_missing"), "Unknown items are refused")
 	check_eq(added, [[GameState.STUDENT_CARD]], "item_added once, with the id")
 	check(inventory.take(GameState.ADMISSION_LETTER), "Taking an owned item")

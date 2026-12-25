@@ -1,0 +1,33 @@
+name: Test report
+description: >-
+  Puts the report of one job (the layer files of tools/test_report.py) in the job's summary and keeps the whole folder,
+  with every log, as an artifact. Call it after the tests with the condition `!cancelled()`. It fails when the report has a
+  failed or flaky check or holds nothing, so a runner that forgot to exit non-zero cannot end green.
+inputs:
+  dir:
+    description: The folder that the tests wrote their report to.
+    required: true
+  name:
+    description: Name of the artifact; one per job.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Summary (tools/test_report.py)
+      shell: bash
+      env:
+        DIR: ${{ inputs.dir }}
+      run: |
+        mkdir -p "$DIR"
+        code=0
+        python3 tools/test_report.py "$DIR" || code=$?
+        [ ! -f "$DIR/summary.md" ] || cat "$DIR/summary.md" >> "$GITHUB_STEP_SUMMARY"
+        exit "$code"
+    - name: Keep the report
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ inputs.dir }}
+        retention-days: 7
+        if-no-files-found: ignore

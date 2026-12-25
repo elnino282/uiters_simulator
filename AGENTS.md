@@ -76,15 +76,18 @@ internal project name.
 
 ## Testing requirements
 
+- **One command:** `python tools/test.py` runs what the branch changes; `--list` shows it, `doctor` says what the machine
+  lacks, a layer by name (`godot`, `python`, `net`, `e2e`, …) runs only that. Report: `test-results/`. Layers and rules:
+  `docs/TESTING_STRATEGY.md`.
 - **Python:** `<main checkout>/.venv/bin/python` (3.11+, `tools/requirements-dev.txt`). Worktrees share it:
   `"$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.venv/bin"`. Put that folder first on `PATH`,
   because the scripts call `python`. `tools/run_python_checks.sh` is the full list.
 - **Godot 4.7.2:** if `godot` is not on `PATH`, locate the binary or ask (on Windows the `_console.exe`); never download
   another version. A new clone or worktree needs one import before anything runs:
   `godot --headless --path game --editor --quit`.
-- **Suites:** `python tools/run_godot_suites.py --godot <Godot> --only <text>`. Run it with `--list` first: a filter that
-  matches nothing runs only the import and passes.
-- **Discord tools:** `cd tools/discord && npm test`.
+- **Suites:** `python tools/run_godot_suites.py --godot <Godot> --only <text>`. Run it with `--list` first to see that it
+  lists the suites you mean; a filter that matches nothing is an error.
+- **Discord tools:** `cd tools/discord && npm test`. Without `npm ci` there, the 4 tests of the real REST client are skipped.
 
 Run only what the change can affect; CI runs everything on the pull request.
 
@@ -98,8 +101,9 @@ Run only what the change can affect; CI runs everything on the pull request.
 | Shell, protocol, shared theme | the same, one `--only` run per affected area |
 
 - New logic needs a GDScript test, listed in `game/tests/suites.txt` in the same change.
-- Do not repeat a check that passed unless its code changed. Run the full suite or `tools/ci_local.sh` (it posts to
-  GitHub) only when the user asks.
+- A game bug you do not fix gets a `known_bug()` test and an entry in `tests/known_bugs.json`. Never weaken an assertion.
+- Do not repeat a check that passed unless its code changed. Run everything (`python tools/test.py all`) or
+  `tools/ci_local.sh` (it posts to GitHub) only when the user asks.
 - Never claim a check passed unless you ran it, and name the ones you did not run.
 
 ## Code review rules
@@ -130,5 +134,6 @@ Skills are in `.claude/skills/<name>/SKILL.md` (Codex: `.agents/skills/`, links 
 - `network-change`: RPCs, server rules, protocol version, database.
 - `godot-architecture`: a new system or pattern, or a change to a decision.
 - `pixel-art-integration`: put existing art into the game. `godot-testing`: write or fix tests.
+- `verify`: prove that a finished change works, before you call it done.
 
 Read-only subagents: `change-reviewer` (a finished change), `docs-auditor` (documents against the code).

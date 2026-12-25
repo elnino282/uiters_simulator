@@ -34,7 +34,7 @@ CODE = re.compile(r"`([^`\s]+)`")
 # Folders a backticked path may be relative to, besides the repository root.
 BASES = ("", "docs", "game", "game/scripts/net")
 # Named on purpose although they are not tracked files.
-NOT_TRACKED = {"game/.godot/exported", ".tmp/review.diff"}
+NOT_TRACKED = {"game/.godot/exported", ".tmp/review.diff", "test-results", "test-results/summary.md"}
 
 
 def git_files() -> list[str]:

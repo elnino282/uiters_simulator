@@ -1,7 +1,8 @@
 # Dependabot version updates (SEC-M14): once a week it opens a pull request when an image of deploy/compose.yaml
 # (Debian for the server, Caddy, cloudflared) has a new digest or tag. The pull request goes through CI like any other;
 # merging it changes nothing live until the next deploy (docs/DEPLOYMENT.md §1). The second entry does the same for the
-# GitHub Actions of .github/ (CI/CD, docs/TESTING_STRATEGY.md), the third for the npm package of tools/discord.
+# GitHub Actions of .github/ (CI/CD, docs/TESTING_STRATEGY.md), the third for the npm packages of tools/discord
+# and tests/e2e.
 version: 2
 updates:
   - package-ecosystem: "docker-compose"
@@ -19,7 +20,7 @@ updates:
   - package-ecosystem: "github-actions"
     directories:
       - "/"
-      - "/.github/actions/setup-godot"
+      - "/.github/actions/*"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -31,10 +32,12 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "ci"
-  # The Discord tools' one dependency and what it brings in (package-lock.json). CI runs the tools' tests without it: run
-  # `cd tools/discord && npm ci && npm test` before merging.
+  # The Discord tools' one dependency and what it brings in, and Playwright, whose release fixes the Chromium of the browser
+  # tests (each folder's package-lock.json). CI installs both and runs their tests.
   - package-ecosystem: "npm"
-    directory: "/tools/discord"
+    directories:
+      - "/tools/discord"
+      - "/tests/e2e"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -42,4 +45,4 @@ updates:
       timezone: "Asia/Ho_Chi_Minh"
     open-pull-requests-limit: 3
     commit-message:
-      prefix: "discord"
+      prefix: "npm"

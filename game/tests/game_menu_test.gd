@@ -117,7 +117,7 @@ func _test_esc_and_tabs() -> void:
 	var before := gameplay.player.global_position
 	await tap_action(&"move_right")
 	await ticks(4)
-	check(gameplay.player.global_position != before or gameplay.modes.is_exploring(), "The player can walk again")
+	check(gameplay.player.global_position != before, "The player can walk again")
 
 
 func _test_map_tab() -> void:
@@ -200,9 +200,8 @@ func _test_map_tab() -> void:
 	game.menu.bind_level(game.level_host.facade())
 	indoors.free()
 	map.set_locked(true)
-	var shown := record(game.toast.visibility_changed)
 	check(not game.menu.open(GameMenu.Tab.MAP) and not map.visible and not menu.visible, "A locked map does not open from the bar")
-	check(not shown.is_empty() or game.toast.visible, "and the notice says so")
+	check(game.toast.current() == Toast.MAP_LOCKED or game.toast._queue.has(Toast.MAP_LOCKED), "and the notice says so")
 	map.set_locked(false)
 
 

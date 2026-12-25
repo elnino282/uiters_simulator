@@ -8,6 +8,7 @@ func run_tests() -> void:
 	_held_rally()
 	_absences()
 	_bursts()
+	_nobody_moves()
 	for rtt: int in [30, 80, 150, 250]:
 		_link(rtt)
 	_link(80, 4)
@@ -190,6 +191,19 @@ func _held_rally() -> void:
 				else:
 					play.away[0] = mini(play.away[0], 5)
 		check(play.game.winner == 0 and play.ending.is_empty() and not play.cancelled, "Who won the last point won the match")
+
+
+## Both players stop after a serve, with their paddles where a match starts.
+func _nobody_moves() -> void:
+	var play := PingpongServerMatch.new(1, 0)
+	for tick in PingpongServerMatch.COUNTDOWN + 1:
+		play.step()
+	play.game.feed(Vector3(0.0, 0.0, -3.0))
+	check_eq(play.game.phase, PingpongMatch.Phase.RALLY, "The ball is served")
+	for tick in 60 * 600:
+		play.step()
+	known_bug("TB-17", play.game.is_over(), "A match in which nobody moves ends within ten minutes (score %s after %d strokes)"
+			% [play.game.score, play.game.rules.strokes])
 
 
 ## Absences add up: a seat that keeps dropping out runs out of patience.

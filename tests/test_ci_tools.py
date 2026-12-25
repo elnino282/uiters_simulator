@@ -1,9 +1,10 @@
-"""tools/ci_scope.py and tools/ci_prepare.sh (which checks CI may skip), tools/ci_local.sh, and the --jobs and --shard options of
-tools/run_godot_suites.py."""
+"""tools/ci_scope.py and tools/ci_prepare.sh (which checks CI may skip), tools/ci_local.sh, tools/run_python_checks.sh, and the
+--jobs and --shard options of tools/run_godot_suites.py (its verdicts are in test_godot_runner.py)."""
 from __future__ import annotations
 
 import contextlib
 import io
+import json
 import os
 from pathlib import Path
 import re
@@ -164,7 +165,7 @@ class JobsTest(unittest.TestCase):
         running, most = 0, 0
         both = threading.Barrier(2)
 
-        def run_step(_godot: str, step: suites.Step, _timeout: float, env: dict | None = None) -> suites.Result:
+        def run_step(_settings: suites.Settings, step: suites.Step, env: dict | None = None, _attempt: int = 1) -> suites.Result:
             nonlocal running, most
             with lock:
                 started.append(step.label)
@@ -175,17 +176,18 @@ class JobsTest(unittest.TestCase):
                 both.wait(10)  # breaks, and fails the test, unless the two run at the same time
             with lock:
                 running -= 1
-            return suites.Result(step, step.label != failing, 0.0, "")
+            return suites.Result(step, "failed" if step.label == failing else "passed", 0.0, "")
 
         with mock.patch.object(suites, "run_step", run_step), contextlib.redirect_stdout(io.StringIO()):
-            results = suites.run_steps("godot", self.STEPS, 1.0, jobs)
+            results = suites.run_steps(suites.Settings("godot", jobs=jobs), self.STEPS)
         return started, [r.step.label for r in results], homes, most
 
-    def test_one_job_keeps_the_list_order_and_the_home(self) -> None:
+    def test_one_job_keeps_the_list_order(self) -> None:
         started, returned, homes, _most = self.run_steps(1)
         self.assertEqual(started, [s.label for s in self.STEPS])
         self.assertEqual(returned, started)
-        self.assertEqual(set(homes.values()), {None})
+        self.assertEqual({label for label, home in homes.items() if home is None}, {"import", "export"})
+        self.assertNotEqual(homes["long"], homes["mid"])
 
     def test_two_jobs(self) -> None:
         started, returned, homes, most = self.run_steps(2)
@@ -203,6 +205,105 @@ class JobsTest(unittest.TestCase):
     def test_a_failed_suite_does_not_stop_the_others(self) -> None:
         for jobs in (1, 2):
             self.assertEqual(len(self.run_steps(jobs, "long")[1]), len(self.STEPS))
+
+
+class PythonChecksTest(unittest.TestCase):
+    """tools/run_python_checks.sh on tests of its own, with a Python that runs those and says yes to every other check."""
+
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name).resolve()
+        (self.root / "tools").mkdir()
+        (self.root / "tests").mkdir()
+        for name in ("run_python_checks.sh", "child_processes.py", "test_report.py"):
+            shutil.copy(ROOT / "tools" / name, self.root / "tools" / name)
+        self.python = self.root / "bin/python"
+        self.python.parent.mkdir()
+        self.python.write_text(f'#!/bin/sh\ncase "$1" in -*|tools/child_processes.py) exec "{sys.executable}" "$@";; esac\n', encoding="utf-8")
+        self.python.chmod(0o755)
+
+    def run_checks(self, body: str, **env: str) -> tuple[int, str]:
+        """The exit code and the output, for one test file whose TestCase has this body."""
+        text = "import unittest\nclass T(unittest.TestCase):\n" + "".join(f"    {line}\n" for line in body.splitlines())
+        (self.root / "tests/test_x.py").write_text(text, encoding="utf-8")
+        outside = {name: value for name, value in os.environ.items() if name not in ("GITHUB_ACTIONS", "REPORT_DIR", "PYTHON", "PY_TIMEOUT")}
+        path = f"{self.root / 'bin'}{os.pathsep}{os.environ['PATH']}"
+        done = subprocess.run(["bash", "tools/run_python_checks.sh"], cwd=self.root, env=outside | {"PATH": path} | env,
+                              capture_output=True, encoding="utf-8")
+        return done.returncode, done.stdout + done.stderr
+
+    PASSES = "def test_a(self): pass\n"
+    SKIPS = "@unittest.skip('no tool')\ndef test_b(self): pass\n"
+
+    def summary(self, passed: int, tests: int, skipped: int) -> str:
+        script = (ROOT / "tools/run_python_checks.sh").read_text(encoding="utf-8")
+        every = len(re.findall(r'^\t"python ', script, re.M)) + 1
+        return f"== {every - 1 + passed}/{every} Python checks passed ({tests} tests, {skipped} skipped)"
+
+    def test_all_pass(self) -> None:
+        for env in ({}, {"GITHUB_ACTIONS": "true"}):
+            code, out = self.run_checks(self.PASSES, **env)
+            self.assertEqual((code, out.splitlines()[-1]), (0, self.summary(1, 1, 0)), out)
+
+    def test_a_failure(self) -> None:
+        code, out = self.run_checks("def test_a(self): self.fail('broken')\n")
+        self.assertEqual((code, out.splitlines()[-1]), (1, self.summary(0, 1, 0)), out)
+        self.assertIn("broken", out, "its log is shown")
+
+    def test_a_check_that_hangs_is_named(self) -> None:
+        folder = self.root / "report"
+        # The program it started, in a group of its own, ends too.
+        body = ("def test_a(self):\n    import subprocess, sys, time\n"
+                "    child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'], start_new_session=True)\n"
+                "    open('child.pid', 'w').write(str(child.pid))\n    time.sleep(60)\n")
+        code, out = self.run_checks(body, PY_TIMEOUT="3", REPORT_DIR=str(folder))
+        self.assertEqual((code, out.splitlines()[-1]), (1, self.summary(0, 0, 0)), out)
+        self.assertRegex(out, r"(?m)^FAIL +\d+s  python -m unittest discover -s tests -p test_x\.py")
+        checks = {each["name"]: each for each in json.loads((folder / "python.json").read_text(encoding="utf-8"))["checks"]}
+        self.assertEqual((checks["test_x.py"]["status"], checks["test_x.py"]["note"]), ("failed", "timed out after 3 s"))
+        pid = (self.root / "child.pid").read_text(encoding="utf-8")
+        state = subprocess.run(["ps", "-o", "stat=", "-p", pid], capture_output=True, text=True).stdout.strip()
+        self.assertTrue(not state or state.startswith("Z"), state)
+
+    def test_no_python_on_the_path(self) -> None:
+        """A machine that has only `python3`, or none: PYTHON names it."""
+        tools = self.root / "path"
+        tools.mkdir()
+        for name in ("bash", "dirname", "getconf", "xargs", "mktemp", "grep", "mv", "rm", "cat", "find", "wc", "tr", "awk", "sed", "head"):
+            (tools / name).symlink_to(shutil.which(name))
+        code, out = self.run_checks(self.PASSES, PATH=str(tools), PYTHON=str(self.python))
+        self.assertEqual((code, out.splitlines()[-1]), (0, self.summary(1, 1, 0)), out)
+        code, out = self.run_checks(self.PASSES, PATH=str(tools))
+        self.assertEqual(code, 1)
+        self.assertIn("no Python on PATH", out)
+        (tools / "python3").symlink_to(self.python)
+        self.assertEqual(self.run_checks(self.PASSES, PATH=str(tools))[0], 0)
+
+    def test_a_file_without_tests_fails(self) -> None:
+        code, out = self.run_checks("def helper(self): pass\n")
+        self.assertEqual((code, out.splitlines()[-1]), (1, self.summary(0, 0, 0)), out)
+        self.assertIn("no test ran", out)
+
+    def test_a_skipped_test_is_counted_and_fails_on_ci(self) -> None:
+        code, out = self.run_checks(self.PASSES + self.SKIPS)
+        self.assertEqual((code, out.splitlines()[-1]), (0, self.summary(1, 2, 1)), out)
+        code, out = self.run_checks(self.PASSES + self.SKIPS, GITHUB_ACTIONS="true")
+        self.assertEqual((code, out.splitlines()[-1]), (1, self.summary(0, 2, 1)), out)
+
+    def test_the_report(self) -> None:
+        folder = self.root / "report"
+        fails = "def test_c(self): self.fail('broken')\n"
+        rows = ((self.PASSES + self.SKIPS, "passed", "2 tests, 0 failures, 1 skipped"), (self.SKIPS, "skipped", "1 tests, 0 failures, 1 skipped"),
+                (self.PASSES + fails, "failed", "2 tests, 1 failures, 0 skipped"))
+        for body, status, note in rows:
+            code, out = self.run_checks(body, REPORT_DIR=str(folder))
+            layer = json.loads((folder / "python.json").read_text(encoding="utf-8"))
+            checks = {each["name"]: each for each in layer["checks"]}
+            self.assertEqual((checks["test_x.py"]["status"], checks["test_x.py"]["note"]), (status, note), out)
+            self.assertEqual((checks["tools/validate_repo.py"]["status"], checks["tools/validate_repo.py"]["checks"]), ("passed", None))
+            self.assertIn("test_x.py", (folder / checks["test_x.py"]["log"]).read_text(encoding="utf-8"))
+            self.assertEqual(code, int(status == "failed"))
 
 
 class ShardTest(unittest.TestCase):

@@ -154,8 +154,14 @@ func _test_match() -> void:
 		return
 	var sim := screen.sim
 	check(sim.athletes.size() == 2 and screen.inputs[0] is LocalInput and screen.inputs[1] is AIInput, "1v1: the player on seat 0, a computer player on seat 1")
+	# The same match from the same seed: nobody has pressed a key yet, and the computer player's hand follows the seed too.
 	var replay := MatchSim.new(PARAMS, 1, 42)
-	check(replay.snapshot() == sim.snapshot() or sim.tick > 0, "The match starts from its seed")
+	var idle := LocalInput.new()
+	var rival := AIInput.new(load("res://data/minigames/basketball/ai_easy.tres") as AIParams, 1, 42 * 100 + 1)
+	while replay.tick < sim.tick:
+		var intents: Array[Intent] = [idle.intent(replay), rival.intent(replay)]
+		replay.step(intents)
+	check(replay.snapshot() == sim.snapshot(), "The match starts from its seed")
 	var before := sim.tick
 	await ticks(30)
 	check_eq(sim.tick - before, 30, "One simulation tick per physics frame")

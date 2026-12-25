@@ -25,7 +25,7 @@ in one place, and documents hold the current state only: history is in git. Lang
 | [ARCHITECTURE.md](ARCHITECTURE.md) | EN | The running system by area: shell and levels, network and server, campus, characters, minigames, UI, CI |
 | [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md) | EN | Decision log (PD-001…); only `Accepted` entries may be implemented |
 | [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md) | EN | Why the design looks like this: goals, dependency rules, patterns in use and deferred |
-| [TESTING_STRATEGY.md](TESTING_STRATEGY.md) | EN | Test layers, `suites.txt` and the runner, CI, Windows line-ending notes |
+| [TESTING_STRATEGY.md](TESTING_STRATEGY.md) | EN | The test command, its layers and reports, `suites.txt` and the runner, known bugs, CI and the nightly run, Windows line-ending notes |
 | [TRAILER.md](TRAILER.md) | EN | How the promotional trailer is filmed with the Movie Maker and rendered from `tools/trailer/edl.json` |
 | [NETWORK_DEV.md](NETWORK_DEV.md) | EN | Run the game server and several clients locally; reach a local server from a Web build |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | EN | The VPS: build, deploy, roll back, back up, the public tunnel |

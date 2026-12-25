@@ -100,6 +100,7 @@ func _test_store() -> void:
 	check(store.rating_rank(an, GAME) == 1 and store.rating_rank(binh, GAME) == 2, "Ranks")
 	var broken: Array[Dictionary] = [{"player_id": an, "team": 0, "seat": 0, "left": false, "rating_before": 1201, "rating_after": 1300, "won": true},
 		{"player_id": an, "team": 1, "seat": 1, "left": false, "rating_before": 1201, "rating_after": 1100, "won": false}]
+	expect_error("UNIQUE constraint failed: match_players.match_id")
 	check(store.record_match(info, broken) == 0, "A match that cannot be saved whole is refused")
 	check(store.match_count() == 3 and store.rating(an, GAME, 1200) == 1201, "and leaves nothing behind")
 	check(store.transaction(func() -> bool: return true) and not store.transaction(func() -> bool: return false), "A transaction reports whether it was kept")
@@ -108,6 +109,7 @@ func _test_store() -> void:
 	store._exec("CREATE TABLE test_child (parent INTEGER REFERENCES players(id) DEFERRABLE INITIALLY DEFERRED)")
 	store._exec("CREATE TRIGGER no_match AFTER INSERT ON matches BEGIN INSERT INTO test_child VALUES (-1); END")
 	store._exec("CREATE TRIGGER no_drl AFTER INSERT ON drl_events BEGIN INSERT INTO test_child VALUES (-1); END")
+	expect_error("FOREIGN KEY constraint failed")
 	check(store.record_match(info, players) == 0, "A match whose COMMIT fails is not saved")
 	check(store.match_count() == 3 and store.rating(an, GAME, 1200) == 1201, "and leaves nothing behind")
 	check(not store.add_drl_event(an, "test", "1", 5, 1, 1000) and store.drl_total(an) == 0 and not store.drl_has(an, "test", "1"), "Nor is an award of ĐRL")

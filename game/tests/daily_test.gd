@@ -321,6 +321,7 @@ func _test_server() -> void:
 		server.accounts.add_score(account, game, row.score, 1.0, JSON.stringify({"against": row.against, "stats": row.stats}), now[0] - 90000, "easy")
 	check_eq(server.daily.stars(account), {"versus_npc": {"easy": 3}, "pool_npc": {"easy": 5}}, "Two wins on an earlier day hold two stars each")
 	server.accounts.add_score(account, NpcMatchScoreGame.BASKETBALL, 5, 0.0, JSON.stringify({"against": 7, "stats": {"blocks": 3}}), now[0] - 90000, "easy")
+	expect_error("Parse JSON failed. Error at line 0: Unknown error getting token")
 	server.accounts.add_score(account, NpcMatchScoreGame.BASKETBALL, 8, 1.0, "", now[0] - 90000, "hard")
 	check_eq(server.daily.stars(account).versus_npc, {"easy": 3, "hard": 1}, "A loss adds none, a win without details its first")
 	check_eq(ServerDaily.new(server.lobby, server.accounts, server.login).stars(account), server.daily.stars(account), "A server started again reads the same")

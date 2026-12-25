@@ -81,7 +81,7 @@ func _join(display_name: String) -> Dictionary:
 	var net := client.net as NetClient
 	net.connect_to(NetTestSupport.url(server))
 	await _wait(func() -> bool: return net.is_online())
-	await NetTestSupport.login(self, client, display_name)
+	check(await NetTestSupport.login(self, client, display_name), "%s logs in" % display_name)
 	net.join(display_name, RoomRules.PUBLIC_CODE)
 	check(await _wait(func() -> bool: return net.room != null), "%s is in UIT" % display_name)
 	return client

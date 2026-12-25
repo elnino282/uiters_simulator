@@ -352,8 +352,7 @@ func _test_second_address() -> void:
 	net_b.disconnect_from_server()
 	net_b.connect_to(own)
 	net_b.go_offline()
-	await _wait(func() -> bool: return false, 1.0)
-	check(net_b.api == null, "Going offline during the first try starts no second one")
+	check(not await _wait(func() -> bool: return net_b.api != null, 1.0), "Going offline during the first try starts no second one")
 	NetTestSupport.cleanup(server, [a, b])
 	await ticks(2)
 	var c := _client("FastC")
@@ -442,7 +441,7 @@ func _test_main_wiring() -> void:
 
 
 func _test_network() -> void:
-	var port := 20000 + randi() % 20000
+	var port := NetTestSupport.free_port()
 	var server := (load(SERVER_SCENE) as PackedScene).instantiate() as NetServer
 	server.name = "Server"
 	server.start_on_ready = false
@@ -562,6 +561,7 @@ func _test_network() -> void:
 
 ## The notice file and the line the players read (OPS-03).
 func _test_maintenance_rules() -> void:
+	expect_error("Parse JSON failed. Error at line 0: Expected '}'")
 	check(ServerMaintenance.parse("", 100).is_empty() and ServerMaintenance.parse("{", 100).is_empty()
 			and ServerMaintenance.parse("{\"text\": \"x\"}", 100).is_empty(), "No file, a bad file or no time: no notice")
 	check(ServerMaintenance.parse("{\"at\": 100}", 100).is_empty(), "A notice for before the server started is the last deploy's")
@@ -586,11 +586,10 @@ func _test_maintenance() -> void:
 	var server := (load(SERVER_SCENE) as PackedScene).instantiate() as NetServer
 	server.name = "MaintenanceServer"
 	server.start_on_ready = false
-	server.port = 20000 + randi() % 20000
 	server.dev_login = true
 	server.maintenance_dir = dir
 	root.add_child(server)
-	check_eq(server.start(), OK, "A server with a notice folder starts")
+	check_eq(NetTestSupport.start_on_free_port(server), OK, "A server with a notice folder starts")
 	check_eq(_status(dir), {"online": 0, "matches": 0, "lessons": 0}, "and writes its status at once")
 	var a: Dictionary = _client("MaintA")
 	var b: Dictionary = _client("MaintB")
@@ -682,12 +681,7 @@ func _client(branch: String) -> Dictionary:
 
 ## Waits up to TIMEOUT real seconds for `condition`.
 func _wait(condition: Callable, seconds: float = TIMEOUT) -> bool:
-	var deadline := Time.get_ticks_msec() + int(seconds * 1000.0)
-	while not condition.call():
-		if Time.get_ticks_msec() > deadline:
-			return false
-		await process_frame
-	return true
+	return await NetTestSupport.wait_until(self, condition, seconds)
 
 
 func _cleanup(server: NetServer, clients: Array) -> void:

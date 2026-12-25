@@ -273,7 +273,8 @@ func _test_chain() -> void:
 	check(not gameplay.student_card_reminder.visible and gameplay.allow_student_activity(stairs.target_level), "An's card unlocks the other floors immediately")
 	check_eq(state.step_of(QUEST_ID), 2, "The polo step is current")
 	check(doll.look.lanyard and doll.layer_texture(&"lanyard") != null, "The lanyard shows on the player at once")
-	check(toast.current() == Toast.ITEM_FORMAT % "Thẻ sinh viên" or toast.pending() > 0, "A notice names the card")
+	var card_notice := Toast.ITEM_FORMAT % "Thẻ sinh viên"
+	check(toast.current() == card_notice or toast._queue.has(card_notice), "A notice names the card")
 	check_eq(gameplay.dialogue.subject_id(), &"npc_desk_staff", "Huy goes on in the same conversation")
 	check(box.visible and gameplay.modes.current() == ModeController.Mode.DIALOGUE, "The box stays open")
 	var before_reward := doll.look.duplicate_look()

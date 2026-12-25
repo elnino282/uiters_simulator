@@ -54,7 +54,7 @@ How Claude Code, Codex and several sessions at once work on this repository. The
 |---|---|
 | PD numbers in `PATTERN_DECISIONS.md` | Next free number after a fetch; the branch that merges second renumbers its own |
 | `NetProtocol.VERSION` and `RPC_FINGERPRINT`, `AccountStore.SCHEMA_VERSION` | Second one takes the next number and recomputes the fingerprint; both notes stay |
-| `game/tests/suites.txt`, `PROJECT_STATUS.md`, `LESSONS.md` | Keep both sides' lines |
+| `game/tests/suites.txt`, `suite_counts.json`, `tests/known_bugs.json`, `PROJECT_STATUS.md`, `LESSONS.md` | Keep both sides' lines |
 | Files in `tools/generated_files.json`, such as `ASSET_MANIFEST.json` | Never merge by hand: merge the sources, then run the rebuild command |
 | `main.tscn`, `game.tscn` | One branch at a time; after a merge, run the import and the suites of both changes |
 

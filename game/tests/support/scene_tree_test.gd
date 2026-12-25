@@ -4,12 +4,21 @@ extends SceneTree
 ## Subclasses override run_tests() (may await) and optionally suite_name(); everything else is fixed:
 ##   godot --headless --path game --fixed-fps 60 --script res://tests/<suite>_test.gd
 ## Prints "<SUITE>: N checks, M failures" and exits non-zero on any failure.
+## An ERROR or SCRIPT ERROR printed while the suite runs is a failure too: a suite that provokes one on purpose declares it
+## with expect_error(), and one that comes only on some runs or machines with allow_error().
+
+## A shorter substring would excuse errors it does not name.
+const SHORTEST_DECLARATION := 12
 
 var checks: int = 0
 var failures: int = 0
+var _error_log := PrintedErrors.new()
+## The declared errors: substring → must it come.
+var _declared: Dictionary[String, bool] = {}
 
 
 func _initialize() -> void:
+	OS.add_logger(_error_log)
 	call_deferred(&"_main")
 
 
@@ -19,6 +28,8 @@ func _main() -> void:
 	root.size = Vector2i(int(ProjectSettings.get_setting("display/window/size/viewport_width")),
 			int(ProjectSettings.get_setting("display/window/size/viewport_height")))
 	await run_tests()
+	OS.remove_logger(_error_log)
+	_check_errors()
 	print("%s: %d checks, %d failures" % [suite_name(), checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -42,6 +53,62 @@ func check(ok: bool, message: String) -> void:
 
 func check_eq(actual: Variant, expected: Variant, message: String) -> void:
 	check(actual == expected, "%s (expected %s, got %s)" % [message, expected, actual])
+
+
+## A bug of the game that is recorded in tests/known_bugs.json and not fixed yet: `ok` is what should hold. While it does
+## not, the suite prints "KNOWN BUG <id>: …" (the report lists it) and stays green; once it holds the suite FAILS, so that
+## the fix turns this into a check() and takes the entry out of the file.
+func known_bug(id: String, ok: bool, message: String) -> void:
+	checks += 1
+	if ok:
+		failures += 1
+		push_error("FAIL: %s looks fixed (%s): use check() here and remove it from tests/known_bugs.json" % [id, message])
+	else:
+		print("KNOWN BUG %s: %s" % [id, message])
+
+
+## Declares an error that the suite provokes on purpose: `substring` is part of its text. It may come any number of times,
+## and the suite fails if it never does. A script error cannot be declared: the code after it did not run.
+func expect_error(substring: String) -> void:
+	_declared[substring] = true
+
+
+## Declares an error that comes only on some runs or machines, so that nothing can demand it; `reason` says why it is
+## harmless or where it is recorded. Prefer expect_error().
+func allow_error(substring: String, reason: String) -> void:
+	assert(not reason.is_empty())
+	_declared.get_or_add(substring, false)
+
+
+## One check for each error that must come, and a failure for each error nobody declared. A suite without errors gets no
+## check from this, so that one that checks nothing still says 0.
+func _check_errors() -> void:
+	var came := {}
+	for text in _error_log.errors:
+		var declared := _declared.keys().filter(func(part: String) -> bool: return text.contains(part))
+		for part: String in declared:
+			came[part] = true
+		if declared.is_empty() or _error_log.errors[text]:
+			check(false, "Unexpected error: " + text)
+	for part in _declared:
+		if part.length() < SHORTEST_DECLARATION:
+			check(false, "The declared error \"%s\" is too short to name one" % part)
+		if _declared[part]:
+			check(came.has(part), "The expected error \"%s\" came" % part)
+
+
+## For the helpers that wait for a condition: `stack` is their get_stack() from before the first await (later it lost its
+## callers). Fails the suite when the statement that waited throws the answer away, as the steps after it would then run on
+## something that did not happen; one that reads the answer decides for itself. A wrapper that returns it is passed over.
+func wait_timed_out(stack: Array) -> void:
+	for i in range(1, stack.size()):
+		var line := FileAccess.get_file_as_string(stack[i].source).get_slice("\n", int(stack[i].line) - 1).strip_edges()
+		if line.begins_with("return "):
+			continue
+		if line.begins_with("await "):
+			var where := stack.slice(i, i + 2).map(func(frame: Dictionary) -> String: return "%s:%d" % [(frame.source as String).get_file(), frame.line])
+			check(false, "Timed out: %s (%s)" % [line, ", from ".join(where)])
+		return
 
 
 ## Records every emission of `sig` (up to four arguments) as an Array of argument arrays.
@@ -125,3 +192,22 @@ func tap_gui(pos: Vector2) -> void:
 	up.global_position = pos
 	root.push_input(up, true)
 	await ticks(1)
+
+
+## Collects the errors printed while it is added: text → is it a script error. The loggers are called from any thread.
+class PrintedErrors extends Logger:
+	var errors: Dictionary[String, bool] = {}
+	var _mutex := Mutex.new()
+
+	func _log_error(_function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool,
+			error_type: int, script_backtraces: Array[ScriptBacktrace]) -> void:
+		# check() has counted its own.
+		if error_type == ERROR_TYPE_WARNING or code.begins_with("FAIL: "):
+			return
+		var where := "%s:%d" % [file.get_file(), line]
+		for trace in script_backtraces:
+			if trace.get_frame_count() > 0:
+				where += ", from %s:%d" % [trace.get_frame_file(0).get_file(), trace.get_frame_line(0)]
+		_mutex.lock()
+		errors["%s (%s)" % [code if rationale.is_empty() else rationale, where]] = error_type == ERROR_TYPE_SCRIPT
+		_mutex.unlock()

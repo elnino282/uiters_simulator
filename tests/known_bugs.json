@@ -1,0 +1,140 @@
+{
+	"about": "Bugs of the game that a test proves are still there. The test calls known_bug(\"TB-nn\", …): it stays green while the bug is there and FAILS once it is fixed, so the fix turns it into a normal check and removes the entry. tests/test_known_bugs.py keeps this file and the tests equal.",
+	"bugs": [
+		{
+			"id": "TB-01",
+			"title": "A login can be given another player's account when the database cannot be written or read",
+			"severity": "critical",
+			"source": "game/scripts/net/account_store.gd:326",
+			"evidence": "find_or_create ignores the failed INSERT and returns last_insert_rowid. Real server: with another connection holding BEGIN IMMEDIATE, the new player 'Ke La' got account 2 of Trần Hai, whose name then became 'Ke La'; with a reader holding the file, account 6, which has no row; with an exclusive lock the returning player of account 3 got account 1. On a full disk 145 of 200 new players got an account that is not theirs.",
+			"test": "game/tests/account_faults_test.gd",
+			"fix_hint": "Return {} when the SELECT or the INSERT failed and refuse the login with NO_DATABASE (server_login.gd:163); done in the production-readiness branch."
+		},
+		{
+			"id": "TB-02",
+			"title": "open() reports success on a database that cannot be used",
+			"severity": "high",
+			"source": "game/scripts/net/account_store.gd:71",
+			"evidence": "open() is true for a text file, a file cut in half, a file with damaged pages, a read-only file and a locked file. A real server on such a file lets both test players in, both on account 0, and saves nothing.",
+			"test": "game/tests/account_faults_test.gd",
+			"fix_hint": "After the migration check the schema version, a read and a write, else close and return false; done in the production-readiness branch."
+		},
+		{
+			"id": "TB-03",
+			"title": "A migration step that fails once is never repaired",
+			"severity": "high",
+			"source": "game/scripts/net/account_store.gd:302",
+			"evidence": "_migrate writes schema_version 12 even when an ALTER TABLE failed (or reading the sessions columns did); the next start skips the step and the column stays missing. Reproduced for all 6 players columns (from schema 1) and sessions.replaced_by (from schema 10).",
+			"test": "game/tests/account_store_test.gd",
+			"fix_hint": "Run the migration in one transaction, or write the version only when every column is there."
+		},
+		{
+			"id": "TB-04",
+			"title": "Opening a newer database rewrites its schema version",
+			"severity": "medium",
+			"source": "game/scripts/net/account_store.gd:302",
+			"evidence": "A file of schema 13 says 12 after this server opened it, so the newer server would run its migrations again after a rollback.",
+			"test": "game/tests/account_store_test.gd",
+			"fix_hint": "Never lower schema_version; refuse the file or leave the version as it is."
+		},
+		{
+			"id": "TB-06",
+			"title": "A deleted account keeps its Google account ID after its mute or ban is over",
+			"severity": "medium",
+			"source": "game/scripts/net/account_store.gd:409",
+			"evidence": "delete_account keeps google_sub while a mute or ban runs; ServerCleanup only clears the audit words afterwards, so the ID stays for good. web/privacy.html §05 says it is kept only while the account is held. DeletedAccounts.reapply skips such a row too.",
+			"test": "game/tests/account_store_test.gd",
+			"fix_hint": "In the hourly cleanup, call delete_account again for rows named DELETED_NAME whose mute and ban are over."
+		},
+		{
+			"id": "TB-07",
+			"title": "A remembered login is told its session expired when the database is only locked",
+			"severity": "medium",
+			"source": "game/scripts/net/server_login.gd:128",
+			"evidence": "With an exclusive lock on the file, login_session answers SESSION_EXPIRED; SessionWiring.refused then forgets the token and the player must sign in with Google again, though the server still accepts the token once the lock is gone.",
+			"test": "game/tests/account_faults_test.gd",
+			"fix_hint": "Answer NO_DATABASE when the read failed, and keep the token on that reason (session_wiring.gd:61); done in the production-readiness branch."
+		},
+		{
+			"id": "TB-08",
+			"title": "The server answers the login of a player who has already left",
+			"severity": "low",
+			"source": "game/scripts/net/server_login.gd:150",
+			"evidence": "A player who disconnects while the server waits for Google's keys: the token is checked before is_connected, the nonce is gone, _refuse sends an RPC to the missing peer and the engine logs 'Attempt to call RPC with unknown peer ID'. No account is made.",
+			"test": "game/tests/account_google_test.gd",
+			"fix_hint": "Test is_connected right after the await of keys_for, before the token is verified."
+		},
+		{
+			"id": "TB-10",
+			"title": "A server whose port is taken stays alive without listening",
+			"severity": "medium",
+			"source": "game/scripts/net/net_server.gd:248",
+			"evidence": "Second server on a used port logs 'cannot listen on port' and is still running 5 s later, so nothing restarts it.",
+			"test": "tests/net/lifecycle.py",
+			"fix_hint": "End the process with exit code 1 when start() fails; get_tree().quit(1) there made the test report it as fixed."
+		},
+		{
+			"id": "TB-11",
+			"title": "SIGTERM loses the measurements of the players who are online",
+			"severity": "low",
+			"source": "game/scripts/net/net_server.gd:465",
+			"evidence": "SIGTERM with 3 players online writes 0 of their 3 visit lines; measure.close_all() in stop() has no effect on this path.",
+			"test": "tests/net/lifecycle.py",
+			"fix_hint": "Stop the server through a request that runs stop() before the process ends, or write open visits regularly."
+		},
+		{
+			"id": "TB-12",
+			"title": "The clean-up of a server without its database raises script errors",
+			"severity": "low",
+			"source": "game/scripts/net/account_store.gd:1118",
+			"evidence": "--db pointing at a folder: SCRIPT ERROR Cannot call method 'call' on a null value in AccountStore._exec, called by ServerCleanup.run.",
+			"test": "tests/net/lifecycle.py",
+			"fix_hint": "End the server when the database cannot open, or skip the clean-up without one."
+		},
+		{
+			"id": "TB-13",
+			"title": "The server sends to connections that are already closed when several players drop together",
+			"severity": "low",
+			"source": "game/scripts/net/net_server.gd:972",
+			"evidence": "14 clients killed at once: 141 engine errors 'ready_state != STATE_OPEN' from despawn_player, send_member_count and deliver_system.",
+			"test": "tests/net/crowd.py",
+			"fix_hint": "Skip peers whose socket is not open when telling a room that someone left."
+		},
+		{
+			"id": "TB-14",
+			"title": "32 slow requests block the health check on the callback port",
+			"severity": "medium",
+			"source": "game/scripts/net/http_callback_server.gd:86",
+			"evidence": "32 POSTs whose body never comes, sent from the machine's own network address: GET /internal/health from 127.0.0.1 is closed without an answer; it works again once they are gone.",
+			"test": "tests/net/fuzz.py",
+			"fix_hint": "Keep a place for loopback requests, or drop the oldest unfinished request when full."
+		},
+		{
+			"id": "TB-16",
+			"title": "Positions for a room that has just closed raise script errors",
+			"severity": "low",
+			"source": "game/scripts/net/net_room.gd:119",
+			"evidence": "A player alone in a private room walks while joining UIT: 20-21 SCRIPT ERROR Cannot call method 'is_server' on a null value in NetRoom._submit_position. First found by the soak. Closing a private room as its last member leaves shows it 6 times out of 6 in game/tests/minigame_exits_test.gd too. No effect on players or data was seen, only the server log.",
+			"test": "tests/net/crowd.py",
+			"fix_hint": "Return early when the room is no longer in the tree (is_inside_tree() removed them in a copy); the other any_peer handlers of NetRoom, NetMatch and NetClassroom use the same pattern."
+		},
+		{
+			"id": "TB-17",
+			"title": "A table-tennis rally between two paddles that stand still never ends, so the match keeps its table",
+			"severity": "medium",
+			"source": "game/scripts/minigames/pingpong/net/pingpong_server_match.gd:180",
+			"evidence": "A paddle that does not move still returns the ball. With both paddles where a match starts (0, 1.57) and one serve, the server's match is still in its first rally after 20 minutes of ticks (930 strokes, score 0-0); 28 of 30 combinations of resting places and serves tried did the same. Only a serve has a clock (SERVE); a rally has none, so two players who are connected but away hold the table until one leaves. Found by the fuzz suite (seed 50000, table tennis, case 15).",
+			"test": "game/tests/pingpong_netcode_test.gd",
+			"fix_hint": "The rule is the owner's to choose: a limit of strokes or seconds for a rally, or a forfeit for a seat without input for a while."
+		},
+		{
+			"id": "TB-30",
+			"title": "A page that stalls for more than 3 s while it connects is dropped by the server and never gets in by itself",
+			"severity": "high",
+			"source": "game/scripts/net/net_server.gd:251",
+			"evidence": "The server creates its SceneMultiplayer without setting auth_timeout, so Godot's default of 3 s applies, while the client waits as long as its connection timeout (game/scripts/net/net_client.gd:268). A page frozen for 5 s right after the game's socket opens (a slow phone building the campus) never gets its login screen: 5 of 5 runs. The same page and stall get in when the server waits 30 s: 5 of 5. On a first connection the page shows the lost-server screen and does not try again until the player presses Thu lai.",
+			"test": "tests/e2e/specs/handshake.spec.mjs",
+			"fix_hint": "Set api.auth_timeout in NetServer.start() to at least the client's connection timeout; 15 s was enough in a trial copy. Then replace knownBug() with expect(...).toBe(true) and remove this entry."
+		}
+	]
+}

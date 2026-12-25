@@ -261,6 +261,7 @@ func _test_server() -> void:
 	var account_a := server.login.account_of(net_a.api.get_unique_id())
 	var account_b := server.login.account_of(peer_b)
 	server.accounts.add_friend_request(account_a, account_b, 1)
+	expect_error("SQL error: test")
 	server.accounts._exec("CREATE TRIGGER no_blocks BEFORE INSERT ON blocks BEGIN SELECT RAISE(ABORT, 'test'); END")
 	net_a.friends.block(peer_b)
 	check(await _wait(func() -> bool: return not a_refusals.is_empty()), "A block that cannot be saved is refused")
@@ -327,6 +328,15 @@ func _test_server() -> void:
 	net_d.login_dev("Dung")
 	check(await _wait(func() -> bool: return not d_refused.is_empty()), "A banned account cannot log in")
 	check_eq(d_refused[0][0] if not d_refused.is_empty() else -1, LoginRules.Refusal.BANNED, "and is told why")
+	# A returning player logs in with the session the browser kept; the refusal closed the connection (AccountLock).
+	check(await _wait(func() -> bool: return not net_d.is_online()), "The refused client leaves")
+	net_d.connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return net_d.is_online()), "and connects again")
+	var kept_at := int(Time.get_unix_time_from_system())
+	server.accounts.create_session(int(banned.id), "kept".sha256_text(), kept_at + 86400, kept_at)
+	net_d.login_session("kept")
+	check(await _wait(func() -> bool: return d_refused.size() == 2) and d_refused[1][0] == LoginRules.Refusal.BANNED,
+			"nor with the session it kept (%s)" % [d_refused])
 
 	# OPS-02, on a fake clock: ten reports in a row of the same player make one row; a reporter has at most
 	# MAX_OPEN_REPORTS open reports (one that joins an open row still counts).

@@ -92,6 +92,7 @@ func _test_audit() -> void:
 	check(not store.audited("t", "rename", AccountStore.audit_player(a), "", {}, 10, func() -> bool: return store.set_name(a, "X") and false),
 			"A change that fails is not saved")
 	check(str(store.player(a).name) == "An" and store.audit().is_empty(), "nor is its audit row")
+	expect_error("SQL error: test")
 	store._exec("CREATE TRIGGER no_audit BEFORE INSERT ON admin_audit BEGIN SELECT RAISE(ABORT, 'test'); END")
 	check(not store.audited("t", "rename", AccountStore.audit_player(a), "", {}, 10, store.set_name.bind(a, "X")) and str(store.player(a).name) == "An",
 			"and a change whose audit row fails is taken back")
@@ -164,8 +165,7 @@ func _start() -> void:
 	server.name = "Server"
 	server.start_on_ready = false
 	server.dev_login = true
-	server.port = 40000 + randi() % 10000
-	server.admin_port = server.port + 10000
+	server.admin_port = NetTestSupport.free_port()
 	server.admin_config = NetConfig.admin_config({"ADMIN_GOOGLE_CLIENT_ID": CLIENT_ID, "ADMIN_ORIGIN": ORIGIN,
 			"ADMIN_GOOGLE_SUB_HASHES": ServerAdmin.hash_of("google:" + SUB)})
 	var keys := GoogleKeys.new()
@@ -174,7 +174,7 @@ func _start() -> void:
 	server.google_keys = keys
 	server.add_child(keys)
 	root.add_child(server)
-	check(server.start() == OK and server.admin_http.is_listening(), "The server opens the admin port")
+	check(NetTestSupport.start_on_free_port(server) == OK and server.admin_http.is_listening(), "The server opens the admin port")
 	server.admin.clock = func() -> int: return _now
 	server.activity.clock = server.admin.clock
 	# The clock stands still here, so the limit of a session's requests would never fill up again.
@@ -305,7 +305,7 @@ func _test_hold_with_reports(an: int, chi: int) -> void:
 	var rows := store.audit().size()
 	var ids: Array = []
 	for target: int in [chi, chi, an]:
-		ids.append(store.add_report(an if target == chi else chi, target, 0, "UIT", "", _now))
+		ids.append(store.add_report(an if target == chi else chi, target, 0, "UIT", "[]", _now))
 	var ban := {"id": chi, "hours": 24, "reason": "x", "reports": ids}
 	check_eq((await _call("ban", ban)).status, 422, "A report about someone else refuses the ban")
 	ban.reports = [ids[0], 999]
@@ -382,6 +382,7 @@ func _test_numbers() -> void:
 		check_eq((await _call("growth", bad)).status, 422, "The days %s are refused" % JSON.stringify(bad))
 	_now += 60
 	# A part that fails is null, and the next request asks again.
+	expect_error("SQL error: no such table: player_days")
 	server.accounts._exec("ALTER TABLE player_days RENAME TO hidden_days")
 	var broken: Dictionary = (await _call("growth", {"first": today - 2, "last": today})).json
 	check(broken.days == null and broken.week == null and broken.born is Array, "What the database cannot answer is null, the rest is there")

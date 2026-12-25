@@ -1,0 +1,53 @@
+-- Accounts database, schema 3. Made by tests/support/account_fixture_cli.gd; do not edit.
+CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE players (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		google_sub TEXT NOT NULL UNIQUE,
+		name TEXT NOT NULL DEFAULT '',
+		major TEXT NOT NULL DEFAULT '',
+		avatar_json TEXT NOT NULL DEFAULT '',
+		created_at TEXT NOT NULL,
+		progress_json TEXT NOT NULL DEFAULT '');
+CREATE TABLE scores (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		player_id INTEGER NOT NULL REFERENCES players(id),
+		game TEXT NOT NULL,
+		song_id TEXT NOT NULL DEFAULT '',
+		score INTEGER NOT NULL,
+		accuracy REAL NOT NULL DEFAULT 0,
+		detail_json TEXT NOT NULL DEFAULT '',
+		created_at INTEGER NOT NULL);
+INSERT INTO meta (key, value) VALUES ('schema_version', '3');
+INSERT INTO players (id, google_sub, name, major, avatar_json, created_at, progress_json) VALUES (1, 'google:900000000000000000001', 'Nguyễn Thị Ánh Tuyết', 'major_se', '{"bottom":"jeans","hair_colour":"hair_black","hair_style":"bun","lanyard":true,"skin":"skin_tan","top":"hoodie"}', '2026-11-21T03:00:00', '{"flags":["flag_opening_seen"],"items":["item_student_card"],"quest_status":{"quest_first_day":1},"quest_step":{"quest_first_day":0},"visited":["loc_gate","loc_toa_a"]}');
+INSERT INTO players (id, google_sub, name, major, avatar_json, created_at, progress_json) VALUES (2, 'google:900000000000000000002', 'Trần Đình Phước', 'major_cs', '{"bottom":"jeans","hair_colour":"hair_black","hair_style":"bun","lanyard":false,"skin":"skin_tan","top":"hoodie"}', '2026-11-21T03:01:00', '{"flags":["flag_opening_seen"],"items":["item_student_card"],"quest_status":{"quest_first_day":2},"quest_step":{"quest_first_day":1},"visited":["loc_gate","loc_toa_a"]}');
+INSERT INTO players (id, google_sub, name, major, avatar_json, created_at, progress_json) VALUES (3, 'google:900000000000000000003', 'Lê O''Neil', 'major_is', '{"bottom":"jeans","hair_colour":"hair_black","hair_style":"bun","lanyard":true,"skin":"skin_tan","top":"hoodie"}', '2026-11-21T03:02:00', '{"flags":["flag_opening_seen"],"items":["item_student_card"],"quest_status":{"quest_first_day":1},"quest_step":{"quest_first_day":2},"visited":["loc_gate","loc_toa_a"]}');
+INSERT INTO players (id, google_sub, name, major, avatar_json, created_at, progress_json) VALUES (4, 'google:900000000000000000004', 'Phạm Gia Bảo', 'major_se', '{"bottom":"jeans","hair_colour":"hair_black","hair_style":"bun","lanyard":false,"skin":"skin_tan","top":"hoodie"}', '2026-11-21T03:03:00', '{"flags":["flag_opening_seen"],"items":["item_student_card"],"quest_status":{"quest_first_day":2},"quest_step":{"quest_first_day":3},"visited":["loc_gate","loc_toa_a"]}');
+INSERT INTO players (id, google_sub, name, major, avatar_json, created_at, progress_json) VALUES (5, 'google:900000000000000000005', 'Đặng Hữu Nghĩa', 'major_cs', '{"bottom":"jeans","hair_colour":"hair_black","hair_style":"bun","lanyard":true,"skin":"skin_tan","top":"hoodie"}', '2026-11-21T03:04:00', '{"flags":["flag_opening_seen"],"items":["item_student_card"],"quest_status":{"quest_first_day":1},"quest_step":{"quest_first_day":4},"visited":["loc_gate","loc_toa_a"]}');
+INSERT INTO players (id, google_sub, name, major, avatar_json, created_at, progress_json) VALUES (6, 'google:900000000000000000006', 'Võ Uyên Nhi', 'major_is', '{"bottom":"jeans","hair_colour":"hair_black","hair_style":"bun","lanyard":false,"skin":"skin_tan","top":"hoodie"}', '2026-11-21T03:05:00', '{"flags":["flag_opening_seen"],"items":["item_student_card"],"quest_status":{"quest_first_day":2},"quest_step":{"quest_first_day":5},"visited":["loc_gate","loc_toa_a"]}');
+INSERT INTO players (id, google_sub, name, major, avatar_json, created_at, progress_json) VALUES (7, 'google:900000000000000000007', 'Huỳnh Kỳ Lân', 'major_se', '{"bottom":"jeans","hair_colour":"hair_black","hair_style":"bun","lanyard":true,"skin":"skin_tan","top":"hoodie"}', '2026-11-21T03:06:00', '{"flags":["flag_opening_seen"],"items":["item_student_card"],"quest_status":{"quest_first_day":1},"quest_step":{"quest_first_day":6},"visited":["loc_gate","loc_toa_a"]}');
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (1, 1, 'basketball_shootout', '', 10, 0.5, '{"helps":0,"made":5,"streak":0}', 1795230000);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (2, 2, 'piano', 'song_lac_troi:hard', 17, 0.875, '{"helps":1,"made":6,"streak":1}', 1795233600);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (3, 3, 'classroom_hotseat', 'standard', 24, 3.333333333333333148e-01, '{"helps":2,"made":7,"streak":2}', 1795237200);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (4, 4, 'basketball_shootout', '', 31, 0.5, '{"helps":3,"made":8,"streak":3}', 1795240800);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (5, 5, 'piano', 'song_lac_troi:hard', 38, 0.875, '{"helps":0,"made":9,"streak":4}', 1795244400);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (6, 6, 'classroom_hotseat', 'standard', 45, 3.333333333333333148e-01, '{"helps":1,"made":10,"streak":5}', 1795248000);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (7, 7, 'basketball_shootout', '', 52, 0.5, '{"helps":2,"made":11,"streak":6}', 1795251600);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (8, 1, 'piano', 'song_lac_troi:hard', 59, 0.875, '{"helps":3,"made":12,"streak":7}', 1795255200);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (9, 2, 'classroom_hotseat', 'standard', 66, 3.333333333333333148e-01, '{"helps":0,"made":13,"streak":8}', 1795258800);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (10, 3, 'basketball_shootout', '', 73, 0.5, '{"helps":1,"made":14,"streak":9}', 1795262400);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (11, 4, 'piano', 'song_lac_troi:hard', 80, 0.875, '{"helps":2,"made":15,"streak":10}', 1795266000);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (12, 5, 'classroom_hotseat', 'standard', 87, 3.333333333333333148e-01, '{"helps":3,"made":16,"streak":11}', 1795269600);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (13, 6, 'basketball_shootout', '', 94, 0.5, '{"helps":0,"made":17,"streak":12}', 1795273200);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (14, 7, 'piano', 'song_lac_troi:hard', 101, 0.875, '{"helps":1,"made":18,"streak":13}', 1795276800);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (15, 1, 'classroom_hotseat', 'standard', 108, 3.333333333333333148e-01, '{"helps":2,"made":19,"streak":14}', 1795280400);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (16, 2, 'basketball_shootout', '', 115, 0.5, '{"helps":3,"made":20,"streak":15}', 1795284000);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (17, 3, 'piano', 'song_lac_troi:hard', 122, 0.875, '{"helps":0,"made":21,"streak":16}', 1795287600);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (18, 4, 'classroom_hotseat', 'standard', 129, 3.333333333333333148e-01, '{"helps":1,"made":22,"streak":17}', 1795291200);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (19, 5, 'basketball_shootout', '', 136, 0.5, '{"helps":2,"made":23,"streak":18}', 1795294800);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (20, 6, 'piano', 'song_lac_troi:hard', 143, 0.875, '{"helps":3,"made":24,"streak":19}', 1795298400);
+INSERT INTO scores (id, player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (21, 7, 'classroom_hotseat', 'standard', 150, 3.333333333333333148e-01, '{"helps":0,"made":25,"streak":20}', 1795302000);
+DELETE FROM sqlite_sequence;
+INSERT INTO sqlite_sequence (name, seq) VALUES ('players', 7);
+INSERT INTO sqlite_sequence (name, seq) VALUES ('scores', 21);
+CREATE INDEX scores_by_game ON scores (game, created_at);
+CREATE INDEX scores_by_song ON scores (game, song_id, created_at);

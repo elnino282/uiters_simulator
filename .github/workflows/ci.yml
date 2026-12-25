@@ -3,13 +3,17 @@ name: CI
 #   lint          actionlint (and the runner's shellcheck on every `run:`), and what the change touches; fails early
 #   python-tests  secret scan, Python checks, Discord tools tests
 #   godot-tests   game/tests/suites.txt in 4 balanced shards (run_godot_suites.py --shard k/4)
+#   net-tests     the server and its players as separate processes: restarts, bad networks, hostile frames (tests/net)
 #   web-export    beside the tests: the release deploy/build.sh makes (Web Hosted + Linux Server, no brotli), artifact
 #                 `release`, 3 days. It may exist for a commit whose tests failed: only `ci` says that a commit passed
+#   web-e2e       that release in a real browser: sign-in, two players, reconnect, a minigame (tests/e2e, @pr)
 #   ci            sums them up: the one check to require on main
-# On a pull request, a change to documentation only (docs/, *.md) skips godot-tests and web-export, and web-export runs
-# only when the build can change (game/, deploy/build.sh, deploy/version_web.sh, deploy/remote/, this workflow). On
-# main, and when started by hand (Actions tab, any branch), everything runs. It deploys nothing: deploy/deploy.sh does,
-# from the owner's Mac (docs/DEPLOYMENT.md).
+# On a pull request, a change to documentation only (docs/, *.md) skips godot-tests, net-tests and web-export, and web-export
+# and web-e2e run only when the build or the browser tests can change: game/, tests/e2e/, what deploy/build.sh runs, deploy/Caddyfile
+# (its headers), deploy/remote/, this workflow. On main, and when started by hand (Actions tab, any branch), everything runs. The
+# long random runs are nightly.yml. Every test job keeps its report (summary, junit.xml, logs) as an artifact for 7 days; its test
+# step has a shorter time limit than the job, because a job that runs out of time is cancelled and reports nothing. It deploys
+# nothing: deploy/deploy.sh does, from the owner's Mac (docs/DEPLOYMENT.md).
 # Standard ubuntu-latest runners only (free for this public repository). No secrets: it runs pull request code.
 on:
   push:
@@ -72,10 +76,12 @@ jobs:
             echo "$EVENT: everything runs"
             exit 0
           fi
-          godot="$(python3 tools/ci_scope.py headless | sed -n 's/^run=//p')"
+          # Only a clear "false" skips: a script that crashes says nothing, and then everything runs.
+          godot=true
+          [ "$(python3 tools/ci_scope.py headless)" != run=false ] || godot=false
           build=true
           if changed="$(git diff --name-only --no-renames HEAD^1 HEAD)"; then
-            grep -qE '^(game/|deploy/(build|version_web)\.sh$|deploy/remote/|\.github/(workflows/ci\.yml|actions/))' <<< "$changed" || build=false
+            grep -qE '^(game/|tests/e2e/|deploy/(build|version_web)\.sh$|deploy/(build_outage|web_size)\.py$|deploy/Caddyfile$|deploy/remote/|tools/music_rights\.py$|\.github/(workflows/ci\.yml|actions/))' <<< "$changed" || build=false
           fi
           [ "$godot" = true ] || build=false
           echo "godot=$godot" >> "$GITHUB_OUTPUT"
@@ -85,7 +91,7 @@ jobs:
   python-tests:
     needs: lint
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
     env:
@@ -111,17 +117,28 @@ jobs:
       # Hash-pinned; includes mido (test_piano_song, midi_to_beatmap.py --check), Pillow and numpy.
       - name: Install the Python dependencies
         run: python -m pip install --require-hashes -r tools/requirements-dev.txt
-      # test_deploy_gate and test_pull_backups skip without zstd and rsync, test_ci_tools' signing test without
-      # ssh-keygen; ubuntu-latest has all three, and this step fails rather than let those tests skip quietly.
-      - name: Tools the deploy tests need
-        run: for t in zstd rsync ssh-keygen; do command -v "$t"; done
-      - name: Python checks (tools/run_python_checks.sh)
-        run: bash tools/run_python_checks.sh
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
-      - name: Discord tools tests (node:test, no npm package)
-        run: node --version && node --test tools/discord/test/*.test.mjs
+      # test_deploy_gate and test_pull_backups skip without zstd and rsync, test_ci_tools' signing test without
+      # ssh-keygen, others without node. On CI a skipped test fails; this step says what is missing.
+      - name: Tools the deploy tests need
+        run: for t in zstd rsync ssh-keygen node; do command -v "$t"; done
+      # Without it the tests of the real REST client skip.
+      - name: The Discord tools' package (package-lock.json)
+        working-directory: tools/discord
+        run: npm ci --ignore-scripts
+      - name: Python checks (tools/run_python_checks.sh) and Discord tools tests (node:test)
+        timeout-minutes: 15
+        env:
+          REPORT_DIR: ${{ runner.temp }}/report
+        run: python tools/test.py python node --report-dir "$REPORT_DIR"
+      - name: Report
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/test-report
+        with:
+          dir: ${{ runner.temp }}/report
+          name: report-python
 
   godot-tests:
     # Every check of game/tests/suites.txt (import, smoke, Web and server export pack check, suites, builder freshness)
@@ -145,10 +162,54 @@ jobs:
         id: godot
         uses: ./.github/actions/setup-godot
       - name: Godot checks, shard ${{ matrix.shard }}/4 (tools/run_godot_suites.py)
+        timeout-minutes: 15
         env:
           GODOT: ${{ steps.godot.outputs.godot }}
           SHARD: ${{ matrix.shard }}/4
-        run: python3 tools/run_godot_suites.py --godot "$GODOT" --shard "$SHARD" --jobs 2 --timeout 600
+          REPORT_DIR: ${{ runner.temp }}/report
+        # A suite that fails runs once more, only to say whether it is flaky: a flaky suite fails the job too.
+        # --timeout is for one run: twice the longest suite of the list.
+        run: >-
+          python3 tools/run_godot_suites.py --godot "$GODOT" --shard "$SHARD" --jobs 2 --timeout 300
+          --rerun-failed --report-dir "$REPORT_DIR"
+      - name: Report
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/test-report
+        with:
+          dir: ${{ runner.temp }}/report
+          name: report-godot-${{ matrix.shard }}
+
+  net-tests:
+    # The real server and headless clients as processes of their own on this runner's loopback (tests/net/run.py).
+    needs: lint
+    if: needs.lint.outputs.godot == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pinned Godot editor
+        id: godot
+        uses: ./.github/actions/setup-godot
+      - name: Import the project
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+        run: '"$GODOT" --headless --path game --editor --quit'
+      - name: Multiplayer processes (tests/net/run.py)
+        timeout-minutes: 15
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+          REPORT_DIR: ${{ runner.temp }}/report
+        run: python3 tests/net/run.py --godot "$GODOT" --profile quick --seed 1 --report-dir "$REPORT_DIR"
+      - name: Report
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/test-report
+        with:
+          dir: ${{ runner.temp }}/report
+          name: report-net
 
   web-export:
     # Beside the tests (it uses nothing of theirs), and on a pull request only when the build can change (see the top).
@@ -189,13 +250,58 @@ jobs:
           retention-days: 3
           if-no-files-found: error
 
+  web-e2e:
+    # The release of web-export in Chromium against a server from this checkout (tests/e2e). Nothing leaves the runner: Google
+    # sign-in is a stand-in with a test key.
+    needs: [lint, web-export]
+    if: needs.lint.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+      - name: Pinned Godot editor
+        id: godot
+        uses: ./.github/actions/setup-godot
+      - name: Import the project
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+        run: '"$GODOT" --headless --path game --editor --quit'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+      - name: Playwright and its Chromium (package-lock.json)
+        working-directory: tests/e2e
+        run: npm ci --ignore-scripts && npx playwright install --with-deps --only-shell chromium
+      - name: The Web build in a browser (tests/e2e, @pr)
+        timeout-minutes: 43 # Playwright ends the run itself after its globalTimeout
+        working-directory: tests/e2e
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+          UITERS_WEB_DIR: ${{ runner.temp }}/release/web
+          UITERS_REPORT_DIR: ${{ runner.temp }}/report
+        run: npx playwright test --grep @pr
+      - name: Report
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/test-report
+        with:
+          dir: ${{ runner.temp }}/report
+          name: report-e2e
+
   ci:
     # The check to require on main: fails unless every job above passed or was skipped on purpose. `always()` so a
     # failed or cancelled job still produces a failing `ci` rather than a skipped one (which would count as passing).
     # A run by hand is `ci (manual)`: it tests a branch without main, so it must not stand in for the required check.
     name: ${{ github.event_name == 'workflow_dispatch' && 'ci (manual)' || 'ci' }}
     if: always()
-    needs: [lint, python-tests, godot-tests, web-export]
+    needs: [lint, python-tests, godot-tests, net-tests, web-export, web-e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
@@ -204,7 +310,8 @@ jobs:
         env:
           RESULTS: >-
             lint=${{ needs.lint.result }} python-tests=${{ needs.python-tests.result }}
-            godot-tests=${{ needs.godot-tests.result }} web-export=${{ needs.web-export.result }}
+            godot-tests=${{ needs.godot-tests.result }} net-tests=${{ needs.net-tests.result }}
+            web-export=${{ needs.web-export.result }} web-e2e=${{ needs.web-e2e.result }}
         run: |
           echo "$RESULTS"
           for r in $RESULTS; do

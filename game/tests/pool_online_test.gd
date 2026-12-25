@@ -297,6 +297,7 @@ func _test_failed_save() -> void:
 	var saved := record(server.match_hub.pool.match_saved)
 	var matches := server.accounts.match_count()
 	var count := results["A"].size()
+	expect_error("SQL error: test")
 	check(server.accounts._exec("CREATE TRIGGER refuse BEFORE INSERT ON match_players WHEN NEW.seat = 1 BEGIN SELECT RAISE(ABORT, 'test'); END"), "(the database refuses the second player's row)")
 	var found := await _start()
 	_decide(found)

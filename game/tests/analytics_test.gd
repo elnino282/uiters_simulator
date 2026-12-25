@@ -118,6 +118,7 @@ func _test_activity() -> void:
 	next.flush()
 	check_eq(_days(store, b)[1].minutes, 1, "The first minute after midnight")
 	# The database refuses.
+	expect_error("SQL error: test")
 	store._exec("CREATE TRIGGER busy BEFORE INSERT ON player_days BEGIN SELECT RAISE(ABORT, 'test'); END")
 	_now += 60
 	check(not next.flush() and _days(store, b)[1].minutes == 1, "What the database refuses is not lost")

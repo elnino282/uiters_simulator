@@ -16,25 +16,55 @@ static func start_server(tree: SceneTree, max_players: int = RoomRules.MAX_PLAYE
 	server.max_players = max_players
 	server.dev_login = true
 	tree.root.add_child(server)
-	# Let the OS pick a port that is free on 127.0.0.1, where the clients connect: macOS also gives out, for every address,
-	# a port that another program holds on 127.0.0.1 alone, and that program would answer the clients. Another worker can
-	# still bind it between releasing the probe and starting the WebSocket listener.
-	var probe := TCPServer.new()
-	for attempt in 5:
-		var error := probe.listen(0, "127.0.0.1")
-		if error != OK:
-			push_error("Cannot allocate a test port: %s" % error_string(error))
-			break
-		server.port = probe.get_local_port()
-		probe.stop()
-		error = server.start()
-		if error == OK:
-			return server
-		if error != ERR_ALREADY_IN_USE:
-			break
+	if start_on_free_port(server) == OK:
+		return server
 	server.free()
 	tree.quit(1)
 	return null
+
+
+## Starts `server` (in the tree, set up by the suite) on a free port. Another worker can still bind the port between
+## releasing the probe and starting the WebSocket listener, so it tries a few.
+static func start_on_free_port(server: NetServer) -> Error:
+	allow_late_packets(server.get_tree())
+	var error := FAILED
+	for attempt in 5:
+		server.port = free_port()
+		error = server.start()
+		if error != ERR_ALREADY_IN_USE:
+			break
+		if server.get_tree() is SceneTreeTest:
+			(server.get_tree() as SceneTreeTest).allow_error("NetServer: cannot listen on port %d (" % server.port, "another process took the port first: the next one is tried")
+	return error
+
+
+## What the engine prints, now and then, when a connection or a room ends while packets are still on their way. Nothing of
+## the game is wrong then, and whether the moment is hit depends on the machine's speed.
+static func allow_late_packets(tree: SceneTree) -> void:
+	var suite := tree as SceneTreeTest
+	if suite == null:
+		return
+	suite.allow_error("Condition \"ready_state != STATE_OPEN\" is true", "a send to a peer whose socket is closing, before the API reports the peer gone")
+	suite.allow_error("(scene_cache_interface.cpp:200, from net_room.gd:", "the same for a room's first position, whose path goes with it: the engine reports that send as well")
+	for untracked: String in ["Attempt to disconnect a nonexistent connection from 'Synchronizer:", "Condition \"!tracked_nodes.has(oid)\" is true"]:
+		suite.allow_error(untracked, "a client that connects again in the frame it disconnected: the old players are freed under the new API")
+	# A packet to any other node that is missing still fails the suite: its "Node not found" names no room.
+	for lost: String in ["Node not found: \"room_", "Parameter \"node\" is null", "Failed to get path from RPC: room_",
+			"Invalid packet received. Requested node was not found"]:
+		suite.allow_error(lost, "a position sent to a private room that the server removed when its last player left")
+
+
+## A port that is free on 127.0.0.1, where the clients connect, picked by the OS: macOS also gives out, for every address,
+## a port that another program holds on 127.0.0.1 alone, and that program would answer the clients.
+static func free_port() -> int:
+	var probe := TCPServer.new()
+	var error := probe.listen(0, "127.0.0.1")
+	if error != OK:
+		push_error("Cannot allocate a test port: %s" % error_string(error))
+		return 0
+	var port := probe.get_local_port()
+	probe.stop()
+	return port
 
 
 static func url(server: NetServer) -> String:
@@ -102,11 +132,15 @@ static func walk_on_server(tree: SceneTree, server: NetServer, peer_id: int, at:
 	return await wait_until(tree, func() -> bool: return (node_of.call() as RemotePlayer).net_position.distance_to(at) < 2.0)
 
 
-## Waits up to `timeout` real seconds for `condition`.
+## Waits up to `timeout` real seconds for `condition`; false if it did not come. A caller that ignores the answer fails
+## its suite then (SceneTreeTest.wait_timed_out).
 static func wait_until(tree: SceneTree, condition: Callable, timeout: float = TIMEOUT) -> bool:
 	var deadline := Time.get_ticks_msec() + int(timeout * 1000.0)
+	var stack := get_stack()
 	while not condition.call():
 		if Time.get_ticks_msec() > deadline:
+			if tree is SceneTreeTest:
+				(tree as SceneTreeTest).wait_timed_out(stack)
 			return false
 		await tree.process_frame
 	return true

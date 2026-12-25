@@ -465,6 +465,7 @@ func _repeat_and_failure(court: StringName, flow: PingpongWiring, guest_id: int)
 		await _start(rival, flow)
 		var drl := server.accounts.drl_sum(owner)
 		if fail:
+			expect_error("SQL error: test")
 			check(server.accounts._exec("CREATE TRIGGER refuse BEFORE INSERT ON match_players WHEN NEW.seat = 1 BEGIN SELECT RAISE(ABORT, 'test'); END"), "Simulate a failed second row")
 		other.request(A.LEAVE)
 		check(await _wait(func() -> bool: return flow.screen is VersusResult), "Repeat result")

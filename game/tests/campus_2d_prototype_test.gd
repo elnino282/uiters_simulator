@@ -1,4 +1,4 @@
-extends SceneTree
+extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/campus_2d_prototype_test.gd
 ## Phase 02: schema, coordinate conversion, deterministic/idempotent import, manual-edit preservation,
 ## footprint integrity, gates, scale, paved connectivity, collision and reachability.
@@ -10,21 +10,14 @@ const LAYERS: PackedStringArray = [
 ]
 const PLAYER_SIZE := Vector2(13, 14)
 
-var checks: int = 0
-var failures: int = 0
 var inputs: CampusReimport.Inputs
 var conv: CampusCoordinateConverter
 
 
-func _initialize() -> void:
-	call_deferred(&"_run")
-
-
-func _run() -> void:
+func run_tests() -> void:
 	inputs = CampusReimport.load_inputs()
-	_check(inputs.errors.is_empty(), "Phase 01 data and conversion config validate (%s)" % [inputs.errors])
+	check(inputs.errors.is_empty(), "Phase 01 data and conversion config validate (%s)" % [inputs.errors])
 	if not inputs.errors.is_empty():
-		_finish()
 		return
 	conv = inputs.converter
 	_test_schema()
@@ -39,19 +32,6 @@ func _run() -> void:
 	for i in 3:
 		await physics_frame
 	await _test_collision(scene)
-	_finish()
-
-
-func _finish() -> void:
-	print("CAMPUS PHASE 02: %d checks, %d failures" % [checks, failures])
-	quit(0 if failures == 0 else 1)
-
-
-func _check(ok: bool, message: String) -> void:
-	checks += 1
-	if not ok:
-		failures += 1
-		push_error("FAIL: " + message)
 
 
 # ------------------------------------------------------------------ schema
@@ -69,17 +49,17 @@ func _expect_error(fn: Callable, fragment: String, label: String) -> void:
 	for e in r.errors:
 		if fragment in e:
 			hit = true
-	_check(not r.ok and hit, "Schema rejects %s (expects '%s'; got %s)" % [label, fragment, r.errors.slice(0, 3)])
+	check(not r.ok and hit, "Schema rejects %s (expects '%s'; got %s)" % [label, fragment, r.errors.slice(0, 3)])
 
 
 func _test_schema() -> void:
 	var r := inputs.result
-	_check(r.ok and r.records.size() == 620, "Real export: 620 valid records")
-	_check(r.counts.get("building", 0) == 7 and r.counts.get("gate", 0) == 2, "7 buildings and 2 gates in data")
+	check(r.ok and r.records.size() == 620, "Real export: 620 valid records")
+	check(r.counts.get("building", 0) == 7 and r.counts.get("gate", 0) == 2, "7 buildings and 2 gates in data")
 	var sorted := true
 	for i in range(1, r.records.size()):
 		sorted = sorted and String(r.records[i - 1].id) < String(r.records[i].id)
-	_check(sorted, "Records are sorted by id (deterministic order)")
+	check(sorted, "Records are sorted by id (deterministic order)")
 	_expect_error(func(l: Dictionary, _m: Dictionary) -> void: l.schemaVersion = "9.9.9", "schemaVersion", "unsupported schema version")
 	_expect_error(func(l: Dictionary, _m: Dictionary) -> void: l.records[0].erase("footprint"), "missing fields", "missing field")
 	_expect_error(func(l: Dictionary, _m: Dictionary) -> void: l.records.append(l.records[0].duplicate(true)), "Duplicate id", "duplicate id")
@@ -91,38 +71,38 @@ func _test_schema() -> void:
 	_expect_error(func(l: Dictionary, m: Dictionary) -> void: m.exportedAt = "other", "exportedAt", "mixed export runs")
 	var bad_axes := inputs.result.metadata.duplicate(true)
 	bad_axes.axes.worldUp = [0, 0, 1]
-	_check(not CampusCoordinateConverter.from_metadata(bad_axes, inputs.config).errors.is_empty(), "Converter rejects a non +Y world-up")
+	check(not CampusCoordinateConverter.from_metadata(bad_axes, inputs.config).errors.is_empty(), "Converter rejects a non +Y world-up")
 
 
 # ------------------------------------------------------------------ converter
 
 func _test_converter() -> void:
-	_check(conv.pixels_per_unit == inputs.config.pixels_per_unit, "pixels_per_unit comes from campus_conversion.tres")
-	_check(conv.xz_to_2d(conv.image_min_x, conv.image_min_z).is_equal_approx(Vector2.ZERO), "Image frame corner maps to the 2D origin")
-	_check(conv.determinant() > 0.0, "Similarity transform keeps orientation (no mirroring)")
+	check(conv.pixels_per_unit == inputs.config.pixels_per_unit, "pixels_per_unit comes from campus_conversion.tres")
+	check(conv.xz_to_2d(conv.image_min_x, conv.image_min_z).is_equal_approx(Vector2.ZERO), "Image frame corner maps to the 2D origin")
+	check(conv.determinant() > 0.0, "Similarity transform keeps orientation (no mirroring)")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2
 	var worst := 0.0
 	for i in 200:
 		var w := Vector2(rng.randf_range(-10, 7), rng.randf_range(-8, 9))
 		worst = maxf(worst, conv.to_world_xz(conv.xz_to_2d(w.x, w.y)).distance_to(w))
-	_check(worst < 1e-4, "World→2D→world round trip error %s < 1e-4 units" % str(worst))
+	check(worst < 1e-4, "World→2D→world round trip error %s < 1e-4 units" % str(worst))
 	var a := conv.xz_to_2d(1.0, 2.0)
 	var b := conv.xz_to_2d(4.0, 6.0)
-	_check(absf(a.distance_to(b) - 5.0 * conv.pixels_per_unit) < 1e-3, "Distances scale by exactly pixels_per_unit")
-	_check(conv.xz_to_2d(1.0, 2.0) == a, "Same input → identical output")
-	_check(is_equal_approx(conv.rotation_to_2d(0.5), -0.5) and is_equal_approx(conv.rotation_to_world(conv.rotation_to_2d(0.3)), 0.3), "Yaw converts as φ = −θ and back")
+	check(absf(a.distance_to(b) - 5.0 * conv.pixels_per_unit) < 1e-3, "Distances scale by exactly pixels_per_unit")
+	check(conv.xz_to_2d(1.0, 2.0) == a, "Same input → identical output")
+	check(is_equal_approx(conv.rotation_to_2d(0.5), -0.5) and is_equal_approx(conv.rotation_to_world(conv.rotation_to_2d(0.3)), 0.3), "Yaw converts as φ = −θ and back")
 	# Three.js yaw θ maps local +X to (cos θ, −sin θ) in X/Z; Godot rotation φ must map +X to the same 2D direction.
 	var theta := 0.7
 	var world_dir := conv.xz_to_2d(cos(theta), -sin(theta)) - conv.xz_to_2d(0, 0)
-	_check(world_dir.normalized().is_equal_approx(Vector2.RIGHT.rotated(conv.rotation_to_2d(theta))), "Rotation direction matches the 3D yaw")
+	check(world_dir.normalized().is_equal_approx(Vector2.RIGHT.rotated(conv.rotation_to_2d(theta))), "Rotation direction matches the 3D yaw")
 	var px := Vector2(1234.5, 987.25)
-	_check(conv.to_image_px(conv.image_px_to_2d(px)).distance_to(px) < 1e-2, "Image pixel ↔ 2D mapping round-trips")
+	check(conv.to_image_px(conv.image_px_to_2d(px)).distance_to(px) < 1e-2, "Image pixel ↔ 2D mapping round-trips")
 	var rotated := CampusConversionConfig.new()
 	rotated.rotation_degrees = 30.0
 	rotated.pixels_per_unit = 100.0
 	var c2 := CampusCoordinateConverter.from_metadata(inputs.result.metadata, rotated)
-	_check(c2.to_world_xz(c2.xz_to_2d(1.5, -2.5)).distance_to(Vector2(1.5, -2.5)) < 1e-4 and c2.determinant() > 0, "Configurable rotation/scale stays invertible and unmirrored")
+	check(c2.to_world_xz(c2.xz_to_2d(1.5, -2.5)).distance_to(Vector2(1.5, -2.5)) < 1e-4 and c2.determinant() > 0, "Configurable rotation/scale stays invertible and unmirrored")
 
 
 # ------------------------------------------------------------------ import
@@ -155,13 +135,13 @@ func _test_import_determinism() -> void:
 	var s2 := _skeleton()
 	var p1 := b.apply(s1)
 	b.apply(s2)
-	_check((p1.summary as Dictionary).get("added", 0) == 620, "First import adds 620 objects")
-	_check(CampusSceneBuilder.snapshot(s1) == CampusSceneBuilder.snapshot(s2), "Two fresh imports produce identical snapshots")
+	check((p1.summary as Dictionary).get("added", 0) == 620, "First import adds 620 objects")
+	check(CampusSceneBuilder.snapshot(s1) == CampusSceneBuilder.snapshot(s2), "Two fresh imports produce identical snapshots")
 	var count := _count_nodes(s1)
 	var snap := CampusSceneBuilder.snapshot(s1)
-	_check((b.plan(s1).changes as Array).is_empty(), "Re-planning an imported scene reports no changes")
+	check((b.plan(s1).changes as Array).is_empty(), "Re-planning an imported scene reports no changes")
 	b.apply(s1)
-	_check(_count_nodes(s1) == count and CampusSceneBuilder.snapshot(s1) == snap, "Second import creates no duplicates and changes nothing")
+	check(_count_nodes(s1) == count and CampusSceneBuilder.snapshot(s1) == snap, "Second import creates no duplicates and changes nothing")
 	var names := {}
 	var dup := false
 	for layer_name in CampusSceneBuilder.GENERATED_LAYERS:
@@ -170,10 +150,10 @@ func _test_import_determinism() -> void:
 				dup = true
 			names[child.name] = true
 			if child.get_meta(&"campus_generated", false):
-				_check(String(child.name) == String(child.get_meta(&"campus_id")), "Node name equals stable id %s" % child.name)
-	_check(not dup and names.size() == 620, "620 uniquely named generated objects")
+				check(String(child.name) == String(child.get_meta(&"campus_id")), "Node name equals stable id %s" % child.name)
+	check(not dup and names.size() == 620, "620 uniquely named generated objects")
 	for id in ["building_01", "building_02", "building_03", "building_04", "building_05", "building_06", "building_07"]:
-		_check(s1.get_node_or_null("Buildings/" + id) is CampusPlaceholder, "Building %s is a BuildingPlaceholder instance" % id)
+		check(s1.get_node_or_null("Buildings/" + id) is CampusPlaceholder, "Building %s is a BuildingPlaceholder instance" % id)
 	s1.free()
 	s2.free()
 
@@ -226,36 +206,36 @@ func _test_manual_preservation() -> void:
 						pt[0] = float(pt[0]) + 0.1
 			keep.append(rec)
 		l.records = keep)
-	_check(changed.ok, "Mutated fixture validates")
+	check(changed.ok, "Mutated fixture validates")
 	var b2 := CampusSceneBuilder.new(changed, conv)
 	var p := b2.plan(s)
 	var kinds := {}
 	for ch in p.changes:
 		kinds["%s:%s" % [ch.kind, ch.id]] = true
-	_check(kinds.has("moved:building_04"), "Preview reports building_04 moved")
-	_check(kinds.has("removed:" + tree_id), "Preview reports the removed tree")
-	_check(kinds.has("stale_kept:building_06"), "Removed building with hand-made art is kept as stale, not deleted")
-	_check(kinds.has("locked:building_03"), "Locked building is reported and skipped")
-	_check(kinds.has("manual_drift_kept:building_05"), "Dragged building is detected as a manual move")
+	check(kinds.has("moved:building_04"), "Preview reports building_04 moved")
+	check(kinds.has("removed:" + tree_id), "Preview reports the removed tree")
+	check(kinds.has("stale_kept:building_06"), "Removed building with hand-made art is kept as stale, not deleted")
+	check(kinds.has("locked:building_03"), "Locked building is reported and skipped")
+	check(kinds.has("manual_drift_kept:building_05"), "Dragged building is detected as a manual move")
 	var old_pos := e.position
 	b2.apply(s)
-	_check(e.position.distance_to(old_pos + Vector2(0.1 * conv.pixels_per_unit, 0)) < 0.01, "Generated transform follows the updated data")
-	_check(e.manual_offset == Vector2(10, 5) and is_equal_approx(e.manual_rotation_degrees, 3.0), "Manual offset/rotation preserved")
-	_check(e.get_node_or_null("Adjust/Art/MyArt") != null, "Hand-made art preserved")
-	_check(s.get_node_or_null("ManualOverrides/HandPlaced") != null, "ManualOverrides untouched")
-	_check(c.get_node_or_null("Adjust/Collision/CustomShape") != null and c.get_node("Adjust/Collision").get_child_count() == 1, "Custom collision preserved")
-	_check(cafe.transform == cafe_xf, "Locked building not moved")
-	_check((adjust_of.call(dining) as Transform2D).origin.distance_to(dining_adjust_dragged.origin) < 0.01 and dining.transform == dining.get_meta(&"campus_generated_transform"), "Editor drag folded into manual_offset; generated transform restored")
-	_check(dining_adjust_before.origin.distance_to(dining_adjust_dragged.origin) > 1.0, "Drag fixture actually moved the building")
-	_check(s.get_node_or_null("Buildings/building_06/Adjust/Art/KeepMe") != null and b6.get_meta(&"campus_stale", false), "Stale building kept with its art")
-	_check(s.get_node_or_null("Vegetation/" + tree_id) == null, "Removed generated tree deleted")
-	_check((b2.plan(s).changes as Array).filter(func(ch: Dictionary) -> bool: return ch.kind != "locked" and ch.kind != "stale_kept").is_empty(), "Re-import after the update is idempotent")
+	check(e.position.distance_to(old_pos + Vector2(0.1 * conv.pixels_per_unit, 0)) < 0.01, "Generated transform follows the updated data")
+	check(e.manual_offset == Vector2(10, 5) and is_equal_approx(e.manual_rotation_degrees, 3.0), "Manual offset/rotation preserved")
+	check(e.get_node_or_null("Adjust/Art/MyArt") != null, "Hand-made art preserved")
+	check(s.get_node_or_null("ManualOverrides/HandPlaced") != null, "ManualOverrides untouched")
+	check(c.get_node_or_null("Adjust/Collision/CustomShape") != null and c.get_node("Adjust/Collision").get_child_count() == 1, "Custom collision preserved")
+	check(cafe.transform == cafe_xf, "Locked building not moved")
+	check((adjust_of.call(dining) as Transform2D).origin.distance_to(dining_adjust_dragged.origin) < 0.01 and dining.transform == dining.get_meta(&"campus_generated_transform"), "Editor drag folded into manual_offset; generated transform restored")
+	check(dining_adjust_before.origin.distance_to(dining_adjust_dragged.origin) > 1.0, "Drag fixture actually moved the building")
+	check(s.get_node_or_null("Buildings/building_06/Adjust/Art/KeepMe") != null and b6.get_meta(&"campus_stale", false), "Stale building kept with its art")
+	check(s.get_node_or_null("Vegetation/" + tree_id) == null, "Removed generated tree deleted")
+	check((b2.plan(s).changes as Array).filter(func(ch: Dictionary) -> bool: return ch.kind != "locked" and ch.kind != "stale_kept").is_empty(), "Re-import after the update is idempotent")
 	s.free()
 
 
 func _test_saved_scene_current(scene: Node2D) -> void:
 	var p := CampusSceneBuilder.new(inputs.result, conv).plan(scene)
-	_check((p.changes as Array).is_empty(), "Saved Campus2DPrototype.tscn is up to date with the data (%s)" % [p.summary])
+	check((p.changes as Array).is_empty(), "Saved Campus2DPrototype.tscn is up to date with the data (%s)" % [p.summary])
 
 
 # ------------------------------------------------------------------ geometry
@@ -282,11 +262,11 @@ func _test_footprints_and_scale(scene: Node2D) -> void:
 				oriented = oriented and a > 0.0
 				area += a
 		var expected := float(rec.footprint.area) * ppu2
-		_check(absf(area - expected) / expected < 0.005, "%s footprint area %.0f px² vs data %.0f px² (within 0.5 percent)" % [rec.id, area, expected])
-		_check(oriented, "%s footprint winding preserved (not mirrored)" % rec.id)
-		_check(node.position.distance_to(conv.position_to_2d(rec.transform.position)) < 0.01, "%s placed at its converted data position" % rec.id)
-		_check(absf(angle_difference(node.rotation, conv.rotation_to_2d(float(rec.transform.rotationY)))) < 1e-5, "%s rotation = −rotationY" % rec.id)
-		_check(node.get_node("Adjust/Collision").get_child_count() >= 1, "%s has footprint collision" % rec.id)
+		check(absf(area - expected) / expected < 0.005, "%s footprint area %.0f px² vs data %.0f px² (within 0.5 percent)" % [rec.id, area, expected])
+		check(oriented, "%s footprint winding preserved (not mirrored)" % rec.id)
+		check(node.position.distance_to(conv.position_to_2d(rec.transform.position)) < 0.01, "%s placed at its converted data position" % rec.id)
+		check(absf(angle_difference(node.rotation, conv.rotation_to_2d(float(rec.transform.rotationY)))) < 1e-5, "%s rotation = −rotationY" % rec.id)
+		check(node.get_node("Adjust/Collision").get_child_count() >= 1, "%s has footprint collision" % rec.id)
 		centres[rec.id] = rec.transform.position
 	var ids := centres.keys()
 	var worst := 0.0
@@ -297,12 +277,12 @@ func _test_footprints_and_scale(scene: Node2D) -> void:
 			var world := Vector2(float(pa[0]) - float(pb[0]), float(pa[2]) - float(pb[2])).length()
 			var d2 := (scene.get_node("Buildings/" + ids[i]) as Node2D).position.distance_to((scene.get_node("Buildings/" + ids[j]) as Node2D).position)
 			worst = maxf(worst, absf(d2 / world / conv.pixels_per_unit - 1.0))
-	_check(worst < 1e-5, "Pairwise building distances keep the same scale (max deviation %s)" % str(worst))
+	check(worst < 1e-5, "Pairwise building distances keep the same scale (max deviation %s)" % str(worst))
 	for g in inputs.result.metadata.gates:
 		var node := scene.get_node("Gate/" + g.id) as Node2D
 		var p := Vector3(float(g.position[0]), float(g.position[1]), float(g.position[2]))
-		_check(node != null and node.position.distance_to(conv.to_2d(p)) < 0.01, "%s at its converted anchor %s" % [g.id, conv.to_2d(p)])
-		_check(node.get_meta(&"campus_child_ids", []).size() > 0, "%s keeps its gate-structure children" % g.id)
+		check(node != null and node.position.distance_to(conv.to_2d(p)) < 0.01, "%s at its converted anchor %s" % [g.id, conv.to_2d(p)])
+		check(node.get_meta(&"campus_child_ids", []).size() > 0, "%s keeps its gate-structure children" % g.id)
 
 
 func _global_rings(scene: Node2D, layer: String) -> Dictionary:
@@ -369,7 +349,7 @@ func _test_paved_connectivity(scene: Node2D) -> void:
 					excluded.append(String(node.name))
 					ids.erase(String(node.name))
 					break
-	_check(excluded.size() <= 1, "At most one paved ring needed display repair (%s)" % [excluded])
+	check(excluded.size() <= 1, "At most one paved ring needed display repair (%s)" % [excluded])
 	print("Connectivity check excludes repaired self-intersecting rings: %s" % [excluded])
 	var edges_data := 0
 	var mismatches := PackedStringArray()
@@ -386,7 +366,7 @@ func _test_paved_connectivity(scene: Node2D) -> void:
 				edges_data += 1
 			if d != s:
 				mismatches.append("%s–%s" % [ids[i], ids[j]])
-	_check(mismatches.is_empty(), "Paved-surface connectivity preserved: %d adjacencies, mismatches %s" % [edges_data, mismatches])
+	check(mismatches.is_empty(), "Paved-surface connectivity preserved: %d adjacencies, mismatches %s" % [edges_data, mismatches])
 
 
 # ------------------------------------------------------------------ physics
@@ -432,7 +412,7 @@ func _test_collision(scene: Node2D) -> void:
 		var node := scene.get_node("Buildings/" + rec.id) as Node2D
 		var col := node.get_node("Adjust/Collision").get_child(0) as CollisionPolygon2D
 		var inside := (col.get_parent() as Node2D).global_transform * _interior_point(col.polygon)
-		_check(_occupied(inside, Vector2(2, 2)), "%s interior is solid" % rec.id)
+		check(_occupied(inside, Vector2(2, 2)), "%s interior is solid" % rec.id)
 	# Walkable share of the road network: sample every 8 px inside road polygons (holes respected).
 	var samples := 0
 	var blocked := 0
@@ -455,18 +435,18 @@ func _test_collision(scene: Node2D) -> void:
 				y += 8.0
 	var free_share := 1.0 - float(blocked) / maxf(1.0, float(samples))
 	print("Road samples: %d, blocked: %d, blockers: %s" % [samples, blocked, blockers])
-	_check(samples > 1000 and free_share >= 0.97, "Road network is walkable: %.2f percent of %d samples free (blocked by %s)" % [free_share * 100.0, samples, blockers])
+	check(samples > 1000 and free_share >= 0.97, "Road network is walkable: %.2f percent of %d samples free (blocked by %s)" % [free_share * 100.0, samples, blockers])
 	for fence in inputs.result.records_in(["fence"]):
 		var line: Array = fence.extras.polylines[0]
 		var mid := (conv.ring_to_2d([line[0]])[0] + conv.ring_to_2d([line[1]])[0]) * 0.5
-		_check(_occupied(mid, Vector2(2, 2)), "%s blocks movement" % fence.id)
+		check(_occupied(mid, Vector2(2, 2)), "%s blocks movement" % fence.id)
 	# Flood fill of player-sized free cells from the spawn point.
 	var frame: Rect2 = scene.get_meta(&"campus_frame_rect")
 	var cell := 16.0
 	var cols := int(ceil(frame.size.x / cell))
 	var rows := int(ceil(frame.size.y / cell))
 	var spawn := (scene.get_node("DebugMarkers/SpawnPoint") as Node2D).global_position
-	_check(not _occupied(spawn), "Spawn point is free")
+	check(not _occupied(spawn), "Spawn point is free")
 	var start := Vector2i(int((spawn.x - frame.position.x) / cell), int((spawn.y - frame.position.y) / cell))
 	var seen := PackedByteArray()
 	seen.resize(cols * rows)
@@ -500,10 +480,10 @@ func _test_collision(scene: Node2D) -> void:
 			if near.call(v, 32.0):
 				ok = true
 				break
-		_check(ok, "Player can walk up to %s" % rec.id)
+		check(ok, "Player can walk up to %s" % rec.id)
 	for g in inputs.result.metadata.gates:
-		_check(near.call(conv.to_2d(Vector3(g.position[0], g.position[1], g.position[2])), 32.0), "Player can reach %s" % g.id)
-	_check(reached > 1000, "Walkable area from spawn: %d cells of %dpx" % [reached, int(cell)])
+		check(near.call(conv.to_2d(Vector3(g.position[0], g.position[1], g.position[2])), 32.0), "Player can reach %s" % g.id)
+	check(reached > 1000, "Walkable area from spawn: %d cells of %dpx" % [reached, int(cell)])
 	# Real movement with the standard input actions.
 	var player := scene.get_node("Player") as CharacterBody2D
 	var before := player.global_position
@@ -513,4 +493,4 @@ func _test_collision(scene: Node2D) -> void:
 	for i in 60:
 		await physics_frame
 	Input.action_release(action)
-	_check(player.global_position.distance_to(before) > 60.0, "Player walks into the campus with '%s' (moved %.0f px)" % [action, player.global_position.distance_to(before)])
+	check(player.global_position.distance_to(before) > 60.0, "Player walks into the campus with '%s' (moved %.0f px)" % [action, player.global_position.distance_to(before)])

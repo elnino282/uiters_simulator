@@ -214,6 +214,7 @@ func _test_logins() -> void:
 
 	# A Google login waits for the keys: a second login meanwhile is dropped; keys that cannot be fetched end the wait.
 	var peer_d := net_d.api.get_unique_id()
+	expect_error("Invalid URL scheme")
 	server.google_keys.certs_url = "not a url"
 	var connected := func() -> bool: return server.api.get_peers().has(peer_d)
 	var token := ".".join([GoogleIdToken.base64url_encode(JSON.stringify({"alg": "RS256", "kid": "k1"}).to_utf8_buffer()),

@@ -219,6 +219,7 @@ func _test_failed_save() -> void:
 	var saved := record(server.match_hub.badminton.match_saved)
 	var matches := server.accounts.match_count()
 	var count := results["A"].size()
+	expect_error("SQL error: test")
 	check(server.accounts._exec("CREATE TRIGGER refuse BEFORE INSERT ON match_players WHEN NEW.seat = 1 BEGIN SELECT RAISE(ABORT, 'test'); END"), "(the database refuses the second player's row)")
 	var found := await _start()
 	_decide(found)
@@ -457,6 +458,9 @@ func _test_shell_offline() -> void:
 			and not (screen._pause_menu.get_node("%Resume") as Button).visible, "with only Về sân")
 	(screen._pause_menu.get_node("%Leave") as Button).pressed.emit()
 	check(not badminton.is_open() and game.gameplay.modes.is_exploring(), "which leads back to the campus")
+	# The match still holds Bao Tran's seat: A ends it, or the next test would find the court busy.
+	_bd("A").leave()
+	check(await _wait(func() -> bool: return server.match_hub.badminton.match_at("UIT", COURT) == null), "A leaves the match as well: the court is free")
 	game.queue_free()
 	await ticks(5)
 
