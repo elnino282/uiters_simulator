@@ -16,6 +16,7 @@ func run_tests() -> void:
 	_parallel()
 	_held()
 	_maintenance()
+	_drop()
 
 
 func _receive(peer: int, kind: StringName, data: Dictionary) -> void:
@@ -141,3 +142,12 @@ func _maintenance() -> void:
 	game.tick(game.race.deadline)
 	_send(2, A.RACE_ANSWER, game.race.current_question().answer, 1901)
 	check_eq(game.race.scorer, 7, "Already playing groups can finish")
+
+
+func _drop() -> void:
+	_start()
+	game.stand(1, 2000)
+	check_eq(game.seat_of(1), -1, "Seat freed")
+	game.sit(7, "Replacement", 6, 2001)
+	check(not states[7].has("race"), "Replacement cannot inherit the match")
+	check_eq(states[2].race.rows.size(), 2, "Two left to play")
