@@ -410,8 +410,11 @@ func _header(width: float, playing: bool, wide: bool) -> void:
 		_button("Tháp · Câu %d / 15" % number, Rect2(2, 1, 150, 44), _open.bind("ladder"))
 	else:
 		_text("UITERS BILLIONAIRE", Rect2(4, 0, 150, 46), &"UiSection", GOLD)
-	_text("%s  •  Câu %02d / 15" % [state.who, number] if number else "Lớp CLC · Tòa C", Rect2(156, 0, width - 316, 46),
-			&"OnlineTitle", PAPER)
+	if state.phase != "lobby" and state.has("race_run") and state.race_count >= 0:
+		_race_button(Rect2(156, 1, width - 316, 44))
+	else:
+		_text("%s  •  Câu %02d / 15" % [state.who, number] if number else "Lớp CLC · Tòa C", Rect2(156, 0, width - 316, 46),
+				&"OnlineTitle", PAPER)
 	if playing or (state.phase == "lobby" and not state.queue.is_empty()):
 		_clock = _text("", Rect2(width - 158, 0, 72, 46), &"OnlineSubheading", PAPER)
 
