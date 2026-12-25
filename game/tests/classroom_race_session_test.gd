@@ -15,6 +15,7 @@ func run_tests() -> void:
 	_relay()
 	_parallel()
 	_held()
+	_maintenance()
 
 
 func _receive(peer: int, kind: StringName, data: Dictionary) -> void:
@@ -127,3 +128,16 @@ func _held() -> void:
 	check_eq(states[7].race.ms, 400, "Clock runs during drop")
 	check_eq(states[7].race.rows[0].score, 1, "Score kept")
 	check(not states[7].race.can_answer, "Cannot retry after reconnect")
+
+
+func _maintenance() -> void:
+	_room(2)
+	game.paused = true
+	_send(1, A.RACE_START)
+	check_eq(game.race.phase, ClassRace.Phase.WAITING, "No new games during maintenance")
+	game.paused = false
+	_send(1, A.RACE_START)
+	game.paused = true
+	game.tick(game.race.deadline)
+	_send(2, A.RACE_ANSWER, game.race.current_question().answer, 1901)
+	check_eq(game.race.scorer, 7, "Already playing groups can finish")
