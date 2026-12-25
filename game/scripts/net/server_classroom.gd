@@ -183,6 +183,7 @@ func _open(code: String) -> ClassSession:
 		return null
 	if not _sessions.has(code):
 		var classroom := ClassSession.new(params, _bank, _send.bind(code), members.bind(code), rng.randi())
+		classroom.race = ClassRace.new(params, classroom.run_id)
 		classroom.avatar_of = avatar_of
 		classroom.on_result = _save_lesson
 		classroom.friends = _friends

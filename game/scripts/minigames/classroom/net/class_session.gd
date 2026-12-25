@@ -7,6 +7,8 @@ enum Refusal { NONE, BAD_SEAT, TAKEN, ALREADY_SEATED, NOT_THERE, UNAVAILABLE }
 const A := ClassRules.Action
 const MC: TeacherLines = preload("res://data/minigames/classroom/teacher_lines.tres")
 
+## Server only. The classroom's own run and queue continue independently.
+var race: ClassRace
 var phase := Phase.LOBBY
 var host: int = 0
 var number: int = 0
