@@ -19,6 +19,7 @@ func run_tests() -> void:
 	_drop()
 	_quit()
 	_demo()
+	_no_rewards()
 
 
 func _receive(peer: int, kind: StringName, data: Dictionary) -> void:
@@ -176,3 +177,18 @@ func _demo() -> void:
 		game.tick(game.race.deadline)
 	check_eq(game.fixed_lesson.size(), 15, "No reserves appended to the shared demo")
 	check_eq(game.race.number, 16, "Playoff follows the demo")
+
+
+func _no_rewards() -> void:
+	var saved := []
+	_start(2)
+	game.on_result = func(peer: int, _result: Dictionary) -> Dictionary:
+		saved.append(peer)
+		return {}
+	for i in 15:
+		_send(1, A.RACE_ANSWER, game.race.current_question().answer, game.race.deadline - 1)
+		game.tick(game.race.deadline)
+	check_eq(states[2].race.winner, "SV 1", "Result broadcast")
+	check(saved.is_empty(), "No personal best or reward")
+	game.tick(game.race.deadline)
+	check_eq(states[2].race_count, 0, "Classroom available again")
