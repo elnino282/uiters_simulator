@@ -812,9 +812,10 @@ Trên cảm ứng, nhãn nút không kèm tên phím. Khi thắng, phối hợp 
   Ngăn emoji có hai hàng ô chạm 44×44, tối đa tám cột và tự giảm số cột theo chiều rộng vùng an toàn.
   Mở một trong hai ngăn sẽ cất bàn phím. Chọn emoji giữ ngăn mở để chạm tiếp. Chạm lại ô nhập sẽ đóng ngăn và mở bàn phím.
   Thanh soạn và khung chat chừa chiều cao bàn phím khi hệ điều hành hoặc vùng hiển thị của trình duyệt báo phần bị che.
-- **HUD campus:** khi nghỉ, cần gạt ở góc trái dưới. Khi khám phá ngoài sân hoặc trong nhà, chạm vào
+- **HUD campus:** khi nghỉ, cần gạt ở góc trái dưới và mờ nhẹ để hạn chế che bản đồ. Khi khám phá ngoài sân hoặc trong nhà, chạm vào
   khoảng trống ở nửa trái, trong 45% chiều cao tính từ dưới lên, để đặt tâm cần ngay dưới ngón tay.
-  Kéo để đi, nhấc tay để dừng và đưa cần về góc cũ. Nút Tương tác 64×64 ở góc phải dưới, đổi sang động từ ngắn như Nói, Vào,
+  Kéo dưới 14% bán kính thì đứng yên. Từ ngưỡng đó, nhân vật đi cùng tốc độ như dùng phím WASD dù kéo gần hay xa.
+  Kéo quá bán kính thì tâm cần trượt theo ngón tay. Nhấc tay để dừng và đưa cần về góc cũ. Nút Tương tác 64×64 ở góc phải dưới, đổi sang động từ ngắn như Nói, Vào,
   Chơi, Xem khi đứng gần đối tượng. Chạm nhanh để tương tác, giữ để chạy nhanh. Nút nhảy **↑** 48×48 nằm cách
   mép trên nút Tương tác 6 px. Nút Chat 50×50 nằm liền bên trái nút Tương tác và chỉ hiện khi đã vào phòng. Nút Menu
   50×50 ở góc trên phải, cạnh đồng hồ. Không có nút Bản đồ riêng: mở Bản đồ từ Menu. Nhắc kéo cần gạt tắt sau khi người
