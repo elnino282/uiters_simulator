@@ -15,6 +15,7 @@ func run_tests() -> void:
 	_captain()
 	_incomplete()
 	_first()
+	_wrong()
 
 
 func _reserve() -> void:
@@ -111,3 +112,14 @@ func _first() -> void:
 	check(not game.answer(0, correct, at), "Same millisecond cannot split the point")
 	check_eq(game.scorer, 2, "First processed wins")
 	check_eq(game.snapshot(1, at).rows[2].score, 1, "Exactly one point")
+
+
+func _wrong() -> void:
+	var game := _playing()
+	_score(game, 1)
+	var right := game.current_question().answer
+	var at := game.deadline - 500
+	check(game.answer(1, (right + 1) % 4, at), "Wrong answer accepted")
+	check(not game.answer(1, right, at + 1), "No second try")
+	check(game.answer(0, right, at + 2), "Another player may still win")
+	check_eq(game.snapshot(1, at + 2).rows[1].score, 1, "Previous point preserved")
