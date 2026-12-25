@@ -20,6 +20,7 @@ func run_tests() -> void:
 	_all_miss()
 	_deadline()
 	_clean_win()
+	_two_leaders()
 
 
 func _reserve() -> void:
@@ -166,3 +167,21 @@ func _clean_win() -> void:
 	check_eq(game.phase, ClassRace.Phase.RESULT, "No playoff for ties below first")
 	check_eq(game.winner, 3, "Highest total wins")
 	check_eq(game.snapshot(3, game.deadline - 1).rows[3].score, 15, "All points awarded")
+
+
+## Two leaders at 6 each, with the third on 3.
+func _tied() -> ClassRace:
+	var game := _playing()
+	for i in 15:
+		_score(game, i % 2 if i < 12 else 2)
+	return game
+
+
+func _two_leaders() -> void:
+	var game := _tied()
+	check_eq(game.number, 16, "First playoff")
+	check_eq(game.contenders, [0, 1], "Only the leaders play")
+	check(not game.answer(2, game.current_question().answer, game.deadline - 20), "Third place cannot steal it")
+	_score(game, 1)
+	check_eq(game.winner, 1, "Fastest correct finalist wins")
+	check_eq(game.snapshot(2, game.deadline - 1).rows[1].score, 7, "Playoff earns a point")
