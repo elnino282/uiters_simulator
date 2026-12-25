@@ -45,7 +45,11 @@ sau khi kiểm tra đội mới. Phòng chờ mở tối đa 5 phút.
 
 Mỗi người bắt đầu ở một tiền đạo. Tam giác vàng chỉ cầu thủ của bạn, xanh nhạt chỉ đồng đội cùng chơi.
 Tên hai cầu thủ hiện dưới sân, cạnh sơ đồ thu nhỏ. Máy điều khiển các cầu thủ còn lại.
-Thủ môn tự khép góc, bắt bóng và chuyền lên. Cầu thủ máy còn lại chạy chỗ hoặc áp sát người cầm bóng.
+Hai thủ môn luôn nhìn vào sân, tự khép góc và bắt bóng trong tầm với. Khi thủ môn ôm bóng, đối thủ
+không thể cướp hoặc đẩy thủ môn vào lưới. Trên màn hình cảm ứng, nút **Cướp** hiện **Chờ** và cả hai
+nút cướp, sút tạm mờ. Bạn vẫn có thể di chuyển, tăng tốc và đổi người để đón bóng.
+Sau khoảng hai phần ba giây, thủ môn tự ném lên cho đồng đội có đường nhận bóng thoáng. Nếu cả bốn
+đồng đội đều bị kèm hoặc ở quá gần, thủ môn đưa bóng dài ra cánh. Có thể đón hoặc cắt bóng khi bóng hạ xuống.
 
 Chọn **Học chơi** ở hàng **Hướng dẫn Sân 5** để tập ngay trên sân, kể cả khi ngoại tuyến. Bốn bước
 không giới hạn thời gian gồm dẫn bóng, chuyền cho Văn Tùng, đổi cầu thủ khi đối phương giữ bóng và sút

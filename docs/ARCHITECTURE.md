@@ -910,7 +910,12 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `FivesMatch` runs ten players at 60 Hz. `FivesRules` holds the lineups and geometry. `FivesAI` positions
   unselected players and supplies input for CPU seats at fixed decision intervals. Red's solo helper
   plays at normal strength. The selected difficulty applies to white.
-  `FivesPitch` reuses `FootballAthlete` and the existing jersey layers. `FivesHud` draws the radar and cards.
+  A keeper as ball owner freezes that keeper and bypasses tackles for 40 live ticks. The simulation
+  then targets an open teammate or clears to the wing. `FivesRules.avoid_keeper` also applies to
+  `FivesClient` input prediction and replay. The existing owner, last kicker and release ticks
+  drive the catch and throw visuals without extra snapshot fields.
+  `FivesPitch` reuses `FootballAthlete` and its hand anchors for the held ball. `FivesHud` draws the
+  ball at the resulting screen position, the radar and the cards.
   Coverage includes `football_fives_test`, `football_fives_view_test` and `football_fives_online_test`.
   Tests: `head_football_test`, `football_fair_play_test`, `football_ai_test`, `football_balance_test`,
   `football_versus_test`, `football_tutorial_test`, `football_touch_test`, `football_netcode_test`, `football_online_test`.

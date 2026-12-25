@@ -372,10 +372,13 @@ Dùng bốn tài khoản có thẻ sinh viên, ít nhất một máy tính và m
    A và B thấy mình ở đội Đỏ, C và D ở đội Trắng. Ba người sẵn sàng vẫn phải chờ người thứ tư.
 2. D quay lại rồi vào lại. Cả bốn kiểm tra đội, bấm **Sẵn sàng**. Kiểm tra có mười cầu thủ,
    hai thủ môn khác màu áo, đủ tên trong phòng chờ và mỗi người thấy một tam giác vàng riêng.
+   Khi giao bóng và khi lùi về, Trung Kiên nhìn sang phải, Lê Giang Patrik nhìn sang trái.
 3. A thả phím hướng và nhấn J. B chạy xuống nhận bóng rồi chạm Chuyền để trả lại.
    A hướng về hậu vệ rồi chuyền, kiểm tra A chuyển sang hậu vệ, B vẫn giữ cầu thủ cũ.
-4. C đổi người, áp sát và cướp bóng. Thử sút chính diện và sút chéo góc.
-   Khi có bàn, so tỉ số ở bốn máy và kiểm tra đội thủng lưới được giao bóng.
+4. C đổi người, áp sát và cướp bóng. Lần lượt sút thẳng vào từng thủ môn rồi chạy theo, nhấn J liên tục.
+   Kiểm tra thủ môn đưa tay bắt, ôm bóng trước ngực và đứng vững. Trên điện thoại, nút cướp hiện **Chờ**.
+   Thủ môn tự ném bóng lên sau một nhịp. Thử chạy ra cánh nhận bóng và kiểm tra các nút hoạt động lại.
+   Sút chéo góc qua thủ môn, so tỉ số ở bốn máy và kiểm tra đội thủng lưới được giao bóng.
 5. D mở bảng tạm dừng rồi vào **Cách chơi**. Đồng hồ vẫn chạy. Ngắt mạng D vài giây, kiểm tra đồng hồ đứng lại,
    nối lại đúng tài khoản và kiểm tra đội, tỉ số và thời gian. Đá hết trận và so kết quả cả bốn máy.
 6. Về sân và mở trận mới. A chủ động rời trận, ba máy kia phải thấy lý do kết thúc.
