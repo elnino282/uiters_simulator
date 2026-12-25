@@ -8,6 +8,7 @@ var game: ClassSession
 
 func run_tests() -> void:
 	_local_only()
+	_eligibility()
 
 
 func _receive(peer: int, kind: StringName, data: Dictionary) -> void:
@@ -41,3 +42,11 @@ func _local_only() -> void:
 	check(not states[1].has("race_run"), "Practice offers only the hot seat")
 	game.act(1, -game.run_id, 0, A.RACE_JOIN, -1, 0)
 	check(game.race == null, "An action cannot enable a local race")
+
+
+func _eligibility() -> void:
+	_room(1)
+	check_eq(states[2].race_count, 1, "Available group advertised")
+	check(not states[7].has("race_run"), "Standing player has no invitation")
+	_send(7, A.RACE_JOIN)
+	check_eq(game.race.players, [6], "Standing player cannot join")
