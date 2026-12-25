@@ -173,6 +173,14 @@ func snapshot(seat: int, now: int) -> Dictionary:
 		if phase != Phase.RESULT and not players.has(id):
 			continue
 		rows.append(_rows[id].merged({"mine": id == seat, "active": contenders.has(id), "won": id == winner}))
-	return {"phase": Phase.find_key(phase).to_lower(), "run": run, "number": number,
+	var state := {"phase": Phase.find_key(phase).to_lower(), "run": run, "number": number,
 			"ms": maxi(0, deadline - now), "rows": rows, "captain": seat == players[0],
 			"can_answer": can_answer(seat), "choice": _picks.get(seat, -1)}
+	if phase in [Phase.QUESTION, Phase.REVEAL]:
+		var q := current_question()
+		state.merge({"total_ms": _duration(), "text": q.text, "choices": Array(q.choices), "screen": {}})
+		if not q.clip.is_empty():
+			state.screen = {"clip": q.clip, "beat": 2 if phase == Phase.REVEAL else 1}
+		if phase == Phase.REVEAL:
+			state.merge({"answer": q.answer, "why": q.why, "scorer": _rows[scorer].name if scorer >= 0 else ""})
+	return state
