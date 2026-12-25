@@ -6,16 +6,13 @@ extends MenuScreensTest
 
 const DIR := "res://scenes/minigames/head_football/"
 const MODE_TEXT := {
-	"TitleFrame/Heading": "Sân bóng đá",
-	"Cards/Npc1v1Card/Rows/Head/Title": "Bóng đá đầu to  ·  1v1",
-	"%Solo": "1 người đấu máy",
-	"%Coop": "2 người đấu máy",
-	"%Fives": "2v2 · 4 người",
+	"TitleFrame/Heading": "Bóng đá đầu to",
+	"Cards/Npc1v1Card/Rows/Head/Title": "Đấu với máy",
 	"Cards/Npc1v1Card/Rows/Line1": "Máy phản ứng chậm, hay sút hụt",
 	"%Npc1v1": "Đá ngay · máy Dễ",
 	"%Line1": VersusModeMenu.OFFLINE_LINE,
 	"%FirstShot": "Thử một cú sút",
-	"Cards/TutorialCard/Row/PracticeInfo/Line1": "2 chương · 8 bài ngắn",
+	"Cards/TutorialCard/Row/Line1": "2 chương · 8 bài ngắn",
 }
 ## The controls: each row's keys and what they do.
 const HOW_TO_ROWS := {
@@ -32,6 +29,7 @@ const RESULT_ROWS := {"Points": "Bàn thắng", "OwnGoals": "Phản lưới", "S
 
 func run_tests() -> void:
 	dir = DIR
+	await _test_entry()
 	await _test_mode_menu()
 	await _test_how_to()
 	await _test_result()
@@ -45,8 +43,45 @@ func _check_backdrop(screen: Control) -> void:
 			"%s stands on the pitch, not the basketball court" % screen.name)
 
 
+func _test_entry() -> void:
+	var host := Control.new()
+	host.size = SCREEN.size
+	root.add_child(host)
+	var flow := FootballWiring.new(ModeController.new(), host)
+	check(flow.open(&"loc_football_pitch"), "Pitch entry")
+	var menu := flow.screen as FootballModeMenu
+	menu.set_touch_enabled(true)
+	await ticks(2)
+	_check_screen(menu, {"TitleFrame/Heading": "Sân bóng đá", "Formats/Duel/Title": "Chơi đối kháng",
+			"Formats/Team/Title": "Chơi sân 5"}, "Two formats")
+	check(_focused() == menu.get_node("%Duel"), "Head football initially has focus")
+	check(not menu.get_node("Cards").visible and not menu.get_node("FivesCards").visible, "Forms initially hidden")
+	for choice: String in ["Duel", "Team"]:
+		var button := menu.get_node("Formats/" + choice) as Button
+		check(button.size.x >= 44 and button.size.y >= 44, "The entire format card is tappable")
+		await _click(button.get_node("Preview"))
+		check(not menu.get_node("Formats").visible, "Clicking the preview opens a form")
+		check_eq(menu.get_node("Cards").visible, choice == "Duel", "Exclusive head football form")
+		check_eq(menu.get_node("FivesCards").visible, choice == "Team", "Exclusive team form")
+		check(_focused() == menu.get_node("%Npc1v1" if choice == "Duel" else "%Solo"), "Focus moves to play")
+		if choice == "Duel":
+			await _click(menu.get_node("%Hard"))
+			await _click(menu.get_node("%Back"))
+		else:
+			await _click(menu.get_node("%FivesNormal"))
+			await tap_action(&"pause")
+		check(_focused() == button and menu.get_node("Formats").visible, "Back restores focus to the chosen card")
+	check_eq(menu.level(), &"hard", "Menu navigation keeps head football difficulty")
+	check_eq(menu.fives_level, &"normal", "Menu navigation keeps team difficulty")
+	await _click(menu.get_node("%Back"))
+	check(not flow.is_open() and flow.modes.is_exploring(), "Back at the entrance returns to campus")
+	host.queue_free()
+	await ticks(2)
+
+
 func _test_mode_menu() -> void:
 	var menu := await _open("football_mode_menu", false) as FootballModeMenu
+	await _click(menu.get_node("%Duel"))
 	_check_screen(menu, MODE_TEXT, "Vào trận")
 	_check_backdrop(menu)
 	check((menu.get_node("%Friend1v1") as Button).disabled, "Offline the pitch only offers practice and NPC games")
@@ -75,10 +110,14 @@ func _test_mode_menu() -> void:
 	menu.set_touch_enabled(true)
 	menu.show_levels(null, "football")
 	await ticks(2)
-	for path: String in ["%Easy", "%Normal", "%Hard", "%Npc1v1", "%Friend1v1", "%Matches",
-			"%FivesEasy", "%FivesNormal", "%FivesHard", "%Solo", "%Coop", "%Fives", "%FirstShot", "%Tutorial"]:
-		var target := menu.get_node(path) as Control
-		check(target.size.x >= 44 and target.size.y >= 44, path + " is finger sized")
+	_check_screen(menu, {"%Line1": VersusModeMenu.PEOPLE_LINE % 3}, "Head football on touch")
+	_check_touch_buttons(menu, ["%Easy", "%Normal", "%Hard", "%Npc1v1", "%Friend1v1", "%Matches", "%FirstShot", "%Tutorial"])
+	menu.show_page(FootballModeMenu.Page.FORMATS)
+	await ticks(2)
+	await _click(menu.get_node("%Team"))
+	_check_screen(menu, {"TitleFrame/Heading": "Sân 5", "%Solo": "1 người đấu máy · Dễ",
+			"%Coop": "2 người đấu máy · Dễ", "%Fives": "2v2 · 4 người"}, "Team actions on touch")
+	_check_touch_buttons(menu, ["%FivesEasy", "%FivesNormal", "%FivesHard", "%Solo", "%Coop", "%Fives"])
 	for level_id: StringName in MatchEntry.LEVELS:
 		await _click(menu.get_node(FootballModeMenu.CPU_BUTTONS[level_id]))
 		check_eq(menu.level(), &"easy", "Head football level is independent")
@@ -87,6 +126,12 @@ func _test_mode_menu() -> void:
 		check_eq(chosen.back(), [FivesRules.COOP.find_key(level_id)], "Pair choice includes the level")
 	_check_screen(menu, {"%CpuHint": FootballModeMenu.CPU_LINES[&"hard"]}, "Sân 5 on touch")
 	await _close(menu)
+
+
+func _check_touch_buttons(menu: FootballModeMenu, paths: Array[String]) -> void:
+	for path in paths:
+		var target := menu.get_node(path) as Control
+		check(target.is_visible_in_tree() and target.size.x >= 44 and target.size.y >= 44, path + " is finger sized")
 
 
 func _test_how_to() -> void:
