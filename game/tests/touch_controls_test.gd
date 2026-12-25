@@ -200,7 +200,7 @@ func _test_running_jump() -> void:
 	layer.add_child(hud)
 	hud.configure(true, true, true)
 	await ticks(2)
-	var stick := (hud.get_node("%Stick") as Control).get_global_rect().get_center() + Vector2.RIGHT * 34
+	var stick := (hud.get_node("%Stick") as Control).get_global_rect().get_center()
 	var hand := hud.get_node("%InteractBtn") as TouchActionButton
 	var tap := hand.get_global_rect().get_center()
 	var jump := hud.get_node("%JumpBtn") as TouchActionButton
@@ -210,6 +210,7 @@ func _test_running_jump() -> void:
 			"The jump arrow has its own touch area above the hand")
 	var taps := record(hand.tapped)
 	_finger(1, true, stick)
+	_drag(1, stick + Vector2.RIGHT * 34)
 	_finger(2, true, tap)
 	await ticks(5)
 	check_eq(player.velocity, Vector2.RIGHT * player.move_speed, "Start walking while the tap is undecided")
@@ -235,6 +236,7 @@ func _test_running_jump() -> void:
 	check(not Input.is_action_pressed(&"campus_sprint") and taps.is_empty(), "Cancelled sprint releases without a tap")
 	for notice: int in [Node.NOTIFICATION_APPLICATION_FOCUS_OUT, Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
 		_finger(1, true, stick)
+		_drag(1, stick + Vector2.RIGHT * 34)
 		_finger(2, true, tap)
 		await ticks(2)
 		hud.notification(notice)
@@ -248,6 +250,7 @@ func _test_running_jump() -> void:
 		await ticks(2)
 		check(not Input.is_action_pressed(&"campus_sprint") and taps.is_empty(), "%d: and ends a held sprint" % notice)
 	_finger(1, true, stick)
+	_drag(1, stick + Vector2.RIGHT * 34)
 	_finger(2, true, tap)
 	_finger(3, true, up.get_center())
 	await ticks(16)
@@ -348,6 +351,7 @@ func _test_door() -> void:
 		await ticks(1)
 		check(not Input.is_action_pressed(&"move_up"), "A thumb that left behind the curtain does not walk on")
 		_finger(0, true, at + Vector2(0, -20))
+		_drag(0, at + Vector2(0, -42))
 		await ticks(1)
 		check(Input.is_action_pressed(&"move_up"), "and the stick takes the next one")
 		_finger(0, false, at)
