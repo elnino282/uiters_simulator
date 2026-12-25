@@ -10,6 +10,7 @@ func run_tests() -> void:
 	_local_only()
 	_eligibility()
 	_cap()
+	_no_aids()
 
 
 func _receive(peer: int, kind: StringName, data: Dictionary) -> void:
@@ -60,3 +61,13 @@ func _cap() -> void:
 	_send(1, A.RACE_LEAVE)
 	_send(5, A.RACE_JOIN)
 	check(not states[5].has("race") and states[5].race_count == -1, "Withdrawals do not reopen an active game")
+
+
+func _no_aids() -> void:
+	_start()
+	for action in [A.HALF, A.POLL, A.FRIEND, A.HINT, A.VOTE, A.STOP, A.LOCK]:
+		_send(1, action, 0, game.race.deadline - 20)
+	game.act(1, game.run_id, 0, A.JOIN, -1, game.race.deadline - 10)
+	check_eq(game.host, 0, "Cannot also take the hot seat")
+	check(game.race.can_answer(6) and states[1].race.choices.size() == 4, "All four choices remain")
+	check(not states[1].race.has("advice") and not states[1].race.has("friends"), "No help options")
