@@ -43,6 +43,7 @@ var _air_ticks: int = 0
 var _run_ball_left: int = 0
 var _placed: bool = false
 var _runner_facing := 1
+var _catch_ticks := 0
 
 
 func setup(assets: VersusArt, seat: int, look: AvatarLook) -> void:
@@ -211,12 +212,18 @@ func _show_pose(facing: int) -> void:
 
 
 ## On the team pitch the match supplies ground positions in two dimensions.
-func show_runner(point: Vector2, attack: int, carrying: bool, kick: int, cheering: bool) -> void:
+func show_runner(point: Vector2, attack: int, carrying: bool, kick: int, cheering: bool,
+		keeper: bool = false) -> void:
 	var delta := point - to_position if _placed else Vector2.ZERO
-	if delta.length() > SNAP_DISTANCE:
+	if not _placed or delta.length() > SNAP_DISTANCE:
 		delta = Vector2.ZERO
-	if not _placed or absf(delta.x) > 0.2:
-		_runner_facing = attack if not _placed else int(signf(delta.x))
+		_runner_facing = attack
+	# Backpedalling towards a post must never turn a keeper towards the net.
+	if keeper:
+		_runner_facing = attack
+	elif absf(delta.x) > 0.2:
+		_runner_facing = int(signf(delta.x))
+	_catch_ticks = _catch_ticks + 1 if keeper and carrying else 0
 	scale = Vector2(_runner_facing, 1) * 0.5
 	_placed = true
 	to_position = point
@@ -228,6 +235,13 @@ func show_runner(point: Vector2, attack: int, carrying: bool, kick: int, cheerin
 	if cheering:
 		stance = &"celebrate"
 		frame = int(_clock / 8.0) % 4
+	elif _catch_ticks > 0:
+		# Reach out, then tuck the ball in against the chest.
+		stance = &"steal" if _catch_ticks <= 7 else &"fake"
+		frame = 1 if _catch_ticks <= 7 else 0
+	elif keeper and kick > 0:
+		stance = &"steal"
+		frame = 1 if kick >= 3 else 2
 	elif kick > 0:
 		stance = &"kick_drive"
 		frame = clampi(4 - ceili(kick / 2.0), 0, 3)

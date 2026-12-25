@@ -3,6 +3,7 @@ extends SceneTreeTest
 
 
 func run_tests() -> void:
+	_keeper_poses()
 	var menu := (load(FootballWiring.MODE_MENU) as PackedScene).instantiate() as FootballModeMenu
 	root.add_child(menu)
 	menu.get_node("%Team").pressed.emit()
@@ -197,3 +198,54 @@ func _lesson_input(field: FivesScreen, control: String, action: StringName, fram
 		finger.position = root.get_final_transform() * point
 		Input.parse_input_event(finger)
 		await ticks(frames if down else 1)
+
+
+func _keeper_poses() -> void:
+	var field := (load(FootballWiring.FIVES_MATCH) as PackedScene).instantiate() as FivesScreen
+	root.add_child(field)
+	field.set_touch_enabled(true)
+	var local := FivesClient.new({"mode": FivesRules.SOLO, "difficulty": &"normal"})
+	field.start(local)
+	var game := local.game
+	game.countdown = 0
+	var action := field.get_node("Touch/Pass") as TouchActionButton
+	var shoot := field.get_node("Touch/Shoot") as TouchActionButton
+	for tick in 5:
+		field._physics_process(0.0)
+	for side in 2:
+		var keeper := side * FivesRules.PER_TEAM
+		var facing := 1 - 2 * side
+		var player := field.pitch.runners[keeper]
+		check(player.transform.x.x * facing > 0, "Backpedalling keeper faces the pitch")
+		game.receive(keeper)
+		field._physics_process(0.0)
+		check_eq(player.stance, &"steal", "Keeper reaches for the save")
+		var reach := field.hud.ball_center
+		for tick in 10:
+			field._physics_process(0.0)
+		check_eq(player.stance, &"fake", "Ball tucked at the chest")
+		var hand := field.hud.ball_center
+		check((hand.x - player.position.x) * facing > 0 and hand.y < player.position.y - 12, "Held in front above the feet")
+		check(absf(hand.x - player.position.x) < absf(reach.x - player.position.x) and hand.y < reach.y, "Pull the shot in")
+		check(not action.is_processing_input() and not shoot.is_processing_input(), "No touch tackle or shot during a catch")
+		field.pause()
+		field._physics_process(0.0)
+		check_eq(game.hold_ticks, 11, "Solo pause freezes a catch")
+		field.resume()
+		for tick in FivesMatch.KEEPER_HOLD - 11:
+			field._physics_process(0.0)
+		check_eq(player.stance, &"steal", "Throw with arms, not a foot strike")
+		check(action.is_processing_input() and shoot.is_processing_input(), "Restore both actions on release")
+		check(field.hud.ball_center.y < FivesPitch.ORIGIN.y + local.ball.y - 8, "Throw starts above the grass")
+		for tick in FivesMatch.RELEASE:
+			field._physics_process(0.0)
+		check_eq(field.hud.ball_center, FivesPitch.ORIGIN + local.ball.round() - Vector2(0, 4), "Throw comes down to the turf")
+		game.kickoff(1 - side)
+		field._physics_process(0.0)
+		check(player.transform.x.x * facing > 0, "Reset facing after a goal")
+		game.countdown = 0
+	game.receive(5)
+	var remote := FivesClient.new({"round_id": 3, "seat": 1, "tick": 42}, FivesSnapshot.pack(game))
+	field.start(remote)
+	check(field.hud.ball_center.y < field.pitch.runners[5].position.y - 12, "Rejoining sees the saved ball in hand")
+	field.queue_free()

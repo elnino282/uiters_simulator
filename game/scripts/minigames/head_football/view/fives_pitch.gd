@@ -90,12 +90,26 @@ func _jersey(athlete: FootballAthlete, index: int) -> void:
 		(layer.material as ShaderMaterial).set_shader_parameter(&"skin_to", ramp)
 
 
-func present(client: FivesClient) -> void:
+## Return the ball centre for the HUD after placing the athletes.
+func present(client: FivesClient) -> Vector2:
 	var game := client.game
 	for i in runners.size():
 		var player := runners[i]
 		var point := ORIGIN + client.feet[i]
 		var team := FivesRules.team(i)
+		if game.countdown > 0 and game.last_kicker < 0:
+			player.snap()
 		player.show_runner(point, 1 - 2 * team, game.owner == i,
 				game.release_ticks if game.last_kicker == i else 0,
-				game.last_goal == team and game.countdown > 100)
+				game.last_goal == team and game.countdown > 100, FivesRules.keeper(i))
+	if game.keeper_holding():
+		var keeper := runners[game.owner]
+		var hand := keeper.art.anchor(keeper.stance, &"hand", keeper.frame)
+		return (keeper.transform * hand).round()
+	var center := ORIGIN + client.ball.round() - Vector2(0, 4)
+	if game.release_ticks > 0 and FivesRules.keeper(game.last_kicker):
+		# Follow the interpolated ball on remote clients too.
+		var distance := client.feet[game.last_kicker].distance_to(client.ball)
+		var flight := clampf(inverse_lerp(FivesRules.THROW_START, FivesRules.THROW_LANDING, distance), 0.0, 1.0)
+		center.y -= roundf(12.0 * (1.0 - flight * flight))
+	return center

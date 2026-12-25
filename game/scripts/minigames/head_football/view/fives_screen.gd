@@ -54,7 +54,7 @@ func _back_to_pause() -> void:
 func start(session: FivesClient) -> void:
 	client = session
 	hud.client = client
-	pitch.present(client)
+	hud.ball_center = pitch.present(client)
 	hud.queue_redraw()
 
 
@@ -71,10 +71,16 @@ func _physics_process(_delta: float) -> void:
 	if _touch:
 		var can_pass := client.game.owner == client.game.controlled[client.seat]
 		var action := $Touch/Pass as TouchActionButton
-		var caption := "Chuyền" if can_pass else "Cướp"
+		var held := client.game.keeper_holding()
+		var caption := "Chờ" if held else "Chuyền" if can_pass else "Cướp"
 		if action.label_text != caption:
 			action.label_text = caption
-	pitch.present(client)
+			for button: TouchActionButton in [action, $Touch/Shoot]:
+				if held:
+					button.release_all()
+				button.set_process_input(not held)
+				button.modulate.a = 0.55 if held else 1.0
+	hud.ball_center = pitch.present(client)
 	if client.practice != null and client.practice.complete:
 		finished = true
 		hud.ended = true

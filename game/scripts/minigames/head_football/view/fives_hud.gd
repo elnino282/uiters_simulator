@@ -21,6 +21,7 @@ const TOUCH_LESSONS := [
 const PRAISE := ["Dẫn bóng tốt!", "Chuyền chính xác!", "Đã đổi cầu thủ!", "Vào rồi!"]
 
 var client: FivesClient
+var ball_center := Vector2.ZERO
 var touch := false
 var ended := false
 
@@ -42,7 +43,9 @@ func _draw() -> void:
 	var line := banner()
 	if not line.is_empty():
 		_label(Rect2(191, 92, 258, 30), line, INK, GOLD, &"UiSection")
-	if not touch:
+	if game.keeper_holding():
+		_label(Rect2(348, 10, 222, 24), FivesRules.NAMES[game.owner] + " bắt gọn bóng", INK, GOLD)
+	elif not touch:
 		_label(Rect2(348, 10, 222, 24), "J Chuyền / cướp · K Sút · L Đổi · Shift Chạy", INK, PAPER)
 	var seconds := ceili(game.ticks_left / 60.0)
 	_label(Rect2(12, 10, 59, 24), "%02d:%02d" % [int(seconds / 60.0), seconds % 60], INK, GOLD)
@@ -90,7 +93,9 @@ func _markers(game: FivesMatch) -> void:
 		if seat == client.seat:
 			draw_rect(Rect2(at + Vector2(-9, 1), Vector2(18, 3)), INK)
 			draw_rect(Rect2(at + Vector2(-8, 2), Vector2(16, 1)), GOLD)
-	var pos := FivesPitch.ORIGIN + client.ball.round() - Vector2(0, 4)
+	var pos := ball_center
+	if game.release_ticks > 0 and FivesRules.keeper(game.last_kicker):
+		draw_rect(Rect2(FivesPitch.ORIGIN + client.ball.round() - Vector2(4, 1), Vector2(8, 2)), Color("365b3d"))
 	draw_circle(pos, 5, INK)
 	draw_circle(pos, 4, PAPER)
 	draw_rect(Rect2(pos - Vector2(2, 1), Vector2(3, 3)), INK)
