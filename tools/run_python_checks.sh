@@ -24,4 +24,5 @@ python game/art_source/toa_a_interior_v01/make_toa_a_kit.py --check
 python game/art_source/char_paperdoll_v04/make_paperdoll_v04.py --check
 python game/art_source/brand_logos_v01/make_brand_tiles.py --check
 python game/art_source/pingpong_room_v01/make_pingpong_room.py --check
+python game/art_source/uit_campus_road_v03/build_campus_road_scene.py --check
 python -m unittest discover -s tests -v
