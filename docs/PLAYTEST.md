@@ -335,7 +335,8 @@ Chạm để mở bảng tạm dừng rồi tiếp tục chơi. Nếu có sơ đ
    Chạm hình hai cầu thủ, chọn Khó, nhấn Esc. Chọn **Chơi sân 5**, chọn Vừa rồi **Quay lại**.
    Mở lại từng thẻ và kiểm tra mức đã chọn. Từ màn hai thẻ, nhấn Esc để về campus.
    Hai nút đấu máy phải nằm cạnh nhau. Khi ngoại tuyến, **1 người đấu máy** vẫn sáng,
-   **2 người đấu máy** và **Đấu tại chỗ · 2v2** bị khóa. Mở **Cách rủ bạn** rồi quay lại.
+   **2 người đấu máy** và **Đấu tại chỗ · 2v2** bị khóa. Mở **Tạo phòng, mã, link** và kiểm tra
+   nút tạo phòng, vào phòng và sao chép đều bị khóa rồi quay lại.
    Mở **Cách chơi** trên web với bàn phím rồi thử với cảm ứng. So bảng phím và sơ đồ với các nút trong trận.
 2. Trong **Chơi sân 5**, thử lần lượt Dễ, Vừa, Khó. Vào trận một người, kiểm tra tên mức ở bảng tỉ số.
    Thả phím hướng và nhấn J để chuyền. Khi đồng đội nhận bóng, tam giác vàng phải chuyển sang người nhận.
@@ -348,6 +349,19 @@ Chạm để mở bảng tạm dừng rồi tiếp tục chơi. Nếu có sơ đ
    cảm ứng chuyền lại. A và B so đồng hồ, tỉ số và kết quả. Kiểm tra kết quả không vào lịch sử 1v1.
 5. Lặp lại với A chọn Dễ và Vừa. Quan sát tốc độ áp sát, vị trí sút của đội Trắng và thử mở lại
    2v2 khi hết trận. Trên điện thoại, kiểm tra cả hai màn chọn trận đều chạm được và chữ nằm gọn.
+
+## Học chơi và tạo phòng Sân 5
+
+1. Chọn Khó rồi **Học chơi**. Dẫn bóng bằng WASD, thả hướng và nhấn J, đợi đồng đội nhận bóng.
+   Nhấn L khi đối phương cầm bóng, nhấn K để ghi bàn. Thử bấm K sớm, bài tập phải chờ đúng thao tác.
+2. Chọn **Tập lại** trên điện thoại. Dùng cần gạt rồi chạm **Chuyền**, **Đổi**, **Sút** theo từng bước.
+   Thử mở hướng dẫn từ bảng tạm dừng rồi tiếp tục. Hoàn thành và chọn **Đấu máy · Khó** để vào trận mới.
+3. Dùng bốn tài khoản. A tới sân, chọn **Tạo phòng, mã, link** rồi **Tạo phòng**. Kiểm tra mã có 6 ký tự.
+   Trên Web, chép cả mã lẫn link. Thử dán vào ô nhập để kiểm tra mã trong link trùng mã hiển thị.
+4. B nhập mã sai rồi thử mã đúng. C dán link vào cùng ô trên điện thoại. D mở link từ trình duyệt,
+   đăng nhập và tới sân. Kiểm tra chỉ đổi phòng sau khi mã hợp lệ. Cả bốn phải thấy cùng mã.
+5. Trở về Sân 5. A và B thử đấu máy cùng đội, sau đó cả bốn thử 2v2 như bên dưới.
+   Người đã đứng ở sân phải vào được phòng chờ ngay sau khi đổi phòng.
 
 ## Chơi thử Sân 5 giao hữu 2v2
 

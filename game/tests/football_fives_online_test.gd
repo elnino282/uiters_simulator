@@ -42,6 +42,7 @@ func run_tests() -> void:
 		check(await NetTestSupport.walk_on_server(self, server, guest.net.api.get_unique_id(), PITCH), "Back at the pitch")
 		await _coop(2, &"easy")
 		await _coop(0, &"normal")
+		await _private_pitch()
 	for game in shells:
 		game.net.disconnect_from_server()
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.settings_path))
@@ -256,3 +257,46 @@ func _coop(first: int, level: StringName) -> void:
 		screen.menu.get_node("%Leave").pressed.emit()
 	check_eq(server.accounts.match_count(), before, "Co-op is unranked")
 	check_eq(server.match_hub.playing(), 0, "Team court released")
+
+
+func _private_pitch() -> void:
+	var code := ""
+	for i in 4:
+		var flow := _flow(i)
+		check(flow.open(COURT, FootballModeMenu.Page.TEAM), "Open private team room")
+		var menu := flow.screen as FootballModeMenu
+		menu.get_node("%Invite").pressed.emit()
+		var entry := menu.get_node("%RoomInput") as LineEdit
+		if i == 0:
+			menu.get_node("%CreateRoom").pressed.emit()
+			check(await _wait(func() -> bool: return RoomRules.is_private_code(shells[0].net.room_code)), "Private room created")
+			code = shells[0].net.room_code
+		else:
+			if i == 1:
+				entry.text = "ABC234" if code != "ABC234" else "ABC235"
+				menu.get_node("%JoinRoom").pressed.emit()
+				check(await _wait(func() -> bool: return not menu.get_node("%JoinRoom").disabled), "Server refused missing code")
+				check_eq(shells[i].net.room_code, RoomRules.PUBLIC_CODE, "No room change on refusal")
+				check_eq(menu.get_node("%Status").text, RoomRules.refusal_text(RoomRules.Refusal.NO_SUCH_ROOM), "Refusal explained")
+			entry.text = WebShare.link("https://game.example/", WebShare.ROOM, code) if i == 1 else code.to_lower()
+			menu.get_node("%JoinRoom").pressed.emit()
+			check(await _wait(func() -> bool: return shells[i].net.room_code == code), "Joins via code or link")
+		check_eq(menu.get_node("%RoomTitle").text, "Mã  " + code, "Displays the server's code")
+		check(not menu.get_node("%CopyCode").disabled and menu.get_node("%CopyLink").disabled, "Local server has no public URL")
+		menu.get_node("%GotIt").pressed.emit()
+		check_eq(menu.page, FootballModeMenu.Page.TEAM, "Still on the team form")
+		check(await _wait(func() -> bool: return shells[i].net.room.player_node(shells[i].net.api.get_unique_id()) != null), "Avatar joined")
+		var member := shells[i].net.api.get_unique_id()
+		var player := server.lobby.room(code).player_node(member)
+		check(player != null and player.net_position.distance_to(PITCH) < 8.0, "The server keeps the previous position")
+		check(not server._unplaced.has(member), "Joining a private room cannot grant a new first placement")
+		menu.get_node("%Fives").pressed.emit()
+		var lobby := flow.screen as FivesLobby
+		if not await _wait(func() -> bool: return not lobby.state.is_empty()):
+			check(false, "Private pitch could not seat player %d: %s" % [i, lobby.get_node("%Status").text])
+			return
+		check_eq(lobby.state.seat, i, "Same pitch after room change")
+	await _start()
+	if _flow(0).screen is FivesScreen:
+		_flow(0).close()
+		check(await _wait(func() -> bool: return _flow(1).screen.finished), "The private 2v2 can be left")

@@ -172,7 +172,8 @@ Bấm loạn phím bị chậm lại (hồi sau cú sút, nhảy mệt), bóng g
 giao hữu tại sân, mời bạn xuyên phòng,
 xếp hạng, đấu lại và giữ chỗ khi mất mạng. Máy chủ lưu trận `football` và tính Elo riêng, kể cả khi hòa.
 Sân 5 có đấu máy Dễ, Vừa, Khó cho một người ngoại tuyến hoặc hai người cùng phòng, cùng đội. Hàng **Chơi với người**
-có 2v2 tại chỗ và hướng dẫn rủ bạn. **Cách chơi** hiện phím hoặc thao tác cảm ứng từ màn chọn trận và bảng tạm dừng.
+có 2v2 tại chỗ và tạo hoặc vào phòng riêng bằng mã hay link. **Cách chơi** hiện phím hoặc thao tác cảm ứng.
+**Học chơi** có bốn bước thực hành trên sân, dùng được cả khi ngoại tuyến.
 Sân 5 không tính Elo hay ĐRL. Các mức máy còn cần thử với người thật.
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
 

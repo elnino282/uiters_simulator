@@ -2,6 +2,7 @@ class_name FivesClient
 extends RefCounted
 ## Solo reads live positions. Online only the controlled player's feet predict input.
 var game: FivesMatch
+var practice: FivesPractice
 var _solo_keys: Array[int] = [0]
 var seat: int
 var round_id: int
@@ -54,10 +55,19 @@ func snapshot(ack: int, at: int, bytes: PackedByteArray) -> void:
 	quiet = 0
 
 
+func start_practice() -> void:
+	assert(game.humans == 1)
+	practice = FivesPractice.new(game)
+	ball = game.ball
+
+
 func advance(mask: int) -> void:
 	if game.humans == 1:
-		_solo_keys[0] = mask
-		game.step(_solo_keys)
+		if practice != null:
+			practice.advance(mask)
+		else:
+			_solo_keys[0] = mask
+			game.step(_solo_keys)
 		ball = game.ball
 		tick += 1
 		return

@@ -38,6 +38,7 @@ func run_tests() -> void:
 	lobby.queue_free()
 	await _match_screen()
 	await _offline()
+	await _lessons()
 	await ticks(2)
 
 
@@ -131,3 +132,68 @@ func _offline() -> void:
 	await ticks(2)
 	check(lifetime.get_ref() == null, "The closed football menu releases its controller")
 	host.queue_free()
+
+
+func _lessons() -> void:
+	var host := Control.new()
+	host.size = Vector2(640, 360)
+	root.add_child(host)
+	var flow := FootballWiring.new(ModeController.new(), host)
+	flow.open(&"loc_football_pitch", FootballModeMenu.Page.TEAM)
+	(flow.screen as FootballModeMenu).pick_fives_level(&"hard")
+	flow.screen.get_node("%Learn").pressed.emit()
+	for attempt in 2:
+		var field := flow.screen as FivesScreen
+		if field == null or field.client.practice == null:
+			check(false, "Learn starts a local five-a-side lesson")
+			break
+		var lesson := field.client.practice
+		check_eq(lesson.stage, FivesPractice.Stage.DRIBBLE, "Starts fresh")
+		field.set_touch_enabled(attempt == 1)
+		field.pause()
+		field.menu.get_node("%HowTo").pressed.emit()
+		var before := field.client.tick
+		await ticks(3)
+		check_eq(field.client.tick, before, "Lesson waits while reading controls")
+		field.guide.get_node("%Back").pressed.emit()
+		field.resume()
+		await _lesson_input(field, "Stick", &"move_right", 30)
+		await ticks(44)
+		check_eq(lesson.stage, FivesPractice.Stage.PASS, "Dribble completed with real movement")
+		await _lesson_input(field, "Pass", &"fives_pass")
+		await ticks(72)
+		check_eq(lesson.stage, FivesPractice.Stage.SWITCH, "Pass received")
+		await _lesson_input(field, "Switch", &"fives_switch")
+		await ticks(46)
+		check_eq(lesson.stage, FivesPractice.Stage.SHOOT, "Switch accepted")
+		await _lesson_input(field, "Shoot", &"fives_shoot")
+		await ticks(65)
+		check(field.finished and field.menu.visible, "Lesson result")
+		check_eq(field.menu.get_node("%Resume").text, "Đấu máy · Khó", "Can start the selected level")
+		field.menu.get_node("%HowTo" if attempt == 0 else "%Resume").pressed.emit()
+	if flow.screen is FivesScreen:
+		var match_view := flow.screen as FivesScreen
+		check(match_view.client.practice == null and match_view.client.game.difficulty == &"hard", "Lesson to solo match")
+		match_view.leave_requested.emit()
+		check(flow.screen is FootballModeMenu and flow.screen.get_node("%Learn").is_visible_in_tree(), "Return to team form")
+	flow.close()
+	host.queue_free()
+	await ticks(2)
+
+
+func _lesson_input(field: FivesScreen, control: String, action: StringName, frames: int = 3) -> void:
+	if not field.hud.touch:
+		TouchInput.set_action(action, true)
+		await ticks(frames)
+		TouchInput.set_action(action, false)
+		return
+	var target := field.get_node("Touch/" + control) as Control
+	var point := target.get_global_rect().get_center()
+	if control == "Stick":
+		point.x += 30
+	for down: bool in [true, false]:
+		var finger := InputEventScreenTouch.new()
+		finger.pressed = down
+		finger.position = root.get_final_transform() * point
+		Input.parse_input_event(finger)
+		await ticks(frames if down else 1)

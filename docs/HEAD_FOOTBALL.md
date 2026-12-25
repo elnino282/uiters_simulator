@@ -11,9 +11,15 @@ Khi chuyển giữa hai thẻ, mỗi kiểu chơi giữ mức máy đã chọn.
 ## Sân 5 giao hữu 2v2
 
 Chọn **Chơi sân 5**. Hàng **Đấu với máy** đặt hai nút một người và hai người cạnh nhau, dùng chung mức máy.
-Hàng **Chơi với người** có **Đấu tại chỗ · 2v2** và **Cách rủ bạn**. Mở hướng dẫn rủ bạn để xem cách vào
-cùng phòng campus, tới cùng một sân và chọn thứ tự vào đội. Nếu dùng phòng riêng, gửi mã hoặc liên kết
-của phòng campus cho bạn bè. Sân 5 không có mã trận hay bảng xếp hạng riêng.
+Nếu các bạn đã ở cùng phòng campus, đến sân rồi chọn cùng kiểu đấu. Để chơi trong phòng riêng,
+chọn **Chơi với người** → **Tạo phòng, mã, link**.
+
+1. Chọn **Tạo phòng**. Khi máy chủ trả về mã 6 ký tự, chọn **Chép mã** hoặc **Chép link** rồi gửi cho bạn bè.
+   Nếu đang ở phòng riêng, có thể chia sẻ ngay mã hiện tại. Nút chép link cần địa chỉ Web của game.
+2. Bạn bè mở link để vào phòng sau khi đăng nhập, hoặc tới sân và nhập mã hay dán link vào ô **Vào phòng bạn**.
+   **Vào phòng** và **Tạo phòng** chuyển bạn sang phòng campus mới khi máy chủ chấp nhận. Nếu mã sai, bạn ở lại phòng cũ.
+3. Người đã ở sân chọn **Về Sân 5**. Người mới mở link tới biển sân bóng đá, chọn **Chơi sân 5**.
+   Cả nhóm chọn cùng kiểu đấu bên dưới. Mã phòng dùng chung cho đấu máy hai người và giao hữu 2v2.
 
 | Nút | Cách vào trận |
 |---|---|
@@ -38,6 +44,11 @@ sau khi kiểm tra đội mới. Phòng chờ mở tối đa 5 phút.
 Mỗi người bắt đầu ở một tiền đạo. Tam giác vàng chỉ cầu thủ của bạn, xanh nhạt chỉ đồng đội cùng chơi.
 Tên hai cầu thủ hiện dưới sân, cạnh sơ đồ thu nhỏ. Máy điều khiển các cầu thủ còn lại.
 Thủ môn tự khép góc, bắt bóng và chuyền lên. Cầu thủ máy còn lại chạy chỗ hoặc áp sát người cầm bóng.
+
+Chọn **Học chơi** ở hàng **Hướng dẫn Sân 5** để tập ngay trên sân, kể cả khi ngoại tuyến. Bốn bước
+không giới hạn thời gian gồm dẫn bóng, chuyền cho Văn Tùng, đổi cầu thủ khi đối phương giữ bóng và sút
+vào khung thành trống bên phải. Mỗi bước có chỉ dẫn theo thiết bị. Sau bài cuối, chọn **Tập lại**,
+**Quay lại** hoặc vào trận đấu máy một người ở mức đã chọn.
 
 Chọn **Cách chơi** ở hàng **Hướng dẫn Sân 5** hoặc trong bảng tạm dừng. Khi dùng bàn phím, hướng dẫn
 hiện các phím bên dưới. Khi bật cảm ứng, hướng dẫn hiện sơ đồ nút, cách kéo cần gạt và phối hợp nhiều ngón.

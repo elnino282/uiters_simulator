@@ -345,7 +345,9 @@ connection. Đăng xuất mọi nơi (Cài đặt → Quyền riêng tư, two pr
 session of the account (`ServerLogin.logout_everywhere`) and then logs out the same way. The client does not treat
 either as a lost connection, signs Google out
 (`GoogleSignInWeb.sign_out`, `AndroidSignIn.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
-Quay lại; a join from there is an ordinary join, and the server leaves the old room first.
+Quay lại. The server leaves the old room once it accepts the join. Switching from the campus into a
+private room carries the last server-accepted position and movement budget through the new player spawn.
+This keeps the player at the court without granting another initial placement.
 
 **Account deletion (PD-100).** Xóa tài khoản in Cài đặt (asked twice) sends `_delete_account`: `NetServer` takes the
 player out and calls `AccountStore.delete_account`, which erases the account's rows in one transaction and empties its
@@ -893,12 +895,17 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   shootout round starts, and by the classroom. Focus loss (`NOTIFICATION_WM_WINDOW_FOCUS_OUT` on the Web)
   pauses a local game. Online it releases the controls while the server keeps playing. The rules against mashing (recovery after a kick, tired hops, the
   varied serve) and against jams live in the core, so a scripted, a computer and a remote seat meet the same ones.
-  The team form pairs the two CPU actions and has separate pages for campus room instructions and controls.
+  The team form pairs the two CPU actions. Its `FivesRoomPanel` sends create and join requests through
+  `FootballWiring` to the existing campus room service. It shares the server-issued code through
+  `WebShare.ROOM`. Guests still enter the team lobby at the pitch. The 1v1 match code flow stays separate.
   Both the form and `FivesScreen` use `fives_how_to.tscn` with the keyboard and touch layouts in `VersusHowTo`.
   During play the guide returns to `VersusPause`. Both panels suspend solo simulation and send neutral
   input online while the server clock runs.
   For co-op and 2v2, `FootballWiring` opens `FivesLobby` then `FivesScreen`. Solo opens the pitch directly.
   Its local `FivesClient` reads live positions, stops on pause and follows possession on red.
+  In practice, `FivesPractice` runs four untimed drills on the solo simulation. Each step checks movement,
+  reception, a change of controlled player or a goal. `VersusPause.open_done` offers replay, return or a
+  solo match at the selected difficulty. Practice sends no scores and saves no progress.
   `FivesMatch` runs ten players at 60 Hz. `FivesRules` holds the lineups and geometry. `FivesAI` positions
   unselected players and supplies input for CPU seats at fixed decision intervals. Red's solo helper
   plays at normal strength. The selected difficulty applies to white.

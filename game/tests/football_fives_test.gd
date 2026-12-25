@@ -4,6 +4,7 @@ const R = preload("res://scripts/minigames/head_football/core/fives_rules.gd")
 
 
 func run_tests() -> void:
+	_practice()
 	_local_session()
 	_cpu_opponents()
 	_solo_receive()
@@ -371,3 +372,33 @@ func _local_session() -> void:
 	check_eq(client.feet, client.game.positions, "Track restart positions")
 	check_eq(client.quiet, 0, "No network timeout")
 	check_eq(client.sequence, 0, "No network commands")
+
+
+func _practice() -> void:
+	var solo := FivesClient.new({"mode": R.SOLO, "difficulty": &"easy"})
+	solo.start_practice()
+	var lesson := solo.practice
+	var game := solo.game
+	for i in 180:
+		solo.advance(R.Key.SHOOT)
+	check_eq(lesson.stage, FivesPractice.Stage.DRIBBLE, "Shooting cannot skip dribbling")
+	check_eq(game.ticks_left, FivesMatch.DURATION, "Practice is untimed")
+	for i in 90:
+		solo.advance(R.Key.RIGHT | R.Key.SPRINT)
+	check_eq(lesson.stage, FivesPractice.Stage.PASS, "Steady movement with the ball")
+	solo.advance(R.Key.PASS)
+	check(game.owner == -1 and lesson.stage == FivesPractice.Stage.PASS, "Wait for a completed pass")
+	for i in 90:
+		solo.advance(0)
+	check_eq(lesson.stage, FivesPractice.Stage.SWITCH, "Pass reached the supporting player")
+	var previous := game.controlled[0]
+	solo.advance(R.Key.SWITCH)
+	check(game.controlled[0] != previous, "Switched to a different defender")
+	for i in 60:
+		solo.advance(0)
+	check_eq(lesson.stage, FivesPractice.Stage.SHOOT, "Final shot")
+	solo.advance(R.Key.SHOOT)
+	check(not lesson.complete and game.owner == -1, "A shot still needs to cross the line")
+	for i in 90:
+		solo.advance(0)
+	check(lesson.complete and game.score[0] == 1, "Scoring completes the practice")

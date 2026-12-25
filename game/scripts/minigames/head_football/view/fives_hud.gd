@@ -6,6 +6,20 @@ const GOLD := Color("e5ac69")
 const RED := Color("914b4b")
 const MINT := Color("a4bb72")
 
+const KEY_LESSONS := [
+	"Dùng WASD hoặc phím mũi tên để dẫn bóng. Giữ Shift để tăng tốc.",
+	"Thả phím hướng rồi nhấn J để chuyền cho Văn Tùng.",
+	"Đối phương giữ bóng. Nhấn L để đổi cầu thủ.",
+	"Nhấn K để sút vào khung thành bên phải.",
+]
+const TOUCH_LESSONS := [
+	"Kéo cần gạt để dẫn bóng. Giữ thêm nút Chạy để tăng tốc.",
+	"Thả cần gạt rồi chạm Chuyền để đưa bóng cho Văn Tùng.",
+	"Đối phương giữ bóng. Chạm Đổi để đổi cầu thủ.",
+	"Chạm Sút để ghi bàn vào khung thành bên phải.",
+]
+const PRAISE := ["Dẫn bóng tốt!", "Chuyền chính xác!", "Đã đổi cầu thủ!", "Vào rồi!"]
+
 var client: FivesClient
 var touch := false
 var ended := false
@@ -18,6 +32,13 @@ func _draw() -> void:
 	_markers(game)
 	_players(game)
 	_radar(game)
+	if client.practice != null:
+		var step := client.practice.stage
+		var hint: String = TOUCH_LESSONS[step] if touch else KEY_LESSONS[step]
+		var success := client.practice.success_ticks > 0 or ended
+		_label(Rect2(12, 8, 102, 28), "Học chơi  %d/4" % (step + 1), GOLD, INK)
+		_label(Rect2(116, 8, 454, 28), PRAISE[step] if success else hint, MINT if success else INK, INK if success else PAPER)
+		return
 	var line := banner()
 	if not line.is_empty():
 		_label(Rect2(191, 92, 258, 30), line, INK, GOLD, &"UiSection")
@@ -52,7 +73,8 @@ func _players(game: FivesMatch) -> void:
 		if other < 0 or FivesRules.team(other) == side:
 			other = game.controlled[(1 - side) * 2]
 		_label(Rect2(468, 324, 155, 24), "ĐỐI THỦ  ·  " + FivesRules.NAMES[other], Color("3f3f55"), PAPER)
-	_label(Rect2(232, 10, 108, 24), "ĐỎ  ·  Sang phải" if side == 0 else "TRẮNG  ·  Sang trái", INK, PAPER)
+	if client.practice == null:
+		_label(Rect2(232, 10, 108, 24), "ĐỎ  ·  Sang phải" if side == 0 else "TRẮNG  ·  Sang trái", INK, PAPER)
 
 
 func _markers(game: FivesMatch) -> void:

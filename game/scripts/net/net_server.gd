@@ -184,7 +184,7 @@ var event_now: StringName = &""
 var class_demo: bool = false
 ## The student number dev logins get (`--dev-mssv`, G12c).
 var dev_mssv: String = ""
-## Where each member inside an interior left the campus.
+## Last accepted campus position during an interior visit or a switch to a private room.
 var _campus_position: Dictionary[int, Vector2] = {}
 ## Peers whose session a new login took over (NET-07): already cleaned up while their connection closes.
 var _taken_over: Dictionary[int, bool] = {}
@@ -849,10 +849,12 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	if room == null or room.player_node(peer_id) != null:
 		return
 	var held := _held_position(login.account_of(peer_id))
-	var node := room.spawn_player(peer_id, held.get("campus", SPAWN), _names[peer_id], login.avatar_of(peer_id))
+	var at: Vector2 = _campus_position.get(peer_id, held.get("campus", SPAWN))
+	var node := room.spawn_player(peer_id, at, _names[peer_id], login.avatar_of(peer_id))
 	_last_seen[peer_id] = RemotePlayer.now()
 	_stamps[peer_id] = PositionStamp.new()
-	_unplaced[peer_id] = true
+	if not _campus_position.erase(peer_id):
+		_unplaced[peer_id] = true
 	for member in members(code):
 		if member == peer_id:
 			node.set_visible_to(member, true)
@@ -879,7 +881,8 @@ func _leave(peer_id: int, dropped: bool = false, keep: String = "") -> void:
 	var code := room_of(peer_id)
 	if code.is_empty():
 		return
-	_release_bench(lobby.room(code).player_node(peer_id))
+	var node := lobby.room(code).player_node(peer_id)
+	_release_bench(node)
 	if dropped:
 		_hold_position(peer_id, code)
 	piano_duet.forget(peer_id)
@@ -887,9 +890,13 @@ func _leave(peer_id: int, dropped: bool = false, keep: String = "") -> void:
 	_last_seen.erase(peer_id)
 	_unplaced.erase(peer_id)
 	_arriving.erase(peer_id)
-	_move_budget.erase(peer_id)
 	_stamps.erase(peer_id)
-	_campus_position.erase(peer_id)
+	# A switch at the pitch keeps the same avatar and distance budget. It is not a fresh spawn.
+	if RoomRules.is_private_code(keep) and node != null and not node.away:
+		_campus_position[peer_id] = node.net_position
+	else:
+		_move_budget.erase(peer_id)
+		_campus_position.erase(peer_id)
 	piano.forget(peer_id)
 	match_hub.peer_left(peer_id, dropped)
 	meets.left(peer_id)

@@ -3,6 +3,7 @@ extends Control
 
 signal leave_requested
 signal settings_requested
+signal practice_choice(repeat: bool)
 
 const Buttons = FivesRules.Key
 const MOVES := {&"move_left": Buttons.LEFT, &"move_right": Buttons.RIGHT, &"move_up": Buttons.UP,
@@ -37,6 +38,9 @@ func _apply_safe_area() -> void:
 
 
 func _show_guide() -> void:
+	if finished and client.practice != null:
+		practice_choice.emit(true)
+		return
 	menu.hide()
 	guide.show()
 
@@ -71,7 +75,14 @@ func _physics_process(_delta: float) -> void:
 		if action.label_text != caption:
 			action.label_text = caption
 	pitch.present(client)
-	if client.game.humans == 1 and client.game.ticks_left == 0:
+	if client.practice != null and client.practice.complete:
+		finished = true
+		hud.ended = true
+		$Touch.hide()
+		$PauseButton.hide()
+		menu.open_done("Hoàn thành Sân 5!", "Bạn đã dẫn bóng, chuyền,\nđổi cầu thủ và ghi bàn.")
+		(menu.get_node("%Resume") as Button).text = "Đấu máy · " + MatchEntry.LEVEL_NAMES[client.game.difficulty]
+	elif client.game.humans == 1 and client.game.ticks_left == 0:
 		finish({"winner": client.game.winner(), "my_team": 0, "score": client.game.score.duplicate()})
 	hud.queue_redraw()
 
@@ -124,6 +135,9 @@ func pause() -> void:
 
 
 func resume() -> void:
+	if finished and client.practice != null:
+		practice_choice.emit(false)
+		return
 	menu.close()
 	$Touch.visible = _touch
 	$PauseButton.show()

@@ -240,6 +240,18 @@ func _possess(keys: Array[int]) -> void:
 		_challenge(keys)
 
 
+## The lesson holds the other players still and uses the same possession, pass and goal rules.
+func step_practice(mask: int) -> void:
+	if mask & K.SWITCH:
+		switch_player(0)
+	if owner < 0:
+		_roll()
+	elif owner == controlled[0]:
+		_commands[0] = mask
+		positions[owner] = R.in_play(positions[owner] + R.motion(mask, true) / 60.0)
+		_possess(_commands)
+
+
 func step(keys: Array[int]) -> void:
 	if ticks_left <= 0:
 		return

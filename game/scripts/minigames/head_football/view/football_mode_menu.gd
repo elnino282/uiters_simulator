@@ -3,6 +3,7 @@ extends VersusModeMenu
 ## Each format has its own level selector. Online availability never locks solo play.
 
 signal first_shot_chosen
+signal practice_chosen
 
 enum Page { FORMATS, DUEL, TEAM, INVITE, GUIDE }
 
@@ -19,12 +20,14 @@ var fives_level := &"easy"
 
 func _ready() -> void:
 	super()
+	$InviteCard.bind_compose(TouchUi.ensure_compose_bar(self))
 	%Duel.pressed.connect(show_page.bind(Page.DUEL))
 	%Team.pressed.connect(show_page.bind(Page.TEAM))
 	%FirstShot.pressed.connect(first_shot_chosen.emit)
 	%Fives.pressed.connect(mode_chosen.emit.bind(FivesRules.MODE))
 	%Invite.pressed.connect(show_page.bind(Page.INVITE))
-	%GotIt.pressed.connect(show_page.bind(Page.TEAM))
+	%GotIt.pressed.connect(back_requested.emit)
+	%Learn.pressed.connect(practice_chosen.emit)
 	%TeamHelp.pressed.connect(show_page.bind(Page.GUIDE))
 	$TeamGuide.back_requested.connect(show_page.bind(Page.TEAM))
 	%Solo.pressed.connect(mode_chosen.emit.bind(FivesRules.SOLO))
@@ -63,7 +66,7 @@ func show_page(next: Page) -> void:
 				source.grab_focus()
 				return
 		Page.INVITE:
-			$TitleFrame/Heading.text = "Cách rủ bạn"
+			$TitleFrame/Heading.text = "Phòng Sân 5"
 	focus_default()
 
 
@@ -76,7 +79,7 @@ func focus_default() -> void:
 		Page.TEAM:
 			%Solo.grab_focus()
 		Page.INVITE:
-			%GotIt.grab_focus()
+			$InviteCard.focus_default()
 		Page.GUIDE:
 			get_viewport().gui_release_focus()
 
@@ -103,8 +106,9 @@ func set_touch_enabled(on: bool) -> void:
 	super(on)
 	$FivesCards.theme_type_variation = $Cards.theme_type_variation
 	($TeamGuide as VersusHowTo).set_touch_enabled(on)
+	$InviteCard.set_touch_enabled(on)
 	%GuideHint.text = "Dùng cần gạt, chuyền, sút và đổi cầu thủ" if on else "Phím di chuyển, chuyền, sút và đổi cầu thủ"
-	for button: Button in [%Fives, %Invite, %TeamHelp, %Solo, %Coop, %FivesEasy, %FivesNormal, %FivesHard]:
+	for button: Button in [%Fives, %Invite, %TeamHelp, %Learn, %Solo, %Coop, %FivesEasy, %FivesNormal, %FivesHard]:
 		TouchUi.apply_min_height(button, on)
 
 
