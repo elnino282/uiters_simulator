@@ -19,6 +19,7 @@ func run_tests() -> void:
 	_invalid()
 	_all_miss()
 	_deadline()
+	_clean_win()
 
 
 func _reserve() -> void:
@@ -154,3 +155,14 @@ func _deadline() -> void:
 	check(not game.answer(0, game.current_question().answer, end), "No point at expiry")
 	check(game.tick(end, rng), "Expiry reveals the solution")
 	check_eq(game.snapshot(0, end).scorer, "", "No timeout winner")
+
+
+func _clean_win() -> void:
+	var game := _playing(4)
+	for i in 15:
+		check_eq(game.number, i + 1, "Never end early")
+		check_eq(game.snapshot(0, game.deadline - 1).total_ms, [10000, 20000, 30000][i / 5], "Difficulty timer")
+		_score(game, 3)
+	check_eq(game.phase, ClassRace.Phase.RESULT, "No playoff for ties below first")
+	check_eq(game.winner, 3, "Highest total wins")
+	check_eq(game.snapshot(3, game.deadline - 1).rows[3].score, 15, "All points awarded")
