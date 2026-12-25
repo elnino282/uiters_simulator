@@ -3,10 +3,10 @@ extends RefCounted
 ## The head-football flow on the campus (PD-066), a Mediator laid out like the basketball versus flow (VersusWiring).
 ## The shell opens it when the player presses E at the football pitch's MinigameEntry; it holds ModeController's
 ## MINIGAME mode while open and shows one screen at a time in the shell's MinigameHost.
-## The pitch opens a choice of head football or five-a-side. Esc backs out one page at a time. Thử một cú sút (one goal on an empty net, nothing reported) leads into
-## a match at Dễ. The chapters finished are kept on this device (LocalSettings section `football`; without settings,
-## tests, for the session). Matches against the computer run on this device and are not rated; `match_finished` reports
-## each one, and online the server keeps its result (bind_net).
+## The pitch opens a choice of head football or five-a-side. Esc backs out one page at a time.
+## Thử một cú sút (one goal on an empty net, nothing reported) leads into a match at Dễ. The chapters finished are kept on this device (LocalSettings section `football`; without settings,
+## tests, for the session). Head football reports each local 1v1 match through `match_finished`.
+## Five-a-side friendlies play locally for solo and on the server for co-op and 2v2.
 
 signal match_finished(court_id: StringName, summary: Dictionary)
 signal closed
@@ -53,7 +53,7 @@ var report := GameReport.new(NpcMatchScoreGame.FOOTBALL)
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 	modes = mode_controller
 	host = minigame_host
-	modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _try_resume())
+	modes.mode_changed.connect(_try_resume.unbind(1))
 
 
 ## Online, each match against the computer is reported to the server (ServerScores, NpcMatchScoreGame).

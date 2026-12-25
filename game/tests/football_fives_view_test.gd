@@ -103,4 +103,8 @@ func _offline() -> void:
 		check(flow.screen.get_node("%Solo").has_focus(), "Return to the team form after solo play")
 	flow.close()
 	check(flow.modes.is_exploring(), "Campus controls released")
+	var lifetime: WeakRef = weakref(flow)
+	flow = null
+	await ticks(2)
+	check(lifetime.get_ref() == null, "The closed football menu releases its controller")
 	host.queue_free()
