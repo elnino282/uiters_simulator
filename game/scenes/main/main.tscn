@@ -9944,6 +9944,7 @@ position = Vector2(-107, -2534)
 [editable path="Phase02/Fences/fence_a68e9c88"]
 [editable path="Phase02/Fences/fence_fa3dbe3f"]
 [editable path="World/GateAArtSet"]
+[editable path="CampusGroundV02"]
 
 [node name="BenchSeats" type="Node" parent="." node_paths=PackedStringArray("benches", "player", "bench_row")]
 script = ExtResource("p23_bench_seats")
