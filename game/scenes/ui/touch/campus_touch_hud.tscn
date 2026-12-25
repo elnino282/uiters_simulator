@@ -54,6 +54,7 @@ offset_right = 90.0
 offset_bottom = -14.0
 grow_vertical = 0
 script = ExtResource("2_stick")
+floating = true
 base_texture = SubResource("AtlasTexture_base")
 knob_texture = SubResource("AtlasTexture_knob")
 
