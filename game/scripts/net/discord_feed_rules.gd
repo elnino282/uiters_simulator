@@ -104,6 +104,11 @@ static func report_payload(count: int, reasons: Dictionary) -> Dictionary:
 			"content": "🚩 Có %d báo cáo mới trong game (%s). Xem bằng `deploy/ctl.sh mod reports`." % [count, ", ".join(parts)]}
 
 
+## The server's alerts (HealthRules.post_text).
+static func alert_payload(lines: PackedStringArray) -> Dictionary:
+	return {"username": USERNAME, "allowed_mentions": {"parse": []}, "content": "\n".join(lines)}
+
+
 ## How many reports are open and how old the oldest is, at `now` (`open` as AccountStore.open_reports returns it).
 static func open_reports_text(open: Dictionary, now: int) -> String:
 	var days := (now - int(open.oldest)) / 86400

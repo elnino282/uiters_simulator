@@ -35,10 +35,14 @@ extends RefCounted
 ## the admin page or with the moderation CLI (`target` with its kind, "player:12"), and `content_revisions(id, kind,
 ## body_json, note, actor, created_at, published_at, effective_day)`: the classroom questions and daily challenges the
 ## owner published (ServerContent; `published_at` 0 is the draft).
+## Schema 13 (PD-128) adds `player_days(player_id, day, visits, minutes, last_at)`: one row for each Vietnam day an
+## account was online (ServerActivity writes it), for the admin page's active players and retention. The days before it
+## are filled in from the rounds, matches, ĐRL and creation dates, with `last_at` 0; `meta.activity_since` is the first
+## day the server recorded itself.
 ## Only the server opens it; the database file lives beside the server (default `user://uiters.db`, `-- --db <path>`), and
 ## tests use ":memory:". Swapping the database later means replacing this class only.
 
-const SCHEMA_VERSION := 12
+const SCHEMA_VERSION := 13
 ## friendships.status.
 const FRIEND_PENDING := 0
 const FRIEND_ACCEPTED := 1
@@ -46,6 +50,8 @@ const FRIEND_ACCEPTED := 1
 const DELETED := "deleted:"
 const DELETED_NAME := "Đã xóa"
 const DEFAULT_PATH := "user://uiters.db"
+## `meta`: the first Vietnam day ServerActivity recorded (schema 13).
+const META_ACTIVITY := "activity_since"
 const MEMORY := ":memory:"
 ## How long a query waits for a lock another connection holds (the moderation CLI, a backup) before it fails (DATA-05).
 const BUSY_TIMEOUT_MS := 200
@@ -83,6 +89,7 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		chat_muted_until INTEGER NOT NULL DEFAULT 0,
 		banned_until INTEGER NOT NULL DEFAULT 0)""")
 	_exec("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema_version', ?)", [str(SCHEMA_VERSION)])
+	var before := schema_version()
 	_migrate()
 	_exec("""CREATE TABLE IF NOT EXISTS scores (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -211,8 +218,38 @@ func open(path: String = DEFAULT_PATH) -> bool:
 	# The same for the words an admin wrote about an account that was deleted meanwhile (schema 12).
 	_exec("""UPDATE admin_audit SET reason = '', detail_json = '' WHERE (reason != '' OR detail_json != '')
 			AND target IN (SELECT 'player:' || id FROM players WHERE google_sub LIKE ?)""", [DELETED + "%"])
+	_exec("""CREATE TABLE IF NOT EXISTS player_days (
+		player_id INTEGER NOT NULL REFERENCES players(id),
+		day INTEGER NOT NULL,
+		visits INTEGER NOT NULL DEFAULT 0,
+		minutes INTEGER NOT NULL DEFAULT 0,
+		last_at INTEGER NOT NULL DEFAULT 0,
+		PRIMARY KEY (player_id, day)) WITHOUT ROWID""")
+	_exec("CREATE INDEX IF NOT EXISTS player_days_by_day ON player_days (day)")
 	_create_lookup_indexes()
+	if before < 13:
+		_fill_days()
+	# The first whole day this server records: after an upgrade, tomorrow.
+	_exec("INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)",
+			[META_ACTIVITY, str(DailyRules.day_of(int(Time.get_unix_time_from_system())) + int(before < 13))])
+	# And the date an account deleted by an older server was created.
+	_exec("UPDATE players SET created_at = '' WHERE created_at != '' AND google_sub LIKE ?", [DELETED + "%"])
+	# The same for the days of an account a server older than schema 13 deleted.
+	_exec("DELETE FROM player_days WHERE player_id IN (SELECT id FROM players WHERE google_sub LIKE ?)", [DELETED + "%"])
 	return true
+
+
+## Schema 13: the days each account is known to have played, from what the tables hold about it. Runs again after a
+## rollback to an older server, for the days that one did not record. When it fails (a lock), the next start tries again.
+func _fill_days() -> void:
+	if not _exec("""INSERT OR IGNORE INTO player_days (player_id, day)
+			SELECT id, (CAST(strftime('%%s', created_at) AS INTEGER) + %d) / %d FROM players WHERE strftime('%%s', created_at) IS NOT NULL
+			UNION SELECT player_id, (created_at + %d) / %d FROM scores
+			UNION SELECT mp.player_id, (m.ended_at + %d) / %d FROM match_players mp JOIN matches m ON m.id = mp.match_id
+			UNION SELECT player_id, day FROM drl_events""" % [DailyRules.TIME_ZONE, DailyRules.DAY, DailyRules.TIME_ZONE,
+			DailyRules.DAY, DailyRules.TIME_ZONE, DailyRules.DAY]):
+		push_warning("AccountStore: the played days were not filled in: %s" % _db.get(&"error_message"))
+		_exec("UPDATE meta SET value = '12' WHERE key = 'schema_version'")
 
 
 ## PERF-06: the per-player lookups read one player's rows instead of scanning the table (scores: a player's rounds,
@@ -226,6 +263,10 @@ func _create_lookup_indexes() -> void:
 	_exec("CREATE INDEX IF NOT EXISTS friendships_by_a ON friendships (user_a, status)")
 	_exec("CREATE INDEX IF NOT EXISTS friendships_by_b ON friendships (user_b, status)")
 	_exec("CREATE INDEX IF NOT EXISTS match_players_by_player ON match_players (player_id, match_id)")
+	# The admin page's counts over a range of days (PD-128).
+	_exec("CREATE INDEX IF NOT EXISTS scores_by_time ON scores (created_at, game, player_id)")
+	_exec("CREATE INDEX IF NOT EXISTS matches_by_end ON matches (ended_at)")
+	_exec("CREATE INDEX IF NOT EXISTS drl_by_time ON drl_events (day, source, player_id)")
 
 
 ## Schema 1 (G3) → 2 (G5): adds players.progress_json; existing accounts keep their rows and start without progress.
@@ -235,7 +276,8 @@ func _create_lookup_indexes() -> void:
 ## 6 → 7 (PD-088) only adds the sessions table, 7 → 8 (PD-096) the piano_letters table, 8 → 9 (PD-105) the
 ## discord_links table and 9 → 10 (PD-107) the discord_role_sync table (created in open()). 10 → 11 (SEC-L2) adds the
 ## sessions column replaced_by; existing sessions keep their rows (none is replaced yet). 11 → 12 (PD-125) only adds the
-## admin_audit and content_revisions tables (created in open()).
+## admin_audit and content_revisions tables (created in open()). 12 → 13 (PD-128) adds the player_days table, filled in
+## by _fill_days().
 func _migrate() -> void:
 	var columns := _select("PRAGMA table_info(players)").map(func(row: Dictionary) -> String: return str(row.name))
 	if schema_version() < 2 and not columns.has("progress_json"):
@@ -353,6 +395,7 @@ func delete_account(id: int, now: int) -> bool:
 	return transaction(func() -> bool:
 		for sql: String in ["DELETE FROM sessions WHERE player_id = ?", "DELETE FROM scores WHERE player_id = ?",
 				"DELETE FROM ratings WHERE player_id = ?", "DELETE FROM drl_events WHERE player_id = ?",
+				"DELETE FROM player_days WHERE player_id = ?",
 				"DELETE FROM friendships WHERE ? IN (user_a, user_b)", "DELETE FROM discord_links WHERE player_id = ?",
 				"DELETE FROM discord_role_sync WHERE player_id = ?",
 				"DELETE FROM piano_letters WHERE ? IN (from_account, to_account)",
@@ -363,8 +406,8 @@ func delete_account(id: int, now: int) -> bool:
 		if not held and not _exec("UPDATE admin_audit SET reason = '', detail_json = '' WHERE target = ?", [audit_player(id)]):
 			return false
 		return _exec("""UPDATE players SET google_sub = ?, name = ?, major = '', avatar_json = '', progress_json = '',
-				mssv = '', drl_total = 0, last_login = 0 WHERE id = ?""",
-				[str(row.google_sub) if held else DELETED + str(id), DELETED_NAME, id]))
+				mssv = '', drl_total = 0, last_login = 0, created_at = ? WHERE id = ?""",
+				[str(row.google_sub) if held else DELETED + str(id), DELETED_NAME, str(row.created_at) if held else "", id]))
 
 
 func is_deleted(id: int) -> bool:
@@ -1224,40 +1267,39 @@ func played_by(id: int) -> Dictionary:
 			"ratings": _select("SELECT game, rating, wins, losses FROM ratings WHERE player_id = ? ORDER BY game", [id])}
 
 
-## The numbers of the admin page's first screen since Unix time `since`: {players: how many accounts there are, new_players:
-## [{day, count}], active_players: [{day, count}], active_week, active_week_before, rounds: [{game, count}], matches:
-## [{game, count}]}; {} when the database could not answer. `day` is a Vietnam day (DailyRules). Active: played a round or
-## an online match, or earned ĐRL (the daily check-in too); the game keeps nothing about someone who only walked and
-## chatted. `active_week` counts the people of the days from the 8th after `since` on, `active_week_before` of the 7 days
-## before.
-func activity(since: int) -> Dictionary:
-	var players := _select("SELECT COUNT(*) AS n FROM players WHERE google_sub NOT LIKE ?", [DELETED + "%"])
-	if players.is_empty():
-		return {}
-	var first := DailyRules.day_of(since)
-	var active := """WITH seen AS (SELECT player_id, (created_at + %d) / %d AS day FROM scores WHERE created_at >= %d
-			UNION SELECT mp.player_id, (m.ended_at + %d) / %d FROM match_players mp JOIN matches m ON m.id = mp.match_id WHERE m.ended_at >= %d
-			UNION SELECT player_id, day FROM drl_events WHERE day >= %d)
-			SELECT %%s FROM seen JOIN players p ON p.id = seen.player_id WHERE p.google_sub NOT LIKE ? %%s""" % [
-			DailyRules.TIME_ZONE, DailyRules.DAY, since, DailyRules.TIME_ZONE, DailyRules.DAY, since, first]
-	var weeks := _select(active % ["""COUNT(DISTINCT CASE WHEN seen.day >= ? THEN seen.player_id END) AS week,
-			COUNT(DISTINCT CASE WHEN seen.day < ? THEN seen.player_id END) AS earlier""", ""], [first + 7, first + 7, DELETED + "%"])
-	# created_at is the text of a UTC time.
-	return {"players": int(players[0].n),
-			"active_players": _select(active % ["seen.day AS day, COUNT(*) AS count", "GROUP BY seen.day ORDER BY seen.day"], [DELETED + "%"]),
-			"active_week": int(weeks[0].week) if not weeks.is_empty() else 0,
-			"active_week_before": int(weeks[0].earlier) if not weeks.is_empty() else 0,
-			"new_players": _select("""SELECT (CAST(strftime('%s', created_at) AS INTEGER) + ?) / ? AS day, COUNT(*) AS count
-					FROM players WHERE google_sub NOT LIKE ? AND CAST(strftime('%s', created_at) AS INTEGER) >= ?
-					GROUP BY day ORDER BY day""", [DailyRules.TIME_ZONE, DailyRules.DAY, DELETED + "%", since]),
-			"rounds": _select("SELECT game, COUNT(*) AS count FROM scores WHERE created_at >= ? GROUP BY game ORDER BY count DESC, game", [since]),
-			"matches": _select("SELECT game, COUNT(*) AS count FROM matches WHERE ended_at >= ? GROUP BY game ORDER BY count DESC, game", [since])}
+# --- the days an account was online (PD-128) ---
+
+## Adds to the days of some accounts: [{player_id, day, visits, seconds, last_at}]. All of them or none.
+func add_player_days(rows: Array) -> bool:
+	return transaction(func() -> bool:
+		return rows.all(func(row: Dictionary) -> bool:
+			return _exec("""INSERT INTO player_days (player_id, day, visits, minutes, last_at) VALUES (?, ?, ?, ?, ?)
+					ON CONFLICT(player_id, day) DO UPDATE SET visits = visits + excluded.visits,
+					minutes = minutes + excluded.minutes, last_at = max(last_at, excluded.last_at)""",
+					[row.player_id, row.day, row.visits, row.minutes, row.last_at])))
+
+
+## The last Unix time account `id` was seen online on or after day `day` (0: not since, or not known).
+func last_online(id: int, day: int) -> int:
+	var rows := _select("SELECT MAX(last_at) AS at FROM player_days WHERE player_id = ? AND day >= ?", [id, day])
+	return int(rows[0].at) if not rows.is_empty() and rows[0].at != null else 0
+
+
+## Deletes the online days before day `day` (ServerCleanup).
+func drop_days_before(day: int) -> bool:
+	return _exec("DELETE FROM player_days WHERE day < ?", [day])
+
+
+## The rows of a query that only reads, or null when the database could not answer (a lock): AnalyticsStore, whose SQL
+## stays out of the client.
+func read(sql: String, bindings: Array = []) -> Variant:
+	return _db.get(&"query_result") if _db != null and _exec(sql, bindings) else null
 
 
 ## How far the accounts are in quest `quest_id`: [{status, step, count}] (GameState.QuestStatus and the step it is at,
-## null for an account without progress).
-func quest_progress(quest_id: String) -> Array:
-	return _select("""SELECT json_extract(progress, '$.quest_status.' || ?) AS status,
+## null for an account without progress). Null when the query failed.
+func quest_progress(quest_id: String) -> Variant:
+	return read("""SELECT json_extract(progress, '$.quest_status.' || ?) AS status,
 			json_extract(progress, '$.quest_step.' || ?) AS step, COUNT(*) AS count
 			FROM (SELECT CASE WHEN json_valid(progress_json) THEN progress_json ELSE '{}' END AS progress
 				FROM players WHERE google_sub NOT LIKE ?) GROUP BY status, step""", [quest_id, quest_id, DELETED + "%"])

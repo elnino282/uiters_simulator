@@ -5,7 +5,8 @@ extends Node
 ## is kept in the database's `meta` table, so a restart posts nothing twice) and a notice of new reports for the
 ## moderators (DISCORD_MOD_WEBHOOK_URL, at most one every DiscordFeedRules.REPORT_NOTICE_SECONDS, with the count and
 ## the reasons only), plus a reminder of the reports still open, after a start and once a day from
-## DiscordFeedRules.REMINDER_HOUR (the last day is in `meta` too). A missing or malformed URL keeps that part off.
+## DiscordFeedRules.REMINDER_HOUR (the last day is in `meta` too), and the server's alerts (ServerHealth, PD-128: numbers of
+## the server, nobody's name). A missing or malformed URL keeps that part off.
 ## NetServer ticks it on `physics_frame`; it looks
 ## every CHECK_SECONDS. Each post is an HTTPRequest child on its own thread with a timeout, so the game loop never
 ## waits for Discord; a failed post is tried again after RETRY_SECONDS, but a webhook Discord no longer knows (401, 404)
@@ -15,6 +16,7 @@ extends Node
 const CHECK_SECONDS := 60
 const RETRY_SECONDS := 600
 const CALL_TIMEOUT := 8.0
+const MAX_ALERTS := 10
 
 ## The two webhooks, as the log names them.
 const LEADERBOARD := "leaderboard"
@@ -39,6 +41,8 @@ var _sending_mod := false
 var _reports := 0
 var _reasons: Dictionary[int, int] = {}
 var _last_notice := 0
+## The server's alerts still to be posted, at most MAX_ALERTS: during an outage of Discord the oldest go.
+var _alerts := PackedStringArray()
 ## The last day the open reports were looked at for the reminder, and whether the look at start is still to come.
 var _reminder_day := 0
 var _at_start := true
@@ -63,12 +67,22 @@ func report_added(reason: int) -> void:
 	_reasons[reason] = int(_reasons.get(reason, 0)) + 1
 
 
+## ServerHealth calls it when an alert begins or ends.
+func alert(text: String) -> void:
+	if mod_url.is_empty():
+		return
+	_alerts.append(text)
+	if _alerts.size() > MAX_ALERTS:
+		_alerts = _alerts.slice(-MAX_ALERTS)
+
+
 func tick() -> void:
 	var now := int(clock.call())
 	if now < _next_check:
 		return
 	_next_check = now + CHECK_SECONDS
 	_post_week(now)
+	_post_alerts(now)
 	_post_reports(now)
 	_post_reminder(now)
 
@@ -125,6 +139,19 @@ func _post_reports(now: int) -> void:
 		_reports += sent
 		for reason: int in sent_reasons:
 			_reasons[reason] = int(_reasons.get(reason, 0)) + int(sent_reasons[reason])
+		_mod_retry = int(clock.call()) + RETRY_SECONDS
+
+
+func _post_alerts(now: int) -> void:
+	if mod_url.is_empty() or _alerts.is_empty() or _sending_mod or now < _mod_retry:
+		return
+	var sent := _alerts
+	_alerts = PackedStringArray()
+	_sending_mod = true
+	var ok := await _send(REPORTS, DiscordFeedRules.alert_payload(sent))
+	_sending_mod = false
+	if not ok:
+		_alerts = (sent + _alerts).slice(-MAX_ALERTS)
 		_mod_retry = int(clock.call()) + RETRY_SECONDS
 
 

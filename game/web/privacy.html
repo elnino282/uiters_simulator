@@ -22,7 +22,7 @@ a { color: var(--link); }
 	<body>
 		<main>
 			<h1>Chính sách quyền riêng tư</h1>
-			<p class="meta">Cập nhật lần cuối: 24/12/2026</p>
+			<p class="meta">Cập nhật lần cuối: 25/12/2026</p>
 			<p>UITERS là trò chơi mô phỏng đời sống sinh viên, do sinh viên phát triển và không phải sản phẩm chính thức của Trường Đại học Công nghệ Thông tin (UIT).</p>
 
 			<h2>01. Đăng nhập với Google</h2>
@@ -58,6 +58,8 @@ a { color: var(--link); }
 					<tr><th>Dữ liệu</th><th>Thời gian lưu trữ</th></tr>
 					<tr><td>Mã tài khoản, tên hiển thị, ngành, MSSV và ngoại hình</td><td>Đến khi xóa tài khoản</td></tr>
 					<tr><td>Tiến trình, điểm số, lịch sử trận đấu, bạn bè và danh sách chặn</td><td>Đến khi xóa tài khoản</td></tr>
+					<tr><td>Ngày tạo tài khoản và lần đăng nhập gần nhất</td><td>Đến khi xóa tài khoản</td></tr>
+					<tr><td>Những ngày bạn online: mỗi ngày vào mấy lần, tổng bao nhiêu phút và lần cuối lúc nào</td><td>210 ngày, hoặc đến khi xóa tài khoản</td></tr>
 					<tr><td>Liên kết Discord (mã, tên, thời điểm, hiện hay ẩn)</td><td>Đến khi ngắt kết nối hoặc xóa tài khoản</td></tr>
 					<tr><td>Huy hiệu Discord (mã làm mới đã mã hóa, thời điểm bật, giá trị gửi lần cuối)</td><td>Đến khi ngắt kết nối hoặc xóa tài khoản</td></tr>
 					<tr><td>Phiên đăng nhập (dạng mã băm)</td><td>30 ngày kể từ lần dùng cuối, tối đa 90 ngày kể từ lần đăng nhập; bấm <strong>Đăng xuất mọi nơi</strong> (Cài đặt → Quyền riêng tư) để xóa mọi phiên</td></tr>
@@ -65,11 +67,13 @@ a { color: var(--link); }
 					<tr><td>Báo cáo vi phạm và các dòng chat liên quan (tối đa 50 dòng chat phòng hoặc 30 tin nhắn riêng gần nhất, nguyên văn trước khi lọc từ cấm)</td><td>Đến khi được xử lý, rồi thêm tối đa 180 ngày kể từ lúc báo cáo</td></tr>
 					<tr><td>Nhật ký quản trị (quản trị viên đã khóa, mở, đặt lại tên, xóa điểm hay xử lý báo cáo của tài khoản nào, lúc nào, lý do)</td><td>180 ngày</td></tr>
 					<tr><td>Số đo ẩn danh của mỗi lượt vào game (liệt kê bên dưới)</td><td>90 ngày</td></tr>
+					<tr><td>Tình trạng máy chủ (tổng số người online, số lần kết nối, tốc độ xử lý, lỗi của máy chủ), không ghi ai là ai</td><td>30 ngày</td></tr>
 					<tr><td>Nhật ký máy chủ (IP, trang đã tải)</td><td>Ghi đè khi đầy, tối đa 30 MB</td></tr>
 					<tr><td>Bản sao lưu</td><td>20 bản gần nhất, thường dưới 20 ngày</td></tr>
 				</table>
 			</div>
 			<p>Tin nhắn phòng và tin nhắn riêng không được ghi vào cơ sở dữ liệu, trừ phần đính kèm báo cáo vi phạm. Để bạn báo cáo được, máy chủ giữ tạm trong bộ nhớ 50 dòng chat gần nhất của mỗi phòng và 30 tin nhắn riêng gần nhất giữa hai người (tối đa một giờ sau tin cuối); các dòng này mất khi phòng đóng, hết giờ hoặc máy chủ khởi động lại.</p>
+			<p><strong>Ngày online.</strong> Máy chủ ghi những ngày tài khoản của bạn online để biết bao nhiêu người chơi mỗi ngày, bao nhiêu người quay lại và chơi bao lâu. Trang quản trị chỉ hiện số gộp theo ngày, không hiện ngày online của từng tài khoản; ngày rất ít người chơi, số gộp có thể là của một người.</p>
 			<p><strong>Số đo ẩn danh.</strong> Để biết người chơi hay mắc ở đâu mà sửa game, máy chủ ghi một dòng cho mỗi lượt vào game, gồm:</p>
 			<ul>
 				<li>Thời gian tải game, và trang có được mở bằng link mời hay không (link trận hoặc link phòng).</li>
@@ -77,16 +81,16 @@ a { color: var(--link); }
 				<li>Trò nào được bắt đầu và được chơi xong mấy lần.</li>
 				<li>Số người trong phòng lúc rời, số khung hình mỗi giây (trung vị), độ trễ tới máy chủ (ping: trung vị và phân vị 95) và lượt vào dài bao lâu.</li>
 			</ul>
-			<p>Dòng đó chỉ có ngày, không có giờ, và không ghi tên, tài khoản, IP, nội dung chat hay vị trí của bạn. Các lượt trong cùng một ngày của một người mang chung một mã ngẫu nhiên. Mã đổi mỗi ngày và máy chủ không lưu mã nào là của ai, nên số đo không gắn được với tài khoản. Cũng vì vậy, số đo không mất theo khi bạn xóa tài khoản mà tự xóa sau 90 ngày; nó không nằm trong bản sao lưu.</p>
+			<p>Dòng đó chỉ có ngày, không có giờ, và không ghi tên, tài khoản, IP, nội dung chat hay vị trí của bạn. Các lượt trong cùng một ngày của một người mang chung một mã ngẫu nhiên. Mã đổi mỗi ngày và máy chủ không lưu mã nào là của ai. Chúng tôi không ghép số đo này với tài khoản. Vì vậy, số đo không mất theo khi bạn xóa tài khoản mà tự xóa sau 90 ngày; nó không nằm trong bản sao lưu.</p>
 
 			<h2>04. Chia sẻ dữ liệu</h2>
 			<ul>
 				<li>Người chơi khác thấy tên hiển thị, ngành, khóa, ngoại hình, danh hiệu và điểm số của bạn.</li>
-				<li>Quản trị viên của UITERS thấy tên, ngành, hai số đầu của MSSV, ĐRL, điểm số, lần vào gần nhất, phòng đang ở và các báo cáo về tài khoản, để xử lý vi phạm. Quản trị viên không thấy email và không đọc được tin nhắn ngoài phần đính kèm báo cáo.</li>
+				<li>Quản trị viên của UITERS thấy tên, ngành, hai số đầu của MSSV, ĐRL, điểm số, lần vào gần nhất, phòng đang ở và các báo cáo về tài khoản, để xử lý vi phạm; và các số liệu tổng hợp về người chơi, trò chơi, máy chủ. Quản trị viên không thấy email và không đọc được tin nhắn ngoài phần đính kèm báo cáo.</li>
 				<li>Email và MSSV không hiện cho người chơi khác. Liên kết Discord mặc định ẩn; khi bạn bấm Hiện ở Thẻ SV, chỉ bạn bè thấy tên Discord của bạn.</li>
 				<li>Khi liên kết kèm Huy hiệu Discord, Discord nhận các giá trị ở mục 02. Quản trị server Discord dùng chúng làm điều kiện nhận vai trò; người khác trên Discord thấy vai trò bạn nhận, và hồ sơ Discord của bạn có thể hiện UITERS SIMULATOR cùng tên trong game.</li>
 				<li>Bảng xếp hạng tuần (tên trong game và điểm của những người đứng đầu) được đăng lên server Discord cộng đồng của UITERS, kể cả khi bạn chưa từng liên kết Discord.</li>
-				<li>UITERS không bán dữ liệu cá nhân và không có quảng cáo. Trò chơi dùng Google để xác thực, Discord khi bạn liên kết tài khoản và để đăng bảng xếp hạng tuần, và Cloudflare để phục vụ trang web.</li>
+				<li>UITERS không bán dữ liệu cá nhân và không có quảng cáo. Trò chơi dùng Google để xác thực, Discord khi bạn liên kết tài khoản, để đăng bảng xếp hạng tuần và để báo cho quản trị viên khi máy chủ gặp sự cố (không kèm dữ liệu người chơi), và Cloudflare để phục vụ trang web.</li>
 			</ul>
 			<p>Điểm rèn luyện trong UITERS chỉ để chơi, không có giá trị học vụ.</p>
 
@@ -103,7 +107,7 @@ a { color: var(--link); }
 				<li>Báo cáo vi phạm, theo thời hạn ở mục 03.</li>
 				<li>Nhật ký quản trị, theo thời hạn ở mục 03, chỉ còn việc đã làm, thời điểm và mã số tài khoản trong game; lý do và chi tiết bị xóa cùng tài khoản, trừ khi lệnh khóa còn hiệu lực.</li>
 				<li>Mã số tài khoản trong game kèm một mã băm (không đọc ngược được) của mã tài khoản Google, để khi máy chủ phải khôi phục một bản sao lưu cũ, tài khoản đã xóa không quay lại.</li>
-				<li>Mã tài khoản Google của tài khoản đang bị khóa hoặc cấm chat, để lệnh xử lý còn hiệu lực.</li>
+				<li>Mã tài khoản Google và ngày tạo của tài khoản đang bị khóa hoặc cấm chat, để lệnh xử lý còn hiệu lực.</li>
 				<li>Bài bảng xếp hạng tuần đã đăng trên server Discord, trừ khi bạn yêu cầu gỡ qua địa chỉ ở mục 06.</li>
 			</ul>
 

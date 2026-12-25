@@ -19,6 +19,7 @@ file="$APP_DIR/backups/$name"
 db="$APP_DIR/data/uiters.db"
 
 [[ -f "$db" ]] && bash "$(dirname "$0")/backup.sh" pre-restore
+planned_restart
 compose stop server
 zstd -q -d -f "$file" -o "$db.restore"
 rm -f "$db-wal" "$db-shm"
