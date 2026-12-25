@@ -21,6 +21,7 @@ func run_tests() -> void:
 	await _touch()
 	await _withdraw()
 	await _watch()
+	await _result()
 	ui.queue_free()
 	await ticks(2)
 
@@ -138,3 +139,17 @@ func _watch() -> void:
 	check(sent.is_empty(), "Spectator cannot buzz in")
 	_show(1)
 	check(not ui._tiles[0].disabled, "Leader may play")
+
+
+func _result() -> void:
+	_play()
+	for i in 18:
+		race.tick(race.deadline, rng)
+		race.tick(race.deadline, rng)
+	_show()
+	check((ui._body.get_node("RaceTitle") as Label).text.contains(str(ui.state.race.winner)), "Winner shown")
+	check(ui._body.get_children().any(func(n: Node) -> bool: return n is Label and n.text.contains("Bốc thăm")), "Lottery disclosed")
+	await tap_action(&"cl_lock")
+	check_eq(sent.back(), [-17, 18, A.RACE_LEAVE, -1], "Dismiss results")
+	ui.show_state(LOBBY)
+	check(not _buttons("Vào ghế nóng").is_empty(), "Original lobby restored")
