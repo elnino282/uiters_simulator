@@ -11,6 +11,7 @@ func run_tests() -> void:
 	_published()
 	_capacity()
 	_duplicate()
+	_minimum()
 
 
 func _reserve() -> void:
@@ -47,3 +48,22 @@ func _duplicate() -> void:
 	game.join(0, "An", "")
 	check(not game.join(0, "An", ""), "Repeated request")
 	check_eq(game.players.size(), 1, "Only one place taken")
+
+
+func _deck() -> Array[ClassQuestion]:
+	var deck := bank.draw(rng, {})
+	deck.append_array(bank.playoffs(rng, deck.back()))
+	return deck
+
+
+func _group(size: int) -> ClassRace:
+	var game := ClassRace.new(ClassParams.new(), 19)
+	for seat in size:
+		game.join(seat, "SV %d" % seat, "")
+	return game
+
+
+func _minimum() -> void:
+	var game := _group(1)
+	check(not game.start(0, _deck(), 0), "No solo race")
+	check_eq(game.phase, ClassRace.Phase.WAITING, "Still taking entries")
