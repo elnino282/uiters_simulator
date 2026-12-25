@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_v02.png" id="paver"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_v03.png" id="paver"]
 [ext_resource type="Texture2D" path="res://assets/tiles/uit_grass_v02.png" id="grass"]
 
 [node name="FootballPitchGround" type="Node2D"]
