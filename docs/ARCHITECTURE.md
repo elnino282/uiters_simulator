@@ -3,13 +3,15 @@
 This page describes the current code by system. It is updated in place when the code changes; history lives in git.
 Rules for agents are in [AGENTS.md](../AGENTS.md), decisions in [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md) (cited
 below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md). Test suite names below are files in
-`game/tests/` (listed in `game/tests/suites.txt`).
+`game/tests/`. The Tests lists name the main suites of an area, not all of them: `game/tests/suites.txt` is complete, and
+`python tools/run_godot_suites.py --only <text> --list` finds the ones that match a word.
 
 ## 1. Overview and stack
 
 - **Engine.** Godot 4.7.2 Standard, typed GDScript, Compatibility renderer (`gl_compatibility`, also for mobile). The
-  project root is `game/project.godot`. No autoloads. The one addon is the `godot-sqlite` GDExtension, used by the
-  server only (PD-048) and excluded from the Web exports.
+  project root is `game/project.godot`. No autoloads. Two addons: the `godot-sqlite` GDExtension, used by the
+  server only (PD-048) and excluded from the Web and Android exports, and `uiters_signin`, an export plugin that adds the
+  Android sign-in library to Gradle builds (PD-100).
 - **Picture.** 640x360 base viewport and a 16 px grid. `project.godot` sets stretch mode `canvas_items`, so dynamic
   fonts rasterise at the window's own resolution (PD-072). The project uses nearest filtering, 2D transform snapping
   and integer scaling only (PD-069). `WindowFit` chooses the largest whole multiple of 640x360 that fits, minimum 1x.
@@ -48,8 +50,9 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 - **Builds** (`game/export_presets.cfg`). `Web` and `Web Hosted` (feature `hosted`: the server is the page's own host
   at `/ws`), `Head Football Playtest` (Web, the playtest scene), `Linux Server` (`dedicated_server=true`), and
   `Android` (debug APK, `arm64-v8a`, `INTERNET`, `window/handheld/orientation=4`, `keep_screen_on.mobile`,
-  `import_etc2_astc`, and `uiters/network/server_url.android_hosted` override), and `Android Hosted` (Gradle, feature
-  `android_hosted`, with the sign-in plugin and the engine library compressed; `android/build.sh` builds it and
+  `import_etc2_astc`), `Web Campus Audio` (a pack with the campus's music and ambience, PD-121, section 10), and
+  `Android Hosted` (Gradle, feature `android_hosted`, which selects the `uiters/network/server_url.android_hosted`
+  override, with the sign-in plugin and the engine library compressed; `android/build.sh` builds it and
   `android/publish.sh` publishes a release build as a GitHub Release). Both Android presets carry the app's
   `version/code` and `version/name`. Every preset excludes
   `tests/`, `scenes/tests/`, the offline campus builders with their inputs and the two review scenes (§4), and superseded art
@@ -58,7 +61,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   scripts no client script needs (`server_main.tscn`, `NetServer`, `ModerationCli`, `HttpCallbackServer`, `AdminHttpServer`,
   `AdminRules`, `DeletedAccounts`, `NetMovementRules`, `PoolServerMatch` and the 21 `server_*.gd` the test lists; SEC-M5).
   `Linux Server` also leaves out the campus's music and ambience (`assets/audio/campus/`). `ServerScores`, `ServerMatches`, `AccountStore` and what they load stay, because client
-  scripts read their enums and constants; `tests/test_export_presets.py` checks the lists and that no shipped file needs a left-out one. `deploy/build.sh` exports `Web Hosted` and `Linux Server`;
+  scripts read their enums and constants; `tests/test_export_presets.py` checks the lists and that no shipped file needs a left-out one. `deploy/build.sh` exports `Web Hosted`, `Web Campus Audio` and `Linux Server`;
   the stack (`deploy/compose.yaml`, `deploy/Caddyfile`), manual deploy, the Android USB debug APK build and the
   release of the APK are in [DEPLOYMENT.md](DEPLOYMENT.md).
 
@@ -82,19 +85,22 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   same `BubbleLayout`); past six of them it hides all but the player's, friends', speakers' and the six nearest, and the one
   under the pointer, `ChatWiring` giving it the kept labels).
 - `CampusAudio`: the campus's music and ambience by zone (section 10).
-- `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
-  `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines; one log holds the room's and the private lines; the prefix before the field names where a line goes, and Tab in the field or a press on the prefix changes it: the room asks for a friend's name, Tab again completes it by account id, Tab there goes back to the room), `InviteBadge`, `InviteCard` (PD-083), `KeyHints`, `CampusTouchHud`,
-  `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
+- `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `StudentCardReminder`, `Celebration`,
+  `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines; one log holds the room's and the private lines; the prefix before the field names where a line goes, and Tab in the field or a press on the prefix changes it: the room asks for a friend's name, Tab again completes it by account id, Tab there goes back to the room), `InviteBadge`, `InviteCard` (PD-083), `ReturnCard` (PX-46), `ClapCard` (PD-094), `KeyHints`, `NetStats`, `CampusTouchHud`,
+  `InteractionPrompt`, `DialogueBox`, `SignView`, `NewsView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
   `ClockPanel`, `MiniCard` (after the panels it can open over, so it draws above them and gets the mouse first), `RewardDialog`, `GameMenu`, `MinigameHost` (minigame screens are added to its `Stage`, 640x360 in the middle; its `Backdrop` fills the view
   around the stage while a game covers the screen),
-  `ConnectionScreen`, `GateOpening` (the first pass through gate A, section 2) and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
+  `SceneTransition` (PD-091), `ConnectionScreen`, `GateOpening` (the first pass through gate A, section 2) and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
 
 `GameShell` holds most of these as `@export` references (`GameplayRoot` holds the dialogue box, prompt, sign view,
 objective pointer and interact hints; nothing references `PauseMenu`) and creates the feature helpers (`RefCounted`, one
 per feature, each connected to the nodes it needs): `MinigamesWiring` (which makes the seven minigame wirings, section 6),
 `MenuWiring`, `MenuPages`, `ChatWiring`, `GreetWiring`, `TipWiring`, `NewsWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
-`DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring`, `DiscordWiring`, `OnlineScreensWiring`, `WardrobeWiring` and
-`ShellHudWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `OnlineScreensWiring` runs the login and room
+`DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring`, `DiscordWiring`, `PianoAudience` (section 7),
+`WelcomeWiring` (the student card and confetti once, when the first quest ends in this session; PX-01), `ReturnWiring` (the
+once-a-day `ReturnCard` of a returning player, and the answer to a friend's link that came too late; PX-46, PX-26),
+`MeasureWiring` (PD-122), `OnlineScreensWiring`, `WardrobeWiring` and `ShellHudWiring` (`scripts/main/` and
+`scripts/minigames/<game>/`); `NpcTalkWiring.bind` feeds the NPCs' memory (PX-32). `OnlineScreensWiring` runs the login and room
 screens (auth_info, a refused login, a stopped resume, join and create with the display name it keeps), Đăng xuất,
 Đổi phòng and Cài đặt over the login and room screens (`MenuWiring.open_over_screens`, alone: no tab bar, no mode, no account buttons). A login, a
 saved session (on `ConnectionScreen`), a join or a new character with no answer within `ANSWER_SECONDS` gets its
@@ -224,7 +230,7 @@ not let in and `ConnectionScreen` tells it to reload. The Android app cannot loa
 to download the new build and its button opens the newest release's APK (`ConnectionWiring.update_url`, which the
 shell sets on Android).
 
-**Dedicated server.** `scenes/net/server_main.tscn` (root `NetServer`, `scripts/net/net_server.gd`) is the
+**Dedicated server.** `scenes/net/server_main.tscn` (root `ServerMain`, script `NetServer`, `scripts/net/net_server.gd`) is the
 `dedicated_server` main scene and the `Linux Server` export:
 `godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080`. `NetConfig`
 (`scripts/net/net_config.gd`) reads the options: `--port`, `--db <path>` (SQLite file, default `user://uiters.db`),
@@ -280,7 +286,11 @@ restarted server opens them again with the same grace. Local runs: [NETWORK_DEV.
 The wire nodes hold no rules: server-side signals go to `NetServer` and its helpers, client-side signals are relayed
 by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `progress_received`, …).
 
-**Server helpers** (`RefCounted`, created in `NetServer.start()`, `scripts/net/`):
+**Server helpers** (`scripts/net/`, `RefCounted` unless the row says otherwise). `NetServer.start()` is the server's
+composition root: it creates them and connects their signals, except the helpers that connect their own wire node in
+`_init` (`ServerFriends`, `ServerModeration`, …). Three create others: `ServerMatchHub` the match registries
+(`ServerMatches`, `ServerBadmintonMatches`, `ServerPoolMatches`, `ServerMatchLobbies`), `ServerMatchLobbies` a
+`ServerCourtPair` per court match, `ServerDiscord` the `ServerDiscordRoles`. `ServerRatings` has static functions only.
 
 | Helper | Job |
 |---|---|
@@ -290,6 +300,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerScores` | rounds and leaderboards through a `ScoreGame` per game ID (PD-056) |
 | `ServerDaily` | the day's challenges and the daily title (PD-070); `published` holds the pools of the admin page, each from its day on (PD-125) |
 | `ServerPiano` | relays a pianist's session and notes to the room members in the same level |
+| `ServerPianoDuet` | pairs two members of a level for Song tấu (PD-095, section 7); nothing is scored or stored |
 | `ServerMatches` | online versus lobbies and matches, one `ServerMatch` per court, ticked on `physics_frame`; an invited member may open its lobby away from the court (PD-083) |
 | `ServerBadmintonMatches` | online badminton lobbies and matches (PD-101), one `BadmintonServerMatch` per badminton court, ticked on `physics_frame`, over the room's `Badminton` node; saves each match as game `badminton`, unrated; opening a lobby of one game leaves the other's |
 | `ServerPoolMatches` | online pool lobbies and matches (PD-103), one `PoolServerMatch` per pool table, over the room's `Pool` node; saves each match as game `pool`, unrated; a player whose connection ends keeps its seat for 45 s and gets it back when its room is ready again (`member_ready`); two accounts that play again at a table take turns to break |
@@ -430,9 +441,10 @@ sequenceDiagram
   PKCE: Discord answers `invalid_scope` to the badge scope with a `code_challenge`. If it still answers `invalid_scope`,
   the callback answers 303 to a new authorize URL for `identify` alone (with PKCE, same cookie) and the link goes on
   without badges. The badges end with Ngắt kết nối, and a player linked before gets
-  them by linking again. `_discord_roles(on)` stays on the wire for apps from before 2026-12-17, whose Bật runs the same
-  transaction with `badges_only` (the callback must bring the linked Discord account, else `WRONG_ACCOUNT`); remove it at
-  the next `NetProtocol.VERSION`. The refresh token is not revoked: `ServerDiscordRoles` seals it (`DiscordTokenVault`:
+  them by linking again. `_discord_roles(on)` stays on the wire for apps from before 2026-12-17, whose Bật ran the same
+  transaction with `badges_only` (the callback must bring the linked Discord account, else `WRONG_ACCOUNT`). The version
+  check now refuses those apps, so only the tests send it; removing it needs a `NetProtocol.VERSION` bump (PD-082).
+  The refresh token is not revoked: `ServerDiscordRoles` seals it (`DiscordTokenVault`:
   AES-256-CBC + HMAC-SHA256 under keys derived from the env key, `key_id` names the key) into `discord_role_sync` and
   pushes at once. Every 60 s it reads up to 20 rows not looked at for 10 minutes (`checked_at`) and pushes those whose
   `DiscordRules.role_values` changed (`year`, `graduated`, `drl`, `best_elo`, `first_played`; ĐRL alone at most once a
@@ -542,7 +554,7 @@ on the server clock, `PianoScoreGame.notes_on_time`, `NOTE_LEAD_MS` 1.5 s plus 1
 own count, `ShootoutRules.replay` of the summary's `throws` with the shared basketball core; a summary over
 `SUMMARY_MAX` (16 KB) is refused unread. Games: `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
 difficulty; a play below `PianoParams.min_counted_accuracy` is refused), `NpcMatchScoreGame` (`versus_npc`, `football_npc`; the winner must match the score, pool exempt, and statistics
-names are 1–24 characters of `[a-z0-9_]`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
+names are 1–24 characters of `[a-z0-9_]`), `BadmintonScoreGame` (`badminton_npc`), `PoolScoreGame` (`pool_npc`), `PingpongScoreGame`
 (`pingpong_npc`) and
 `ClassroomScoreGame` (saved by the server itself, weekly personal bests for the hot seat). An open round belongs to the account: when its
 connection ends it waits `RESUME_SECONDS` (60 s) for the same account to log in again (`ServerScores.resume`), and a
@@ -612,7 +624,9 @@ K halves for each such match (`EloRules.repeat_k`, counted by `AccountStore.rate
 Tests: `net_test`, `net_rooms_test`, `room_screen_test`, `session_test`, `chat_test`, `chat_panel_test`, `bubble_layout_test`, `auth_test`,
 `login_screen_test`, `connection_screen_test`, `progress_test`, `scores_test`, `friends_test`, `friends_page_test`,
 `moderation_test`, `meet_test`, `net_protocol_test`, `whisper_test`, `bench_seats_test`,
-`match_lobbies_test`, `elo_test`, `versus_netcode_test`, `versus_online_test`, `piano_relay_test`.
+`match_lobbies_test`, `elo_test`, `versus_netcode_test`, `versus_online_test`, `piano_relay_test`, `remote_sync_test`,
+`connection_wiring_test`, `net_abuse_test`, `net_anti_cheat_test`, `fuzz_server_test`, `social_privacy_test`,
+`discord_link_test`, `discord_roles_test`, `discord_feed_test`, `admin_test`, `admin_content_test`, `measure_test`.
 
 ## 4. Campus
 
@@ -1323,15 +1337,14 @@ Strategy and harness: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Suites extend 
   Before them it scans the tree for secrets with a pinned, SHA-256-checked gitleaks (`.gitleaks.toml` allows the two
   known test keys and the RFC 6455 sample key by value).
   The same job runs the Discord tools' tests, `node --test tools/discord/test/*.test.mjs` (PD-106; no npm package needed).
-- **`.github/workflows/build.yml`** builds the release (`deploy/build.sh`: `Web Hosted` and `Linux Server`) for `v*`
+- **`.github/workflows/build.yml`** builds the release (`deploy/build.sh`, section 1) for `v*`
   tags or by hand and keeps it as an artifact; it deploys nothing.
 
 ## 12. Dependency and code rules
 
-The rules are in [AGENTS.md](../AGENTS.md) and are not repeated here. In short, as the code above follows them:
-typed signals between systems, connected in scene files or by the shell and its wirings (PD-001); dependencies by
-`@export` or `configure()`/`bind()`, never `get_node("/root/...")` or group lookups; no autoload; simulation state in
-`GameState` or server tables, never only in visual nodes; content as read-only `Resource`s with stable IDs (`npc_*`,
-`quest_*`, `loc_*`, `item_*`, `level_*`); gameplay reaches a level only through `LevelFacade` and the campus only
-through `CampusLocations`; level-specific nodes go in hand-owned level scenes and shell systems in `game.tscn`
-(PD-018); generated scenes are rebuilt by their tools. Implement only `Accepted` decisions.
+The rules are in [AGENTS.md](../AGENTS.md) (Architecture rules, Code, Protect existing work)
+and [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md) (Dependency rules, composition roots). Not stated there:
+
+- Simulation state is in `GameState` or, online, in the server helpers and `AccountStore`.
+- The shell and its helpers reach a level only through its `LevelFacade` (section 2).
+- Stable IDs also use the prefixes `item_*` and `level_*`.
