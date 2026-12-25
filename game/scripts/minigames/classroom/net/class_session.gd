@@ -139,7 +139,12 @@ func take_back(old: int, peer: int, now: int) -> bool:
 
 func act(peer: int, run: int, question: int, action: int, value: int, now: int) -> void:
 	tick(now)
-	if not _seats.has(peer) or _held.has(peer) or _racing(peer) or run != run_id or number != question:
+	if not _seats.has(peer) or _held.has(peer):
+		return
+	if race != null and run == race.run:
+		_race_action(peer, question, action, value)
+		return
+	if _racing(peer) or run != run_id or number != question:
 		return
 	if action == A.JOIN and not paused:
 		if phase == Phase.RESULT and peer == host and _queue.is_empty():
@@ -210,6 +215,20 @@ func act(peer: int, run: int, question: int, action: int, value: int, now: int) 
 	else:
 		return
 	_publish()
+
+
+func _race_action(peer: int, question: int, action: int, value: int) -> void:
+	var seat := seat_of(peer)
+	if action == A.RACE_LEAVE:
+		# Withdrawal is for the whole run, even if the question changed in transit.
+		if race.leave(seat, _now):
+			_publish_race(true)
+		return
+	if question != race.number or paused:
+		return
+	if action == A.RACE_JOIN and peer != host and not _queue.has(peer) and phase != Phase.HELP:
+		if race.join(seat, _seats[peer][2], avatar_of.call(peer)):
+			_publish_race(true)
 
 
 func _friend_ids() -> Array[int]:
