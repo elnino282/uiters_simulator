@@ -110,7 +110,8 @@ func stand(peer: int, now: int) -> void:
 
 
 func hold(peer: int) -> bool:
-	if not _seats.has(peer) or phase == Phase.LOBBY:
+	var playing := _racing(peer) and race.phase != ClassRace.Phase.WAITING
+	if not _seats.has(peer) or (phase == Phase.LOBBY and not playing):
 		return false
 	_held[peer] = true
 	return true
