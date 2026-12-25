@@ -268,6 +268,11 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause"):
 		if _menu != "":
 			_open("")
+		elif state.has("race"):
+			if state.race.phase in ["waiting", "result"]:
+				_race_act(A.RACE_LEAVE)
+			else:
+				_open("withdraw")
 		elif state.get("mine", false) and state.phase != "result":
 			_open("leave")
 		else:
@@ -747,7 +752,13 @@ func _overlay(w: float, h: float) -> void:
 	_panel(card)
 	_button("Quay lại", Rect2(card.end.x - 108, 10, 100, 44), _open.bind(""))
 	var inner := Rect2(card.position.x + 12, 58, card.size.x - 24, h - 74)
-	if _menu in ["leave", "stop"]:
+	if _menu == "withdraw":
+		_text("Rút khỏi trận này?", Rect2(inner.position, Vector2(inner.size.x, 56)), &"OnlineSubheading")
+		_text("Bạn sẽ về sảnh lớp và không thể vào lại trận đang chơi.",
+				Rect2(inner.position + Vector2(0, 56), Vector2(inner.size.x, 52)))
+		_button("Xác nhận dừng", Rect2(mid - 90, inner.position.y + 118, 180, 48), _race_act.bind(A.RACE_LEAVE),
+				&"OnlinePrimary")
+	elif _menu in ["leave", "stop"]:
 		var stop := _menu == "stop"
 		_clock = _text("", Rect2(card.position.x + 8, 10, 90, 44), &"OnlineSubheading", INK)
 		_clock_ink = INK
