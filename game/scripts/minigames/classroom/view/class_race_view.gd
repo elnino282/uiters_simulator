@@ -67,3 +67,21 @@ static func _stage(ui: ClassroomScreen, race: Dictionary, w: float, h: float) ->
 	else:
 		var line := "Chờ %s bắt đầu…" % race.rows[0].name if waiting else "Chọn đáp án để gửi ngay."
 		ui._text(line, action, &"UiSection", PAPER)
+
+
+static func _answers(ui: ClassroomScreen, race: Dictionary, w: float, h: float) -> void:
+	var reveal: bool = race.phase == "reveal"
+	for i in ClassQuestion.CHOICES:
+		var mark := ""
+		var ground: Variant = null
+		if reveal and race.answer == i:
+			mark = "Đúng · "
+			ground = ClassroomScreen.GREEN
+		elif race.choice == i:
+			mark = "Sai · " if reveal else "Đã gửi · "
+			ground = ClassroomScreen.RED if reveal else GOLD
+		var rect := Rect2(4 + (i % 2) * (w - 4) / 2, h - 98 + (i / 2) * 48, (w - 4) / 2 - 4, 46)
+		var tile := ui._button(mark + "ABCD"[i] + ".  " + str(race.choices[i]), rect,
+				ui._race_act.bind(A.RACE_ANSWER, i), &"OnlineButton", "cl_answer_%d" % (i + 1))
+		tile.disabled = not race.can_answer
+		ui._style_answer(tile, ground)

@@ -253,6 +253,9 @@ func _race_act(command: int, value: int = -1) -> void:
 	if command == A.RACE_JOIN:
 		action.emit(int(state.race_run), 0, command, value)
 	elif state.has("race"):
+		if command == A.RACE_ANSWER:
+			for tile in _tiles:
+				tile.disabled = true
 		action.emit(int(state.race.run), int(state.race.number), command, value)
 
 
