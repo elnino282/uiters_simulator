@@ -132,9 +132,10 @@ Cả nhóm cùng nhận 15 câu. Mỗi người chỉ trả lời một lần m�
 **1 điểm**. Sai hoặc hết giờ vẫn giữ nguyên điểm và chơi tiếp. Câu hỏi đóng ngay khi có người ghi điểm, khi tất cả
 đã trả lời sai hoặc khi hết giờ. Không có trợ giúp, mốc an toàn hay dừng lấy điểm.
 
-Sau câu 15, người nhiều điểm nhất thắng. Nếu có nhiều người cùng dẫn đầu, chỉ họ được trả lời **một câu phụ**.
-Ví dụ ở tỉ số 6–6–3, người có 3 điểm chỉ xem. Điểm từng trận chỉ dùng để phân thắng bại trong nhóm,
-không tính vào kỷ lục Ghế nóng, ĐRL hoặc thử thách.
+Sau câu 15, người nhiều điểm nhất thắng. Nếu có nhiều người cùng dẫn đầu, chỉ họ được trả lời **tối đa 3 câu phụ**.
+Ví dụ ở tỉ số 6–6–3, người có 3 điểm chỉ xem. Ai trả lời đúng nhanh nhất ở câu phụ thì được 1 điểm và thắng ngay.
+Nếu cả 3 câu đều không có người ghi điểm, máy chủ bốc thăm một người trong nhóm còn hòa. Bốc thăm không cộng điểm.
+Điểm từng trận chỉ dùng để phân thắng bại trong nhóm, không tính vào kỷ lục Ghế nóng, ĐRL hoặc thử thách.
 
 ## 7. Ba quyền trợ giúp
 
