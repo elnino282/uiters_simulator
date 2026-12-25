@@ -59,6 +59,8 @@ static func _stage(ui: ClassroomScreen, race: Dictionary, w: float, h: float) ->
 	var rules := "15 câu · Đúng nhanh nhất +1 điểm · Sai không mất điểm · Không trợ giúp"
 	if result:
 		rules = "Bốc thăm sau 3 câu phụ không có điểm" if race.drawn else "Kết quả trận đấu"
+	elif waiting:
+		rules += "\nHòa điểm cao nhất thì đấu tối đa 3 câu phụ. Vẫn hòa thì bốc thăm."
 	ui._text(rules, Rect2(14, h - 98, w - 28, 36), &"OnlineTitle", INK)
 	var action := Rect2(4, h - 50, w - 8, 46)
 	if result:
