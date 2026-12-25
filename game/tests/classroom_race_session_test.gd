@@ -14,6 +14,7 @@ func run_tests() -> void:
 	_tags()
 	_relay()
 	_parallel()
+	_held()
 
 
 func _receive(peer: int, kind: StringName, data: Dictionary) -> void:
@@ -111,3 +112,18 @@ func _parallel() -> void:
 	game.act(4, game.run_id, 1, A.POLL, -1, 3601)
 	check(not states[1].poll and states[5].poll, "Poll cannot interrupt the contest")
 	check_eq(states[1].race.number, 1, "Questions advance independently")
+
+
+func _held() -> void:
+	_start()
+	_send(1, A.RACE_ANSWER, game.race.current_question().answer, 1900)
+	game.tick(game.race.deadline)
+	var at := game.race.deadline - 500
+	var answer := game.race.current_question().answer
+	_send(1, A.RACE_ANSWER, (answer + 1) % 4, at)
+	check(game.hold(1), "Drop during a race")
+	_send(1, A.RACE_LEAVE, -1, at + 10)
+	check(game.take_back(1, 7, at + 100), "Restore by seat")
+	check_eq(states[7].race.ms, 400, "Clock runs during drop")
+	check_eq(states[7].race.rows[0].score, 1, "Score kept")
+	check(not states[7].race.can_answer, "Cannot retry after reconnect")
