@@ -78,6 +78,9 @@ func _test_mobile_platform_and_safe_area() -> void:
 		check_eq([mh.offset_left, mh.offset_top, mh.offset_right, mh.offset_bottom],
 				[30.0, 10.0, -20.0, -10.0],
 				"%s applies full-rect safe area non-cumulatively" % path.get_file())
+		if mh.has_node("%PauseBtn"):
+			var pause := mh.get_node("%PauseBtn") as Control
+			check_eq(pause.get_global_rect(), Rect2(568, 18, 44, 44), "Upper right with insets: " + path.get_file())
 		mh.call(&"apply_safe_area", {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
 		check_eq([mh.offset_left, mh.offset_top, mh.offset_right, mh.offset_bottom], [0.0, 0.0, 0.0, 0.0],
 				"%s restores zero offsets cleanly" % path.get_file())
