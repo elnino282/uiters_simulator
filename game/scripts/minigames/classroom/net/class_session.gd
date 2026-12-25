@@ -307,8 +307,16 @@ func _ask() -> void:
 	_enter(Phase.QUESTION, _params.times_ms[(number - 1) / 5], MC.final_question if number == 15 else "Câu %d · Em chọn đáp án nào?" % number)
 
 
+func _publish_race(include_lobby: bool) -> void:
+	for peer: int in _seats:
+		if not _held.has(peer) and (include_lobby or _racing(peer)):
+			send_state_to(peer)
+
+
 func tick(now: int) -> void:
 	_now = now
+	if race != null and race.tick(now, _rng):
+		_publish_race(race.phase == ClassRace.Phase.WAITING)
 	if now < deadline:
 		return
 	match phase:
