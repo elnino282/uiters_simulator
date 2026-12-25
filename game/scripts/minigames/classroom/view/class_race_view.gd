@@ -100,3 +100,23 @@ static func _round(ui: ClassroomScreen, race: Dictionary, w: float, h: float) ->
 		info = "Bạn đang xem câu phụ. Chỉ các bạn đồng hạng nhất được trả lời."
 	ui._text(info, Rect2(6, h - 135, w - 12, 36), &"OnlineTitle", GOLD).name = "RaceInfo"
 	_answers(ui, race, w, h)
+
+
+static func render(ui: ClassroomScreen, race: Dictionary, w: float, h: float) -> void:
+	var playing: bool = race.phase in ["question", "reveal"]
+	ui._text("ĐẤU KIẾN THỨC", Rect2(4, 0, 128, 46), &"UiSection", GOLD)
+	var heading := "Lớp CLC · Tòa C"
+	if playing:
+		var extra := int(race.number) - ClassRace.QUESTIONS
+		heading = "Câu phụ %d / %d" % [extra, ClassRules.PLAYOFF_LIMIT] if extra > 0 else "Câu %02d / 15" % race.number
+	ui._text(heading, Rect2(132, 0, w - 308, 46), &"UiSection", PAPER).name = "RaceRound"
+	if race.phase == "waiting":
+		ui._button("Rời nhóm", Rect2(w - 106, 1, 102, 44), ui._race_act.bind(A.RACE_LEAVE))
+	elif race.phase != "result":
+		ui._button("Xin dừng", Rect2(w - 106, 1, 102, 44), ui._open.bind("withdraw"))
+	if playing or race.phase == "intro":
+		ui._clock = ui._text("", Rect2(w - 174, 0, 66, 46), &"OnlineSubheading", PAPER)
+	if playing:
+		_round(ui, race, w, h)
+	else:
+		_stage(ui, race, w, h)

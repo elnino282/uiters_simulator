@@ -383,6 +383,11 @@ func _render() -> void:
 	if state.is_empty():
 		_text("Đang nhận ghế…", Rect2(0, 0, w, h), &"OnlineSubheading", PAPER)
 		return
+	if state.has("race"):
+		ClassRaceView.render(self, state.race, w, h)
+		if _menu != "":
+			_overlay(w, h)
+		return
 	var playing: bool = state.phase in ["question", "locked", "reveal", "help"]
 	var wide := w >= WIDE
 	var width := w - LADDER_WIDTH if wide else w
