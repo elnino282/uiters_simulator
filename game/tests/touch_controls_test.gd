@@ -454,7 +454,9 @@ func _test_shell_integration() -> void:
 ## Into Tòa A with the thumb on the stick: it walks the player on once the curtain is open.
 func _walk_through_door(game: GameShell) -> void:
 	game.gameplay.state.has_student_card = true
-	var stick := (game.touch_hud.get_node("%Stick") as Control).get_global_rect().get_center()
+	var stick := game.touch_hud.get_global_rect().position + game.touch_hud.size * Vector2(0.35, 0.78)
+	check(not (game.touch_hud.get_node("%Stick") as Control).get_global_rect().has_point(stick),
+			"The door walk starts outside the home pad")
 	_finger(1, true, stick)
 	_drag(1, stick + Vector2(0, -34))
 	game._on_exit_requested(&"level_toa_a", &"entrance")
