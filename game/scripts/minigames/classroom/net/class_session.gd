@@ -424,4 +424,9 @@ func send_state_to(peer: int) -> void:
 			if peer != host:
 				for key in ["saved", "best", "week_rank", "week_total", "new_record", "drl", "row_id"]:
 					state.result.erase(key)
+		if _racing(peer):
+			state.race = race.snapshot(seat_of(peer), _now)
+		elif race != null and peer != host and not _queue.has(peer) and phase != Phase.HELP:
+			state.race_run = race.run
+			state.race_count = race.players.size() if race.phase == ClassRace.Phase.WAITING else -1
 	_send.call(peer, &"state", state)
