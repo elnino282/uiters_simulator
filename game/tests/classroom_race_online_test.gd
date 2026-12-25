@@ -60,3 +60,28 @@ func _contest() -> void:
 	session = server.classroom.session(ROOM)
 	check_eq(session.race.players, [0, 1, 2, 3], "All four clients seated in join order")
 	check_eq(states[3].race.rows.size(), 4, "Last joiner sees the full group")
+	_act(0, A.RACE_START)
+	if not await _reached("intro", 0, 4):
+		check(false, "All four receive the intro")
+		return
+	check_eq(server.classroom.lessons(), 1, "Draining sees the match")
+	now = session.race.deadline
+	check(await _reached("question", 1, 4), "All clients see the first question")
+	_act(3, A.RACE_LEAVE)
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return not states[3].has("race") and states[0].race.rows.size() == 3), "Fourth player withdraws")
+	check_eq(states[3].race_count, -1, "Cannot re-enter midmatch")
+
+
+func _act(index: int, action: int, value: int = -1) -> void:
+	var race: Dictionary = states[index].race
+	channels[index].act(int(race.run), int(race.number), action, value)
+
+
+func _reached(phase: String, number: int, count: int = 3) -> bool:
+	return await NetTestSupport.wait_until(self, func() -> bool:
+		for i in count:
+			var race: Dictionary = states[i].get("race", {})
+			if race.get("phase") != phase or race.get("number") != number:
+				return false
+		return true)
