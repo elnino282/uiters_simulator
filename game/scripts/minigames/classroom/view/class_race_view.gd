@@ -37,7 +37,7 @@ static func _lineup(ui: ClassroomScreen, race: Dictionary, area: Rect2, compact:
 			detail = "Trưởng nhóm" if i == 0 else "Sẵn sàng"
 		elif race.number > ClassRace.QUESTIONS and not row.active and race.phase != "result":
 			detail += " · Xem"
-		if row.mine:
+		if row.mine and (not compact or name_rect.size.x >= 108 or row.active):
 			detail = "Bạn · " + detail
 		ui._text(detail, Rect2(x, y + 17, name_rect.size.x, 18), &"OnlineMeta", ink)
 
