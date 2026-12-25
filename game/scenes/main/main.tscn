@@ -55,7 +55,7 @@
 [ext_resource type="Texture2D" path="res://assets/campus/c_e_link/c_e_link_roof_v01.png" id="52_link_roof"]
 [ext_resource type="Texture2D" path="res://assets/campus/c_e_link/c_e_link_props_v01.png" id="53_link_props"]
 [ext_resource type="Texture2D" path="res://assets/campus/c_e_link/c_e_link_terrace_v01.png" id="54_link_terrace"]
-[ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_v02.png" id="54_paver_trim"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_v03.png" id="54_paver_trim"]
 [ext_resource type="Script" path="res://scripts/world/canopy_fade.gd" id="55_canopy_fade"]
 [ext_resource type="Texture2D" path="res://assets/campus/buildings/uit_building_d_v02.png" id="56_toa_d"]
 [ext_resource type="Texture2D" path="res://assets/campus/toa_d/uit_building_d_props_v02.png" id="57_toa_d_props"]
@@ -84,9 +84,12 @@
 [ext_resource type="PackedScene" path="res://scenes/world/basketball_court_markings_large.tscn" id="108b_court_markings_large"]
 [ext_resource type="PackedScene" path="res://scenes/world/football_pitch.tscn" id="109_football_pitch"]
 [ext_resource type="PackedScene" path="res://scenes/world/badminton_court_markings.tscn" id="111_badminton_courts"]
+[ext_resource type="PackedScene" path="res://scenes/world/northwest_court_surface.tscn" id="112_nw_surface"]
 [ext_resource type="PackedScene" path="res://scenes/world/parking_ground.tscn" id="p30_parking_ground"]
+[ext_resource type="PackedScene" path="res://scenes/world/pilot_road_remaster_ground.tscn" id="p2b3a_pilot_ground"]
+[ext_resource type="PackedScene" path="res://scenes/world/campus_road_remaster_ground.tscn" id="p2b3b_campus_ground"]
 [ext_resource type="PackedScene" path="res://scenes/campus/parking/parking_gate_shed.tscn" id="p31_gate_shed"]
-[ext_resource type="PackedScene" path="res://scenes/campus/parking/parking_booth_shed.tscn" id="p31_booth_shed"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_grass_v02.png" id="grass_nha_an"]
 [ext_resource type="PackedScene" path="res://scenes/campus/parking/parking_strip_roof.tscn" id="p31_strip_roof"]
 [ext_resource type="PackedScene" path="res://scenes/campus/parking/parking_strip_roof_west.tscn" id="p31_strip_roof_west"]
 [ext_resource type="PackedScene" path="res://scenes/campus/parking/parking_strip_roof_east.tscn" id="p31_strip_roof_east"]
@@ -103,8 +106,6 @@
 [ext_resource type="PackedScene" path="res://scenes/campus/parking/parking_triangle.tscn" id="p31_triangle"]
 [ext_resource type="PackedScene" path="res://scenes/campus/parking/parking_chair.tscn" id="p31_chair"]
 [ext_resource type="PackedScene" path="res://scenes/campus/parking/parking_umbrella.tscn" id="p31_umbrella"]
-[ext_resource type="PackedScene" path="res://scenes/campus/parking/parking_pipe_barrier.tscn" id="p31_pipe_barrier"]
-[ext_resource type="PackedScene" path="res://scenes/campus/parking/parking_rail_ew.tscn" id="p31_rail_ew"]
 [ext_resource type="PackedScene" path="res://scenes/campus/parking/parking_rail_ns.tscn" id="p31_rail_ns"]
 [ext_resource type="Script" path="res://scripts/world/canopy_fade.gd" id="p31_canopy_fade"]
 [ext_resource type="Resource" path="res://data/locations/loc_nha_xe.tres" id="p31_loc_nha_xe"]
@@ -132,6 +133,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/san_co_uit_sculpture.tscn" id="113_san_co_uit"]
 [ext_resource type="PackedScene" path="res://scenes/world/san_co_flagpole.tscn" id="114_san_co_flagpole"]
 [ext_resource type="PackedScene" path="res://scenes/world/san_co_hedge.tscn" id="115_san_co_hedge"]
+[ext_resource type="PackedScene" path="res://scenes/world/san_co_oval_planter.tscn" id="116_san_co_oval_planter"]
 [ext_resource type="Script" path="res://scripts/world/seasonal_decor.gd" id="g12_decor"]
 [ext_resource type="PackedScene" path="res://scenes/props/xmas_tree.tscn" id="g12_xmas_tree"]
 [ext_resource type="PackedScene" path="res://scenes/props/xmas_lights.tscn" id="g12_xmas_lights"]
@@ -1144,6 +1146,13 @@ metadata/source = "game/art_source/uit_building_b_v01/export_draft/uit_building_
 [node name="StageCourt" parent="World/ToaB" instance=ExtResource("toab_stage_court")]
 position = Vector2(-778, -1831)
 
+[node name="WestPaving" type="Polygon2D" parent="World/ToaB"]
+z_index = -3
+texture_repeat = 2
+texture = ExtResource("54_paver_trim")
+polygon = PackedVector2Array(-1169, -2019, -1184, -1975, -1194, -1924, -1199, -1870, -1197, -1825, -1191, -1776, -1180, -1730, -1167, -1689, -1138, -1689, -1138, -2019)
+metadata/note = "Join the inner sidewalk to the curved west apron underneath the planter edge."
+
 [node name="Apron" type="Sprite2D" parent="World/ToaB"]
 z_index = -2
 position = Vector2(-1182, -1969)
@@ -1241,6 +1250,7 @@ region_rect = Rect2(909, 0, 233, 63)
 polygon = PackedVector2Array(111.1, -40.4, 102.3, -35.8, 93.4, -31.4, 84.4, -27.2, 75.3, -23.3, 66.1, -19.6, 56.9, -16.1, 47.5, -12.9, 38, -9.8, 28.5, -7.1, 18.9, -4.6, 9.3, -2.3, -0.5, -0.2, -10.2, 1.6, -20, 3.1, -29.8, 4.4, -39.7, 5.4, -49.6, 6.2, -59.5, 6.8, -69.4, 7.1, -79.3, 7.1, -89.2, 6.9, -99.2, 6.5, -109, 5.8, -118.9, 4.8, -118.2, -2.2, -108.5, -1.2, -98.7, -0.5, -89, -0.1, -79.3, 0.1, -69.5, 0.1, -59.8, -0.2, -50.1, -0.7, -40.4, -1.5, -30.7, -2.6, -21, -3.8, -11.4, -5.3, -1.8, -7.1, 7.7, -9.1, 17.2, -11.3, 26.6, -13.8, 36, -16.5, 45.3, -19.5, 54.5, -22.7, 63.6, -26.1, 72.6, -29.7, 81.6, -33.6, 90.4, -37.7, 99.1, -42, 107.8, -46.6)
 
 [node name="PlanterLeft" type="StaticBody2D" parent="World/ToaB"]
+z_index = -1
 position = Vector2(-1064, -1562)
 collision_layer = 2
 collision_mask = 0
@@ -1327,25 +1337,25 @@ shape = SubResource("RectangleShape2D_bike")
 position = Vector2(-705, -1414)
 
 [node name="TreeRound0" parent="World/ToaB" instance=ExtResource("28_tree_round")]
-position = Vector2(-977, -1457)
+position = Vector2(-968, -1470)
 
 [node name="TreeTall1" parent="World/ToaB" instance=ExtResource("29_tree_tall")]
-position = Vector2(-1056, -1512)
+position = Vector2(-1044, -1524)
 
 [node name="TreeRound1" parent="World/ToaB" instance=ExtResource("28_tree_round")]
-position = Vector2(-1121, -1582)
+position = Vector2(-1108, -1591)
 
 [node name="TreeTall2" parent="World/ToaB" instance=ExtResource("29_tree_tall")]
-position = Vector2(-1168, -1666)
+position = Vector2(-1155, -1673)
 
 [node name="StreetLamp0" parent="World/ToaB" instance=ExtResource("33_lamp")]
-position = Vector2(-1013, -1496)
+position = Vector2(-1009, -1501)
 
 [node name="StreetLamp1" parent="World/ToaB" instance=ExtResource("33_lamp")]
 position = Vector2(-1140, -1639)
 
 [node name="StreetLamp2" parent="World/ToaB" instance=ExtResource("33_lamp")]
-position = Vector2(-1038, -2152)
+position = Vector2(-1039, -2160)
 
 [node name="Bin0" parent="World/ToaB" instance=ExtResource("43_bin_small")]
 position = Vector2(-815, -1435)
@@ -1370,6 +1380,8 @@ metadata/placement = "provisional: Tòa E v02 code-drawn art; stair position fro
 metadata/source = "game/art_source/uit_building_e_v01/export_draft/uit_building_e_v02.atlas.json, uit_building_e_props_v02.atlas.json, uit_building_e_surroundings_v02.json"
 
 [node name="Apron" type="Sprite2D" parent="World/ToaE"]
+visible = false
+metadata/note = "The flag plaza paving continues to the stair. The old diagonal apron remains available in the props atlas."
 z_index = -3
 position = Vector2(-155, -1382)
 texture = ExtResource("47_toa_e_props")
@@ -1796,14 +1808,13 @@ metadata/decision = "PD-026: base under the player (z -2), the upper layer in Y-
 metadata/placement = "provisional: Tòa C v02 code-drawn art; blocks, pillars and openings from the 3D model, props and their positions are estimates; the canopy walkway and terrace shared with Tòa E are not drawn yet, see docs/CAMPUS_REFERENCE.md"
 metadata/source = "game/art_source/uit_building_c_v01/export_draft/uit_building_c_v02.atlas.json, uit_building_c_props_v02.atlas.json, uit_building_c_surroundings_v02.json"
 
-[node name="Apron" type="Sprite2D" parent="World/ToaC"]
+[node name="Apron" type="Polygon2D" parent="World/ToaC"]
 z_index = -3
 position = Vector2(-418, -2080)
 texture = ExtResource("50_toa_c_props")
-centered = false
-offset = Vector2(0, 0)
-region_enabled = true
-region_rect = Rect2(0, 0, 926, 729)
+polygon = PackedVector2Array(0, 0, 926, 0, 926, 594, 824, 700, 586, 473, 0, 473)
+uv = PackedVector2Array(0, 0, 926, 0, 926, 594, 824, 700, 586, 473, 0, 473)
+metadata/note = "Clip the atlas paving to the south wall. World-space plaza tiles continue to the facade."
 
 [node name="Base" type="Sprite2D" parent="World/ToaC"]
 z_index = -2
@@ -3445,6 +3456,25 @@ centered = false
 region_enabled = true
 region_rect = Rect2(0, 0, 653, 531)
 
+[node name="CourtPath" type="Polygon2D" parent="World/NhaAn/Apron"]
+position = Vector2(1746, 2567)
+texture_repeat = 2
+texture = ExtResource("54_paver_trim")
+polygon = PackedVector2Array(-1756, -2241, -1621, -2383, -1600, -2363, -1735, -2221)
+metadata/note = "Continue the west court path over the light apron decal. Cancel the atlas origin so joints meet Ground v02 in world coordinates."
+
+[node name="NorthPaving" type="Polygon2D" parent="World/NhaAn/Apron"]
+position = Vector2(1746, 2567)
+texture_repeat = 2
+texture = ExtResource("54_paver_trim")
+polygon = PackedVector2Array(-1548, -2567, -1326, -2567, -1326, -2450, -1272, -2396, -1322, -2375, -1548, -2480)
+
+[node name="SouthLawn" type="Polygon2D" parent="World/NhaAn/Apron"]
+position = Vector2(1746, 2567)
+texture_repeat = 2
+texture = ExtResource("grass_nha_an")
+polygon = PackedVector2Array(-1600, -2000, -1513, -2089, -1500, -2074, -1470, -2103, -1457, -2094, -1571, -1974)
+
 [node name="Base" type="Sprite2D" parent="World/NhaAn"]
 z_index = -2
 position = Vector2(-1468, -2092)
@@ -3915,13 +3945,13 @@ metadata/decision = "PD-030: base under the player (z -2), the upper layer in 16
 metadata/placement = "provisional: Canteen (formerly Café Vối) v02 code-drawn art; building, door, windows and planters from the 3D model; seating, umbrellas, stair and tarp placed after the photos (owner, 2026-11-09); counter and board are game choices, see docs/CAMPUS_REFERENCE.md"
 metadata/source = "game/art_source/uit_cafe_voi_v01/export_draft/uit_cafe_voi_v02.atlas.json, uit_cafe_voi_props_v02.atlas.json, uit_cafe_voi_surroundings_v02.json"
 
-[node name="Apron" type="Sprite2D" parent="World/CafeVoi"]
+[node name="Apron" type="Polygon2D" parent="World/CafeVoi"]
 z_index = -3
 position = Vector2(-736, -2497)
 texture = ExtResource("65_cafe_voi_props")
-centered = false
-region_enabled = true
-region_rect = Rect2(0, 0, 367, 318)
+polygon = PackedVector2Array(143, 283, 316, 101, 334, 119, 161, 300)
+uv = PackedVector2Array(143, 283, 316, 101, 334, 119, 161, 300)
+metadata/note = "Keep the atlas terrace between the wall and planters. The street side uses the continuous campus sidewalk."
 
 [node name="Base" type="Sprite2D" parent="World/CafeVoi"]
 z_index = -2
@@ -4589,7 +4619,7 @@ start_facing = Vector2(0, -1)
 position = Vector2(153, -25)
 
 [node name="TreeA" parent="World/GateAArtSet/Dressing"]
-position = Vector2(-196, -40)
+position = Vector2(-196, -36)
 
 [node name="TreeB" parent="World/GateAArtSet/Dressing"]
 position = Vector2(-200, -215)
@@ -5059,12 +5089,12 @@ metadata/wall_px = 102
 metadata/note = "West side of the bend and the lane after the owner's video: the railing on the bend, the bank (ta-luy) along L1-L2 and the tall white wall along L3-L4 (wall_px high, about 6 m at character scale). Display only: the map edge blocker Edge0 stops the player; the strips follow its slanted inner face."
 
 [node name="BendRailInk" type="Line2D" parent="World/Boundary/WestBank"]
-points = PackedVector2Array(-2065, -1760, -2079, -1756, -2093, -1752, -2107, -1745, -2119, -1738, -2131, -1729, -2142, -1719, -2152, -1707, -2160, -1695, -2168, -1682, -2173, -1669, -2178, -1654, -2181, -1640, -2182, -1625, -2182, -1620)
+points = PackedVector2Array(-2181, -1612, -2182, -1639, -2182, -1645, -2182, -1651, -2181, -1656, -2180, -1662, -2179, -1668, -2177, -1673, -2176, -1679, -2174, -1684, -2171, -1689, -2169, -1694, -2166, -1699, -2163, -1704, -2160, -1708, -2156, -1713, -2153, -1717, -2149, -1721, -2145, -1725, -2140, -1729, -2136, -1732, -2131, -1736, -2126, -1738, -2121, -1741, -2116, -1744, -2111, -1746, -2105, -1748, -2100, -1749, -2095, -1751, -2089, -1752, -2083, -1753, -2064, -1755)
 width = 4.0
 default_color = Color(0.133333, 0.12549, 0.203922, 1)
 
 [node name="BendRail" type="Line2D" parent="World/Boundary/WestBank"]
-points = PackedVector2Array(-2065, -1760, -2079, -1756, -2093, -1752, -2107, -1745, -2119, -1738, -2131, -1729, -2142, -1719, -2152, -1707, -2160, -1695, -2168, -1682, -2173, -1669, -2178, -1654, -2181, -1640, -2182, -1625, -2182, -1620)
+points = PackedVector2Array(-2181, -1612, -2182, -1639, -2182, -1645, -2182, -1651, -2181, -1656, -2180, -1662, -2179, -1668, -2177, -1673, -2176, -1679, -2174, -1684, -2171, -1689, -2169, -1694, -2166, -1699, -2163, -1704, -2160, -1708, -2156, -1713, -2153, -1717, -2149, -1721, -2145, -1725, -2140, -1729, -2136, -1732, -2131, -1736, -2126, -1738, -2121, -1741, -2116, -1744, -2111, -1746, -2105, -1748, -2100, -1749, -2095, -1751, -2089, -1752, -2083, -1753, -2064, -1755)
 width = 2.0
 texture_repeat = 2
 texture = ExtResource("p31_tex_rail_line")
@@ -5074,18 +5104,18 @@ texture_mode = 1
 texture_filter = 1
 texture_repeat = 2
 texture = ExtResource("p31_tex_bank")
-polygon = PackedVector2Array(-2204, -1612, -2180, -1612, -2163, -760, -2187, -760)
-uv = PackedVector2Array(0, 0, 24, 0, 24, 852, 0, 852)
+polygon = PackedVector2Array(-2211, -1612, -2204, -1612, -2187, -760, -2194, -760)
+uv = PackedVector2Array(0, 0, 7, 0, 7, 852, 0, 852)
 
 [node name="WallTop" type="Polygon2D" parent="World/Boundary/WestBank"]
 texture_filter = 1
 texture_repeat = 2
 texture = ExtResource("p31_tex_wall_top")
-polygon = PackedVector2Array(-2173, -862, -2165, -862, -2153, -232, -2161, -232)
+polygon = PackedVector2Array(-2196, -862, -2188, -862, -2174, -232, -2182, -232)
 uv = PackedVector2Array(0, 0, 8, 0, 8, 630, 0, 630)
 
 [node name="WallEnd" type="Sprite2D" parent="World/Boundary/WestBank"]
-position = Vector2(-2161, -232)
+position = Vector2(-2182, -232)
 texture = ExtResource("p31_tex_wall_end")
 centered = false
 
@@ -5186,7 +5216,7 @@ to = Vector2(-238, -222)
 step = 32
 
 [node name="SignJunction" parent="World/Landscape/GateA" instance=ExtResource("75_sign_post")]
-position = Vector2(-118, -196)
+position = Vector2(-120, -202)
 
 [node name="SignToaA" parent="World/Landscape/GateA" instance=ExtResource("75_sign_post")]
 position = Vector2(-440, -216)
@@ -5271,11 +5301,8 @@ position = Vector2(33, -938)
 [node name="Planter5" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
 position = Vector2(65, -938)
 
-[node name="Palm0" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
-position = Vector2(-176, -1062)
-
-[node name="Palm1" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
-position = Vector2(-176, -992)
+[node name="OvalPlanter" parent="World/Landscape/SanCo" instance=ExtResource("116_san_co_oval_planter")]
+position = Vector2(-172, -986)
 
 [node name="Palm2" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
 position = Vector2(-100, -1004)
@@ -5347,19 +5374,19 @@ y_sort_enabled = true
 metadata/note = "Behind Tòa B, Nhà phục vụ sinh viên and the Canteen: lettered benches and a dolphin bin (panoramas 24, 25)."
 
 [node name="BenchB0" parent="World/Landscape/North" instance=ExtResource("72_bench_lettered")]
-position = Vector2(-940, -2312)
+position = Vector2(-938, -2327)
 
 [node name="BenchB1" parent="World/Landscape/North" instance=ExtResource("72_bench_lettered")]
-position = Vector2(-860, -2312)
+position = Vector2(-860, -2342)
 
 [node name="BenchNhaAn0" parent="World/Landscape/North" instance=ExtResource("72_bench_lettered")]
-position = Vector2(-1105, -2262)
+position = Vector2(-1105, -2252)
 
 [node name="BenchNhaAn1" parent="World/Landscape/North" instance=ExtResource("72_bench_lettered")]
-position = Vector2(-1075, -2240)
+position = Vector2(-1075, -2254)
 
 [node name="DolphinBinNhaAn" parent="World/Landscape/North" instance=ExtResource("73_dolphin_bin")]
-position = Vector2(-1150, -2165)
+position = Vector2(-1166, -2179)
 
 [node name="Parking" type="Node2D" parent="World/Landscape"]
 y_sort_enabled = true
@@ -5606,9 +5633,17 @@ region_rect = Rect2(21, 0, 8, 11)
 texture_filter = 1
 texture_repeat = 2
 texture = ExtResource("p31_tex_bay_ns")
-polygon = PackedVector2Array(-1969, -1592, -1901, -1592, -1875, -1370, -1943, -1370)
-uv = PackedVector2Array(0, 0, 68, 0, 68, 222, 0, 222)
-metadata/note = "Bay lines of the parking lot court_or_plaza_2f155981 for a double column of bikes, slanted with it (the model draws bays there); no bikes: the video does not show this lot."
+polygon = PackedVector2Array(-1964, -1609, -1896, -1609, -1896, -1345, -1964, -1345)
+uv = PackedVector2Array(0, 0, 68, 0, 68, 264, 0, 264)
+metadata/note = "Two straight columns with an unmarked approach on the east."
+
+[node name="StripBaysC" type="Sprite2D" parent="World/Landscape/Parking/Marks"]
+texture_repeat = 2
+position = Vector2(-1552, -86)
+texture = ExtResource("p31_tex_bay")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 546, 34)
 
 [node name="StripBaysA" type="Sprite2D" parent="World/Landscape/Parking/Marks"]
 texture_repeat = 2
@@ -5718,30 +5753,26 @@ position = Vector2(-1526, -1825)
 [node name="Extinguisher" parent="World/Landscape/Parking/Gate1" instance=ExtResource("p31_extinguisher")]
 position = Vector2(-1536, -1822)
 
-[node name="Barrier" parent="World/Landscape/Parking/Gate1" instance=ExtResource("p31_pipe_barrier")]
-position = Vector2(-1520, -1811)
-
-[node name="Rail" parent="World/Landscape/Parking/Gate1" instance=ExtResource("p31_rail_ew")]
-position = Vector2(-1500, -1752)
-
 [node name="Triangle" parent="World/Landscape/Parking/Gate1" instance=ExtResource("p31_triangle")]
 position = Vector2(-1540, -1756)
 
 [node name="Sign" parent="World/Landscape/Parking/Gate1" instance=ExtResource("p31_sign")]
-position = Vector2(-1458, -1830)
+position = Vector2(-1458, -1827)
+
+[node name="Reader" parent="World/Landscape/Parking/Gate1" instance=ExtResource("p31_kiosk")]
+position = Vector2(-1468, -1789)
 
 [node name="Gate2" type="Node2D" parent="World/Landscape/Parking"]
 y_sort_enabled = true
-metadata/note = "Checkpoint 2 at the head of the west lane, east side, on court_or_plaza_15730009."
+metadata/note = "Retired checkpoint. Only the unlit reader remains."
 
-[node name="Shed" parent="World/Landscape/Parking/Gate2" instance=ExtResource("p31_booth_shed")]
-position = Vector2(-2098, -1552)
+[node name="Reader" parent="World/Landscape/Parking/Gate2" instance=ExtResource("p31_kiosk")]
+position = Vector2(-2139, -1579)
+modulate = Color(0.65, 0.65, 0.65, 1)
 
-[node name="Rail" parent="World/Landscape/Parking/Gate2" instance=ExtResource("p31_rail_ns")]
-position = Vector2(-2172, -1540)
-
-[node name="Extinguisher" parent="World/Landscape/Parking/Gate2" instance=ExtResource("p31_extinguisher")]
-position = Vector2(-2066, -1556)
+[node name="Offline" type="Polygon2D" parent="World/Landscape/Parking/Gate2/Reader"]
+color = Color(0.12, 0.14, 0.18, 1)
+polygon = PackedVector2Array(-4, -24, 4, -24, 4, -20, -4, -20)
 
 [node name="Lane" type="Node2D" parent="World/Landscape/Parking"]
 y_sort_enabled = true
@@ -6237,33 +6268,33 @@ metadata/note = "Black shade net over the lane, 60 px up on teal posts (above th
 texture_filter = 1
 texture_repeat = 2
 texture = ExtResource("p31_tex_net")
-polygon = PackedVector2Array(-2181, -1656, -2123, -1656, -2098, -560, -2156, -560)
-uv = PackedVector2Array(0, 0, 58, 0, 58, 1096, 0, 1096)
+polygon = PackedVector2Array(-2177, -1464, -2119, -1464, -2098, -560, -2156, -560)
+uv = PackedVector2Array(0, 0, 58, 0, 58, 904, 0, 904)
 
 [node name="BeamWest" type="Polygon2D" parent="World/Landscape/Parking/Lane/Net"]
 texture_filter = 1
 texture_repeat = 2
 texture = ExtResource("p31_tex_net_beam")
-polygon = PackedVector2Array(-2183, -1656, -2180, -1656, -2155, -560, -2158, -560)
-uv = PackedVector2Array(0, 0, 3, 0, 3, 1096, 0, 1096)
+polygon = PackedVector2Array(-2179, -1464, -2176, -1464, -2155, -560, -2158, -560)
+uv = PackedVector2Array(0, 0, 3, 0, 3, 904, 0, 904)
 
 [node name="BeamEast" type="Polygon2D" parent="World/Landscape/Parking/Lane/Net"]
 texture_filter = 1
 texture_repeat = 2
 texture = ExtResource("p31_tex_net_beam")
-polygon = PackedVector2Array(-2123, -1656, -2120, -1656, -2095, -560, -2098, -560)
-uv = PackedVector2Array(0, 0, 3, 0, 3, 1096, 0, 1096)
+polygon = PackedVector2Array(-2119, -1464, -2116, -1464, -2095, -560, -2098, -560)
+uv = PackedVector2Array(0, 0, 3, 0, 3, 904, 0, 904)
 
 [node name="NetPostsWest" parent="World/Landscape/Parking/Lane" instance=ExtResource("26_prop_row")]
 scene = ExtResource("p31_net_post")
 metadata/note = "Display only: these posts stand inside the map edge blocker Edge0."
-from = Vector2(-2182, -1596)
+from = Vector2(-2178, -1404)
 to = Vector2(-2158, -540)
 step = 96
 
 [node name="NetPostsEast" parent="World/Landscape/Parking/Lane" instance=ExtResource("26_prop_row")]
 scene = ExtResource("p31_post_h60")
-from = Vector2(-2121, -1596)
+from = Vector2(-2117, -1404)
 to = Vector2(-2097, -540)
 step = 96
 
@@ -6279,7 +6310,7 @@ position = Vector2(-2159, -852)
 
 [node name="L3" type="Node2D" parent="World/Landscape/Parking/Lane"]
 y_sort_enabled = true
-metadata/note = "Bikes parked in the open in the widening east of the lane (court_or_plaza_2e10ddfb), under the net's east half: a column along the lane in three runs with ways between, an aisle, a column in the triangle court."
+metadata/note = "Bikes parked in the open in the widening east of the lane (court_or_plaza_2e10ddfb), under the net's east half: a column along the lane in three runs with ways between, an aisle, three more columns in the widened asphalt triangle."
 
 [node name="BikesD" type="StaticBody2D" parent="World/Landscape/Parking/Lane/L3"]
 position = Vector2(-2086, -1020)
@@ -6716,6 +6747,202 @@ region_rect = Rect2(34, 0, 34, 28)
 [node name="Footprint0" type="CollisionShape2D" parent="World/Landscape/Parking/Lane/L3/BikesE"]
 position = Vector2(0, 78)
 shape = SubResource("RectangleShape2D_parking_bikes_30x166")
+
+[node name="BikesF" type="StaticBody2D" parent="World/Landscape/Parking/Lane/L3"]
+position = Vector2(-1983, -864)
+texture_filter = 1
+y_sort_enabled = true
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_parking_bikes_v02"
+metadata/art_status = "draft"
+metadata/note = "Bikes in the triangle court east of the aisle. Origin = ground point of the north bike."
+
+[node name="Bike00" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesF"]
+position = Vector2(0, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(204, 0, 34, 28)
+
+[node name="Bike01" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesF"]
+position = Vector2(0, 12)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(170, 0, 34, 28)
+
+[node name="Bike02" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesF"]
+position = Vector2(0, 24)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(476, 0, 34, 28)
+
+[node name="Bike03" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesF"]
+position = Vector2(0, 36)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(238, 0, 34, 28)
+
+[node name="Bike04" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesF"]
+position = Vector2(0, 48)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(374, 0, 34, 28)
+
+[node name="Bike05" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesF"]
+position = Vector2(0, 60)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(442, 0, 34, 28)
+
+[node name="Bike06" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesF"]
+position = Vector2(0, 72)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(306, 0, 34, 28)
+
+[node name="Bike07" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesF"]
+position = Vector2(0, 84)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(306, 0, 34, 28)
+
+[node name="Bike08" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesF"]
+position = Vector2(0, 96)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(476, 0, 34, 28)
+
+[node name="Bike09" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesF"]
+position = Vector2(0, 108)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(34, 0, 34, 28)
+
+[node name="Bike10" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesF"]
+position = Vector2(0, 120)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(0, 0, 34, 28)
+
+[node name="Bike11" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesF"]
+position = Vector2(0, 132)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(340, 0, 34, 28)
+
+[node name="Bike12" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesF"]
+position = Vector2(0, 144)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(204, 0, 34, 28)
+
+[node name="Bike13" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesF"]
+position = Vector2(0, 156)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(34, 0, 34, 28)
+
+[node name="Footprint0" type="CollisionShape2D" parent="World/Landscape/Parking/Lane/L3/BikesF"]
+position = Vector2(0, 78)
+shape = SubResource("RectangleShape2D_parking_bikes_30x166")
+
+[node name="BikesG" type="StaticBody2D" parent="World/Landscape/Parking/Lane/L3"]
+position = Vector2(-1921, -840)
+texture_filter = 1
+y_sort_enabled = true
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_parking_bikes_v02"
+metadata/art_status = "draft"
+metadata/note = "Bikes in the triangle court east of the aisle. Origin = ground point of the north bike."
+
+[node name="Bike00" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesG"]
+position = Vector2(0, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(204, 0, 34, 28)
+
+[node name="Bike01" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesG"]
+position = Vector2(0, 12)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(170, 0, 34, 28)
+
+[node name="Bike02" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesG"]
+position = Vector2(0, 24)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(476, 0, 34, 28)
+
+[node name="Bike03" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesG"]
+position = Vector2(0, 36)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(238, 0, 34, 28)
+
+[node name="Bike04" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesG"]
+position = Vector2(0, 48)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(374, 0, 34, 28)
+
+[node name="Bike05" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesG"]
+position = Vector2(0, 60)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(442, 0, 34, 28)
+
+[node name="Bike06" type="Sprite2D" parent="World/Landscape/Parking/Lane/L3/BikesG"]
+position = Vector2(0, 72)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-17, -27)
+region_enabled = true
+region_rect = Rect2(306, 0, 34, 28)
+
+[node name="Footprint0" type="CollisionShape2D" parent="World/Landscape/Parking/Lane/L3/BikesG"]
+position = Vector2(0, 36)
+shape = SubResource("RectangleShape2D_parking_bikes_30x82")
 
 [node name="L4" type="Node2D" parent="World/Landscape/Parking/Lane"]
 y_sort_enabled = true
@@ -8070,6 +8297,300 @@ shape = SubResource("RectangleShape2D_parking_bikes_94x29")
 position = Vector2(154, -11.5)
 shape = SubResource("RectangleShape2D_parking_bikes_38x29")
 
+[node name="BikesC0" type="StaticBody2D" parent="World/Landscape/Parking/SouthStrip"]
+position = Vector2(-1545, -56)
+texture_filter = 1
+y_sort_enabled = true
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_parking_bikes_v02"
+metadata/art_status = "draft"
+metadata/note = "Overflow row north of the strip: bikes nose south, one per bay, a way in from the verge between its two runs."
+
+[node name="Bike00" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC0"]
+position = Vector2(0, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(238, 56, 14, 46)
+
+[node name="Bike01" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC0"]
+position = Vector2(14, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(336, 56, 14, 46)
+
+[node name="Bike02" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC0"]
+position = Vector2(28, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(252, 56, 14, 46)
+
+[node name="Bike03" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC0"]
+position = Vector2(42, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(210, 56, 14, 46)
+
+[node name="Bike04" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC0"]
+position = Vector2(56, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(238, 56, 14, 46)
+
+[node name="Bike05" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC0"]
+position = Vector2(70, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(364, 56, 14, 46)
+
+[node name="Bike06" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC0"]
+position = Vector2(84, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(294, 56, 14, 46)
+
+[node name="Bike07" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC0"]
+position = Vector2(140, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(364, 56, 14, 46)
+
+[node name="Bike08" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC0"]
+position = Vector2(154, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(224, 56, 14, 46)
+
+[node name="Bike09" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC0"]
+position = Vector2(168, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(252, 56, 14, 46)
+
+[node name="Footprint0" type="CollisionShape2D" parent="World/Landscape/Parking/SouthStrip/BikesC0"]
+position = Vector2(42, -11.5)
+shape = SubResource("RectangleShape2D_parking_bikes_94x29")
+
+[node name="Footprint1" type="CollisionShape2D" parent="World/Landscape/Parking/SouthStrip/BikesC0"]
+position = Vector2(154, -11.5)
+shape = SubResource("RectangleShape2D_parking_bikes_38x29")
+
+[node name="BikesC1" type="StaticBody2D" parent="World/Landscape/Parking/SouthStrip"]
+position = Vector2(-1363, -56)
+texture_filter = 1
+y_sort_enabled = true
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_parking_bikes_v02"
+metadata/art_status = "draft"
+metadata/note = "Overflow row north of the strip: bikes nose south, one per bay, a way in from the verge between its two runs."
+
+[node name="Bike00" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC1"]
+position = Vector2(0, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(238, 56, 14, 46)
+
+[node name="Bike01" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC1"]
+position = Vector2(14, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(336, 56, 14, 46)
+
+[node name="Bike02" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC1"]
+position = Vector2(28, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(252, 56, 14, 46)
+
+[node name="Bike03" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC1"]
+position = Vector2(42, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(210, 56, 14, 46)
+
+[node name="Bike04" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC1"]
+position = Vector2(56, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(238, 56, 14, 46)
+
+[node name="Bike05" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC1"]
+position = Vector2(70, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(364, 56, 14, 46)
+
+[node name="Bike06" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC1"]
+position = Vector2(84, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(294, 56, 14, 46)
+
+[node name="Bike07" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC1"]
+position = Vector2(140, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(364, 56, 14, 46)
+
+[node name="Bike08" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC1"]
+position = Vector2(154, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(224, 56, 14, 46)
+
+[node name="Bike09" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC1"]
+position = Vector2(168, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(252, 56, 14, 46)
+
+[node name="Footprint0" type="CollisionShape2D" parent="World/Landscape/Parking/SouthStrip/BikesC1"]
+position = Vector2(42, -11.5)
+shape = SubResource("RectangleShape2D_parking_bikes_94x29")
+
+[node name="Footprint1" type="CollisionShape2D" parent="World/Landscape/Parking/SouthStrip/BikesC1"]
+position = Vector2(154, -11.5)
+shape = SubResource("RectangleShape2D_parking_bikes_38x29")
+
+[node name="BikesC2" type="StaticBody2D" parent="World/Landscape/Parking/SouthStrip"]
+position = Vector2(-1181, -56)
+texture_filter = 1
+y_sort_enabled = true
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_parking_bikes_v02"
+metadata/art_status = "draft"
+metadata/note = "Overflow row north of the strip: bikes nose south, one per bay, a way in from the verge between its two runs."
+
+[node name="Bike00" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC2"]
+position = Vector2(0, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(238, 56, 14, 46)
+
+[node name="Bike01" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC2"]
+position = Vector2(14, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(336, 56, 14, 46)
+
+[node name="Bike02" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC2"]
+position = Vector2(28, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(252, 56, 14, 46)
+
+[node name="Bike03" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC2"]
+position = Vector2(42, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(210, 56, 14, 46)
+
+[node name="Bike04" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC2"]
+position = Vector2(56, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(238, 56, 14, 46)
+
+[node name="Bike05" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC2"]
+position = Vector2(70, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(364, 56, 14, 46)
+
+[node name="Bike06" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC2"]
+position = Vector2(84, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(294, 56, 14, 46)
+
+[node name="Bike07" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC2"]
+position = Vector2(140, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(364, 56, 14, 46)
+
+[node name="Bike08" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC2"]
+position = Vector2(154, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(224, 56, 14, 46)
+
+[node name="Bike09" type="Sprite2D" parent="World/Landscape/Parking/SouthStrip/BikesC2"]
+position = Vector2(168, 0)
+texture = ExtResource("p31_tex_bikes")
+centered = false
+offset = Vector2(-7, -45)
+region_enabled = true
+region_rect = Rect2(252, 56, 14, 46)
+
+[node name="Footprint0" type="CollisionShape2D" parent="World/Landscape/Parking/SouthStrip/BikesC2"]
+position = Vector2(42, -11.5)
+shape = SubResource("RectangleShape2D_parking_bikes_94x29")
+
+[node name="Footprint1" type="CollisionShape2D" parent="World/Landscape/Parking/SouthStrip/BikesC2"]
+position = Vector2(154, -11.5)
+shape = SubResource("RectangleShape2D_parking_bikes_38x29")
+
 [node name="RoadSide" type="Node2D" parent="World/Landscape/Parking"]
 y_sort_enabled = true
 metadata/note = "Movable red-and-white barriers along the road side of the hall and the strip, with two ways in, each by a parking fee machine: the hall's north end at its west aisle, and the strip's east end (owner's annotated screenshot and photo, 2026-12-05). Places are a game choice."
@@ -8116,7 +8637,7 @@ position = Vector2(32, -1)
 shape = SubResource("RectangleShape2D_parking_rail_64")
 
 [node name="Kiosk1" parent="World/Landscape/Parking/RoadSide" instance=ExtResource("p31_kiosk")]
-position = Vector2(-2020, -84)
+position = Vector2(-2035, -76)
 
 [node name="HallEast0" parent="World/Landscape/Parking/RoadSide" instance=ExtResource("p31_rail_ns")]
 position = Vector2(-1947, -63)
@@ -8125,7 +8646,7 @@ position = Vector2(-1947, -63)
 position = Vector2(-1947, -39)
 
 [node name="StripNorth" type="StaticBody2D" parent="World/Landscape/Parking/RoadSide"]
-position = Vector2(-1946, -39)
+position = Vector2(-1946, -100)
 texture_filter = 1
 collision_layer = 2
 collision_mask = 0
@@ -8146,7 +8667,7 @@ position = Vector2(478, -1)
 shape = SubResource("RectangleShape2D_parking_rail_956")
 
 [node name="Kiosk2" parent="World/Landscape/Parking/RoadSide" instance=ExtResource("p31_kiosk")]
-position = Vector2(-976, -34)
+position = Vector2(-976, -94)
 
 [node name="Lawns" type="Node2D" parent="World/Landscape"]
 y_sort_enabled = true
@@ -8351,13 +8872,13 @@ position = Vector2(383, -752)
 position = Vector2(632, -706)
 
 [node name="Tree071" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
-position = Vector2(-1848, -650)
+position = Vector2(-1812, -650)
 
 [node name="Tree072" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
 position = Vector2(-1786, -616)
 
 [node name="Tree073" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
-position = Vector2(-1810, -708)
+position = Vector2(-1786, -708)
 
 [node name="Tree074" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
 position = Vector2(-1690, -680)
@@ -8375,7 +8896,7 @@ position = Vector2(435, -542)
 position = Vector2(587, -658)
 
 [node name="Tree079" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
-position = Vector2(-1936, -486)
+position = Vector2(-1912, -484)
 
 [node name="Tree080" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
 position = Vector2(-1343, -451)
@@ -8390,7 +8911,7 @@ position = Vector2(340, -631)
 position = Vector2(388, -577)
 
 [node name="Tree084" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
-position = Vector2(-1982, -442)
+position = Vector2(-1939, -425)
 
 [node name="Tree085" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
 position = Vector2(-552, -496)
@@ -8408,7 +8929,7 @@ position = Vector2(496, -511)
 position = Vector2(605, -343)
 
 [node name="Tree090" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
-position = Vector2(-1977, -375)
+position = Vector2(-1950, -365)
 
 [node name="Tree091" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
 position = Vector2(-1396, -406)
@@ -8598,31 +9119,31 @@ step = 47
 [node name="WestLawn09" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
 scene = ExtResource("28_tree_round")
 from = Vector2(-1998, -216)
-to = Vector2(-2052, -216)
-step = 54
+to = Vector2(-2046, -216)
+step = 48
 
 [node name="WestLawn10" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
 scene = ExtResource("28_tree_round")
-from = Vector2(-2050, -266)
-to = Vector2(-2044, -510)
+from = Vector2(-2034, -266)
+to = Vector2(-1960, -510)
 step = 61
 
 [node name="WestLawn11" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
 scene = ExtResource("28_tree_round")
-from = Vector2(-2027, -555)
-to = Vector2(-1934, -800)
+from = Vector2(-1938, -555)
+to = Vector2(-1788, -800)
 step = 61
 
 [node name="WestLawn11a" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
 scene = ExtResource("28_tree_round")
-from = Vector2(-1909, -842)
-to = Vector2(-1862, -921)
+from = Vector2(-1809, -890)
+to = Vector2(-1857, -954)
 step = 79
 
 [node name="WestLawn12" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
 scene = ExtResource("28_tree_round")
-from = Vector2(-1864, -978)
-to = Vector2(-1867, -1081)
+from = Vector2(-1878, -1006)
+to = Vector2(-1883, -1108)
 step = 51
 
 [node name="WestLawn13" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
@@ -8859,12 +9380,30 @@ metadata/note = "Paver strips framing the model marking court_marking_164e8dea b
 visible = false
 metadata/note = "Model marking beside Nhà ăn (materials B03_Apricot_Glow / J05_Violet_Prism, purpose unknown) that read as a second court next to the basketball court; removed (owner, 2026-12-09)."
 
+[node name="Edging" parent="CampusGroundV02"]
+visible = false
+
+[node name="Pavement" parent="CampusGroundV02"]
+visible = false
+
+[node name="Verges" parent="CampusGroundV02"]
+visible = false
+
+[node name="Kerbs" parent="CampusGroundV02"]
+visible = false
+
+[node name="Roads" parent="CampusGroundV02"]
+visible = false
+
+[node name="CampusRoadRemasterGround" parent="." instance=ExtResource("p2b3b_campus_ground")]
+
 [node name="ToaAForecourtGround" parent="." instance=ExtResource("38_forecourt")]
 
 [node name="SanCoGround" parent="." instance=ExtResource("111_san_co_ground")]
 position = Vector2(-16, -880)
 
 [node name="ToaCJunctionKerb" type="Polygon2D" parent="."]
+visible = false
 z_index = -48
 texture_filter = 1
 color = Color(0.60784316, 0.6117647, 0.5686275, 1)
@@ -8893,6 +9432,16 @@ position = Vector2(-1739.3027, -2018.4514)
 rotation = -2.3795788
 
 [node name="ParkingGround" parent="." instance=ExtResource("p30_parking_ground")]
+
+[node name="PilotRoadRemasterGround" parent="." instance=ExtResource("p2b3a_pilot_ground")]
+
+[node name="NorthwestCourtWest" parent="." instance=ExtResource("112_nw_surface")]
+position = Vector2(-1960.5, -2266.5)
+rotation = 0.7620135
+
+[node name="NorthwestCourtEast" parent="." instance=ExtResource("112_nw_surface")]
+position = Vector2(-1872, -2359)
+rotation = 0.7620135
 
 [node name="BadmintonCourtMarkings1" parent="." instance=ExtResource("111_badminton_courts")]
 position = Vector2(-2080.9124, -1992.3546)
@@ -9021,7 +9570,7 @@ position = Vector2(371, -1848)
 title = "Sân bóng rổ"
 
 [node name="Sign2" parent="World/BasketballCourts" instance=ExtResource("120_minigame_sign")]
-position = Vector2(227, -1990)
+position = Vector2(237, -1980)
 title = "Sân bóng rổ"
 
 [node name="Sign3" parent="World/BasketballCourts" instance=ExtResource("120_minigame_sign")]
@@ -9055,7 +9604,7 @@ position = Vector2(-2006, -1920)
 title = "Sân cầu lông"
 
 [node name="Sign2" parent="World/BadmintonCourts" instance=ExtResource("120_minigame_sign")]
-position = Vector2(-1908, -1884)
+position = Vector2(-1919, -1873)
 title = "Sân cầu lông"
 
 [node name="FootballPitch" type="Node2D" parent="World"]
@@ -9181,9 +9730,33 @@ metadata/note = "What the shell (game.tscn, PD-018) binds to when LevelHost load
 script = ExtResource("110_occlusion")
 player = NodePath("../World/Player")
 building_roots = Array[NodePath]([NodePath("../World/ToaA"), NodePath("../World/ToaB"), NodePath("../World/ToaE"), NodePath("../World/ToaC"), NodePath("../World/ToaD"), NodePath("../World/NhaAn"), NodePath("../World/CafeVoi")])
-canopies = [NodePath("../World/LinkCE/CanopyFade"), NodePath("../World/NhaAn/CanopyFade"), NodePath("../World/CafeVoi/FadeTarp"), NodePath("../World/CafeVoi/FadeUmbrella0"), NodePath("../World/CafeVoi/FadeUmbrella1"), NodePath("../World/CafeVoi/FadeUmbrella2"), NodePath("../World/Landscape/Parking/Gate1/Shed/CanopyFade"), NodePath("../World/Landscape/Parking/Gate2/Shed/CanopyFade"), NodePath("../World/Landscape/Parking/Lane/L1/CanopyFade"), NodePath("../World/Landscape/Parking/Hall/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof0/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof1/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof2/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof3/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof4/CanopyFade")]
+canopies = [NodePath("../World/LinkCE/CanopyFade"), NodePath("../World/NhaAn/CanopyFade"), NodePath("../World/CafeVoi/FadeTarp"), NodePath("../World/CafeVoi/FadeUmbrella0"), NodePath("../World/CafeVoi/FadeUmbrella1"), NodePath("../World/CafeVoi/FadeUmbrella2"), NodePath("../World/Landscape/Parking/Gate1/Shed/CanopyFade"), NodePath("../World/Landscape/Parking/Lane/L1/CanopyFade"), NodePath("../World/Landscape/Parking/Hall/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof0/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof1/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof2/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof3/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof4/CanopyFade")]
 silhouette = NodePath("../World/Player/PlayerSilhouette")
 metadata/note = "Y-sort-aware character cutouts for campus buildings (PD-073)."
+
+[node name="Lamp_street_lamp_03" parent="World/DataProps"]
+position = Vector2(-814, -1421)
+
+[node name="Lamp_street_lamp_01" parent="World/DataProps"]
+position = Vector2(-588, -2179)
+
+[node name="Lamp_street_lamp_07" parent="World/DataProps"]
+position = Vector2(212, -1011)
+
+[node name="Lamp_street_lamp_04" parent="World/DataProps"]
+position = Vector2(-1478, -522)
+
+[node name="Lamp_street_lamp_05" parent="World/DataProps"]
+position = Vector2(-571, -189)
+
+[node name="Lamp_street_lamp_08" parent="World/DataProps"]
+position = Vector2(521, -1689)
+
+[node name="Lamp_street_lamp_16" parent="World/DataProps"]
+position = Vector2(-2051, -2161)
+
+[node name="Lamp_street_lamp_17" parent="World/DataProps"]
+position = Vector2(-107, -2534)
 
 [connection signal="passage_granted" from="World/GateA/Checkpoint" to="World/GateA/Barrier" method="open"]
 
