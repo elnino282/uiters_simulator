@@ -51,7 +51,7 @@ func _test_nodes() -> void:
 	check(link != null and link.y_sort_enabled, "World/LinkCE exists and sorts with the player")
 	var terrace := link.get_node("Terrace") as Sprite2D
 	check_eq(terrace.texture.resource_path, TERRACE_TEX, "The terrace uses its decal")
-	var apron_c := main.get_node("World/ToaC/Apron") as Sprite2D
+	var apron_c := main.get_node("World/ToaC/Apron") as Polygon2D
 	var apron_e := main.get_node("World/ToaE/Apron") as Sprite2D
 	check(terrace.z_index < apron_c.z_index and terrace.z_index < apron_e.z_index,
 			"The terrace decal draws under the C and E aprons")

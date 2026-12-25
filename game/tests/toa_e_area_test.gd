@@ -79,7 +79,7 @@ func _test_layers() -> void:
 	var apron := set.get_node("Apron") as Sprite2D
 	check(base.z_index < 0, "Base is drawn under the player")
 	check(stair.z_index < 0 and stair.z_index > base.z_index, "The entrance stair draws over the podium, under the player")
-	check(apron.z_index < base.z_index, "The apron draws under the building")
+	check(not apron.visible, "The flag plaza paving continues to the stair without a second tile pattern")
 	check_eq(stair.texture.resource_path, PROPS, "The stair uses the props atlas")
 	var counts := {"UpperS": 0, "UpperE": 0, "UpperCol": 0, "UpperSpiral": 0}
 	var strip_pivots: Array[Vector2] = []
