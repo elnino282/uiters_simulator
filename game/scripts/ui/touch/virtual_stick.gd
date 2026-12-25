@@ -104,6 +104,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	var hud := get_parent_control()
+	if hud == null:
+		return
 	var local := hud.get_global_transform_with_canvas().affine_inverse() * pos
 	var zone := hud.size * Vector2(0.5, 0.45)
 	if Rect2(Vector2(0, hud.size.y - zone.y), zone).has_point(local):
