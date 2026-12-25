@@ -74,8 +74,8 @@
 		{
 			"id": "ban-login",
 			"file": "game/scripts/net/server_login.gd",
-			"old": ".get(\"banned_until\", 0)) > now:",
-			"new": ".get(\"chat_muted_until\", 0)) > now:",
+			"old": "var banned_until := int(accounts.player(account.id).get(\"banned_until\", 0))",
+			"new": "var banned_until := int(accounts.player(account.id).get(\"chat_muted_until\", 0))",
 			"why": "A banned player logs in, and a player who is only muted cannot.",
 			"suites": [
 				"moderation_test"
@@ -404,8 +404,8 @@
 		{
 			"id": "ban-session-login",
 			"file": "game/scripts/net/server_login.gd",
-			"old": ".get(\"banned_until\", 0)) > now:",
-			"new": ".get(\"banned_until\", 0)) > now and session_hash.is_empty():",
+			"old": "\tif banned_until > now:",
+			"new": "\tif banned_until > now and session_hash.is_empty():",
 			"why": "A banned player comes back with the session the browser kept.",
 			"suites": [
 				"moderation_test"

@@ -62,6 +62,7 @@ func _test_lock() -> void:
 	check(lock.is_over() and lock.seconds_left() == 0, "The end passes")
 	_now -= 9 * DAY
 	check(lock.seconds_left() <= 2 * DAY, "A clock set back never makes the lock longer")
+	expect_error("Parse JSON failed")
 	for text: String in ["", "{", "[]", "null", "12", "{\"until\":\"x\",\"why\":[1],\"account\":{},\"now\":null}", "{\"until\":-5,\"account\":-1}"]:
 		var odd := AccountLock.parse(text)
 		check(odd.until == 0 and odd.why == "" and odd.account == 0 and odd.end_text() == "" and not odd.is_over(), "Not a lock's text, so nothing is known: " + text)

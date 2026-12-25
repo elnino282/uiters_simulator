@@ -305,7 +305,7 @@ func _test_hold_with_reports(an: int, chi: int) -> void:
 	var rows := store.audit().size()
 	var ids: Array = []
 	for target: int in [chi, chi, an]:
-		ids.append(store.add_report(an if target == chi else chi, target, 0, "UIT", "", _now))
+		ids.append(store.add_report(an if target == chi else chi, target, 0, "UIT", "[]", _now))
 	var ban := {"id": chi, "hours": 24, "reason": "x", "reports": ids}
 	check_eq((await _call("ban", ban)).status, 422, "A report about someone else refuses the ban")
 	ban.reports = [ids[0], 999]

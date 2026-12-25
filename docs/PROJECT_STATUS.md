@@ -344,8 +344,8 @@ lọc điểm ảnh gần nhất và căn theo lưới pixel. Ở 1920×950, vù
 Một lệnh cho mọi loại test: `python tools/test.py` (chạy phần mà nhánh thay đổi; `all` là toàn bộ, `doctor` cho biết máy
 còn thiếu gì). Các lớp, báo cáo và luật nằm ở [TESTING_STRATEGY.md](TESTING_STRATEGY.md).
 
-`game/tests/suites.txt` có 215 check Godot (155.399 phép kiểm trong 206 suite). Lần chạy đủ gần nhất ở máy (macOS, Godot
-4.7.2, gồm check bản xuất Web) đạt cả 215; các check Python và test công cụ Discord đạt. Ngoài ra có lớp `net` (server và
+`game/tests/suites.txt` có 216 check Godot (155.643 phép kiểm trong 207 suite). Lần chạy đủ gần nhất ở máy (macOS, Godot
+4.7.2, gồm check bản xuất Web) đạt cả 215 check lúc đó (chưa có `locked_screen_test`); các check Python và test công cụ Discord đạt. Ngoài ra có lớp `net` (server và
 người chơi là các tiến trình riêng: rớt mạng, `kill -9`, dữ liệu xấu), lớp `e2e` (bản Web thật trong Chromium) và phần chạy
 hằng đêm (fuzz với seed mới, chạy dài, tìm test chập chờn, cài bug giả để thử bộ test). CI chạy cả danh sách trên mỗi PR.
 

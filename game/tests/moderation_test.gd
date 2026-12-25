@@ -328,7 +328,10 @@ func _test_server() -> void:
 	net_d.login_dev("Dung")
 	check(await _wait(func() -> bool: return not d_refused.is_empty()), "A banned account cannot log in")
 	check_eq(d_refused[0][0] if not d_refused.is_empty() else -1, LoginRules.Refusal.BANNED, "and is told why")
-	# A returning player logs in with the session the browser kept.
+	# A returning player logs in with the session the browser kept; the refusal closed the connection (AccountLock).
+	check(await _wait(func() -> bool: return not net_d.is_online()), "The refused client leaves")
+	net_d.connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return net_d.is_online()), "and connects again")
 	var kept_at := int(Time.get_unix_time_from_system())
 	server.accounts.create_session(int(banned.id), "kept".sha256_text(), kept_at + 86400, kept_at)
 	net_d.login_session("kept")
