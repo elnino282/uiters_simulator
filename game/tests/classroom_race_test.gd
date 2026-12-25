@@ -23,6 +23,7 @@ func run_tests() -> void:
 	_two_leaders()
 	_late_win()
 	_draw()
+	_four_way()
 
 
 func _reserve() -> void:
@@ -212,3 +213,12 @@ func _draw() -> void:
 		winners[game.winner] = true
 		check_eq(result.winner, game.snapshot(0, game.deadline - 1).winner, "Repeated snapshots agree")
 	check_eq(winners.size(), 2, "Both finalists win across seeded runs")
+
+
+func _four_way() -> void:
+	var game := _playing(4)
+	for i in 15:
+		_skip(game)
+	check_eq(game.contenders.size(), 4, "All four still have a chance")
+	_score(game, 3)
+	check_eq(game.winner, 3, "Fourth seat can decide it")
