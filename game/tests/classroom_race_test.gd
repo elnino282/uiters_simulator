@@ -17,6 +17,7 @@ func run_tests() -> void:
 	_first()
 	_wrong()
 	_invalid()
+	_all_miss()
 
 
 func _reserve() -> void:
@@ -132,3 +133,14 @@ func _invalid() -> void:
 		check(not game.answer(0, pick, game.deadline - 1), "Bad choice")
 	check(not game.answer(3, 0, game.deadline - 1), "Outsider")
 	check(game.can_answer(0), "Invalid choices do not use the attempt")
+
+
+func _all_miss() -> void:
+	var game := _playing(2)
+	var wrong := (game.current_question().answer + 2) % 4
+	game.answer(0, wrong, game.deadline - 500)
+	game.answer(1, wrong, game.deadline - 100)
+	check_eq(game.phase, ClassRace.Phase.REVEAL, "No more attempts")
+	check_eq(game.scorer, -1, "Nobody scored")
+	game.tick(game.deadline, rng)
+	check_eq(game.number, 2, "Next question")
