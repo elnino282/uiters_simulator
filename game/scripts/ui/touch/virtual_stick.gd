@@ -26,7 +26,7 @@ const ACTIVE_BASE_ALPHA := 0.90
 var _finger: int = -1
 ## Where the finger is and the point it steers around, in window pixels: a door can change the view (PD-069) and move
 ## the stick on the screen while the thumb stays where it is. A window of another size (a phone's address bar, the phone
-## turned) moves both, so the point is then taken from the stick again.
+## turned) moves both, so the point is then taken from the stick again, or for a floating stick from the thumb.
 var _finger_at := Vector2.ZERO
 var _steer_from := Vector2.ZERO
 var _window_size := Vector2i.ZERO
@@ -159,7 +159,8 @@ func _steer() -> void:
 	var to_win := _to_window()
 	if _window_size != get_window().size:
 		_window_size = get_window().size
-		_steer_from = to_win * (size * 0.5)
+		# A floating stick has no place to go back to under a held thumb: it keeps its direction.
+		_steer_from = _finger_at - to_win.basis_xform(_visual_vector * radius) if floating else to_win * (size * 0.5)
 	var offset := to_win.affine_inverse().basis_xform(_finger_at - _steer_from)
 	var dist := offset.length()
 	if dist > radius:

@@ -454,6 +454,22 @@ func _test_door() -> void:
 		check(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").dot(Vector2.UP) > 0.99,
 				"%s: up is up after the window changed" % resized)
 		_finger(0, false, at)
+	# Away from the home pad the thumb goes on where it is.
+	root.size = Vector2i(2532, 1170)
+	WindowFit.apply(root, true)
+	await ticks(2)
+	at = hud.size * Vector2(0.4, 0.75)
+	_finger(0, true, at)
+	_drag(0, at + Vector2(0, -25))
+	thumb = root.get_final_transform() * (at + Vector2(0, -25))
+	root.size = Vector2i(2532, 1020)
+	WindowFit.apply(root, true)
+	await ticks(2)
+	_drag(0, root.get_final_transform().affine_inverse() * thumb + Vector2(0, -2))
+	await ticks(1)
+	check(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").dot(Vector2.UP) > 0.99,
+			"A floating thumb still walks up after the window changed")
+	_finger(0, false, at)
 	root.size = window_size
 	WindowFit.apply(root)
 	await ticks(2)
