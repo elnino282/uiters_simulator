@@ -56,7 +56,7 @@ static func _stage(ui: ClassroomScreen, race: Dictionary, w: float, h: float) ->
 	var title_rect := Rect2(12, 52, w - 24, 34)
 	ui._text(title, title_rect, &"OnlineSubheading", INK).name = "RaceTitle"
 	_lineup(ui, race, Rect2(14, 88, w - 24, h - 186), false)
-	var rules := "15 câu · Đúng nhanh nhất +1 điểm · Sai không mất điểm · Không trợ giúp"
+	var rules := "15 câu · Đúng nhanh nhất +1 · Sai không trừ điểm · Không trợ giúp"
 	if result:
 		rules = "Bốc thăm sau 3 câu phụ không có điểm" if race.drawn else "Kết quả trận đấu"
 	elif waiting:
