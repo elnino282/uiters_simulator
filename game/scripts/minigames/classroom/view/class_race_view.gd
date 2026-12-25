@@ -21,7 +21,11 @@ static func _lineup(ui: ClassroomScreen, race: Dictionary, area: Rect2, compact:
 		doll.look = AvatarLook.from_json(row.look, doll.catalog)
 		doll.raising_hand = row.won
 		doll.scale = Vector2.ONE if compact else Vector2.ONE * 2
-		doll.position = card.position + Vector2(17, 36) if compact else Vector2(floorf(card.get_center().x), card.end.y - 42)
+		if compact:
+			doll.position = card.position + Vector2(17, 31)
+		else:
+			# The feet extend 7 px below the origin. Centre the 2× figure above both text rows.
+			doll.position = Vector2(floorf(card.get_center().x), floorf(card.get_center().y) - 2)
 		ui._body.add_child(doll)
 		var x := card.position.x + (32 if compact else 4)
 		var y := card.position.y + 3 if compact else card.end.y - 39
