@@ -11,6 +11,7 @@ var run: int
 var players: Array[int] = []
 var number: int = 0
 var deadline: int = 0
+var scorer: int = -1
 var contenders: Array[int] = []
 var _picks: Dictionary[int, int] = {}
 var _deck: Array[ClassQuestion] = []
@@ -55,6 +56,28 @@ func _duration() -> int:
 
 func _ask(now: int) -> void:
 	number += 1
+	scorer = -1
 	_picks.clear()
 	phase = Phase.QUESTION
 	deadline = now + _duration()
+
+
+func can_answer(seat: int) -> bool:
+	return phase == Phase.QUESTION and contenders.has(seat) and not _picks.has(seat)
+
+
+func answer(seat: int, choice: int, now: int) -> bool:
+	if not can_answer(seat) or now >= deadline or choice < 0 or choice >= ClassQuestion.CHOICES:
+		return false
+	_picks[seat] = choice
+	if choice == current_question().answer:
+		scorer = seat
+		_rows[seat].score += 1
+	if scorer >= 0 or _picks.size() == contenders.size():
+		_reveal(now)
+	return true
+
+
+func _reveal(now: int) -> void:
+	phase = Phase.REVEAL
+	deadline = now + _params.reveal_ms
