@@ -30,16 +30,16 @@ Walk the route of the owner's video:
    stand by the orange sign and press E to read "KHU VỰC KHÔNG ĐẬU XE", then over the speed bump.
 2. Take the downhill bend at the west corner: the road reads as one surface, the red-and-white railing runs on its
    outside, and nothing snags the player.
-3. Pass checkpoint 2 and walk down the lane under the shade net: the net does not fade but the player stays visible.
+3. From the lit reader at checkpoint 1, follow the paving beside the trees west into the rectangular lot.
+   The north sidewalk stays continuous. Return to the bend and walk down the lane under the shade net: the net does not fade but the player stays visible.
    Walk the aisle east of the L1 roof, cross under it by one of its two ways between the bike blocks (the roof
    fades) and try to walk through a bike column (it must block). Next to the player a parked bike looks a little
    longer than the player is tall, and the eaves are well above the player's head. The guard desk reaches about the
-   player's waist, the fan and the fee machines stand a little lower than the player, the sign board and checkpoint
-   2's cabin are above the player's head, and the tall white wall rises well above the net.
-4. Go on past the guard umbrella (its canopy is above the player's head) into the big hall: walk its aisles and the cross aisle by the tree; the roof fades
+   player's waist, the fan and the fee machines stand a little lower than the player, the sign rises above the player's head, and the tall white wall rises well above the net.
+4. Walk between the four rows on the asphalt triangle, follow the paved edge and go past the guard umbrella (its canopy is above the player's head) into the big hall: walk its aisles and the cross aisle by the tree; the roof fades
    over the player. In the west aisle the "Nhà xe" stamp arrives (exploration goes up by one place).
 5. Walk the strip by the south road: along the aisle under its long roof (the segment over the player fades), check
-   that every bike stands in its yellow bay and that the bikes mix five types and several colours, come in from the verge through a gap in the eave row, and use both ways
+   the extra row beside the barrier and verify that every bike stands in its yellow bay and that the bikes mix five types and several colours, come in from the verge through a gap in the eave row, and use both ways
    in through the road-side barrier, each by a parking fee machine (the hall's north end, the strip's east end).
 6. On a phone: watch the frame rate in the middle of the big hall.
 
