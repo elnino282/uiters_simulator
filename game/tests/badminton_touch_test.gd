@@ -7,7 +7,6 @@ extends SceneTreeTest
 
 const VERSUS_SCENE := "res://scenes/minigames/badminton/badminton_versus.tscn"
 const MODE_MENU_SCENE := "res://scenes/minigames/badminton/badminton_mode_menu.tscn"
-const DRILL_SCENE := "res://scenes/minigames/badminton/badminton_drill.tscn"
 const HOW_TO_SCENE := "res://scenes/minigames/badminton/badminton_how_to.tscn"
 const TEST_SETTINGS := "user://test_badminton_touch_settings.cfg"
 

@@ -3,7 +3,8 @@ extends SceneTreeTest
 ## PD-018: the persistent shell game.tscn holds Gameplay, Net and the gameplay HUD; LevelHost loads the campus level
 ## and every system binds to the level through its LevelFacade. Reloading the level keeps the GameState, puts the
 ## player back on the spawn point, and rebinds without keeping connections to the freed level. The NPCs' memory hears
-## from the server and the minigames (PX-32).
+## from the server and the minigames (PX-32). A graduation shows its banner, a deploy's notice only a toast and a chat
+## line (OPS-03).
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const CAMPUS := "res://scenes/main/main.tscn"
@@ -26,6 +27,7 @@ func run_tests() -> void:
 	_test_binding()
 	await _test_reload()
 	_test_npc_memory()
+	_test_announcements()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
@@ -119,3 +121,41 @@ func _test_npc_memory() -> void:
 	check(memory.facts_for(BINH).match_result.is_empty(), "NPCs: another login starts without the first one's match")
 	game.net.drl_received.emit({"drl": 410, "badge": 3, "mssv": "26990001"})
 	check_eq(memory.facts_for(BINH).match_result, DialogueFacts.WON, "NPCs: the first account finds its own again")
+
+
+## Both kinds of line come over the one announcement channel (net.announcement): the deploy's notice, with or without
+## seconds left, and a graduation, in this room and elsewhere.
+func _test_announcements() -> void:
+	var party := game.celebration
+	var line := party.find_child("Line", true, false) as Label
+	var subtitle := party.find_child("Subtitle", true, false) as Label
+	game.toast.seconds = 0.0
+	# This player has just graduated (their own line is still to come) when a deploy's notice arrives first.
+	game.net.drl_received.emit({"drl": 800, "badge": 5, "mssv": "26990001", "just_graduated": true,
+			"items": ["item_grad_gown"]})
+	var maintenance := ServerMaintenance.new("", 0)
+	maintenance.at = 1060
+	maintenance.text = "Trận mới tạm dừng."
+	for now: int in [1000, 1060]:
+		var notice := maintenance.message(now)
+		_clear_toast()
+		game.net.announcement.emit(notice, false)
+		check(not party.visible, "A deploy's notice is no graduation (%s)" % notice)
+		check_eq(game.toast.current(), notice, "it is a toast")
+		check(game.chat_panel.log_text().ends_with(notice), "and a chat line")
+	var graduation := ChatRules.GRADUATION_FORMAT % "Minh Khoa"
+	_clear_toast()
+	game.net.announcement.emit(graduation, true)
+	check(party.visible and line.text == graduation and party.piece_count() == Celebration.PIECES,
+			"A graduation in this room shows the banner and confetti")
+	check(subtitle.visible, "and the graduate still reads what went to the wardrobe, after the notice")
+	check_eq(game.toast.current(), graduation, "with the toast")
+	check(game.chat_panel.log_text().ends_with(graduation), "and the chat line")
+	game.net.announcement.emit(graduation, false)
+	check(party.visible and party.piece_count() == 0 and not subtitle.visible, "Someone else's, elsewhere: the banner only")
+	party.skip()
+
+
+func _clear_toast() -> void:
+	while game.toast.visible:
+		game.toast._process(1.0)

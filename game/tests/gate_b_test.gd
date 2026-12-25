@@ -6,7 +6,6 @@ extends SceneTreeTest
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const WORLD_LAYER := 2
-const PLAYER_BOX := Vector2(13, 14)
 ## The gate_b record anchor, rounded to whole pixels (CampusPixelArt.tscn Phase02/Gate/gate_b).
 const ANCHOR := Vector2(-32, -2741)
 ## campus_boundary_test reaches the anchor within 3 cells of 16 px; the player must still fit that close.
@@ -124,13 +123,7 @@ func _test_fragments_hidden() -> void:
 
 
 func _occupied(at: Vector2) -> bool:
-	var shape := RectangleShape2D.new()
-	shape.size = PLAYER_BOX
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = shape
-	query.transform = Transform2D(0.0, at)
-	query.collision_mask = WORLD_LAYER
-	return not main.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+	return not AreaChecks.is_free(main.get_world_2d().direct_space_state, at)
 
 
 func _test_anchor_reachable() -> void:

@@ -110,15 +110,15 @@ func apply_progress_json(json: String) -> bool:
 	if not data is Dictionary:
 		return false
 	items.clear()
-	for id: Variant in data.get("items", []):
+	for id: Variant in _list(data.get("items")):
 		if not items.has(StringName(str(id))):
 			items.append(StringName(str(id)))
 	flags.clear()
-	for flag: Variant in data.get("flags", []):
+	for flag: Variant in _list(data.get("flags")):
 		if STORY_FLAGS.has(StringName(str(flag))):
 			flags[StringName(str(flag))] = true
 	visited.clear()
-	for id: Variant in data.get("visited", []):
+	for id: Variant in _list(data.get("visited")):
 		mark_visited(StringName(str(id)))
 	quest_status.clear()
 	quest_step.clear()
@@ -126,11 +126,17 @@ func apply_progress_json(json: String) -> bool:
 	var steps: Variant = data.get("quest_step", {})
 	if statuses is Dictionary:
 		for quest_id: Variant in statuses:
-			quest_status[StringName(str(quest_id))] = clampi(int(statuses[quest_id]), 0, QuestStatus.COMPLETED) as QuestStatus
+			if statuses[quest_id] is int or statuses[quest_id] is float:
+				quest_status[StringName(str(quest_id))] = clampi(int(statuses[quest_id]), 0, QuestStatus.COMPLETED) as QuestStatus
 	if steps is Dictionary:
 		for quest_id: Variant in steps:
-			quest_step[StringName(str(quest_id))] = maxi(int(steps[quest_id]), 0)
+			if steps[quest_id] is int or steps[quest_id] is float:
+				quest_step[StringName(str(quest_id))] = maxi(int(steps[quest_id]), 0)
 	return true
+
+
+static func _list(value: Variant) -> Array:
+	return value if value is Array else []
 
 
 func _set_owned(item_id: StringName, owned: bool) -> void:

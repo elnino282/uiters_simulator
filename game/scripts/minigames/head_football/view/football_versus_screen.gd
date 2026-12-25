@@ -299,6 +299,7 @@ func _online_frame() -> void:
 	last_keys = 0 if paused or stopped else _buttons() | _pressed_between_ticks
 	_pressed_between_ticks = 0
 	client.step(last_keys)
+	pitch.athlete_offsets[my_seat] = client.own_offset
 	if stopped:
 		if not client.send_input.is_valid():
 			hud.show_banner("Đang kết nối lại…")
@@ -356,9 +357,18 @@ func _full_time() -> void:
 
 func _refresh() -> void:
 	var supers := not tutorial or sim.players[0].super_available or sim.players[1].super_available
-	hud.show_match(sim, my_seat, supers, _waiting)
+	hud.show_match(sim, my_seat, supers, _waiting, _chip())
 	hud.advance()
 	_refresh_touch_hud()
+
+
+## What the connection's chip says: the delay, or that nothing comes through ("": no chip).
+func _chip() -> String:
+	if client == null or _gone or is_over():
+		return ""
+	if client.is_stalled():
+		return VersusHud.STALLED
+	return VersusHud.DELAY_FORMAT % client.delay_ms() if client.delay_ms() >= 0 else VersusHud.ONLINE
 
 
 func _refresh_touch_hud() -> void:

@@ -18,3 +18,5 @@ extends Resource
 @export var total: bool = false
 ## A round below this accuracy (percent, as the `accuracy` metric counts it) does not count; 0 takes every round.
 @export_range(0, 100) var min_accuracy: int = 0
+## The ĐRL it gives (DrlRules.POINTS[DAILY] unless the owner set another on the admin page, PD-125).
+@export_range(1, 10) var reward: int = 5

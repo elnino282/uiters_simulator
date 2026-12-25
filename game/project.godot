@@ -73,6 +73,16 @@ move_down={
 , Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194322,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
 ]
 }
+campus_jump={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":32,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+campus_sprint={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194325,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
 interact={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":69,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
@@ -370,6 +380,8 @@ common/physics_interpolation=true
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
+textures/webp_compression/compression_method=3
+textures/webp_compression/lossless_compression_factor=100.0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
@@ -380,6 +392,8 @@ textures/vram_compression/import_etc2_astc=true
 auth/google_client_id="667794766129-heq1e1acao97k7s3oejt2id2u3kac4he.apps.googleusercontent.com"
 auth/google_client_id_dev="667794766129-lm97ftg75sd7pnqdrtkr05brr8oi55re.apps.googleusercontent.com"
 community/discord_invite_url="https://discord.gg/MAzgd4v8MP"
+network/fast_url="wss://play.vinci-048.tech/ws"
+network/fast_url_of="wss://uiters.vinci-048.tech/ws"
 network/server_url="ws://127.0.0.1:9080"
 network/server_url.hosted="same-origin"
 network/server_url.android_hosted="wss://uiters.vinci-048.tech/ws"

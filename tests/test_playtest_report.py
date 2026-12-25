@@ -265,10 +265,10 @@ class PlaytestReportTest(unittest.TestCase):
             "2026-11-15": [{"p": "old", "load": 1, "len": 5}],
             "2026-11-16": [
                 {"p": "a", "len": 600, "load": 8000, "link": "match", "asked": 10, "login": 12, "campus": 40, "from": 0,
-                 "steps": {"1": 60, "2": 130, "3": 160, "4": 300}, "first_play": 200, "room": 4, "fps": 60,
+                 "steps": {"1": 60, "2": 130, "3": 160, "4": 300}, "first_play": 200, "room": 4, "fps": 60, "ping": 40, "ping95": 90,
                  "plays": {"pingpong_npc": [2, 1], "online": [1, 1]}},
                 {"p": "b", "len": 200, "load": 12000, "asked": 20, "login": 21, "campus": 50, "from": 0,
-                 "steps": {"1": 90, "2": 190}, "room": 1, "fps": 30},
+                 "steps": {"1": 90, "2": 190}, "room": 1, "fps": 30, "ping": 120, "ping95": 400},
                 {"p": "", "len": 3},
                 {"p": "b", "len": 100, "asked": 1, "login": 1, "campus": 2, "from": 2, "steps": {"3": 50}, "room": 2},
                 {"p": "c", "len": 90, "load": 9000, "asked": 5, "login": 6, "campus": 30, "from": 0, "steps": {"1": 70}},
@@ -298,7 +298,10 @@ class PlaytestReportTest(unittest.TestCase):
         self.assertEqual(data["games"], [("pingpong_npc", 2, 1, 1), ("online", 1, 1, 1), ("pool_npc", 1, 0, 1)])
         self.assertEqual(data["links"], [("Link trận", 1, 1), ("Link phòng", 1, 0)])
         self.assertEqual((data["load"], data["fps"], data["len"]), ((8500, 6), (59, 3), (200, 5)))
+        self.assertEqual((data["ping"], data["ping95"]), ((80, 2), (245, 2)))
         text = "\n".join(tool.render_measured(data))
+        self.assertIn("| Ping | 80.0 ms | 2 |", text)
+        self.assertIn("| Ping, phân vị 95 của mỗi lượt | 245.0 ms | 2 |", text)
         self.assertIn("Cỡ mẫu: 6 người. Dưới 20 người nên không in tỉ lệ.", text)
         self.assertIn("| Vào tòa A nhận thẻ sinh viên | 3 | 2/3 | 1 | 85 giây |", text)
         self.assertIn("| Trận online (cả bốn môn) | 1 | 1/1 | 1 |", text)

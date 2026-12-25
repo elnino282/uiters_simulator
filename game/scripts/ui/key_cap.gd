@@ -11,8 +11,6 @@ extends Control
 const HEIGHT := 19.0
 ## Face padding on each side of the text.
 const PADDING := 3.0
-## Baseline of the text: 1 px border plus the font's 12 px ascent.
-const BASELINE := 13.0
 const INK := Color("222034")
 const FACE := Color("c46c56")
 const SHADOW := Color("914b4b")
@@ -30,9 +28,8 @@ const ARROW: PackedStringArray = [
 	"...#...",
 ]
 const ARROW_TOP := 5.0
-## The compact cap: height, face height, baseline and arrow top.
+## The compact cap: height, face height and arrow top.
 const COMPACT_HEIGHT := 15.0
-const COMPACT_BASELINE := 11.0
 const COMPACT_ARROW_TOP := 3.0
 
 @export var text: String = "E":
@@ -50,6 +47,19 @@ const COMPACT_ARROW_TOP := 3.0
 	set(value):
 		quiet = value
 		queue_redraw()
+
+
+## Puts one compact cap per key of `keys` in `row`, in place of what it held.
+static func fill(row: HBoxContainer, keys: PackedStringArray) -> void:
+	for child in row.get_children():
+		row.remove_child(child)
+		child.queue_free()
+	for key in keys:
+		var cap := KeyCap.new()
+		cap.text = key
+		cap.compact = true
+		cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(cap)
 
 
 func _get_minimum_size() -> Vector2:

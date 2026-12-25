@@ -28,12 +28,14 @@ func set_display_name(value: String) -> void:
 	config.save(path)
 
 
-## A setting of the Cài đặt tab (G10): `section`/`key`, or `default` when it was never saved.
+## A setting of the Cài đặt tab (G10): `section`/`key`, or `default` when it was never saved or the file holds another
+## kind of value there (_fits).
 func value(section: String, key: String, default: Variant) -> Variant:
 	var config := ConfigFile.new()
 	if config.load(path) != OK:
 		return default
-	return config.get_value(section, key, default)
+	var saved: Variant = config.get_value(section, key, default)
+	return saved if _fits(saved, default) else default
 
 
 func set_value(section: String, key: String, new_value: Variant) -> void:
@@ -43,12 +45,20 @@ func set_value(section: String, key: String, new_value: Variant) -> void:
 	config.save(path)
 
 
+## Commit a settings page edit in one write. Other pages may have changed the file since this one opened.
+func set_values(section: String, values: Dictionary) -> Error:
+	var config := ConfigFile.new()
+	var result := config.load(path)
+	if result != OK and result != ERR_FILE_NOT_FOUND:
+		return result
+	for key: String in values:
+		config.set_value(section, key, values[key])
+	return config.save(path)
+
+
 ## The piano's latency offset in milliseconds (0 until calibrated).
 func piano_offset_ms() -> int:
-	var config := ConfigFile.new()
-	if config.load(path) != OK:
-		return 0
-	return int(config.get_value("piano", "offset_ms", 0))
+	return int(value("piano", "offset_ms", 0))
 
 
 func set_piano_offset_ms(value: int) -> void:
@@ -56,3 +66,13 @@ func set_piano_offset_ms(value: int) -> void:
 	config.load(path)
 	config.set_value("piano", "offset_ms", value)
 	config.save(path)
+
+
+## Whether `saved` can stand for `default`: the same type, or both numbers (a switch is one), texts or lists.
+static func _fits(saved: Variant, default: Variant) -> bool:
+	if default == null or typeof(saved) == typeof(default):
+		return true
+	for kind: Array in [[TYPE_BOOL, TYPE_INT, TYPE_FLOAT], [TYPE_STRING, TYPE_STRING_NAME], [TYPE_ARRAY, TYPE_PACKED_STRING_ARRAY]]:
+		if typeof(saved) in kind and typeof(default) in kind:
+			return true
+	return false

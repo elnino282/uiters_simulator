@@ -18,8 +18,6 @@ const MOUSE := -2
 
 ## The pointer that holds the area (a finger's index, MOUSE or NONE).
 var holder: int = NONE
-## Where the held pointer is, in the area's own units.
-var held_at := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -84,14 +82,12 @@ func _take(pointer: int, at: Vector2) -> void:
 	if not _accepts(at):
 		return
 	holder = pointer
-	held_at = at
 	accept_event()
 	_pressed(at)
 	pointer_pressed.emit(at)
 
 
 func _move(at: Vector2) -> void:
-	held_at = at
 	accept_event()
 	_dragged(at)
 	pointer_dragged.emit(at)
@@ -99,7 +95,6 @@ func _move(at: Vector2) -> void:
 
 func _let_go(at: Vector2) -> void:
 	holder = NONE
-	held_at = at
 	accept_event()
 	_released(at)
 	pointer_released.emit(at)

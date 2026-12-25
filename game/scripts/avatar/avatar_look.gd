@@ -76,7 +76,8 @@ static func from_json(text: String, catalog: AvatarCatalog, strict: bool = false
 				return null
 			continue
 		look.set_id(kind, id)
-	look.lanyard = data.get("lanyard", false) == true
+	var worn: Variant = data.get("lanyard", false)  # a client's word: comparing another type with true is an error
+	look.lanyard = worn is bool and worn
 	var chosen := StringName(str(data.get("title", TitleRules.AUTO)))
 	if strict and not TitleRules.is_valid_choice(chosen, owned):
 		return null

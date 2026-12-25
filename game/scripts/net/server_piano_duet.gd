@@ -92,8 +92,9 @@ func forget(peer_id: int) -> void:
 func _open(peer_id: int, song_key: String, code: String) -> void:
 	if is_waiting(peer_id):
 		return
-	if _waiting.has(code) or _partners.has(peer_id) or not _at_piano(peer_id) or PianoDuet.chart_of(song_key) == null \
-			or not _limit.allow(peer_id, float(clock.call())):
+	# The limit comes before chart_of, which reads and parses the song's file.
+	if _waiting.has(code) or _partners.has(peer_id) or not _at_piano(peer_id) or not _limit.allow(peer_id, float(clock.call())) \
+			or PianoDuet.chart_of(song_key) == null:
 		_tell(peer_id, PianoDuet.Tell.REFUSED, 0, song_key)
 		return
 	_waiting[code] = {"host": peer_id, "key": song_key}

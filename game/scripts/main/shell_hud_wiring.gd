@@ -34,6 +34,7 @@ var return_card: ReturnCard
 var key_hints: Control
 var touch_hud: CampusTouchHud
 var player_picker: PlayerPicker
+var net_stats: NetStats
 var basketball: BasketballWiring
 var piano: PianoWiring
 var meet: MeetWiring
@@ -70,6 +71,7 @@ func _init(gameplay_root: GameplayRoot, online_wiring: OnlineScreensWiring, ward
 	key_hints = hud_nodes["key_hints"] as Control
 	touch_hud = hud_nodes["touch_hud"] as CampusTouchHud
 	player_picker = hud_nodes["player_picker"] as PlayerPicker
+	net_stats = hud_nodes.get("net_stats") as NetStats
 	settings_path = local_settings_path
 	_quest_top = quest_hud.offset_top
 	quest_hud.resized.connect(_place_student_card_reminder)
@@ -193,6 +195,8 @@ func refresh(in_room: bool, room_shown: bool, chat_holds_menu: bool) -> void:
 	room_panel.visible = room_shown and free and not card
 	_refresh_quest_hud_position()
 	key_hints.visible = free and not touch
+	if net_stats != null:
+		net_stats.set_free(free)
 	if touch_hud != null:
 		touch_hud.configure(touch, gameplay.modes.is_exploring() and not gameplay.is_transition_locked() and not chat_holds_menu,
 				in_room)
@@ -248,6 +252,8 @@ func apply_safe_area(insets: Dictionary) -> void:
 	if invite_badge != null:
 		MobilePlatform.apply_anchored_safe_area(invite_badge, insets, -1, -1)
 	MobilePlatform.apply_anchored_safe_area(clap_card, insets, 0, 1)
+	if net_stats != null:
+		MobilePlatform.apply_anchored_safe_area(net_stats, insets, 0, -1)
 	if chat_panel != null:
 		chat_panel.apply_safe_area(insets)
 	if mini_card != null:

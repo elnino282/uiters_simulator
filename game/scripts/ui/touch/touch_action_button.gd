@@ -21,8 +21,11 @@ const BADGE_HEIGHT := 12.0
 const CAPTION_MIN_SIZE := 8
 ## Space kept on each side of a skin caption: the round icons narrow toward the caption row.
 const CAPTION_MARGIN := 6.0
+const HOLD_SECONDS := 0.2
 
 @export var action: StringName = &""
+## With a second action, only a short release triggers the tap. Holding never sends the tap.
+@export var hold_action: StringName = &""
 @export var label_text: String = "E":
 	set(value):
 		label_text = value
@@ -54,9 +57,13 @@ var skin_tint: Color = Color.WHITE:
 
 var _finger: int = -1
 var _pressed: bool = false
+var _held_seconds := 0.0
+var _holding := false
+var _pending_tap := false
 
 
 func _ready() -> void:
+	set_physics_process(false)
 	if custom_minimum_size == Vector2.ZERO:
 		custom_minimum_size = Vector2(44, 44)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -76,10 +83,22 @@ func is_pressed() -> bool:
 
 func release_all() -> void:
 	_finger = -1
-	if _pressed:
-		_pressed = false
-		TouchInput.set_action(action, false)
-		queue_redraw()
+	cancel_tap()
+	_set_pressed(false)
+
+
+## A different target came into reach. Keep tracking the finger for a hold.
+func cancel_tap() -> void:
+	_pending_tap = false
+
+
+func _physics_process(delta: float) -> void:
+	_held_seconds += delta
+	if _held_seconds >= HOLD_SECONDS:
+		set_physics_process(false)
+		_pending_tap = false
+		_holding = true
+		TouchInput.set_action(hold_action, true)
 
 
 func _input(event: InputEvent) -> void:
@@ -95,6 +114,7 @@ func _input(event: InputEvent) -> void:
 			_finger = -1
 			if touch.canceled:
 				touch_cancelled.emit()
+				cancel_tap()
 			_set_pressed(false)
 			get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag:
@@ -140,9 +160,25 @@ func _set_pressed(down: bool) -> void:
 	if _pressed == down:
 		return
 	_pressed = down
-	TouchInput.set_action(action, down)
-	if down:
-		tapped.emit()
+	if hold_action.is_empty():
+		TouchInput.set_action(action, down)
+		if down:
+			tapped.emit()
+	elif down:
+		_pending_tap = true
+		_held_seconds = 0.0
+		set_physics_process(true)
+	elif _holding:
+		_holding = false
+		TouchInput.set_action(hold_action, false)
+	else:
+		set_physics_process(false)
+		if _pending_tap:
+			_pending_tap = false
+			var tap := action
+			TouchInput.set_action(tap, true)
+			TouchInput.set_action(tap, false)
+			tapped.emit()
 	queue_redraw()
 
 

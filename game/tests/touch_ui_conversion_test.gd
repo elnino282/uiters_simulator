@@ -24,33 +24,6 @@ func run_tests() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
-func _mount_control(path: String) -> Control:
-	var cell := Control.new()
-	cell.size = Vector2(640, 360)
-	root.add_child(cell)
-	var scene := (load(path) as PackedScene).instantiate() as Control
-	cell.add_child(scene)
-	await ticks(2)
-	return scene
-
-
-func _tap_gui(pos: Vector2) -> void:
-	var down := InputEventMouseButton.new()
-	down.button_index = MOUSE_BUTTON_LEFT
-	down.pressed = true
-	down.position = pos
-	down.global_position = pos
-	root.push_input(down, true)
-	await ticks(1)
-	var up := InputEventMouseButton.new()
-	up.button_index = MOUSE_BUTTON_LEFT
-	up.pressed = false
-	up.position = pos
-	up.global_position = pos
-	root.push_input(up, true)
-	await ticks(1)
-
-
 func _press_at(pos: Vector2, index: int = 0) -> void:
 	var down := InputEventScreenTouch.new()
 	down.index = index
@@ -112,7 +85,7 @@ func _finger_swipe(from: Vector2, travel: Vector2) -> void:
 
 
 func _test_title_login_connection() -> void:
-	var title := await _mount_control("res://scenes/ui/title_screen.tscn") as TitleScreen
+	var title := await mount_control("res://scenes/ui/title_screen.tscn") as TitleScreen
 	title.animate = false
 	title.handle_navigation = false
 	title.set_touch_enabled(true)
@@ -123,7 +96,7 @@ func _test_title_login_connection() -> void:
 	check_eq((title.get_node("%Start") as Control).size.y, 24.0, "Title restores 24 px desktop height")
 	title.get_parent().free()
 
-	var login := await _mount_control("res://scenes/ui/login_screen.tscn") as LoginScreen
+	var login := await mount_control("res://scenes/ui/login_screen.tscn") as LoginScreen
 	login.set_touch_enabled(true)
 	login.open(true, "client-id", "", "", true)
 	await ticks(2)
@@ -132,7 +105,7 @@ func _test_title_login_connection() -> void:
 	check(dev_name.size.y >= 44.0 and (login.get_node("%DevLogin") as Control).size.y >= 44.0,
 			"A04: DevName and DevLogin >= 44 px tall on touch")
 	check(not dev_name.has_focus(), "A04: LoginScreen skips auto-focusing DevName on touch so IME waits for tap")
-	await _tap_gui(dev_name.get_global_rect().get_center())
+	await tap_gui(dev_name.get_global_rect().get_center())
 	var login_bar := login.get_node("TouchComposeBar") as TouchComposeBar
 	check(login_bar.visible and login_bar.is_open_for(dev_name), "A04: Tapping DevName opens top TouchComposeBar")
 	login_bar._field.text = "Lan Anh"
@@ -148,7 +121,7 @@ func _test_title_login_connection() -> void:
 	check(dev_name.has_focus(), "Desktop LoginScreen keeps DevName focus on open")
 	login.get_parent().free()
 
-	var conn := await _mount_control("res://scenes/ui/connection_screen.tscn") as ConnectionScreen
+	var conn := await mount_control("res://scenes/ui/connection_screen.tscn") as ConnectionScreen
 	conn.set_touch_enabled(true)
 	conn.open(NetClient.FAILED_TEXT, false)
 	await ticks(2)
@@ -162,7 +135,7 @@ func _test_title_login_connection() -> void:
 
 
 func _test_character_and_room_compose_bars() -> void:
-	var char_scr := await _mount_control("res://scenes/ui/character_screen.tscn") as CharacterScreen
+	var char_scr := await mount_control("res://scenes/ui/character_screen.tscn") as CharacterScreen
 	char_scr.set_touch_enabled(true)
 	char_scr.open("An", &"major_se")
 	await ticks(2)
@@ -202,7 +175,7 @@ func _test_character_and_room_compose_bars() -> void:
 	check(hair_title.text == "Màu tóc" and skin_title.text == "Màu da", "A06: Off touch the colour rows keep their titles alone")
 	char_scr.set_touch_enabled(true)
 	var name_input := char_scr.get_node("%NameInput") as LineEdit
-	await _tap_gui(name_input.get_global_rect().get_center())
+	await tap_gui(name_input.get_global_rect().get_center())
 	var char_bar := char_scr.get_node("TouchComposeBar") as TouchComposeBar
 	check(char_bar.visible and char_bar.is_open_for(name_input), "A06: Tapping NameInput opens top TouchComposeBar")
 	check(_has_min_hit(char_bar._field) and _has_min_hit(char_bar._action), "Compose field and action have 44x44 touch targets")
@@ -217,7 +190,7 @@ func _test_character_and_room_compose_bars() -> void:
 	check_eq((char_scr.get_node("%HairStylePrev") as Control).custom_minimum_size, Vector2(22, 22), "Character arrows restore desktop minimum size")
 	char_scr.get_parent().free()
 
-	var room := await _mount_control("res://scenes/ui/room_screen.tscn") as RoomScreen
+	var room := await mount_control("res://scenes/ui/room_screen.tscn") as RoomScreen
 	room.set_touch_enabled(true)
 	room.open("Lan", true)
 	await ticks(2)
@@ -233,7 +206,7 @@ func _test_character_and_room_compose_bars() -> void:
 	var old_code_row := room.get_node("%CodeInput").get_parent() as Control
 	var joins := record(room.join_requested)
 	var code_input := room.get_node("%CodeInput") as LineEdit
-	await _tap_gui(code_input.get_global_rect().get_center())
+	await tap_gui(code_input.get_global_rect().get_center())
 	var room_bar := room.get_node("TouchComposeBar") as TouchComposeBar
 	check(room_bar.visible and room_bar.is_open_for(code_input), "A07: Tapping CodeInput opens top TouchComposeBar")
 	check(room_bar._panel.offset_top <= 20.0, "A07: Compose bar stays at top above mobile keyboard")
@@ -253,7 +226,7 @@ func _test_character_and_room_compose_bars() -> void:
 
 
 func _test_compose_bar_finger_tap() -> void:
-	var char_scr := await _mount_control("res://scenes/ui/character_screen.tscn") as CharacterScreen
+	var char_scr := await mount_control("res://scenes/ui/character_screen.tscn") as CharacterScreen
 	char_scr.set_touch_enabled(true)
 	char_scr.open("An", &"major_se")
 	await ticks(2)
@@ -287,7 +260,7 @@ func _test_compose_bar_finger_tap() -> void:
 
 
 func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
-	var hud := await _mount_control("res://scenes/ui/touch/campus_touch_hud.tscn") as CampusTouchHud
+	var hud := await mount_control("res://scenes/ui/touch/campus_touch_hud.tscn") as CampusTouchHud
 	hud.configure(true, true, false)
 	await ticks(1)
 	var stick_at := (hud.get_node("%Stick") as Control).get_global_rect()
@@ -321,16 +294,28 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 	hud.set_has_focus(true, &"interact", "Xem phòng A118")
 	check_eq(interact.label_text, "Xem", "also for a room that is only looked into")
 	hud.set_has_focus(true, &"interact_alt", "Ra sân")
+	var detector := InteractionDetector.new()
+	var exit := Interactable.new()
+	exit.interact_action = &"interact_alt"
+	detector.fallback = exit
+	hud.add_child(detector)
+	hud.add_child(exit)
+	var requests := record(detector.interaction_requested)
 	interact._set_pressed(true)
 	await ticks(1)
-	check(Input.is_action_pressed(&"interact_alt"), "Touch sends the focused target's action")
-	hud.set_has_focus(false)
+	check(requests.is_empty() and not Input.is_action_pressed(&"interact_alt"), "Touch waits to distinguish a tap from a hold")
+	interact._set_pressed(false)
 	await ticks(1)
-	check(not Input.is_action_pressed(&"interact_alt") and interact.label_text == "Tương tác",
-			"Changing focus releases the old action and restores the touch label")
+	check_eq(requests, [[exit]], "A short release sends the focused target's alternate action exactly once")
+	interact._set_pressed(true)
+	hud.set_has_focus(false)
+	interact._set_pressed(false)
+	await ticks(1)
+	check(requests.size() == 1 and not Input.is_action_pressed(&"interact_alt") and interact.label_text == "Tương tác",
+			"Changing focus cancels the pending tap and restores the touch label")
 	hud.get_parent().free()
 
-	var prompt := await _mount_control("res://scenes/ui/interaction_prompt.tscn") as InteractionPrompt
+	var prompt := await mount_control("res://scenes/ui/interaction_prompt.tscn") as InteractionPrompt
 	prompt.set_touch_enabled(true)
 	var target := Interactable.new()
 	target.prompt = "Ngồi vào chỗ"
@@ -371,11 +356,11 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 	prompt.set_touch_enabled(false)
 	await ticks(1)
 	check_eq(prompt.touch_hit_rect().size.y, 19.0, "InteractionPrompt restores 19 px hit rect on desktop")
-	await _tap_gui(margin_tap)
+	await tap_gui(margin_tap)
 	check_eq(prompt_clicks.size(), 1, "Desktop prompt does not trigger outside its 19 px rect")
 	prompt.get_parent().free()
 
-	var qhud := await _mount_control("res://scenes/ui/quest_hud.tscn") as QuestHud
+	var qhud := await mount_control("res://scenes/ui/quest_hud.tscn") as QuestHud
 	var state := GameState.new()
 	var quest := QuestDefinition.new()
 	quest.quest_id = &"q1"
@@ -390,9 +375,9 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 	qhud.view = QuestHud.View.CHIP
 	await ticks(1)
 	check_eq((qhud.get_node("%Chip/Label") as Label).text, "Hôm nay 0/1 · chạm để mở", "A28: Touch mode says to tap the chip, not Tab")
-	await _tap_gui((qhud.get_node("%Chip") as Control).get_global_rect().get_center())
+	await tap_gui((qhud.get_node("%Chip") as Control).get_global_rect().get_center())
 	check_eq(qhud.view, QuestHud.View.CARD, "A28: Tapping Quest chip expands card")
-	await _tap_gui(qhud.get_global_rect().get_center())
+	await tap_gui(qhud.get_global_rect().get_center())
 	check_eq(qhud.view, QuestHud.View.CHIP, "A28: Tapping Quest card folds back to chip")
 	var chip := qhud.get_global_rect()
 	var below_chip := Vector2(chip.get_center().x, chip.end.y + 4.0)
@@ -403,7 +388,7 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 	check_eq(Toast.MAP_UNLOCKED_TOUCH, "Đã có bản đồ trong Menu", "A28: Touch map-unlock toast copy")
 	qhud.get_parent().free()
 
-	var dbox := await _mount_control("res://scenes/ui/dialogue_box.tscn") as DialogueBox
+	var dbox := await mount_control("res://scenes/ui/dialogue_box.tscn") as DialogueBox
 	dbox.set_touch_enabled(true)
 	dbox.chars_per_second = 0.0
 	var runner := DialogueRunner.new(GameState.new())
@@ -424,7 +409,7 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 		check(Rect2(0, 0, 640, 360).encloses(button.get_global_rect()), "A10: Three choices fit above the dialogue")
 	dbox.get_parent().free()
 
-	var sign := await _mount_control("res://scenes/ui/sign_view.tscn") as SignView
+	var sign := await mount_control("res://scenes/ui/sign_view.tscn") as SignView
 	sign.set_touch_enabled(true)
 	var tex := ImageTexture.create_from_image(Image.create(64, 32, false, Image.FORMAT_RGBA8))
 	sign.show_sign(tex)
@@ -439,7 +424,7 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 
 ## Nhận vật phẩm: its buttons are finger-height on touch and the box with four items still fits the screen.
 func _test_reward_dialog() -> void:
-	var dialog := await _mount_control("res://scenes/ui/reward_dialog.tscn") as RewardDialog
+	var dialog := await mount_control("res://scenes/ui/reward_dialog.tscn") as RewardDialog
 	var items: Array[ItemDefinition] = []
 	for id: String in ["item_club_shirt", "item_youth_union_shirt", "item_freshman_cap", "item_faculty_shirt"]:
 		items.append(load("res://data/items/%s.tres" % id) as ItemDefinition)
@@ -465,7 +450,7 @@ func _test_reward_dialog() -> void:
 
 
 func _test_chat_and_menus() -> void:
-	var chat := await _mount_control("res://scenes/ui/chat_panel.tscn") as ChatPanel
+	var chat := await mount_control("res://scenes/ui/chat_panel.tscn") as ChatPanel
 	chat.set_touch_enabled(true)
 	chat.enabled = true
 	await ticks(1)
@@ -584,7 +569,7 @@ func _test_chat_and_menus() -> void:
 	check_eq(chat.offset_left, ChatPanel.LEFT, "ChatPanel restores desktop left offset when touch & safe-area clear")
 	chat.get_parent().free()
 
-	var inv := await _mount_control("res://scenes/ui/invite_card.tscn") as InviteCard
+	var inv := await mount_control("res://scenes/ui/invite_card.tscn") as InviteCard
 	inv.set_touch_enabled(true)
 	inv.show_invite(9, "An mời bạn tới Cổng A")
 	await ticks(1)
@@ -600,7 +585,7 @@ func _test_chat_and_menus() -> void:
 	check_eq(inv_acc.size.y, 33.0, "InviteCard restores 33 px button height on desktop")
 	inv.get_parent().free()
 
-	var menu := await _mount_control("res://scenes/ui/game_menu.tscn") as GameMenu
+	var menu := await mount_control("res://scenes/ui/game_menu.tscn") as GameMenu
 	menu.set_touch_enabled(true)
 	menu.open(GameMenu.Tab.SETTINGS)
 	await ticks(2)
@@ -677,7 +662,7 @@ func _test_chat_and_menus() -> void:
 		check(fbtn.size.y >= 44.0, "FriendsPage expanded row button '%s' >= 44 px tall" % fbtn.text)
 	menu.get_parent().free()
 
-	var wardrobe := await _mount_control("res://scenes/ui/wardrobe_screen.tscn") as WardrobeScreen
+	var wardrobe := await mount_control("res://scenes/ui/wardrobe_screen.tscn") as WardrobeScreen
 	wardrobe.set_touch_enabled(true)
 	wardrobe.open(AvatarLook.new(), "Lan", &"major_se", false, [])
 	await ticks(2)
@@ -694,7 +679,7 @@ func _test_chat_and_menus() -> void:
 	check(_has_min_hit(wardrobe.find_child("Wear", true, false) as Control), "Wardrobe Wear button >= 44x44")
 	wardrobe.get_parent().free()
 
-	var mcard := await _mount_control("res://scenes/ui/mini_card.tscn") as MiniCard
+	var mcard := await mount_control("res://scenes/ui/mini_card.tscn") as MiniCard
 	mcard.set_touch_enabled(true)
 	var mnotch := {"left": 24.0, "top": 12.0, "right": 20.0, "bottom": 16.0}
 	mcard.apply_safe_area(mnotch)
@@ -733,7 +718,7 @@ func _test_chat_and_menus() -> void:
 	check_eq(hidden_sigs, [[8, true]], "Tapping Ẩn tin after scrolling only hides room chat")
 	mcard.get_parent().free()
 
-	var clap := await _mount_control("res://scenes/ui/clap_card.tscn") as ClapCard
+	var clap := await mount_control("res://scenes/ui/clap_card.tscn") as ClapCard
 	clap.offer("Minh Khoa", 1)
 	clap.set_touch_enabled(true)
 	await ticks(1)
@@ -747,7 +732,7 @@ func _test_chat_and_menus() -> void:
 
 
 func _test_discord_touch_actions() -> void:
-	var menu := await _mount_control("res://scenes/ui/game_menu.tscn") as GameMenu
+	var menu := await mount_control("res://scenes/ui/game_menu.tscn") as GameMenu
 	menu.set_touch_enabled(true)
 	menu.open(GameMenu.Tab.SETTINGS)
 	var settings := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
@@ -778,7 +763,7 @@ func _test_discord_touch_actions() -> void:
 	check(not (settings.get_node("%LinkedInfo") as Control).visible, "Quay lại leaves Linked accounts")
 	menu.get_parent().free()
 
-	var wardrobe := await _mount_control("res://scenes/ui/wardrobe_screen.tscn") as WardrobeScreen
+	var wardrobe := await mount_control("res://scenes/ui/wardrobe_screen.tscn") as WardrobeScreen
 	wardrobe.set_touch_enabled(true)
 	wardrobe.open(AvatarLook.new(), "Lan", &"major_se", false, [])
 	var view := {"shown": true, "linked": true, "username": "lan.uit", "visible": false, "enabled": true}
@@ -798,7 +783,7 @@ func _test_discord_touch_actions() -> void:
 	check_eq(visibility.size(), 2, "Thẻ SV: tapping adjacent edges turns visibility on and off")
 	wardrobe.get_parent().free()
 
-	var card := await _mount_control("res://scenes/ui/mini_card.tscn") as MiniCard
+	var card := await mount_control("res://scenes/ui/mini_card.tscn") as MiniCard
 	card.set_touch_enabled(true)
 	card.apply_safe_area({"left": 24.0, "top": 12.0, "right": 20.0, "bottom": 16.0})
 	card.show_profile({"peer": 8, "name": "Huy", "friend": "friend", "common": ["Cùng ngành"],
@@ -829,7 +814,7 @@ func _test_shootout_and_versus_menus() -> void:
 	var local := LocalSettings.new(TEST_SETTINGS)
 	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
 
-	var court := await _mount_control("res://scenes/minigames/basketball/court_menu.tscn") as CourtMenu
+	var court := await mount_control("res://scenes/minigames/basketball/court_menu.tscn") as CourtMenu
 	court.set_touch_enabled(true)
 	await ticks(1)
 	_check_touch_back_center(court)
@@ -997,7 +982,7 @@ func _test_shootout_and_versus_menus() -> void:
 	shootout.queue_free()
 	await ticks(1)
 
-	var sresult := await _mount_control("res://scenes/minigames/basketball/shootout_result.tscn") as ShootoutResult
+	var sresult := await mount_control("res://scenes/minigames/basketball/shootout_result.tscn") as ShootoutResult
 	sresult.set_touch_enabled(true)
 	sresult.show_weak_spot("Góc phải 3 điểm", 1, 4)
 	await ticks(1)
@@ -1048,7 +1033,7 @@ func _test_shootout_and_versus_menus() -> void:
 	bhost.queue_free()
 	await ticks(1)
 
-	var mode_menu := await _mount_control("res://scenes/minigames/basketball/versus_mode_menu.tscn") as VersusModeMenu
+	var mode_menu := await mount_control("res://scenes/minigames/basketball/versus_mode_menu.tscn") as VersusModeMenu
 	mode_menu.set_touch_enabled(true)
 	await ticks(1)
 	check(not (mode_menu.get_node("BackPanel/Row/EscKey") as Control).visible, "A32: ModeMenu hides EscKey on touch")
@@ -1056,11 +1041,11 @@ func _test_shootout_and_versus_menus() -> void:
 	check_eq((mode_menu.get_node("BackPanel/Row/BackLabel") as Label).text, "‹ Quay lại", "A32: BackPanel shows ‹ Quay lại")
 	_check_touch_back_center(mode_menu)
 	var chosen := record(mode_menu.mode_chosen)
-	await _tap_gui((mode_menu.get_node("%Npc1v1") as Control).get_global_rect().position + Vector2(12, 12))
+	await tap_gui((mode_menu.get_node("%Npc1v1") as Control).get_global_rect().position + Vector2(12, 12))
 	check_eq(chosen, [[&"npc_1v1"]], "A32: Tapping Chơi ngay starts the match")
 	mode_menu.get_parent().free()
 
-	var how_to := await _mount_control("res://scenes/minigames/basketball/versus_how_to.tscn") as VersusHowTo
+	var how_to := await mount_control("res://scenes/minigames/basketball/versus_how_to.tscn") as VersusHowTo
 	how_to.set_touch_enabled(true)
 	await ticks(2)
 	_check_touch_back_center(how_to)
@@ -1075,7 +1060,7 @@ func _test_shootout_and_versus_menus() -> void:
 
 	for path: String in ["res://scenes/minigames/basketball/versus_tutorial_menu.tscn",
 			"res://scenes/minigames/head_football/football_tutorial_menu.tscn"]:
-		var course := await _mount_control(path) as VersusTutorialMenu
+		var course := await mount_control(path) as VersusTutorialMenu
 		var note := course.get_node("NotePanel/Note") as Label
 		course.set_touch_enabled(true)
 		await ticks(1)
@@ -1085,16 +1070,16 @@ func _test_shootout_and_versus_menus() -> void:
 		check(note.text.contains("Esc"), "Học chơi restores the keyboard hint")
 		course.get_parent().free()
 
-	var vtouch := await _mount_control("res://scenes/minigames/basketball/versus_touch_hud.tscn") as VersusTouchHud
+	var vtouch := await mount_control("res://scenes/minigames/basketball/versus_touch_hud.tscn") as VersusTouchHud
 	check_eq((vtouch.get_node("%PauseBtn") as Control).size, Vector2(44, 44), "A19: VersusTouchHud PauseBtn is 44x44")
 	vtouch.get_parent().free()
-	var ftouch := await _mount_control("res://scenes/minigames/head_football/football_touch_hud.tscn") as FootballTouchHud
+	var ftouch := await mount_control("res://scenes/minigames/head_football/football_touch_hud.tscn") as FootballTouchHud
 	check_eq((ftouch.get_node("%PauseBtn") as Control).size, Vector2(44, 44), "A21: FootballTouchHud PauseBtn is 44x44")
 	ftouch.get_parent().free()
 
 
 func _test_piano_touch_conversion() -> void:
-	var pmenu := await _mount_control("res://scenes/minigames/piano/piano_menu.tscn") as PianoMenu
+	var pmenu := await mount_control("res://scenes/minigames/piano/piano_menu.tscn") as PianoMenu
 	var charts: Array[PianoChart] = [PianoChart.load_song(PianoChart.SONG_IDS[0]), PianoChart.load_song(PianoChart.SONG_IDS[1])]
 	pmenu.setup(charts, false)
 	pmenu.set_touch_enabled(true)
@@ -1126,12 +1111,12 @@ func _test_piano_touch_conversion() -> void:
 		Input.flush_buffered_events()
 		await ticks(1)
 	check(played.is_empty() and pmenu.song_id() == PianoChart.SONG_IDS[1], "A23: One tap picks a song and does not start it")
-	await _tap_gui(row0.get_global_rect().get_center())
-	await _tap_gui(row0.get_global_rect().get_center())
+	await tap_gui(row0.get_global_rect().get_center())
+	await tap_gui(row0.get_global_rect().get_center())
 	check_eq(played.size(), 1, "A23: Double-tapping a song row starts play")
 	check_eq(row0.size.y, PianoMenu.TOUCH_ROW_HEIGHT, "A23: Song rows are 44 px tall")
 	var find := pmenu.get_node("%Search") as LineEdit
-	await _tap_gui(find.get_global_rect().get_center())
+	await tap_gui(find.get_global_rect().get_center())
 	var bar := pmenu.get_node("TouchComposeBar") as TouchComposeBar
 	check(bar.is_open_for(find), "A23: Tapping the search opens the compose bar above the keyboard")
 	bar._field.text = "canon"
@@ -1174,7 +1159,7 @@ func _test_piano_touch_conversion() -> void:
 	pscreen.queue_free()
 	await ticks(1)
 
-	var pcal := await _mount_control("res://scenes/minigames/piano/piano_calibration.tscn") as PianoCalibration
+	var pcal := await mount_control("res://scenes/minigames/piano/piano_calibration.tscn") as PianoCalibration
 	pcal.use_audio_clock = false
 	pcal.set_touch_enabled(true)
 	pcal.open(0)
@@ -1183,7 +1168,7 @@ func _test_piano_touch_conversion() -> void:
 	check((pcal.get_node("%BigKey") as Control).size.x >= 140.0, "A25: BigKey expands into wide CHẠM button")
 	pcal.get_parent().free()
 
-	var jam := await _mount_control("res://scenes/minigames/piano/piano_jam.tscn") as PianoJam
+	var jam := await mount_control("res://scenes/minigames/piano/piano_jam.tscn") as PianoJam
 	jam.set_touch_enabled(true)
 	await ticks(2)
 	var jam_note := jam.get_node("%Note") as Label

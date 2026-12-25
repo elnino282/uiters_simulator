@@ -46,12 +46,12 @@
 - **Dấu hiệu nhận biết:** **dây đeo thẻ** – thẻ SV và dây là một vật phẩm, ai đã nhận thẻ thì **luôn đeo dây** (nhìn thấy trên sprite, không phụ thuộc áo đang mặc) → nhìn là biết ai đã là Uiter / ai còn là người mới vừa qua cổng.
 - Sau khi qua bảo vệ, người chơi có thể đi quanh sân, vào tầng 1 Tòa A và quay ra sân. Cửa vào các khu khác và lối mở minigame hiện lời nhắc nhận thẻ trước. Mũi tên nhiệm vụ dẫn tới quầy của An. Khi An trao thẻ, các khu và minigame mở ngay.
 - **Áo UIT vào Tủ đồ**, người chơi **tự chọn có mặc hay không** (không ép đồng phục → giữ ý nghĩa tùy biến).
-- **Balo UIT: để sau** (cùng Mức 3), không nằm trong chuỗi bản đầu.
+- **Balo UIT:** không nằm trong chuỗi này; là phần thưởng ĐRL của Năm 1 ([PROGRESSION.md](PROGRESSION.md)).
 - Thẻ SV: tên + ngành nhập ở màn tạo nhân vật, nhưng **vật phẩm thẻ** chỉ được trao trong nhiệm vụ; từ đó mới dùng thẻ ở cổng.
 - **Nội thất tòa A** (sảnh + chỗ nhận đồ): đồng ý làm, là tòa đầu tiên người chơi bước vào.
 - Code: viết lại nội dung `quest_orientation_day`, dùng lại `QuestTracker`, `GateCheckpoint`, `InventorySystem`, `GuidanceWiring`; NPC An/Huy đổi vai thành cán bộ quầy tòa A. Tiến độ nhiệm vụ lưu theo tài khoản trên server.
 - [MỞ] Pin phòng / quầy cụ thể trong tòa A. Từ PD-092 (6/12) bàn phát thẻ của An và Huy đặt **cạnh quầy lễ tân ở sảnh chính tầng 1** theo lựa chọn của chủ dự án; quầy thật phát thẻ vẫn chưa xác minh ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1).
-- Máy chủ lưu tiến độ và vật phẩm. Tủ đồ mở bằng phím I (tab "Thẻ SV & Tủ đồ") để đổi áo, quần, đội hoặc bỏ mũ. Mũ tân sinh viên là mũ lưỡi trai xanh UIT.
+- Máy chủ lưu tiến độ và vật phẩm. Tủ đồ mở bằng phím I (tab "Tủ đồ") để đổi áo, quần, đội hoặc bỏ mũ. Mũ tân sinh viên là mũ lưỡi trai xanh UIT.
 - Người mới: góc dưới bên phải ghi "WASD / mũi tên: Di chuyển" tới khi nhân vật đi được 32 px trong phiên; thông báo "Nhận: …" chờ thoại đóng rồi mới hiện. Trong hộp **Nhận vật phẩm**, bấm **Nhận** để cất áo và mũ vào Tủ đồ, giữ nguyên trang phục đang mặc. Bấm **Mặc ngay** để mặc áo polo UIT và đội mũ tân sinh viên. Nếu có nhiều áo trong cùng hộp, nhân vật mặc chiếc đầu tiên.
 - (Sau, khi làm chế độ khách) khách làm cùng chuỗi, nhận **thẻ "Khách tham quan"** + dây đeo khác màu – đề xuất, chưa chốt.
 
@@ -97,7 +97,7 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
 - **Khắc chế:** đối thủ đứng sâu thì bỏ nhỏ, lên lưới thì đánh sâu ra sau, cầu cao ngắn thì smash, đỡ smash phải chạm Perfect, đối thủ vừa trượt thì đánh vào khoảng trống.
 - **Trên campus (27/11):** hai bãi sân cầu lông ở phía tây (chủ dự án chỉ vị trí, chưa khảo sát), bấm E để vào: chọn mức → trận → kết quả; người mới có Tập trả cầu (hai quả, không tính điểm). Kết quả lưu lên server khi online (`badminton_npc`), không tính Elo; sao và rally dài nhất lưu trên máy. Art và tiếng cầu lông ở mức bản nháp, chờ duyệt. Chi tiết và số liệu: [BADMINTON.md](BADMINTON.md).
 - **Online 1v1 (PD-101, PD-115)** có giao hữu và xếp hạng. Máy chủ giữ ghế 30 giây khi mất mạng. Rời trận là thua. Trận lưu thành công có ĐRL.
-- **Còn mở:** khảo sát vị trí và số sân, duyệt và chỉnh tay art, thử thách ngày, Học chơi từng bài; với online còn thiếu xem trận.
+- **Còn mở:** khảo sát vị trí và số sân, duyệt và chỉnh tay art, Học chơi từng bài; với online còn thiếu xem trận.
 
 ### 2f. ĐRL & năm học (G12, PD-075…077; chi tiết [PROGRESSION.md](PROGRESSION.md))
 - **Điểm rèn luyện (ĐRL)** là tiền tệ duy nhất: chỉ tăng, server tính. Nguồn: nhiệm vụ đầu, tem địa điểm, lượt minigame (trần 20/ngày), thử thách ngày, buổi Lớp học (2 buổi/ngày), điểm danh ở cổng, quay lại sau ≥ 3 ngày; chơi cùng bạn +20%.
@@ -142,6 +142,11 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
 - **Kích thước:** ô sprite 24×32 (paperdoll v04, PD-078). Thân nhân vật vẫn rộng khoảng 16 px; phần đệm hai bên là
   chỗ cho tay vung, balo và đồ cầm. Hitbox vật lý là dải 12×8 ở chân (từ −1 tới +7 dưới gốc), ô map 16×16.
 - **Hướng:** vẽ 4 hướng (xuống, lên, ngang; lật ngang), di chuyển 8 hướng.
+- **Nhảy khi khám phá.** Nhấn **Space** hoặc chạm **↑** để nhảy tại chỗ hay vừa đi vừa nhảy. Giữ để nhảy tiếp khi
+  chạm đất. Trong lúc nhảy vẫn đổi hướng và chạy nhanh được. Nhảy không vượt qua vật cản. Chỉ máy mình hiện nhịp nhảy.
+- **Chạy nhanh.** Giữ **Shift** hoặc giữ nút bàn tay khi kéo cần gạt. Chạm nhanh nút bàn tay vẫn tương tác.
+  Chạy nhanh hơn đi bộ 40% và dùng hết thể lực sau 4 giây. Đi bộ hoặc đứng yên để hồi. Nếu cạn sức, phải hồi đầy
+  trong 4 giây mới chạy tiếp được. Giữ nguyên nút thì nhân vật tự chạy lại. Qua cửa và đổi tầng vẫn dùng chung thể lực.
 - **Hoạt ảnh:** đứng 2 khung và 1 khung chớp mắt, đi 6 khung, ngồi, giơ tay và nâng vật phẩm mỗi thứ 1 khung. Sheet v04: 12×4 ô 24×32 (PD-078). Minigame đối kháng dùng athlete nhìn ngang riêng (64×96, mặc look của người chơi).
 - **Paperdoll:** thân → quần → áo → **dây đeo thẻ** → tóc → phụ kiện; đổi màu bằng shader palette swap.
 - **Áo đồng phục UIT:** polo trắng, cổ và viền tay áo xanh dương, logo UIT ở ngực trái (ở 16px thể hiện bằng 1 chấm xanh). **Không chọn được lúc tạo nhân vật** – nhận qua nhiệm vụ đầu, nằm trong Tủ đồ.
@@ -160,7 +165,7 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
 ## 6. Luồng màn hình
 Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Online – UI v2" (bản cũ đã xóa), 10 màn 1280×720, tất cả dùng khung gỗ pixel. Node ID của từng màn: [art/UI_STYLE.md](art/UI_STYLE.md) mục 13.
 
-1. **Vào game:** logo "UITERS", nền cổng UIT + mây; bảng gỗ: đăng nhập Google / vào với tư cách khách (**nút khách ẩn ở bản đầu** – chế độ khách hoãn); góc dưới: phiên bản, Cài đặt.
+1. **Vào game:** logo "UITERS", nền cổng UIT + mây; bảng gỗ: đăng nhập Google (**chưa có nút khách** – chế độ khách hoãn); góc dưới: phiên bản, Cài đặt.
 2. **Tạo nhân vật** (đã duyệt: khá ổn): Xem trước (sprite, xoay, Ngẫu nhiên) · Tùy biến (kiểu tóc, màu tóc, màu da, áo, quần, phụ kiện khóa) · Thẻ SV (chân dung tự động, tên hiển thị, ngành, Tiếp tục). Polo UIT không nằm trong lựa chọn áo (nhận qua nhiệm vụ).
 3. **Chọn phòng:** 3 thẻ – Phòng UIT chung (sĩ số, ai đang ở đây) · Nhập mã 6 ký tự · Tạo phòng riêng (Riêng tư/Công khai); dưới là **phòng bạn bè đang mở** (tên phòng, ai trong đó, sĩ số, Vào). Không có BXH.
 4. **HUD:** trên trái = phòng + mã + Chép link; trên phải = đồng hồ giờ thật + buổi + % khám phá; dưới trái = chat (có ngăn Nói nhanh với 4 câu có sẵn); dưới phải = M Bản đồ, Esc Menu; tên trên đầu (đứng sát nhau thì tên người ở xa hơn lên một dòng), bong bóng chat; gợi ý [E] Chơi đàn piano, hoặc [E] Chào <tên> khi chỉ có người khác ở gần. Bảng BXH piano đặt trong thế giới cạnh đàn: dự kiến (hiện BXH nằm trong menu đàn và màn kết quả).
@@ -208,7 +213,7 @@ Lộ trình và trạng thái từng bước: [PROJECT_STATUS.md](PROJECT_STATUS
 - Chụp ảnh / album: có giữ cho tab Sổ tay không (code còn, tắt khỏi luồng).
 - Chế độ khách: hoãn; khi làm lại cần chốt thẻ + dây của khách.
 - Icon pixel cho tab menu, nút HUD.
-- Đối kháng: giới hạn thời gian dự phòng cho trận online, zoom camera cả sân, hằng số Elo.
+- Đối kháng: giới hạn thời gian dự phòng cho trận online.
 - Nhịp ĐRL: hiện chơi đủ trần thì Năm 2 sớm nhất ngày 3, tốt nghiệp sau khoảng 12–13 ngày ([PROGRESSION.md](PROGRESSION.md) §2.2). Có tăng số để lên Năm 2 ngay ngày đầu không, và có đo nhịp này trong buổi playtest không?
 - Thử thách ngày: có thêm loại "đi" (ghé một nơi, nói chuyện với NPC) và "cùng nhau" (chào, chơi với người khác), đổi được một thử thách mỗi ngày (cần server lưu thêm trạng thái theo ngày), và thử thách cho đối kháng bóng rổ online (`basketball_versus`) không? (23/12: chưa cần làm.) Hiện pool chỉ kéo người chơi đi chơi một mình hoặc đấu máy.
 - Cú ném hôm nay ([BASKETBALL.md](BASKETBALL.md) mục 2): có đưa lên bảng xếp hạng ngày không (cần ID điểm mới trên server)? (23/12: chưa cần làm.)

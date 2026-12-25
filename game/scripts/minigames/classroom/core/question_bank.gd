@@ -28,38 +28,57 @@ var _questions: Dictionary[StringName, Array] = {}
 ## answers within the HUD's limits, and an answer index 0..3.
 static func parse(text: String, subject: StringName) -> Array[ClassQuestion]:
 	var result: Array[ClassQuestion] = []
+	var shown: Variant = _shown(text, subject)
+	if shown != null:
+		result.assign(shown)
+	return result
+
+
+## parse() that tells a broken text (null) from one whose questions are all hidden (an empty array). A question with
+## `hidden` true (the admin page, PD-125) is checked like the others and left out.
+static func _shown(text: String, subject: StringName) -> Variant:
+	var result: Array[ClassQuestion] = []
 	var json := JSON.new()  # JSON.parse_string logs an engine error for text that is not JSON
 	if json.parse(text) != OK:
-		return result
+		return null
 	var data: Variant = json.data
-	if not data is Dictionary or int(data.get("format", 0)) != FORMAT or str(data.get("subject", "")) != String(subject) \
+	if not data is Dictionary or not _is_format(data.get("format")) or str(data.get("subject", "")) != String(subject) \
 			or not data.get("questions") is Array or (data.questions as Array).is_empty():
-		return result
+		return null
 	var prefix := "[a-z]+" if subject == &"practice" else String(subject)
 	var id_pattern := RegEx.create_from_string("^q_%s_[0-9]{3}$" % prefix)
 	var ids := {}
 	for entry: Variant in data.questions:
 		var question := _question(entry, subject, id_pattern)
 		if question == null or ids.has(question.id):
-			result.clear()
-			return result
+			return null
 		ids[question.id] = true
-		result.append(question)
+		if not (entry.get("hidden") is bool and entry.hidden):
+			result.append(question)
 	return result
 
 
 ## The bank of `subjects`, or null when a file is missing or breaks a rule.
 static func load_bank(subjects: Array[StringName]) -> QuestionBank:
-	var bank := QuestionBank.new()
+	var texts: Dictionary[StringName, String] = {}
 	for subject in subjects:
 		var path := (PRACTICE if subject == &"practice" else DIR) + String(subject) + ".json"
 		if not FileAccess.file_exists(path):
 			return null
-		var questions := parse(FileAccess.get_file_as_string(path), subject)
-		if questions.is_empty():
+		texts[subject] = FileAccess.get_file_as_string(path)
+	return from_texts(texts)
+
+
+## The bank of `texts` (subject → what its file holds), or null when one breaks a rule or a slot (difficulty and
+## category) has no question. A subject may have none left when all of its questions are hidden.
+static func from_texts(texts: Dictionary[StringName, String]) -> QuestionBank:
+	var bank := QuestionBank.new()
+	for subject in texts:
+		var questions: Variant = _shown(texts[subject], subject)
+		if questions == null:
 			return null
 		bank._questions[subject] = questions
-		for question in questions:
+		for question: ClassQuestion in questions:
 			var key := "%d/%s" % [question.difficulty, question.category]
 			bank._slots.get_or_add(key, []).append(question)
 	if bank._slots.size() != 75:
@@ -81,7 +100,7 @@ func demo_lesson(path: String = DEMO_PATH) -> Array[ClassQuestion]:
 		for question: ClassQuestion in list:
 			by_id[String(question.id)] = question
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
-	if not data is Dictionary or int(data.get("format", 0)) != FORMAT or not data.get("questions") is Array:
+	if not data is Dictionary or not _is_format(data.get("format")) or not data.get("questions") is Array:
 		return result
 	for id: Variant in data.questions:
 		if not by_id.has(str(id)):
@@ -107,6 +126,10 @@ func draw(rng: RandomNumberGenerator, seen: Dictionary) -> Array[ClassQuestion]:
 			seen[pick.id] = true
 			result.append(pick.shuffled(rng))
 	return result
+
+
+static func _is_format(value: Variant) -> bool:
+	return typeof(value) in [TYPE_INT, TYPE_FLOAT] and int(value) == FORMAT
 
 
 static func _question(entry: Variant, subject: StringName, id_pattern: RegEx) -> ClassQuestion:

@@ -26,6 +26,8 @@ import sys
 import unicodedata
 from pathlib import Path
 
+from mido.midifiles.meta import KeySignatureError
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "audio"))
@@ -229,7 +231,10 @@ def add(midi: Path, song: dict) -> dict:
         found.append(f"Đã có file {entry['midi']}.")
     if found:
         raise SongError("\n".join(found))
-    chart = beatmap.build_chart(entry | {"midi": str(midi.resolve())})
+    try:
+        chart = beatmap.build_chart(entry | {"midi": str(midi.resolve())})
+    except (OSError, EOFError, IndexError, ValueError, KeySignatureError) as error:  # not a MIDI file, or one without the tune's tracks
+        raise SongError(f"Không đọc được file MIDI ({type(error).__name__}: {error}).") from error
     found = chart_problems(chart)
     if found:
         raise SongError("\n".join(found))

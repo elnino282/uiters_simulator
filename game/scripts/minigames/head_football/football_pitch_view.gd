@@ -51,6 +51,8 @@ const READY_TICKS := 12
 const READY_GAP := 15
 const READY_TINT := Color("8ee1ff")
 var athletes: Array[FootballAthlete] = []
+## Draw-only shift of each athlete from where the match has it: an online correction fading out.
+var athlete_offsets: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 var sim: FootballMatch
 var wow: bool
 var reduced_motion: bool
@@ -172,6 +174,7 @@ func bind(model: FootballMatch, effects: bool, reduced: bool) -> void:
 	else:
 		audio.stop_loops()
 	position = Vector2.ZERO
+	athlete_offsets.fill(Vector2.ZERO)
 	for athlete in athletes:
 		athlete.snap()
 	_ball_from = sim.ball
@@ -235,7 +238,7 @@ func advance() -> void:
 				reaction = &"stun"
 		elif clash > 0 or sim.players[i].off_balance():
 			reaction = &"stun"
-		athletes[i].present(sim.players[i], ticks, reaction, sim.ball)
+		athletes[i].present(sim.players[i], ticks, reaction, sim.ball, athlete_offsets[i])
 		if sim.players[i].charged and sim.players[i].swing == 26:
 			_play(&"charge")
 	ball_node.queue_redraw()

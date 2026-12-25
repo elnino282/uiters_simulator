@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Runs the Godot checks listed in game/tests/suites.txt: the import, the smoke run, the Web export check, the builder
-checks and every SceneTreeTest suite. CI runs them in 3 shards with --jobs 2; locally it runs them one at a time.
+checks and every SceneTreeTest suite. CI runs them in 4 shards with --jobs 2; locally it runs them one at a time.
 
     python tools/run_godot_suites.py --godot /path/to/Godot          every check, in order
     python tools/run_godot_suites.py --jobs 2                        two suites at a time (CI)
-    python tools/run_godot_suites.py --shard 2/3                     the second of three balanced shards
+    python tools/run_godot_suites.py --shard 2/4 --jobs 2            the second of four balanced shards (CI)
     python tools/run_godot_suites.py --only football --only badminton
-    python tools/run_godot_suites.py --list [--shard 1/3]
+    python tools/run_godot_suites.py --list [--shard 1/4 --jobs 2]
 
 The Godot binary comes from --godot, else the GODOT environment variable, else `godot` on PATH (use the 4.7.2 editor;
 the `_console.exe` variant on Windows). Every check runs even after one fails. A check fails when Godot exits non-zero,
@@ -36,7 +36,7 @@ LIST = ROOT / "game/tests/suites.txt"
 KINDS = ("import", "check", "suite", "export")
 ## The export presets a release ships (deploy/build.sh).
 EXPORT_PRESETS = ("Web Hosted", "Linux Server")
-# What "Web Hosted" fetches later (PD-121): checked together with it.
+# What "Web Hosted" fetches later (PD-121) and "Linux Server" leaves out: checked together with each of them.
 WEB_PACK_PRESET = "Web Campus Audio"
 ## A suite's last line: "<SUITE>: N checks, M failures" (SceneTreeTest; older suites name themselves with spaces, and
 ## player_day2_test prints "DAY2 PASS: N checks").
@@ -78,15 +78,18 @@ def read_steps(path: Path = LIST) -> list[Step]:
 	return steps
 
 
-def shard(steps: list[Step], k: int, n: int) -> list[Step]:
+def shard(steps: list[Step], k: int, n: int, jobs: int = 1) -> list[Step]:
 	"""The k-th (1-based) of n shards: the import, then a greedy balance of the rest by their measured seconds, each
-	shard kept in list order."""
+	shard kept in list order. A step that is not a suite runs alone, so it keeps all `jobs` workers busy and counts that
+	many times. Every shard of a run must be given the same `jobs`, or a check could run twice or not at all."""
+	def cost(step: Step) -> float:
+		return step.seconds * (1 if step.kind == "suite" else jobs)
 	head, rest = steps[0], steps[1:]
 	loads = [0.0] * n
 	owner: dict[int, int] = {}
-	for step in sorted(rest, key=lambda s: (-s.seconds, s.index)):
+	for step in sorted(rest, key=lambda s: (-cost(s), s.index)):
 		i = min(range(n), key=lambda j: (loads[j], j))
-		loads[i] += step.seconds
+		loads[i] += cost(step)
 		owner[step.index] = i
 	return [head] + [s for s in rest if owner[s.index] == k - 1]
 
@@ -120,15 +123,13 @@ def export_check(godot: str, timeout: float) -> tuple[int, str]:
 		# The export cache follows a .tres file, not its script: a script's change alone would test the old copy.
 		shutil.rmtree(ROOT / "game/.godot/exported", ignore_errors=True)
 		commands = [godot_command(godot, f"--script res://tests/export_overrides_check.gd -- --dump {values}")]
+		later = str(Path(tmp) / "later.pck")
+		commands.append(godot_command(godot, "--export-pack") + [WEB_PACK_PRESET, later])
 		for preset in EXPORT_PRESETS:
 			pack = str(Path(tmp) / (preset.replace(" ", "_") + ".pck"))
 			commands.append(godot_command(godot, "--export-pack") + [preset, pack])
-			compare = [godot, "--headless", "--main-pack", pack, "--script", check, "--", "--compare", values]
-			if preset == "Web Hosted":
-				later = str(Path(tmp) / "later.pck")
-				commands.append(godot_command(godot, "--export-pack") + [WEB_PACK_PRESET, later])
-				compare += ["--later", later, "res://data/audio/campus_audio.tres"]
-			commands.append(compare)
+			commands.append([godot, "--headless", "--main-pack", pack, "--script", check, "--", "--compare", values,
+					"--later", later, "res://data/audio/campus_audio.tres"])
 		for command in commands:
 			code, out = run(command, timeout)
 			logs.append(out)
@@ -196,7 +197,8 @@ def run_steps(godot: str, steps: list[Step], timeout: float, jobs: int) -> list[
 def main() -> int:
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	ap.add_argument("--godot", default=os.environ.get("GODOT") or shutil.which("godot") or "godot")
-	ap.add_argument("--shard", default="1/1", help="k/n: run the k-th of n balanced shards")
+	ap.add_argument("--shard", default="1/1",
+			help="k/n: run the k-th of n balanced shards (the balance depends on --jobs: give every shard the same)")
 	ap.add_argument("--only", action="append", default=[], help="run the checks whose label or arguments contain this")
 	ap.add_argument("--jobs", type=int, default=1, help="suites to run at the same time")
 	ap.add_argument("--list", action="store_true", help="print the checks and stop")
@@ -208,7 +210,7 @@ def main() -> int:
 		raise SystemExit("--shard must be k/n with 1 <= k <= n")
 	if args.jobs < 1:
 		raise SystemExit("--jobs must be at least 1")
-	steps = shard(read_steps(), k, n)
+	steps = shard(read_steps(), k, n, args.jobs)
 	if args.only:
 		wanted = [s for s in steps[1:] if any(o.lower() in (s.label + " " + s.args).lower() for o in args.only)]
 		steps = steps[:1] + wanted

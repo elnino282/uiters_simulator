@@ -1,4 +1,5 @@
 extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/football_online_test.gd
 ## Two actual game shells on the same pitch over loopback. Only the server sets the end-of-match fixture.
 const COURT := &"loc_football_pitch"
 const PITCH := Vector2(118, -2268)
@@ -56,10 +57,27 @@ func _play() -> void:
 		var lobby := game.minigames.lobbies.screen
 		check(await _wait(func() -> bool: return not lobby.state.is_empty()), "Local seat")
 		check(lobby.state.local and not lobby.state.rated, "Friendly at the pitch")
-		game.minigames.lobbies.request(NetMatchLobby.Action.READY, "", 1)
+		var view := lobby._local_lobby
+		check(view != null and not lobby._center.visible, "The friendly lobby uses the shared two-seat layout")
+		if view == null:
+			return
+		check(view.get_node("CourtBack") is FootballPitchView and view.get_node("CourtBack").standalone,
+				"The lobby uses the football pitch backdrop")
+		check(view.get_node("%Rules").text.contains("60 giây") and not view.get_node("%Switch").visible,
+				"The lobby shows football rules and uses the server's assigned sides")
+		if game == host:
+			await _test_waiting(view, lobbies.match_of(peer))
+			view = game.minigames.lobbies.screen._local_lobby
+		else:
+			await ticks(2)
+			check(view.get_node("%Ready").size.y >= 44, "The touch guest has a full-size ready button")
+			check(view.get_node("%Start").disabled, "Only the host can start")
+		(view.get_node("%Ready") as Button).button_pressed = true
 	var table := lobbies.match_of(peer)
 	check(await _wait(func() -> bool: return table.ready == [true, true]), "Both ready")
-	host.minigames.lobbies.request(NetMatchLobby.Action.START)
+	var start := host.minigames.lobbies.screen._local_lobby.get_node("%Start") as Button
+	check(await _wait(func() -> bool: return not start.disabled), "The host can start when both seats are ready")
+	start.pressed.emit()
 	check(await _wait(func() -> bool: return a.is_online_match() and b.is_online_match()), "Two live games")
 	var left := a.screen as FootballVersusScreen
 	var right := b.screen as FootballVersusScreen
@@ -68,6 +86,10 @@ func _play() -> void:
 	check(right.get_node("%TouchHud").visible and not left.get_node("%TouchHud").visible, "One touch and one keyboard")
 	var match_server := table.pair.simulation as FootballServerMatch
 	check(await _wait(func() -> bool: return right.sim.phase == FootballMatch.Phase.LIVE), "Kickoff")
+	var chip := left.hud.get_node("%OnlineChip") as Label
+	check(await _wait(func() -> bool: return left.client.delay_ms() >= 0), "The delay is measured")
+	await ticks(1)
+	check(chip.visible and chip.text == VersusHud.DELAY_FORMAT % left.client.delay_ms(), "The chip says the delay (%s)" % chip.text)
 	left.pause()
 	check((left._pause.get_node("%OnlineNote") as Control).visible, "Pause explains play continues")
 	var remaining := match_server.sim.ticks_left
@@ -122,6 +144,29 @@ func _play() -> void:
 	a.close()
 	check(host.gameplay.modes.is_exploring() and guest.gameplay.modes.is_exploring(), "Both released to campus")
 	check(lobbies.match_of(peer) == null, "Pitch released")
+
+
+func _test_waiting(view: VersusLobby, table: ServerMatchLobbies.Table) -> void:
+	var start := view.get_node("%Start") as Button
+	var warmup := view.get_node("%Warmup") as Button
+	check(start.disabled and start.text.ends_with("0/1 sẵn sàng"), "An empty second seat cannot start")
+	check(view.get_node("%LocalExpiry").text.begins_with("Còn "), "The waiting room displays its time limit")
+	check(warmup.is_visible_in_tree(), "The host can play the computer while waiting")
+	warmup.pressed.emit()
+	var flow := host.minigames.football
+	check(await _wait(func() -> bool: return flow.screen is FootballVersusScreen), "Warmup opens a computer game")
+	check(server.match_hub.lobbies.match_of(host.net.api.get_unique_id()) == table, "Warmup keeps the friendly seat")
+	flow.close()
+	var wiring := host.minigames.lobbies
+	check(await _wait(func() -> bool: return wiring.screen != null and wiring.screen._local_lobby != null),
+			"Leaving warmup restores the waiting room")
+	(wiring.screen._local_lobby.get_node("%Back") as Button).pressed.emit()
+	var left_lobby := func() -> bool:
+		return flow.screen is VersusModeMenu and server.match_hub.lobbies.match_of(host.net.api.get_unique_id()) == null
+	check(await _wait(left_lobby), "Back leaves the lobby and frees the pitch")
+	(flow.screen.get_node("%Friend1v1") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return wiring.screen != null and wiring.screen._local_lobby != null),
+			"The host can open the friendly lobby again")
 
 
 func _touch(button: TouchActionButton, down: bool) -> void:

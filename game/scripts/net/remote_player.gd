@@ -2,8 +2,10 @@ class_name RemotePlayer
 extends Node2D
 ## Another player as seen over the network (PD-047). The server spawns one per connected peer under NetRoom/Players
 ## (MultiplayerSpawner) and owns `net_position`; a MultiplayerSynchronizer sends it to the clients when it changes, at
-## most 20 times a second (NET-11: nothing while the player stands). On a client the sprite shows the position as it was
-## INTERP_DELAY ago, interpolated between received snapshots, so movement looks smooth. The local player's own node is
+## most 20 times a second (NET-11: nothing while the player stands), together with `net_stamp`, when the player was
+## there (PositionStamp). On a client the sprite shows where the player was a moment ago (render_time(): Playout measures
+## how unevenly this player's positions arrive), interpolated between the snapshots by their stamps, so movement looks
+## smooth also when the network delivers them in bursts. The local player's own node is
 ## hidden: the local Player draws that player. Presentation only; no input, no collision. Since G2c the server also sets
 ## `display_name` (sent once with the spawn), shown on a tag above the head, and `say()` shows a chat bubble there. G4
 ## adds `avatar_json`, also sent with the spawn: the node draws that look on its Paperdoll. G5: the look is sent again
@@ -16,9 +18,6 @@ extends Node2D
 signal said(text: String, scale: float)
 signal clapped
 
-## How far behind the newest snapshot the client draws (seconds): three send intervals, so a late or merged
-## snapshot still leaves one to interpolate towards (audit NET-03).
-const INTERP_DELAY := 0.15
 ## A player stands (the walk cycle stops) only once its position has not changed for this long (seconds); a new
 ## position after a pause this long counts as a start from standing (push_snapshot).
 const STAND_SECONDS := 0.15
@@ -86,6 +85,9 @@ var on_bench: bool:
 var playing_piano: bool = false
 ## Client side only (not replicated): this player sits in the classroom (ClassroomWiring, PD-067); its proxy sits.
 var seated: bool = false
+## When the player was at `net_position` (seconds, PositionStamp). Replicated before it, and set with it, so both come in
+## one message.
+@export var net_stamp: float = 0.0
 ## The server's accepted position; replicated to the clients.
 @export var net_position: Vector2 = Vector2.ZERO:
 	set(value):
@@ -95,6 +97,7 @@ var seated: bool = false
 ## [time_seconds, position] pairs, oldest first (clients only).
 var _snapshots: Array = []
 var _walk := WalkHold.new()
+var _playout := Playout.new()
 
 @onready var _sprite: Paperdoll = $Paperdoll
 @onready var _overhead: OverheadLabels = $OverheadLabels
@@ -149,7 +152,25 @@ func _process(delta: float) -> void:
 	# Also without snapshots: a level change clears them, and a player who stands sends no new one (NET-11).
 	if _is_server():
 		return
-	present(now() - INTERP_DELAY, delta)
+	present(render_time(now()), delta)
+
+
+## The time on the snapshots' clock to draw at `at_now` on this machine's. PlayerProxy draws by the same one.
+func render_time(at_now: float) -> float:
+	return _playout.render_time(at_now, float(_snapshots[-1][0]) if not _snapshots.is_empty() else -INF)
+
+
+## Client side: `where` came in at `at_now` on this machine's clock, with the server's `stamp`.
+func receive(at_now: float, stamp: float, where: Vector2) -> void:
+	push_snapshot(_playout.receive(at_now, stamp), where)
+
+
+## Server side: moves the player to `where`, where it was at `stamp`. Nothing is sent when it is there already (NET-11).
+func place(where: Vector2, stamp: float) -> void:
+	if where == net_position:
+		return
+	net_stamp = stamp
+	net_position = where
 
 
 ## Draws the player where it was at time `at`; `delta` is the frame time.
@@ -168,7 +189,7 @@ func set_visible_to(peer_id: int, on: bool) -> void:
 	($Synchronizer as MultiplayerSynchronizer).set_visibility_for(peer_id, on)
 
 
-## Adds a snapshot received at time `at` (seconds). The server sends the position only when it changed (NET-11); a
+## Adds a snapshot of time `at` (seconds, on the stamps' clock). The server sends the position only when it changed (NET-11); a
 ## repeat is not stored all the same (two equal snapshots would make the player stand between them). A new position
 ## after a longer pause puts the standing one back RESTART_LEAD earlier, so the player starts walking then and does not
 ## slide over the whole pause.
@@ -211,7 +232,7 @@ func _on_net_position(value: Vector2) -> void:
 	if not is_inside_tree() or _is_server():
 		position = value
 		return
-	push_snapshot(now(), value)
+	receive(now(), net_stamp, value)
 
 
 func _update_visibility() -> void:
@@ -221,6 +242,68 @@ func _update_visibility() -> void:
 
 func _is_server() -> bool:
 	return is_inside_tree() and multiplayer.has_multiplayer_peer() and multiplayer.is_server()
+
+
+## When to draw one player's snapshots. Their stamps are on another clock, and each arrives a little differently late: the
+## earliest of the last SAMPLES says how far the clocks (and the network) are apart, and the lateness of the others
+## against it says how long to wait, so that nearly every snapshot is there when its turn comes: the 95th percentile
+## plus one send interval, from MIN_DELAY to MAX_DELAY. The wait grows quickly and shrinks slowly, always by so little per
+## second that nobody is seen to walk faster or slower; while the player stands it changes at once.
+class Playout extends RefCounted:
+	const MIN_DELAY := 0.075
+	const MAX_DELAY := 0.25
+	## Until ENOUGH snapshots have come.
+	const START_DELAY := 0.15
+	const ENOUGH := 20
+	const SAMPLES := 100
+	const PERCENTILE := 0.95
+	const SEND_INTERVAL := 0.05
+	## Seconds the wait may change per second.
+	const GROW := 0.12
+	const SHRINK := 0.03
+	## The wait is off by more than this (seconds): another clock, not another network. It is right at once.
+	const RESET := 0.5
+
+	## The wait after the earliest arrival (seconds), as measured.
+	var delay := START_DELAY
+	## Arrival minus stamp of the last SAMPLES snapshots, a ring.
+	var _lags := PackedFloat64Array()
+	var _next: int = 0
+	var _apart: float = 0.0
+	var _stamp: float = -INF
+	## This machine's clock minus the time drawn, now; and when it last changed.
+	var _behind: float = NAN
+	var _at: float = 0.0
+
+	## Takes in a snapshot and returns its time on the stamps' clock. One without a new stamp gets the time it came.
+	func receive(at_now: float, stamp: float) -> float:
+		if stamp <= _stamp or not is_finite(stamp):
+			_stamp = maxf(at_now - _apart, _stamp + PositionStamp.MIN_STEP) if is_finite(_stamp) else at_now - _apart
+			return _stamp
+		_stamp = stamp
+		if _lags.size() < SAMPLES:
+			_lags.append(at_now - stamp)
+		else:
+			_lags[_next] = at_now - stamp
+			_next = (_next + 1) % SAMPLES
+		var sorted := _lags.duplicate()
+		sorted.sort()
+		_apart = sorted[0]
+		if sorted.size() >= ENOUGH:
+			var late: float = sorted[int(PERCENTILE * (sorted.size() - 1))] - _apart
+			delay = clampf(late + SEND_INTERVAL, MIN_DELAY, MAX_DELAY)
+		return stamp
+
+	## The time to draw at `at_now`; `newest` is the time of the newest snapshot.
+	func render_time(at_now: float, newest: float) -> float:
+		var target := _apart + delay
+		var passed := maxf(at_now - _at, 0.0)
+		_at = maxf(at_now, _at)
+		if is_nan(_behind) or absf(target - _behind) > RESET or at_now - maxf(target, _behind) > newest + STAND_SECONDS:
+			_behind = target
+		else:
+			_behind = clampf(target, _behind - SHRINK * passed, _behind + GROW * passed)
+		return at_now - _behind
 
 
 ## Keeps the walk cycle going through the short pauses between snapshots (audit NET-03): Paperdoll.update_motion

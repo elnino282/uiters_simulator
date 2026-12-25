@@ -5,7 +5,7 @@ extends RefCounted
 ## (ShootoutScoreGame), the piano (PianoScoreGame, one leaderboard per song and difficulty: the `variant`) and the
 ## matches against the computer (NpcMatchScoreGame, kept for balancing and the daily challenges; no leaderboard).
 ## The classroom (ClassroomScoreGame) is played and scored by the server, which saves its lessons itself
-## (record_server_round); its week's leaderboard adds up.
+## (record_server_round); its leaderboard is the hot seat's (AccountStore.hotseat_board).
 ## A client opens a round when it starts; the server checks the player is logged in, in a room and standing at that
 ## place, and notes the time. When the round ends the client sends its summary; the server takes it only for an open
 ## round of at least the round's length (minus a little), not older than MAX_ROUND_SECONDS, that the game accepts.
@@ -165,7 +165,10 @@ func finish_round(peer_id: int, game: String, summary_json: String) -> void:
 			"previous": previous})
 	_saved[player_id] = {"summary": summary_json.hash(), "answer": answer, "at": now}
 	lobby.send_round_result(peer_id, answer)
-	var won: bool = summary.has("winner") and summary.has("my_team") and int(summary.winner) == int(summary.my_team)
+	# The piano's rules do not look at these two, so they may be anything.
+	var winner: Variant = summary.get("winner")
+	var my_team: Variant = summary.get("my_team")
+	var won: bool = (winner is int or winner is float) and (my_team is int or my_team is float) and int(winner) == int(my_team)
 	round_recorded.emit(peer_id, game, {"row_id": row_id, "new_record": score > best_before, "won": won})
 	round_saved.emit(peer_id)
 
@@ -264,14 +267,9 @@ static func empty_board(game: String, variant: String) -> Dictionary:
 func _rows(player_id: int, game: String, since: int, variant: String) -> Dictionary:
 	if game == ClassRules.GAME_ID and variant == ClassRules.VARIANT:
 		return accounts.hotseat_board(player_id, since, since + WEEK_SECONDS if since else 0, BOARD_SIZE)
-	var adds := since > 0 and games[game].week_adds_up()
 	var top: Array[Dictionary] = []
-	var rows := accounts.sum_board(game, since, since + WEEK_SECONDS, BOARD_SIZE, variant) if adds \
-			else accounts.board(game, since, BOARD_SIZE, variant)
-	for row in rows:
+	for row in accounts.board(game, since, BOARD_SIZE, variant):
 		top.append({"rank": top.size() + 1, "name": row.name, "score": row.score, "mine": row.player_id == player_id})
-	if adds:
-		return {"top": top, "own": accounts.sum_place(player_id, game, since, since + WEEK_SECONDS, variant)}
 	return {"top": top, "own": {"rank": accounts.rank_of(player_id, game, since, variant),
 			"score": accounts.best_score(player_id, game, since, variant)}}
 

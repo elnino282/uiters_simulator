@@ -291,6 +291,7 @@ subject_id = &"piano_toa_a"
 prompt = "Chơi đàn piano"
 game_id = &"piano"
 court_id = &"loc_piano_toa_a"
+reach_rect = Rect2(-19, -16, 38, 30)
 metadata/note = "The piano (G7) at the corner of the A116/A118 wood box beside the main lobby, red cover with a fringe and a vase (v1 2:06, v2 0:21)."
 
 [node name="PianoBody" type="StaticBody2D" parent="World"]

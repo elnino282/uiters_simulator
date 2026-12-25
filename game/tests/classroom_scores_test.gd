@@ -1,9 +1,8 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/classroom_scores_test.gd
 const GAME := ClassRules.GAME_ID
-## Monday 2026-11-16 00:00 in Vietnam (UTC+7), and the Wednesday of that week at 10:00 (Mạng máy tính).
+## Monday 2026-11-16 00:00 in Vietnam (UTC+7).
 const MONDAY := 1794762000
-const WEDNESDAY := MONDAY + 2 * 86400 + 10 * 3600
 const WEEK := 7 * 86400
 func run_tests() -> void:
 	_test_store()
@@ -21,14 +20,6 @@ func _test_store() -> void:
 	store.add_score(an, GAME, 5500, 0.8, "{}", MONDAY + 40, "net")
 	store.add_score(an, GAME, 9000, 1.0, "{}", MONDAY + 50, "db")
 	store.add_score(huy, GAME, 9000, 1.0, "{}", MONDAY - 100, "net")
-	var week := store.sum_board(GAME, MONDAY, MONDAY + WEEK, 5, "net")
-	check_eq(week.map(func(row: Dictionary) -> String: return "%s %d" % [row.name, row.score]), ["Lan 5500", "An 5500", "Huy 5000"],
-			"The week adds up each player's lessons of the subject; on a tie whoever got there first leads")
-	check_eq(store.sum_board(GAME, MONDAY, MONDAY + WEEK, 1, "net").size(), 1, "The board stops at its limit")
-	check_eq(store.sum_board(GAME, MONDAY - WEEK, MONDAY, 5, "net").map(func(row: Dictionary) -> String: return row.name), ["Huy"],
-			"The week before holds only its own lessons")
-	check_eq(store.sum_place(an, GAME, MONDAY, MONDAY + WEEK, "net"), {"rank": 2, "score": 5500}, "A player's place and sum")
-	check_eq(store.sum_place(an, GAME, MONDAY - WEEK, MONDAY, "net"), {"rank": 0, "score": -1}, "No lesson: no place")
 	check_eq(store.board(GAME, 0, 5, "net").map(func(row: Dictionary) -> String: return "%s %d" % [row.name, row.score]),
 			["Huy 9000", "An 5500", "Lan 3000"], "All time is still each player's best lesson")
 	var rules := ClassroomScoreGame.new()

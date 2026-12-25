@@ -6,7 +6,7 @@ extends Control
 ## "Đăng nhập bằng Google" slot (GoogleSignInWeb); on Android the slot itself opens Google's account sheet
 ## (AndroidSignIn, PD-100). A desktop build cannot show Google's sign-in, so a development server offers a name field. Only a view: it
 ## emits what the player chose and shows the server's answer. Cài đặt (bottom right) asks for the settings page over this
-## screen (MENU-03). The guest button is hidden for now.
+## screen (MENU-03).
 
 signal dev_login_requested(display_name: String)
 signal token_received(token: String)

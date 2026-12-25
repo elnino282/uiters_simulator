@@ -357,7 +357,8 @@ def measured(visits: list[dict]) -> dict:
         "links": [(name, sum(1 for visit in visits if visit.get("link") == kind),
                    sum(1 for visit in visits if visit.get("link") == kind and "campus" in visit))
                   for name, kind in (("Link trận", "match"), ("Link phòng", "room"))],
-        "load": median("load", [visit for visit in visits if visit.get("load")]), "fps": median("fps", joined), "len": median("len", joined), "room": median("room", joined),
+        "load": median("load", [visit for visit in visits if visit.get("load")]), "fps": median("fps", joined),
+        "ping": median("ping", joined), "ping95": median("ping95", joined), "len": median("len", joined), "room": median("room", joined),
     }
 
 
@@ -386,7 +387,8 @@ def render_measured(data: dict, min_players: int = MIN_PLAYERS) -> list[str]:
     lines += [f"| {name} | {opened} | {joined} |" for name, opened, joined in data["links"]]
     lines += ["", "| Trung vị | Giá trị | Số lượt đo |", "|---|---|---|"]
     for name, key, unit, scale in (("Thời gian tải", "load", "giây", 1000), ("Độ dài một lượt vào", "len", "phút", 60),
-                                   ("Người trong phòng lúc rời", "room", "người", 1), ("Khung hình", "fps", "FPS", 1)):
+                                   ("Người trong phòng lúc rời", "room", "người", 1), ("Khung hình", "fps", "FPS", 1),
+                                   ("Ping", "ping", "ms", 1), ("Ping, phân vị 95 của mỗi lượt", "ping95", "ms", 1)):
         value, count = data[key]
         lines.append(f"| {name} | {f'{value / scale:.1f} {unit}' if value is not None else '–'} | {count} |")
     return lines

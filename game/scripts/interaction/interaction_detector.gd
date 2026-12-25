@@ -95,6 +95,6 @@ func _refresh_focus() -> void:
 
 ## Lower is better: the distance in pixels, minus FACING_WEIGHT times how much the player faces the candidate.
 func score(candidate: Interactable) -> float:
-	var offset := candidate.global_position - global_position
+	var offset := candidate.interaction_point(global_position) - global_position
 	var facing := paperdoll.facing_vector() if paperdoll != null else Vector2.ZERO
 	return offset.length() - FACING_WEIGHT * facing.dot(offset.normalized())

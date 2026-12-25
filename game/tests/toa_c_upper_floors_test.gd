@@ -14,9 +14,7 @@ extends SceneTreeTest
 ## T2 by stair B is placed where it stands.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
-const WALLS := 2
-## The player's collision box (scenes/player/player.tscn) and the sum of the interaction reaches (player 18, door 14).
-const PLAYER_BOX := Vector2(13, 14)
+## The sum of the interaction reaches (player 18, door 14).
 const REACH := 32.0
 ## The floor art (toa_c_fN_ground_v01) and its walkable band between the north wall and the south wall top.
 const DRAWN := Rect2(0, 0, 1632, 368)
@@ -67,13 +65,7 @@ func _test_data(level: StringName) -> void:
 
 
 func _free_box(space: PhysicsDirectSpaceState2D, at: Vector2) -> bool:
-	var box := RectangleShape2D.new()
-	box.size = PLAYER_BOX
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = box
-	query.transform = Transform2D(0.0, at)
-	query.collision_mask = WALLS
-	return space.intersect_shape(query, 1).is_empty()
+	return AreaChecks.is_free(space, at)
 
 
 func _test_layout(level: StringName) -> void:

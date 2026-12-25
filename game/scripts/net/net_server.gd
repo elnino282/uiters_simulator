@@ -71,6 +71,9 @@ const JOIN_BURST := 10.0
 ## screen asks for the letters and the friends list, and a request held back may get no answer, hence the burst.
 const QUERY_RATE := 2.0
 const QUERY_BURST := 20.0
+## Pings answered to a member in a room: a client sends one every NetClient.PING_SECONDS.
+const PING_RATE := 1.0
+const PING_BURST := 5.0
 ## Seconds where a player stood is held after its connection ended (_position_holds): longer than ConnectionWiring
 ## tries to pick the session up (RETRY_DELAYS, about two minutes).
 const POSITION_HOLD_SECONDS := 180.0
@@ -113,6 +116,13 @@ var discord_feed_config: Dictionary = {}
 ## Posts the weekly leaderboard and the notice of new reports (PD-116); null when no webhook is configured.
 var discord_feed: ServerDiscordFeed
 var http: HttpCallbackServer
+## The admin page (PD-125): NetConfig.admin_config() and the port of its API (0: closed).
+var admin_config: Dictionary = {}
+@export var admin_port: int = 0
+var admin: ServerAdmin
+var admin_http: AdminHttpServer
+## The questions and daily challenges the owner published.
+var content: ServerContent
 ## The quest and item data the server replays progress with (the same as the client's Gameplay).
 @export var quests: Array[QuestDefinition] = []
 @export var item_catalog: ItemCatalog = preload("res://data/items/item_catalog.tres")
@@ -139,8 +149,6 @@ var cleanup: ServerCleanup
 var measure: ServerMeasure
 var daily: ServerDaily
 var drl: ServerDrl
-## The line every player reads when someone graduates (G12b).
-const GRADUATION_FORMAT := "Chúc mừng %s đã tốt nghiệp UIT!"
 var accounts := AccountStore.new()
 var google_keys: GoogleKeys
 ## Members only: peer → room code, and peer → display name.
@@ -163,6 +171,8 @@ var _unplaced: Dictionary[int, bool] = {}
 var _arriving: Dictionary[int, bool] = {}
 ## Each member's distance budget (NetMovementRules.refill, SEC-M2), in pixels.
 var _move_budget: Dictionary[int, float] = {}
+## When each member was at the positions it reports, for the others to draw.
+var _stamps: Dictionary[int, PositionStamp] = {}
 ## Account → {campus, level, at, until: uptime}: where the player stood when its connection ended (`campus`: on the
 ## campus; `at` in `level` when it was in a shared level), POSITION_HOLD_SECONDS long, so that the session picked up
 ## again (NET-08) or taken over (NET-07) starts there and its first positions are placed near it.
@@ -190,6 +200,7 @@ var _login_refusals: Dictionary[int, int] = {}
 var _login_limit := RateLimit.new(LOGIN_RATE, LOGIN_BURST)
 var _join_limit := RateLimit.new(JOIN_RATE, JOIN_BURST)
 var _query_limit := RateLimit.new(QUERY_RATE, QUERY_BURST)
+var _ping_limit := RateLimit.new(PING_RATE, PING_BURST)
 
 
 func _ready() -> void:
@@ -211,6 +222,8 @@ func _ready() -> void:
 		http_port = NetConfig.http_port(args)
 		discord_config = NetConfig.discord_config(NetConfig.discord_env())
 		discord_feed_config = NetConfig.discord_feed_config(NetConfig.discord_env())
+		admin_port = NetConfig.admin_port(args)
+		admin_config = NetConfig.admin_config(NetConfig.admin_env(), args)
 		start()
 
 
@@ -357,6 +370,11 @@ func start() -> Error:
 	_start_discord()
 	_start_discord_feed()
 	_start_maintenance()
+	lobby.ping_received.connect(_on_ping)
+	content = ServerContent.new(accounts, classroom, daily)
+	if accounts.is_open():
+		content.load_published()
+	_start_admin()
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
 	lobby.logout_everywhere_requested.connect(_on_logout_everywhere_requested)
@@ -405,6 +423,9 @@ func stop() -> void:
 		discord_feed = null
 	if http != null:
 		http.stop()
+	if admin_http != null:
+		admin.stopped = true
+		admin_http.stop()
 	if _maintenance_timer != null:
 		_maintenance_timer.stop()
 	if measure != null:
@@ -438,6 +459,11 @@ func keepalive_tick() -> void:
 func may_query(peer_id: int) -> bool:
 	var account := login.account_of(peer_id)
 	return _query_limit.allow(account if account != 0 else -peer_id, float(uptime.call()))
+
+
+func _on_ping(peer_id: int) -> void:
+	if not room_of(peer_id).is_empty() and _ping_limit.allow(peer_id, float(uptime.call())):
+		lobby.send_pong(peer_id)
 
 
 ## True when `seconds` have gone by since the last keepalive.
@@ -492,6 +518,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	_connected_at.erase(peer_id)
 	_login_refusals.erase(peer_id)
 	_login_limit.forget(peer_id)
+	_ping_limit.forget(peer_id)
 	if not _taken_over.erase(peer_id):
 		_clean_up(peer_id)
 
@@ -576,6 +603,30 @@ func _start_discord() -> void:
 	print("NetServer: %s, HTTP callback port %s" % [discord.describe(), str(http_port) if http_port > 0 else "closed"])
 
 
+## The admin page's API (PD-125), on its own port: nothing listens unless the port and the configuration are set.
+func _start_admin() -> void:
+	if admin_port <= 0 or not bool(admin_config.get("enabled", false)):
+		if admin_port > 0:
+			print("NetServer: admin page off (%s)" % str(admin_config.get("reason", "not configured")))
+		return
+	admin = ServerAdmin.new(accounts, google_keys, admin_config, content, login)
+	admin.room_of = room_of
+	admin.playing = func() -> Dictionary: return {"matches": match_hub.playing(), "lessons": classroom.lessons()}
+	admin.kick = moderation.kick
+	admin.log_out = _on_logout_everywhere_requested
+	admin_http = AdminHttpServer.new()
+	admin_http.name = "AdminHttp"
+	admin_http.request_received.connect(admin.handle)
+	add_child(admin_http)
+	var error := admin_http.listen(admin_port, "127.0.0.1" if bool(admin_config.dev) else "*")
+	if error != OK:
+		push_error("NetServer: cannot open the admin port %d (%s)" % [admin_port, error_string(error)])
+		print("NetServer: admin page off (cannot open its port)")
+		return
+	print("NetServer: admin page on, port %d, %d admin(s)%s" % [admin_port, (admin_config.hashes as PackedStringArray).size(),
+			", dev login without Google" if bool(admin_config.dev) else ""])
+
+
 ## Anonymous measurements (PX-49): the server sees every step itself but the loading time, the link and the frame rate.
 func _start_measure() -> void:
 	measure = ServerMeasure.new(measure_dir)
@@ -619,6 +670,8 @@ func check_maintenance() -> void:
 
 ## A login held back by the rate counts as refused; a connection with MAX_LOGIN_REFUSALS of them is closed (SEC-M6).
 func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
+	if _taken_over.has(peer_id):
+		return  # this connection is being closed (NET-07): nothing would clean up after another login
 	if not _login_limit.allow(peer_id, float(uptime.call())):
 		_count_login_refusal(peer_id)
 		return
@@ -777,7 +830,7 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 		_open_room(target)
 		if create:
 			_listed[target] = listed
-	_leave(peer_id)
+	_leave(peer_id, false, target)
 	_closing.erase(target)
 	_room_holds.erase(login.account_of(peer_id))
 	_room_of[peer_id] = target
@@ -788,16 +841,17 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 
 ## The client has added the room node: spawn its player and show the room's members to each other.
 func _on_room_ready(peer_id: int, code: String) -> void:
-	if room_of(peer_id) != code:
+	if code.is_empty() or room_of(peer_id) != code:
 		return
 	var room := lobby.room(code)
 	# `_room_ready` is any_peer: a repeated call must not spawn a second node (its renamed copy would outlive
 	# despawn_player) nor announce the peer and run the arrival hooks again (audit 2026-12-11, NET-02).
-	if room.player_node(peer_id) != null:
+	if room == null or room.player_node(peer_id) != null:
 		return
 	var held := _held_position(login.account_of(peer_id))
 	var node := room.spawn_player(peer_id, held.get("campus", SPAWN), _names[peer_id], login.avatar_of(peer_id))
 	_last_seen[peer_id] = RemotePlayer.now()
+	_stamps[peer_id] = PositionStamp.new()
 	_unplaced[peer_id] = true
 	for member in members(code):
 		if member == peer_id:
@@ -819,8 +873,9 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	piano_mail.on_room_ready(peer_id)
 
 
-## `dropped`: the peer's connection ended (it did not choose another room).
-func _leave(peer_id: int, dropped: bool = false) -> void:
+## `dropped`: the peer's connection ended (it did not choose another room). Room `keep`, which it joins next, stays open
+## though it may be empty now: joining the room it is alone in must not close that room.
+func _leave(peer_id: int, dropped: bool = false, keep: String = "") -> void:
 	var code := room_of(peer_id)
 	if code.is_empty():
 		return
@@ -833,6 +888,7 @@ func _leave(peer_id: int, dropped: bool = false) -> void:
 	_unplaced.erase(peer_id)
 	_arriving.erase(peer_id)
 	_move_budget.erase(peer_id)
+	_stamps.erase(peer_id)
 	_campus_position.erase(peer_id)
 	piano.forget(peer_id)
 	match_hub.peer_left(peer_id, dropped)
@@ -851,7 +907,7 @@ func _leave(peer_id: int, dropped: bool = false) -> void:
 		var timer := get_tree().create_timer(empty_room_grace)
 		_closing[code] = timer
 		timer.timeout.connect(_on_grace_over.bind(code, timer))
-	elif code != RoomRules.PUBLIC_CODE and members(code).is_empty():
+	elif code != keep and code != RoomRules.PUBLIC_CODE and members(code).is_empty():
 		_close_room(code)
 	else:
 		_send_count(code)
@@ -921,7 +977,7 @@ func _on_bench_submitted(peer_id: int, id: String, request: int, code: String) -
 			return
 	node.bench_request = request
 	node.bench_id = id
-	node.net_position = at
+	_move(node, at)
 	room.answer_bench(peer_id, request, "")
 
 
@@ -929,7 +985,7 @@ func _on_bench_submitted(peer_id: int, id: String, request: int, code: String) -
 func _release_bench(node: RemotePlayer) -> void:
 	if node == null or not node.on_bench:
 		return
-	node.net_position += BenchPlaces.stand_offset(node.bench_id)
+	_move(node, node.net_position + BenchPlaces.stand_offset(node.bench_id))
 	node.bench_id = ""
 	node.bench_request = 0
 
@@ -949,10 +1005,10 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 	node.level_id = level_id
 	_arriving.erase(peer_id)
 	if level_id == &"":
-		node.net_position = _campus_position.get(peer_id, SPAWN)
+		_move(node, _campus_position.get(peer_id, SPAWN))
 		_arriving[peer_id] = true
 	elif shared_levels.is_shared(level_id):
-		node.net_position = shared_levels.entry(level_id)
+		_move(node, shared_levels.entry(level_id))
 		_arriving[peer_id] = true
 	_last_seen[peer_id] = RemotePlayer.now()
 	piano.member_arrived(peer_id)
@@ -965,9 +1021,9 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 func _refresh_daily(peer_id: int) -> void:
 	var code := room_of(peer_id)
 	var node := lobby.room(code).player_node(peer_id) if not code.is_empty() else null
+	var title := daily.send(peer_id)
 	if node != null:
-		node.title = daily.title_of(peer_id)
-	daily.send(peer_id)
+		node.title = title
 
 
 ## A ĐRL state went to the peer (G12b): its node carries the year badge, and a title item it may just have received.
@@ -996,7 +1052,7 @@ func _on_quest_finished(peer_id: int, quest_id: StringName) -> void:
 
 ## A player graduated (800 ĐRL, G12b): its room sees confetti, every logged-in player reads it in the chat.
 func _on_graduated(peer_id: int) -> void:
-	var text := GRADUATION_FORMAT % _names.get(peer_id, "")
+	var text := ChatRules.GRADUATION_FORMAT % _names.get(peer_id, "")
 	var code := room_of(peer_id)
 	for peer in login.logged_in_peers():
 		lobby.send_announcement(peer, text, room_of(peer) == code and not code.is_empty())
@@ -1058,8 +1114,9 @@ func _on_look_changed(peer_id: int, avatar_json: String) -> void:
 
 
 ## A member's position: the first one on the campus (_unplaced) or in a shared level (_arriving) places it near where
-## it can stand (_first_anchors); every later one spends the member's distance budget (SEC-M2).
-func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
+## it can stand (_first_anchors); every later one spends the member's distance budget (SEC-M2), by the server's time.
+## `sent_at`, the member's own time, only goes into the stamp the others draw by.
+func _on_position_submitted(peer_id: int, where: Vector2, sent_at: float, code: String) -> void:
 	if room_of(peer_id) != code or not NetMovementRules.is_valid(where):
 		return
 	var node := lobby.room(code).player_node(peer_id)
@@ -1080,9 +1137,18 @@ func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
 		accepted = NetMovementRules.reach(node.net_position, where, budget)
 		budget -= node.net_position.distance_to(accepted)
 	_move_budget[peer_id] = maxf(budget, 0.0)
-	node.net_position = shared_levels.clamp_to(node.level_id, accepted) if node.away \
-			else NetMovementRules.clamp_to_campus(accepted)
+	node.place(shared_levels.clamp_to(node.level_id, accepted) if node.away else NetMovementRules.clamp_to_campus(accepted),
+			_stamp_of(peer_id).take(sent_at, at))
 	_last_seen[peer_id] = at
+
+
+func _stamp_of(peer_id: int) -> PositionStamp:
+	return _stamps.get_or_add(peer_id, PositionStamp.new())
+
+
+## The server puts a member somewhere itself.
+func _move(node: RemotePlayer, where: Vector2) -> void:
+	node.place(where, _stamp_of(node.peer_id).server_time(RemotePlayer.now()))
 
 
 ## Where a member's first position may be: where the server holds it (on the campus where it left the campus or stood
@@ -1115,7 +1181,7 @@ func _on_travel_reported(peer_id: int, kind: String, target: String) -> void:
 	var node := lobby.room(code).player_node(peer_id) if not code.is_empty() else null
 	if node == null or node.away or node.on_bench:
 		return
-	node.net_position = NetMovementRules.CAMPUS_ARRIVALS[StringName(target)]  # a first report still to come lands near it
+	_move(node, NetMovementRules.CAMPUS_ARRIVALS[StringName(target)])  # a first report still to come lands near it
 	_last_seen[peer_id] = RemotePlayer.now()
 
 

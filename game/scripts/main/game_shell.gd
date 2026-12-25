@@ -59,6 +59,8 @@ const SPREAD_DELAY := 0.5
 @export var clap_card: ClapCard
 @export var key_hints: Control
 @export var touch_hud: CampusTouchHud
+## The ping and frame rate line (Cài đặt, off by default).
+@export var net_stats: NetStats
 ## Where the display name is remembered (tests use their own file).
 @export var settings_path: String = LocalSettings.DEFAULT_PATH
 ## Off in headless tests so Back navigation checks do not swap out the test SceneTree.
@@ -308,6 +310,7 @@ func _ready() -> void:
 		"room_panel": room_panel, "clock_panel": clock_panel, "quest_hud": quest_hud, "toast": toast,
 		"chat_panel": chat_panel, "invite_card": invite_card, "invite_badge": invite_badge, "clap_card": clap_card,
 		"mini_card": mini_card, "return_card": return_card, "key_hints": key_hints, "touch_hud": touch_hud, "player_picker": player_picker,
+		"net_stats": net_stats,
 	}, settings_path)
 	hud.bind_systems(drl, daily, minigames.basketball, minigames.piano, [
 		minigames.basketball, minigames.basketball.versus, minigames.piano, minigames.football,
@@ -318,6 +321,10 @@ func _ready() -> void:
 	if meet != null:
 		meet.waiting_changed.connect(hud.on_invites_waiting)
 	hud.apply_viewport_safe_area()
+	net_stats.ping = func() -> int: return net.ping_ms
+	net_stats.enabled = SettingsPage.shows_net_stats(LocalSettings.new(settings_path))
+	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).net_stats_changed.connect(func() -> void:
+		net_stats.enabled = SettingsPage.shows_net_stats(LocalSettings.new(settings_path)))
 	ui_audio.bind(toast, gameplay.inventory, gameplay.quest_tracker)
 	if campus_audio != null:
 		campus_audio.bind(level_host, gameplay.modes, net, ui_audio, minigames.piano.is_open, _match_audio)

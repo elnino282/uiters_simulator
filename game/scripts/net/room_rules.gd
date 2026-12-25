@@ -75,7 +75,7 @@ static func public_number(code: String) -> int:
 	if code == PUBLIC_CODE:
 		return 1
 	var rest := code.trim_prefix(PUBLIC_CODE)
-	return int(rest) if code.begins_with(PUBLIC_CODE) and rest.is_valid_int() and int(rest) >= 2 and str(int(rest)) == rest else 0
+	return int(rest) if code.begins_with(PUBLIC_CODE) and rest.length() < 10 and rest.is_valid_int() and int(rest) >= 2 and str(int(rest)) == rest else 0
 
 
 static func is_public(code: String) -> bool:

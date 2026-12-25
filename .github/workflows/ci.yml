@@ -2,23 +2,25 @@ name: CI
 # Every check the repository has, on GitHub Actions (docs/TESTING_STRATEGY.md), fastest first:
 #   lint          actionlint (and the runner's shellcheck on every `run:`), and what the change touches; fails early
 #   python-tests  secret scan, Python checks, Discord tools tests
-#   godot-tests   game/tests/suites.txt in 3 balanced shards (run_godot_suites.py --shard k/3)
-#   web-export    once both pass: the release deploy/build.sh makes (Web Hosted + Linux Server, no brotli), artifact
-#                 `release`, 3 days
+#   godot-tests   game/tests/suites.txt in 4 balanced shards (run_godot_suites.py --shard k/4)
+#   web-export    beside the tests: the release deploy/build.sh makes (Web Hosted + Linux Server, no brotli), artifact
+#                 `release`, 3 days. It may exist for a commit whose tests failed: only `ci` says that a commit passed
 #   ci            sums them up: the one check to require on main
 # On a pull request, a change to documentation only (docs/, *.md) skips godot-tests and web-export, and web-export runs
 # only when the build can change (game/, deploy/build.sh, deploy/version_web.sh, deploy/remote/, this workflow). On
-# main everything runs. It deploys nothing: deploy/deploy.sh does, from the owner's Mac (docs/DEPLOYMENT.md).
+# main, and when started by hand (Actions tab, any branch), everything runs. It deploys nothing: deploy/deploy.sh does,
+# from the owner's Mac (docs/DEPLOYMENT.md).
 # Standard ubuntu-latest runners only (free for this public repository). No secrets: it runs pull request code.
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions: {}
 concurrency:
   # One run per branch (a pull request's ref is refs/pull/<n>/merge, so a fork's `main` never meets ours): a newer
-  # push cancels the older run.
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # push cancels the older run. A run by hand has its own group, so it never cancels the run of a push.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 env:
   GIT_LFS_SKIP_SMUDGE: "1"
@@ -67,7 +69,7 @@ jobs:
           if [ "$EVENT" != pull_request ]; then
             echo "godot=true" >> "$GITHUB_OUTPUT"
             echo "build=true" >> "$GITHUB_OUTPUT"
-            echo "main: everything runs"
+            echo "$EVENT: everything runs"
             exit 0
           fi
           godot="$(python3 tools/ci_scope.py headless | sed -n 's/^run=//p')"
@@ -123,10 +125,10 @@ jobs:
 
   godot-tests:
     # Every check of game/tests/suites.txt (import, smoke, Web and server export pack check, suites, builder freshness)
-    # in 3 shards balanced by the measured seconds of the list; each shard imports first and runs two suites at a time.
+    # in 4 shards balanced by the measured seconds of the list; each shard imports first and runs two suites at a time.
     needs: lint
     if: needs.lint.outputs.godot == 'true'
-    name: godot-tests (${{ matrix.shard }}/3)
+    name: godot-tests (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -134,7 +136,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -142,15 +144,15 @@ jobs:
       - name: Pinned Godot editor
         id: godot
         uses: ./.github/actions/setup-godot
-      - name: Godot checks, shard ${{ matrix.shard }}/3 (tools/run_godot_suites.py)
+      - name: Godot checks, shard ${{ matrix.shard }}/4 (tools/run_godot_suites.py)
         env:
           GODOT: ${{ steps.godot.outputs.godot }}
-          SHARD: ${{ matrix.shard }}/3
+          SHARD: ${{ matrix.shard }}/4
         run: python3 tools/run_godot_suites.py --godot "$GODOT" --shard "$SHARD" --jobs 2 --timeout 600
 
   web-export:
-    # Only after every test passed, and on a pull request only when the build can change (see the top).
-    needs: [lint, python-tests, godot-tests]
+    # Beside the tests (it uses nothing of theirs), and on a pull request only when the build can change (see the top).
+    needs: lint
     if: needs.lint.outputs.build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -179,6 +181,7 @@ jobs:
           ver="$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short=8 HEAD)"
           bash deploy/build.sh "$RUNNER_TEMP/release" "$ver"
           echo "### Release \`$ver\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Built beside the tests: only the \`ci\` check says whether this commit passed." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
@@ -189,6 +192,8 @@ jobs:
   ci:
     # The check to require on main: fails unless every job above passed or was skipped on purpose. `always()` so a
     # failed or cancelled job still produces a failing `ci` rather than a skipped one (which would count as passing).
+    # A run by hand is `ci (manual)`: it tests a branch without main, so it must not stand in for the required check.
+    name: ${{ github.event_name == 'workflow_dispatch' && 'ci (manual)' || 'ci' }}
     if: always()
     needs: [lint, python-tests, godot-tests, web-export]
     runs-on: ubuntu-latest

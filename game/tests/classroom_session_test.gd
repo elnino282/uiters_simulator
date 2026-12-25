@@ -7,6 +7,7 @@ var saved: Array[Dictionary] = []
 
 func run_tests() -> void:
 	var bank := QuestionBank.load_bank([&"practice"])
+	check_eq(ServerClassroom.PARAMS.times_ms, ClassParams.new().times_ms, "Online and practice share question timers")
 	for fail_at in [1, 5, 6, 10, 11, 15, 16]:
 		var s := ClassSession.new(ClassParams.new(), bank, _receive, func() -> Array: return [1, 2], fail_at)
 		s.on_result = _save
@@ -18,6 +19,10 @@ func run_tests() -> void:
 		s.tick(s.deadline)
 		for i in range(1, mini(fail_at, 15) + 1):
 			check_eq(s.number, i, "Next question")
+			if fail_at == 16:
+				var expected_ms := 10000 if i <= 5 else (20000 if i <= 10 else 30000)
+				check_eq(snapshots[1].ms, expected_ms, "Time to lock question %d" % i)
+				check_eq(snapshots[2].total_ms, expected_ms, "Spectator countdown for question %d" % i)
 			check(not snapshots[2].has("answer") and not snapshots[1].has("why"), "No leak")
 			var answer := s.current_question().answer
 			s.act(2, s.run_id, i, A.LOCK, answer, s.deadline - 2)

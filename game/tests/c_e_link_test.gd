@@ -10,7 +10,6 @@ const ROOF_TEX := "res://assets/campus/c_e_link/c_e_link_roof_v01.png"
 const PROPS_TEX := "res://assets/campus/c_e_link/c_e_link_props_v01.png"
 const TERRACE_TEX := "res://assets/campus/c_e_link/c_e_link_terrace_v01.png"
 const WORLD_LAYER := 2
-const PLAYER_BOX := Vector2(13, 14)
 ## Tòa C's facade axes (building_c_geometry_v01.json): game point = u * LONG_AXIS + v * FRONT_NORMAL.
 const LONG_AXIS := Vector2(-0.72345, -0.69038)
 const FRONT_NORMAL := Vector2(-0.69038, 0.72345)
@@ -29,6 +28,7 @@ func run_tests() -> void:
 	main = scene as Node2D
 	_test_nodes()
 	_test_props()
+	_test_retaining_wall()
 	_test_diagonal_bed()
 	_test_roof_edges()
 	_test_walkable()
@@ -103,6 +103,24 @@ func _test_props() -> void:
 	check(hidden > 0, "Parts hidden behind Tòa E keep their collision without a sprite")
 
 
+## The grass side by the lamp and the terrace side must see opposite faces of the same diagonal.
+func _test_retaining_wall() -> void:
+	var bed := _link().get_node("Bed0") as StaticBody2D
+	check(bed.y_sort_enabled and bed.z_index == 0, "The retaining wall sorts locally against actors")
+	var pieces := bed.find_children("*", "Sprite2D", false, false)
+	var atlas := (load(PROPS_TEX) as Texture2D).get_image()
+	var uncovered := atlas.get_region(Rect2i(0, 0, 245, 396))
+	for piece: Sprite2D in pieces:
+		var region := Rect2i(piece.region_rect)
+		var at := Vector2i(piece.position + piece.offset) - Vector2i(-5, -395)
+		check(piece.region_enabled and not piece.centered and at == region.position, "Atlas alignment of " + piece.name)
+		uncovered.fill_rect(region, Color.TRANSPARENT)
+	# The importer extends RGB into transparent borders. Only uncovered visible pixels would leave a gap.
+	check(not uncovered.get_used_rect().has_area(), "Every visible bed_0 pixel belongs to a piece")
+	_check_depth(pieces, [Vector2(-378, -1415), Vector2(-365, -1429), Vector2(-258, -1515), Vector2(-208, -1568)],
+			Vector2(-321, -1504))
+
+
 ## The diagonal bed beside the two umbrellas must sort locally on both sides of the wall.
 func _test_diagonal_bed() -> void:
 	var bed := _link().get_node("Bed1") as StaticBody2D
@@ -110,8 +128,12 @@ func _test_diagonal_bed() -> void:
 	var strips := bed.find_children("*", "Sprite2D", false, false)
 	for strip: Sprite2D in strips:
 		check_eq(strip.position + strip.offset - strip.region_rect.position, Vector2(-374, -141), "The planter keeps its original atlas alignment")
-	var behind := Vector2(-487, -1504)
-	for point: Vector2 in [Vector2(-546, -1540), Vector2(-533, -1522), Vector2(-483, -1474), Vector2(-438, -1431), behind]:
+	_check_depth(strips, [Vector2(-546, -1540), Vector2(-533, -1522), Vector2(-483, -1474), Vector2(-438, -1431)],
+			Vector2(-487, -1504))
+
+
+func _check_depth(strips: Array[Node], front: Array[Vector2], behind: Vector2) -> void:
+	for point: Vector2 in front + [behind]:
 		var actor := Rect2(point + Vector2(-8, -24), Vector2(16, 32))
 		var overlaps := false
 		for strip: Sprite2D in strips:
@@ -143,17 +165,7 @@ func _test_walkable() -> void:
 
 
 func _walk(points: Array[Vector2], label: String, clear: bool) -> void:
-	var space := main.get_world_2d().direct_space_state
-	var box := RectangleShape2D.new()
-	box.size = PLAYER_BOX
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = box
-	query.collision_mask = WORLD_LAYER
-	var free := true
-	for index in points.size() - 1:
-		query.transform = Transform2D(0.0, points[index])
-		query.motion = points[index + 1] - points[index]
-		free = free and space.cast_motion(query)[0] >= 1.0
+	var free := AreaChecks.way_is_free(main.get_world_2d().direct_space_state, points)
 	if clear:
 		check(free, "The way over the %s is clear" % label)
 	else:

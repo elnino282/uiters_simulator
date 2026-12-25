@@ -213,8 +213,9 @@ func _challenge_line() -> Array:
 		if bool(row.get("done", false)):
 			done += 1
 			finished += int(not id in done_before)
-		elif open.is_empty() and mine.has(id):
-			var metric: StringName = (mine[id] as DailyChallenge).metric
+		elif open.is_empty() and (mine.has(id) or str(row.get("game", "")) == game):
+			# The server's row says what it counts; an older server's does not.
+			var metric := StringName(str(row.get("metric", (mine[id] as DailyChallenge).metric if mine.has(id) else &"")))
 			open = CHALLENGE_FORMAT % [int(row.get("progress", 0)), int(row.get("target", 0)),
 					CHALLENGE_UNITS.get(metric, " " + SCORE_UNITS.get(game, "bi" if game == PoolRules.NPC_GAME_ID else "điểm"))]
 	if finished == 0:

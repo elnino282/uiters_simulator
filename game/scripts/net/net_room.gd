@@ -6,7 +6,7 @@ extends Node2D
 ## NetServer, ServerChat and NetClient listen to it.
 
 ## Server side: a client reported where its player stands.
-signal position_submitted(peer_id: int, where: Vector2)
+signal position_submitted(peer_id: int, where: Vector2, sent_at: float)
 ## Server side: a member sent a chat message; `id` is the sender's own number for it (PD-097).
 signal chat_submitted(peer_id: int, text: String, id: int)
 ## Server side: a member went into another level ("" is the campus; G5, PD-050).
@@ -53,9 +53,10 @@ const PIANO_BATCH_NOTES := 16
 @onready var classroom: NetClassroom = $Classroom
 
 
-## Client side: sends the local player's position to the server (unreliable: a newer one follows soon).
-func send_position(where: Vector2) -> void:
-	_submit_position.rpc_id(1, where)
+## Client side: sends the local player's position to the server (unreliable: a newer one follows soon), with the time it
+## was there on this machine's clock.
+func send_position(where: Vector2, sent_at: float) -> void:
+	_submit_position.rpc_id(1, where, sent_at)
 
 
 ## Client side: the local player is now in level `level_id` ("" is the campus).
@@ -114,9 +115,9 @@ func despawn_player(peer_id: int) -> void:
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
-func _submit_position(where: Vector2) -> void:
+func _submit_position(where: Vector2, sent_at: float) -> void:
 	if multiplayer.is_server():
-		position_submitted.emit(multiplayer.get_remote_sender_id(), where)
+		position_submitted.emit(multiplayer.get_remote_sender_id(), where, sent_at)
 
 
 ## Client side: sends a chat message to the server, which checks it and sends it back to the room.

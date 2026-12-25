@@ -17,10 +17,9 @@ const HURRY := Color("ff6b6b")
 const TEAM_COLOURS: Array[Color] = [Color("0954d3"), Color("558999")]
 ## The teams' names stand on these: paper text at 4.5:1 or better (PX-13).
 const CHIP_COLOURS: Array[Color] = [Color("0954d3"), Color("35566b")]
-## The Siêu sút panels: height (bottom-aligned with the scoreboard), padding, label baseline and the pip.
+## The Siêu sút panels: height (bottom-aligned with the scoreboard), padding and the pip.
 const PANEL_HEIGHT := 23.0
 const PANEL_PADDING := 4.0
-const LABEL_BASELINE := 13.0
 const PIP := Vector2(6, 6)
 const PIP_TOP := 15.0
 const PANEL_MIN_WIDTH := 60.0
@@ -47,8 +46,12 @@ func setup(versus_art: VersusArt, versus_feel: VersusFeel, looks: Array[AvatarLo
 	_style_chip(%GreenChipBox, CHIP_COLOURS[1])
 
 
-## Shows the match now; `my_seat` is the player's seat. `supers`: whether this match has the one Siêu sút each.
-func show_match(sim: FootballMatch, my_seat: int, supers: bool = true, waiting: bool = false) -> void:
+## Shows the match now; `my_seat` is the player's seat. `supers`: whether this match has the one Siêu sút each. `chip`:
+## what the connection's chip says ("": none).
+func show_match(sim: FootballMatch, my_seat: int, supers: bool = true, waiting: bool = false, chip: String = "") -> void:
+	(%OnlineChip as Label).visible = not chip.is_empty()
+	(%OnlineChip as Label).text = chip
+	(%OnlineChip as Label).self_modulate = HIGHLIGHT if chip == VersusHud.STALLED else Color.WHITE
 	_my_seat = my_seat
 	_shows_super = supers
 	(%RedScore as Label).text = str(sim.score[0])
@@ -72,10 +75,6 @@ func show_match(sim: FootballMatch, my_seat: int, supers: bool = true, waiting: 
 	queue_redraw()
 
 
-func clock_hurried() -> bool:
-	return (%WinLabel as Label).has_theme_color_override(&"font_color")
-
-
 ## The Siêu sút panel of seat `seat`: left of the scoreboard for seat 0, right of it for seat 1.
 func panel_rect(seat: int) -> Rect2:
 	var board := (get_node("%Scoreboard") as Control).get_rect()
@@ -91,10 +90,6 @@ func super_label(seat: int) -> String:
 	if seat == _my_seat:
 		return SUPER_READY_TOUCH if touch_enabled else SUPER_READY
 	return SUPER
-
-
-func super_shown() -> bool:
-	return _shows_super
 
 
 func _label_width(text: String) -> float:

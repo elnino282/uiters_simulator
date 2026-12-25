@@ -47,7 +47,7 @@ func run_tests() -> void:
 	pool.match_finished.connect(func(court: StringName, summary: Dictionary) -> void: _reports.append([court, summary]))
 	game.level_host.enter(FLOOR, &"stair_3")
 	await ticks(3)
-	_test_entries()
+	await _test_entries()
 	await _test_flow()
 	await _test_match()
 	await _test_result_of_the_second_seat()
@@ -80,12 +80,26 @@ func _test_entries() -> void:
 		var entry := entries[i]
 		var court := StringName("loc_pool_toa_a_%d" % (i + 1))
 		check(entry.prompt == "Chơi bida" and entry.court_id == court, "Entry %d is pool table %d" % [i + 1, i + 1])
-		var reach := ((entry.get_node("Reach") as CollisionShape2D).shape as CircleShape2D).radius
-		var all_in := true
-		for step in 8:
-			var at := entry.global_position + Vector2.RIGHT.rotated(TAU * step / 8.0) * (reach + 6.0)
-			all_in = all_in and places.is_at_level(court, FLOOR, at)
-		check(all_in, "The server takes a player anywhere in reach of entry %d as at its table" % (i + 1))
+		var reach := entry.reach_rect
+		reach.position += entry.global_position
+		var server_area := places.areas[court].grow(places.margin)
+		check(server_area.encloses(reach.grow(18.0)), "The server covers the full detector reach of table %d" % (i + 1))
+		var center := reach.get_center()
+		var near := reach.grow(10.0)
+		# Only a narrow strip of free floor fits between the table and the south wall.
+		for at: Vector2 in [Vector2(center.x, near.position.y), Vector2(center.x, reach.end.y + 3.0),
+				Vector2(near.position.x, center.y), Vector2(near.end.x, center.y)]:
+			gameplay.player.global_position = at
+			# Face away to exercise proximity without using the facing bonus.
+			gameplay.player.face_toward(at + (at - center))
+			await ticks(4)
+			check(gameplay.player.global_position.is_equal_approx(at) and gameplay.detector.focus == entry,
+					"Table %d is reachable and focused at %s" % [i + 1, at])
+			await tap_action(&"interact")
+			check(pool.screen is VersusModeMenu and pool.court_id == court, "E opens the matching table from %s" % at)
+			if pool.screen != null:
+				pool.close()
+				await ticks(3)
 		check(not places.is_at_level(court, &"level_toa_a", entry.global_position), "but not one at the same point of floor 1")
 		check(not places.is_at_level(court, &"", entry.global_position), "nor one on the campus")
 		for other in entries.size():
@@ -94,7 +108,7 @@ func _test_entries() -> void:
 
 
 func _open_table(index: int = 0) -> VersusModeMenu:
-	gameplay.player.global_position = _entries()[index].global_position + Vector2(0, -8)
+	gameplay.player.global_position = _entries()[index].global_position
 	await ticks(6)
 	await tap_action(&"interact")
 	await ticks(2)

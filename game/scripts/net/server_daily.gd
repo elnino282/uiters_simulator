@@ -11,6 +11,9 @@ var lobby: NetLobby
 var accounts: AccountStore
 var login: ServerLogin
 var pool: DailyChallengeList = preload("res://data/daily/daily_challenges.tres")
+## The pools the owner published on the admin page (ServerContent, PD-125), oldest first: [{day, pool:
+## Array[DailyChallenge]}], each from Vietnam day `day` on. Before the first one the packaged `pool` counts.
+var published: Array[Dictionary] = []
 ## Seasonal events (G12e, PD-077): while one runs its challenge replaces the day's third.
 var events: SeasonalEventList = preload("res://data/events/events.tres")
 ## An event to run whatever the date (`--event-now`, dev builds).
@@ -33,7 +36,7 @@ func _init(daily_lobby: NetLobby, store: AccountStore, server_login: ServerLogin
 	login = server_login
 
 
-## {day, challenges: [{id, game, text, progress, target, done}], done, total, title, event, event_name, event_until} for
+## {day, challenges: [{id, game, metric, text, progress, target, reward, done}], done, total, title, event, event_name, event_until} for
 ## `player_id` at Unix time `now`.
 func state(player_id: int, now: int) -> Dictionary:
 	var day := DailyRules.day_of(now)
@@ -44,8 +47,10 @@ func state(player_id: int, now: int) -> Dictionary:
 	for challenge in picked(day, event):
 		var finished := DailyRules.is_done(challenge, rounds)
 		done += int(finished)
-		rows.append({"id": String(challenge.challenge_id), "game": challenge.game, "text": challenge.text,
-				"progress": DailyRules.progress(challenge, rounds), "target": challenge.target, "done": finished})
+		rows.append({"id": String(challenge.challenge_id), "game": challenge.game,
+				"metric": String(challenge.metric), "text": challenge.text,
+				"progress": DailyRules.progress(challenge, rounds), "target": challenge.target, "reward": challenge.reward,
+				"done": finished})
 	var held := (not rows.is_empty() and done == rows.size()) or accounts.drl_count(player_id, DrlRules.DAILY_ALL, 0, day) > 0
 	var champion := str(extra_title.call(player_id, now)) if extra_title.is_valid() else ""
 	var mine: Dictionary = titles.call(player_id) if titles.is_valid() else {}
@@ -62,7 +67,19 @@ func active_event(now: int) -> SeasonalEvent:
 
 ## The challenges of day `day`: the pool's three, the third replaced by the event's while `event` runs.
 func picked(day: int, event: SeasonalEvent) -> Array[DailyChallenge]:
-	var list := DailyRules.pick(pool.challenges, day)
+	return pick_from(pool_of(day), day, event)
+
+
+## The pool of day `day`: the last one published that has begun by then.
+func pool_of(day: int) -> Array[DailyChallenge]:
+	for index in range(published.size() - 1, -1, -1):
+		if int(published[index].day) <= day:
+			return published[index].pool
+	return pool.challenges
+
+
+static func pick_from(challenges: Array[DailyChallenge], day: int, event: SeasonalEvent) -> Array[DailyChallenge]:
+	var list := DailyRules.pick(challenges, day)
 	if event != null and event.challenge != null and not list.is_empty():
 		list[list.size() - 1] = event.challenge
 	return list
@@ -89,14 +106,16 @@ func stars(player_id: int) -> Dictionary:
 
 
 ## Sends the peer its challenges of today, with `last`, the game it played last (AccountStore.last_played, PX-46), and the
-## stars it holds.
-func send(peer_id: int) -> void:
-	if login.is_logged_in(peer_id):
-		var account := login.account_of(peer_id)
-		var data := state(account, int(clock.call()))
-		data["last"] = accounts.last_played(account)
-		data["stars"] = stars(account)
-		lobby.send_daily(peer_id, JSON.stringify(data))
+## stars it holds. Returns the title in it, as title_of() gives it.
+func send(peer_id: int) -> String:
+	if not login.is_logged_in(peer_id):
+		return ""
+	var account := login.account_of(peer_id)
+	var data := state(account, int(clock.call()))
+	data["last"] = accounts.last_played(account)
+	data["stars"] = stars(account)
+	lobby.send_daily(peer_id, JSON.stringify(data))
+	return str(data.title)
 
 
 func _rounds(player_id: int, day: int) -> Array[Dictionary]:

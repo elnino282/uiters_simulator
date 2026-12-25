@@ -24,6 +24,8 @@ extends Node
 signal notice(text: String)
 signal bench_answered(request: int, error: String)
 signal bench_reset
+## A ping was answered after `ms` milliseconds.
+signal pinged(ms: int)
 signal connected
 signal disconnected
 ## The server could not be reached (the shell's ConnectionScreen says so), or an open connection dropped.
@@ -73,7 +75,8 @@ signal daily_received(state: Dictionary)
 signal drl_received(state: Dictionary)
 ## Another room member's mini card (G12c).
 signal profile_received(profile: Dictionary)
-## A line for every player (someone graduated, G12b); `celebrate` when it happened in this room.
+## A line for every player (someone graduated, G12b; a deploy's notice, OPS-03); `celebrate` when a graduation happened
+## in this room.
 signal announcement(text: String, celebrate: bool)
 ## The page to approve a Discord link on, and that link's op id (PD-105).
 signal discord_link_url(url: String, op: int)
@@ -95,6 +98,11 @@ const TAKEN_OVER_TEXT := "Tài khoản vừa vào ở nơi khác"
 ## Seconds the WebSocket handshake and the protocol hello (PD-082) may take; longer than Godot's 3 s default, for slow
 ## (mobile) networks. The server keeps its defaults.
 const CONNECT_TIMEOUT := 10.0
+## The same for the second way to the server (`_use_fast`): the server's own address is still to be tried after it.
+const FAST_CONNECT_TIMEOUT := 5.0
+## A connection by the second way that dropped this soon (seconds) counts against it: from then on this client goes by
+## the server's own address.
+const FAST_TRIAL_SECONDS := 30.0
 ## Room for what the server sends while the game loop stands still (audit NET-01): a hidden Web tab stops the loop, but
 ## the browser keeps handing the room's messages to the connection's buffer. Godot's 64 KiB filled in 8-20 s, after
 ## which every message, chat and players coming or going included, was dropped. 4 MiB and 65536 messages hold a full
@@ -116,6 +124,10 @@ const SILENCE_SECONDS := 15.0
 const SEND_THRESHOLD := 0.5
 ## ...or this many seconds after it, so that a player standing still is sent again now and then.
 const POSITION_KEEPALIVE := 1.0
+## Seconds between two pings while in a room; one that was not answered yet is waited for.
+const PING_SECONDS := 2.0
+## A pause of the game loop longer than this (seconds: a hidden tab, a loading level) spoils the ping under way.
+const PING_LOOP_GAP := 0.5
 
 @export var player: Node2D
 @export var lobby: NetLobby
@@ -123,6 +135,14 @@ const POSITION_KEEPALIVE := 1.0
 @export var server_url: String = ""
 
 var api: SceneMultiplayer
+## PD-126: the public server has a second address with a better route from some networks (NetConfig.fast_url).
+## Unless the server's own address answered first at the start (NetConfig.own_address_first), connect_to() tries it
+## first and goes on to `server_url` when it does not open. `server_url` stays the server's own
+## address either way (links to the game are made from it). False after a connection by it dropped at once.
+var _use_fast: bool = true
+## This connection (or attempt) goes by the second address, since when (`clock`).
+var _on_fast: bool = false
+var _fast_since: float = 0.0
 ## True after the player chose offline exploration; cleared only by an explicit connect_to().
 var offline: bool = false
 ## True after a connection the server answered with another protocol version (PD-082); a new connect_to() clears it.
@@ -185,6 +205,13 @@ var hold_hidden: bool = false
 ## connection that has not logged in yet (which gets none) is never judged.
 var clock: Callable = RemotePlayer.now
 var _heard_at: float = -1.0
+## The last ping (milliseconds): to the server and back, with the wait for a frame at both ends, as the game feels it.
+## -1: not known (not in a room, or no answer yet).
+var ping_ms: int = -1
+## When the last ping went out and whether its answer is still to come; and when _process last ran.
+var _pinged_at: float = -INF
+var _ping_open: bool = false
+var _looped_at: float = -INF
 
 
 func _ready() -> void:
@@ -213,18 +240,29 @@ func bind_level(level: LevelFacade) -> void:
 
 func connect_to(url: String) -> Error:
 	offline = false
+	var fast := NetConfig.fast_url(url) if _use_fast and not NetConfig.own_address_first else ""
+	if not fast.is_empty() and _open(fast, url, true) == OK:
+		return OK
+	return _open(url, url, false)
+
+
+## Starts a connection to `address`, one of the addresses of the server `url`.
+func _open(address: String, url: String, fast: bool) -> Error:
 	disconnect_from_server()
 	var peer := WebSocketMultiplayerPeer.new()
-	peer.handshake_timeout = CONNECT_TIMEOUT
+	peer.handshake_timeout = FAST_CONNECT_TIMEOUT if fast else CONNECT_TIMEOUT
 	peer.inbound_buffer_size = INBOUND_BUFFER_SIZE
 	peer.max_queued_packets = MAX_QUEUED_PACKETS
-	var error := peer.create_client(url)
+	var error := peer.create_client(address)
 	if error != OK:
-		connect_failed.emit()
+		if not fast:
+			connect_failed.emit()
 		return error
 	server_url = url
+	_on_fast = fast
+	_fast_since = float(clock.call())
 	api = SceneMultiplayer.new()
-	api.auth_timeout = CONNECT_TIMEOUT
+	api.auth_timeout = peer.handshake_timeout
 	get_tree().set_multiplayer(api, lobby.get_path())
 	api.multiplayer_peer = peer
 	outdated = false
@@ -246,7 +284,7 @@ func connect_to(url: String) -> Error:
 			[lobby.announcement_received, announcement.emit], [lobby.profile_received, _on_profile],
 			[lobby.session_received, _on_session], [lobby.discord_link_url_received, discord_link_url.emit],
 			[lobby.discord_status_received, _on_discord_status], [lobby.keepalive_received, _on_keepalive],
-			[lobby.taken_over_received, _on_taken_over]]:
+			[lobby.pong_received, _on_pong], [lobby.taken_over_received, _on_taken_over]]:
 		if not (pair[0] as Signal).is_connected(pair[1]):
 			(pair[0] as Signal).connect(pair[1])
 	return OK
@@ -506,6 +544,7 @@ func create_room(display_name: String, listed: bool) -> void:
 
 func disconnect_from_server() -> void:
 	_heard_at = -1.0
+	_forget_ping()
 	if api == null:
 		return
 	# The branch keeps this API registered (SceneTree has no unregister); a closed peer makes it inert, and the next
@@ -591,6 +630,7 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	if _heard_at >= 0.0 and silent_too_long(float(clock.call()) - _heard_at):
 		_on_silent()
+	_ping_tick(float(clock.call()))
 	_since_piano += delta
 	if not _piano_notes.is_empty() and _since_piano >= 1.0 / NetRoom.PIANO_SEND_RATE:
 		_since_piano = 0.0
@@ -603,7 +643,7 @@ func _process(delta: float) -> void:
 		return
 	var where := _level_position() if away else room.to_local(player.global_position)
 	if _position_due(delta, where):
-		room.send_position(where)
+		room.send_position(where, RemotePlayer.now())
 		if _awaiting_position:
 			_flush_quest_events()
 
@@ -635,6 +675,34 @@ func _position_due(delta: float, where: Vector2) -> bool:
 ## The player's position in the coordinates of the interior it is in.
 func _level_position() -> Vector2:
 	return _level_root.to_local(player.global_position) if _level_root != null else player.global_position
+
+
+## In a room: a ping every PING_SECONDS, never two at once.
+func _ping_tick(now: float) -> void:
+	if now - _looped_at > PING_LOOP_GAP:
+		_ping_open = false
+	_looped_at = now
+	if room_code.is_empty() or not is_online():
+		_forget_ping()
+	elif not _ping_open and now - _pinged_at >= PING_SECONDS:
+		_pinged_at = now
+		_ping_open = true
+		lobby.send_ping()
+
+
+## An answer that waited for a stopped game loop says nothing about the network: it is not counted.
+func _on_pong() -> void:
+	var now := float(clock.call())
+	if not _ping_open or now - _looped_at > PING_LOOP_GAP:
+		return
+	_ping_open = false
+	ping_ms = roundi((now - _pinged_at) * 1000.0)
+	pinged.emit(ping_ms)
+
+
+func _forget_ping() -> void:
+	ping_ms = -1
+	_ping_open = false
 
 
 func _on_keepalive() -> void:
@@ -683,11 +751,22 @@ func _on_auth(id: int, data: PackedByteArray) -> void:
 
 
 func _on_failed() -> void:
+	if _on_fast and not outdated:
+		_open_own_address.call_deferred(api)
+		return
 	_disconnect_if_same.call_deferred(api)
 	connect_failed.emit()
 
 
+## The second address did not open: the server's own one, unless something else happened to that attempt meanwhile.
+func _open_own_address(failed_api: SceneMultiplayer) -> void:
+	if api == failed_api and api != null:
+		_open(server_url, server_url, false)
+
+
 func _on_lost() -> void:
+	if _on_fast and not _logging_out and not taken_over and float(clock.call()) - _fast_since < FAST_TRIAL_SECONDS:
+		_use_fast = false
 	_disconnect_if_same.call_deferred(api)
 	disconnected.emit()
 	if not _logging_out:

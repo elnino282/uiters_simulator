@@ -10,7 +10,9 @@
 Đăng nhập, vào phòng và tới biển **Sân bóng đá**. Mở **Chơi bóng đá** bằng phím E hoặc nút tương tác.
 Ở hàng **Chơi với người**, chọn cách vào trận.
 
-- **Đấu tại chỗ** mở trận giao hữu cho hai người ở cùng sân trong cùng phòng campus. Cả hai chọn **Sẵn sàng**, chủ trận bấm **Bắt đầu**.
+- **Đấu tại chỗ** mở phòng chờ hai ghế trên nền sân bóng đá. Người còn lại đến cùng sân trong cùng phòng campus
+  và cũng chọn **Đấu tại chỗ**. Cả hai bấm **Sẵn sàng**, rồi chủ trận bấm **Bắt đầu**. Khi ghế thứ hai còn trống,
+  nút **Chơi với máy trong lúc chờ** ở cột bên phải cho phép đá với máy trong khi giữ ghế.
 - **Mã, link, xếp hạng → Tạo phòng** mở trận giao hữu riêng. Gửi mã, liên kết hoặc lời mời cho bạn ở phòng khác.
   Khách nhập mã trong **Bạn bè** hoặc nhận lời mời. Chủ trận có thể đá với máy trong lúc chờ. Khi khách vào, trận với máy dừng và chủ trận có thể bấm **Bắt đầu**.
 - Muốn tính Elo, cả hai tới cùng sân trong cùng phòng và chọn **Mã, link, xếp hạng → Xếp hạng**.
@@ -22,6 +24,11 @@ Mở bảng tạm dừng chỉ ngưng điều khiển của mình. **Rời trậ
 30 giây mỗi lần, tổng cộng 60 giây mỗi người. Đăng nhập lại đúng tài khoản để giữ bên sân, tỉ số và lượt
 Siêu sút còn lại. Hai bên đếm ngược 2 giây trước khi đá tiếp. Hết hạn mà đối thủ còn ở sân thì người mất mạng thua.
 Nếu cả hai đều quá hạn, trận bị hủy.
+
+Nhãn ở góc trên phải ghi **Trễ N ms** (từ lúc bấm phím tới lúc máy chủ trả lời, đo như bóng rổ), hoặc **Mạng nghẽn**
+khi nửa giây không có gì từ máy chủ. Nhân vật của mình chạy ngay khi bấm phím. Máy chủ áp dụng mỗi nhịp một phím theo
+đúng thứ tự nên mạng dồn gói không làm mất cú nhảy, cú sút hay Siêu sút. Khi máy chủ sửa vị trí của mình, hình trượt dần
+về chỗ đúng thay vì nhảy.
 
 Máy chủ lưu trận dưới mã `football`. Giao hữu giữ nguyên Elo. Khi hòa ở trận xếp hạng, mỗi bên được tính 0,5
 trong công thức Elo và số trận thắng, thua giữ nguyên. Muốn chơi tiếp, cả hai chọn **Đấu lại** trong 60 giây.

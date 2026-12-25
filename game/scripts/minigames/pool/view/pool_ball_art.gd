@@ -11,8 +11,9 @@ const BLACK := Color("3f3f55")
 const SHADOW := Color(0.05, 0.07, 0.2, 0.35)
 const COLOURS: Array[Color] = [Color("e5ac69"), Color("7fa0e6"), Color("c46c56"), Color("558999"), Color("ad7560"),
 		Color("71936b"), Color("914b4b")]
-## Half the angle of a solid ball's spot and of a striped ball's white end, seen from the ball's centre.
-const SPOT := 0.62
+## Half angles in radians. A solid's spot is about 3 px across when facing the viewer on a 12 px ball.
+const SPOT := 0.30
+const EIGHT_SPOT := 0.62
 const END := 0.95
 ## Corners of a cap's outline.
 const CAP_POINTS := 10
@@ -44,7 +45,7 @@ static func caps(ball: int) -> Array:
 		return []
 	if is_stripe(ball):
 		return [[1.0, END], [-1.0, END]]
-	return [[1.0, SPOT]]
+	return [[1.0, EIGHT_SPOT if ball == PoolSim.EIGHT else SPOT]]
 
 
 ## A white disc that fills its square, to be drawn in any colour. All discs of a frame are one draw (circles are one

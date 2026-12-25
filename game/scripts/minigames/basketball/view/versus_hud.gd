@@ -40,12 +40,11 @@ const GREEN := Color("527a49")
 const TEAM_COLOURS: Array[Color] = [Color("c46c56"), Color("527a49")]
 ## The teams' names stand on these: paper text at 4.5:1 or better (PX-13).
 const CHIP_COLOURS: Array[Color] = [Color("914b4b"), Color("365b3d")]
-## The Siêu ném panels: the fill's size, the panel's height (bottom-aligned with the scoreboard), its padding, the
-## label's baseline and the bar's top inside it.
+## The Siêu ném panels: the fill's size, the panel's height (bottom-aligned with the scoreboard), its padding and the
+## bar's top inside it.
 const BAR_SIZE := Vector2(96, 6)
 const PANEL_HEIGHT := 23.0
 const PANEL_PADDING := 4.0
-const LABEL_BASELINE := 13.0
 const BAR_TOP := 15.0
 ## The glow round a full bar pulses over this many ticks.
 const GLOW_TICKS := 30

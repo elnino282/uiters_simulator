@@ -13,6 +13,7 @@ func run_tests() -> void:
 	_test_touch_settings()
 	await _test_widgets()
 	await _test_slide_group()
+	await _test_running_jump()
 	await _test_shell_integration()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
@@ -181,6 +182,75 @@ func _test_slide_group() -> void:
 		await ticks(1)
 
 
+func _finger(index: int, down: bool, at: Vector2) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = at
+	event.pressed = down
+	root.push_input(event, true)
+
+
+func _test_running_jump() -> void:
+	var player := (load("res://scenes/player/player.tscn") as PackedScene).instantiate() as Player
+	var hud := (load("res://scenes/ui/touch/campus_touch_hud.tscn") as PackedScene).instantiate() as CampusTouchHud
+	root.add_child(player)
+	var layer := CanvasLayer.new()
+	root.add_child(layer)
+	layer.add_child(hud)
+	hud.configure(true, true, true)
+	await ticks(2)
+	var stick := (hud.get_node("%Stick") as Control).get_global_rect().get_center() + Vector2.RIGHT * 34
+	var hand := hud.get_node("%InteractBtn") as TouchActionButton
+	var tap := hand.get_global_rect().get_center()
+	var jump := hud.get_node("%JumpBtn") as TouchActionButton
+	var up := jump.get_global_rect()
+	check(hud.right_buttons.get_global_rect().encloses(up), "The quest arrow avoids the entire jump button")
+	check(up.size == Vector2(48, 48) and jump.skin_texture != null and up.end.y < hand.get_global_rect().position.y,
+			"The jump arrow has its own touch area above the hand")
+	var taps := record(hand.tapped)
+	_finger(1, true, stick)
+	_finger(2, true, tap)
+	await ticks(5)
+	check_eq(player.velocity, Vector2.RIGHT * player.move_speed, "Start walking while the tap is undecided")
+	hud.set_has_focus(true, &"interact_alt", "Ra sân")
+	await ticks(12)
+	check(player.velocity.x > player.move_speed and player.stamina.fraction < 1.0, "Holding through a focus change sprints")
+	_finger(3, true, up.get_center())
+	await ticks(4)
+	check(player.paperdoll().position.y < 0 and player.velocity.x > player.move_speed, "Three fingers steer, sprint and jump together")
+	_finger(3, false, up.get_center())
+	_finger(2, false, tap)
+	await ticks(3)
+	check(player.velocity.x == player.move_speed and taps.is_empty(), "Releasing sprint keeps walking without interacting")
+	_finger(2, true, tap)
+	await ticks(2)
+	TouchInput.cancel_touch(2)
+	await ticks(2)
+	check(taps.is_empty() and not hand.is_pressed(), "A system cancellation never taps")
+	_finger(2, true, tap)
+	await ticks(15)
+	TouchInput.cancel_touch(2)
+	await ticks(2)
+	check(not Input.is_action_pressed(&"campus_sprint") and taps.is_empty(), "Cancelled sprint releases without a tap")
+	_finger(2, true, tap)
+	await ticks(2)
+	hud.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await ticks(15)
+	check(not hand.is_pressed() and not Input.is_action_pressed(&"campus_sprint") and taps.is_empty(),
+			"Focus loss cancels the pending gesture")
+	_finger(1, true, stick)
+	_finger(2, true, tap)
+	_finger(3, true, up.get_center())
+	await ticks(16)
+	hud.configure(true, false, true)
+	await ticks(2)
+	check(not Input.is_action_pressed(&"campus_sprint") and not Input.is_action_pressed(&"campus_jump")
+			and player.velocity.is_zero_approx() and taps.is_empty(), "Leaving exploration releases every finger")
+	layer.queue_free()
+	player.queue_free()
+	await ticks()
+
+
 func _test_shell_integration() -> void:
 	var local := LocalSettings.new(TEST_SETTINGS)
 	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
@@ -258,6 +328,7 @@ func _test_tower_b_exit(game: GameShell) -> void:
 	var hud := game.touch_hud
 	var button := hud.get_node("%InteractBtn") as TouchActionButton
 	var chat := hud.get_node("%ChatBtn") as Control
+	var jump := hud.get_node("%JumpBtn") as Control
 	var home := button.get_global_rect()
 	var keys_right := game.key_hints.offset_right
 	var campus := game.level_host.facade()
@@ -265,12 +336,19 @@ func _test_tower_b_exit(game: GameShell) -> void:
 	await ticks(6)
 	var prompt := game.gameplay.prompt
 	check(prompt.is_visible_in_tree() and prompt.text.contains("Vào Tòa C"), "The side door offers entry from the pavement")
+	var stamina := campus.player.stamina
+	_finger(1, true, button.get_global_rect().get_center())
+	await ticks(18)
+	_finger(1, false, button.get_global_rect().get_center())
+	await ticks(2)
+	check(game.level_host.facade() == campus and not game.scene_transition.is_playing(), "Holding by the door never enters")
 	await tap_action(&"interact")
 	await through_door(game.scene_transition)
 	var floor := game.level_host.facade()
 	check_eq(floor.level_id, &"level_toa_c_f1", "Interact enters Tòa C")
 	if floor.level_id != &"level_toa_c_f1":
 		return
+	check(floor.player.stamina == stamina, "The door keeps the same stamina pool")
 	check(floor.detector.focus == null, "Arrival triggers neither the stair nor the street door")
 	var shifted := button.get_global_rect()
 	check(shifted.end.x < home.position.x and shifted.size == home.size, "The full-size action button moves before the exit gains focus")
@@ -290,7 +368,7 @@ func _test_tower_b_exit(game: GameShell) -> void:
 	var player_rect := Rect2(feet - Vector2(8, 24), Vector2(16, 32))
 	var hit := prompt.get_global_transform_with_canvas() * prompt.touch_hit_rect()
 	check(prompt.is_visible_in_tree() and prompt.text.contains("Ra ngoài") and not hit.intersects(player_rect), "The exit prompt clears the player")
-	for control: Control in [button, chat]:
+	for control: Control in [button, chat, jump]:
 		var rect := control.get_global_rect()
 		check(not rect.intersects(player_rect) and not rect.intersects(hit) and not rect.has_point(floor.corner_exit.get_global_transform_with_canvas().origin), "The exit, prompt and player stay clear of " + control.name)
 	var tap := button.get_global_rect().get_center()

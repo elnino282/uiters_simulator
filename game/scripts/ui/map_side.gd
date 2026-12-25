@@ -10,7 +10,6 @@ signal place_focused(place_name: String)
 signal travel_requested(target: StringName)
 
 const TITLE_FORMAT := "Khám phá trường · %d%%"
-const FRIENDS_TITLE := "Bạn bè trong phòng"
 const NO_FRIENDS := "Chưa có bạn nào trong phòng"
 const VISITED := "Rồi"
 const NOT_YET := "—"

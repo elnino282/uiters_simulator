@@ -107,20 +107,4 @@ func _make_compact() -> void:
 
 ## One leaderboard line (rank, name, score); the player's own line sits on a lit chip.
 func _row(rank: int, display_name: String, score: int, mine: bool) -> Control:
-	var line := HBoxContainer.new()
-	line.mouse_filter = MOUSE_FILTER_IGNORE
-	for part: Array in [[RANK_FORMAT % rank, 26.0, false], [display_name, 0.0, true], [PianoScreen._spaced(score), 0.0, false]]:
-		var label := Label.new()
-		label.text = part[0]
-		label.custom_minimum_size.x = part[1]
-		label.size_flags_horizontal = SIZE_EXPAND_FILL if part[2] else SIZE_SHRINK_END
-		label.clip_text = part[2]
-		label.theme_type_variation = &"OnlineTitle" if mine else &""
-		line.add_child(label)
-	if not mine:
-		return line
-	var chip := PanelContainer.new()
-	chip.theme_type_variation = &"ScoreChip"
-	chip.mouse_filter = MOUSE_FILTER_IGNORE
-	chip.add_child(line)
-	return chip
+	return BoardRival.row(RANK_FORMAT % rank, 26.0, display_name, PianoScreen._spaced(score), mine)

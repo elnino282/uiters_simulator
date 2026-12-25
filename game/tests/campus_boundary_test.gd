@@ -5,7 +5,6 @@ extends SceneTreeTest
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const WORLD_LAYER := 2
-const PLAYER_BOX := Vector2(13, 14)
 const CELL := 16.0
 const HIDDEN: Array[String] = [
 	"Phase02/Gate/gate_structure_804867fd", "Phase02/Gate/gate_structure_c037ff82", "Phase02/Gate/gate_structure_2e96adff",
@@ -92,13 +91,7 @@ func _test_edge_nodes() -> void:
 
 
 func _occupied(at: Vector2) -> bool:
-	var shape := RectangleShape2D.new()
-	shape.size = PLAYER_BOX
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = shape
-	query.transform = Transform2D(0.0, at)
-	query.collision_mask = WORLD_LAYER
-	return not main.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+	return not AreaChecks.is_free(main.get_world_2d().direct_space_state, at)
 
 
 func _centre(c: Vector2i) -> Vector2:

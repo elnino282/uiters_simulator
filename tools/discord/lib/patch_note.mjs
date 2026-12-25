@@ -70,7 +70,7 @@ export async function publishMessage(botToken, channelId, messageId, fetchImpl =
 	if (response.ok) return;
 	let data = {};
 	try {
-		data = JSON.parse(await response.text());
+		data = JSON.parse(await response.text()) ?? {};
 	} catch {
 		// Not JSON: the status is enough.
 	}
@@ -138,7 +138,7 @@ export async function sendWebhook(url, payload, fetchImpl = fetch, sleep = (ms) 
 		const text = await response.text();
 		let data = {};
 		try {
-			data = JSON.parse(text);
+			data = JSON.parse(text) ?? {};
 		} catch {
 			// Not JSON (a proxy page): the status is enough.
 		}

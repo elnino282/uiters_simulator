@@ -121,7 +121,7 @@ game/art_source/piano_midi/*.mid + songs.json
 - **Cổng bản quyền** (`tools/music_rights.py`): mỗi bài trong `songs.json` có khối `rights` (tác giả và năm mất, hoặc dân ca; năm công bố; căn cứ;
   link; ngày kiểm tra; `status: verified`). Chỉ nhận phạm vi công cộng, CC0, CC BY, tự ký âm, tự sáng tác hoặc được phép dùng; tác giả phải mất
   hơn 70 năm nếu dựa vào phạm vi công cộng. Bài thiếu căn cứ, beatmap không có trong `songs.json` hoặc mã nằm trong `blocked` đều bị từ chối ở
-  ba nơi: `piano_song.py add`, CI `assets` (qua unittest) và `deploy/build.sh` trước khi export.
+  ba nơi: `piano_song.py add`, job `python-tests` của CI (qua unittest) và `deploy/build.sh` trước khi export.
 - **Bộ sưu tập** (`game/art_source/piano_midi/make_collection.py`): 21 bài tự ký âm dạng chữ trong `scores/`, 5 bài cắt từ MIDI phạm vi công cộng của
   Mutopia trong `mutopia/`. Lệnh này sinh các file `.mid`; `--check` báo file nào cũ.
 - **Bè đệm lấp chỗ ngân** (`"fills": true` trong `songs.json`): ở chỗ giai điệu ngân dài, Thường và Khó cho người chơi đánh thêm nốt của bè đệm, để
@@ -132,7 +132,7 @@ game/art_source/piano_midi/*.mid + songs.json
 - **Bài gốc** (`"keep": true` trong `songs.json`): Ode an die Freude, không gỡ được vì test của game chơi bài này; game cũng luôn cần ít nhất 2 bài. Mọi bài khác
   gỡ lúc nào cũng được, nên test không được gọi mã bài nào khác bài gốc (`tests/test_piano_song.py` canh việc này). Điểm của bài đã gỡ vẫn nằm trong
   database nhưng không hiện, và server không nhận lượt mới.
-- `midi_to_beatmap.py` và `make_piano_samples.py` có `--check` (chạy trong check `assets` của CI). `--check` của mẫu âm cho phép lệch 1 bậc mỗi mẫu vì `sin/exp` làm tròn khác nhau giữa các máy.
+- `midi_to_beatmap.py` và `make_piano_samples.py` có `--check` (chạy trong job `python-tests` của CI, qua `tools/run_python_checks.sh`). `--check` của mẫu âm cho phép lệch 1 bậc mỗi mẫu vì `sin/exp` làm tròn khác nhau giữa các máy.
 
 ## 4. Code
 
@@ -199,7 +199,7 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 1. Chạy server dev và hai cửa sổ game theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 1–2; đăng nhập hai tên khác nhau, cùng
    vào phòng UIT.
 2. Cả hai đi vào tòa A (cửa giữa mặt trước). Hai người phải **thấy nhau** trong sảnh.
-3. Người 1 tới cây đàn ở góc hộp gỗ A116/A118, bấm E, chọn "Ode an die Freude", Dễ, Enter. Lần đầu nên bấm Esc rồi "Hiệu chỉnh độ trễ".
+3. Người 1 đứng sát trước hoặc bên cạnh cây đàn ở góc hộp gỗ A116/A118, bấm E, chọn "Ode an die Freude", Dễ, Enter. Lần đầu nên bấm Esc rồi "Hiệu chỉnh độ trễ".
 4. Người 2 đứng trong sảnh: nghe tiếng đàn, thấy người 1 ngồi và có nốt nhạc trên đầu.
 5. Hết bài: hợp âm cuối ngân, nhân vật cúi chào (người 2 thấy thẻ Vỗ tay ngay lúc này), rồi màn kết quả đếm hạng và điểm, có BXH; đạt A thì có thông báo nhận Tai nghe, vào Tủ đồ (I) đội thử.
 6. Bản Web: xuất theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 3, mở trang, bấm vào game trước (trình duyệt chặn âm thanh tới khi có thao tác).

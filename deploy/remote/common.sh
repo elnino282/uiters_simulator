@@ -180,3 +180,18 @@ check_discord_link() {
 		log "WARNING: Discord linking is enabled in .env but /healthz/game answered: ${answer:0:200} (see the server log's discord_link line)"
 	fi
 }
+
+# The admin page's API (PD-125) through Caddy's site :8081, when it is configured. No port of it is published, so the
+# check runs inside the caddy container. Like Discord linking it is a warning only.
+check_admin() {
+	grep -q '^ADMIN_GOOGLE_CLIENT_ID=.' "$APP_DIR/.env" 2>/dev/null || return 0
+	local origin answer
+	origin="$(grep -E '^ADMIN_ORIGIN=' "$APP_DIR/.env" 2>/dev/null | tail -1 | cut -d= -f2- || true)"
+	answer="$(compose exec -T caddy wget -q -T 5 -O - --header "Origin: $origin" --header "Content-Type: application/json" \
+		--post-data '{}' http://127.0.0.1:8081/api/admin/nonce 2>&1 || true)"
+	if grep -q '"nonce"' <<<"$answer"; then
+		log "admin page: on"
+	else
+		log "WARNING: the admin page is configured in .env but does not answer: ${answer:0:200} (see the server log's admin page line)"
+	fi
+}

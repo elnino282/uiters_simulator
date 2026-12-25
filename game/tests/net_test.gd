@@ -22,6 +22,8 @@ func run_tests() -> void:
 	_test_sparse_level_change()
 	await _test_hidden_tab()
 	await _test_keepalive()
+	await _test_ping()
+	await _test_second_address()
 	await _test_main_wiring()
 	await _test_network()
 	_test_maintenance_rules()
@@ -51,6 +53,12 @@ func _test_config() -> void:
 	check_eq(NetConfig.pick_url(PackedStringArray(["--server", "ws://a:1"]), "ws://127.0.0.1:9081", NetConfig.SAME_ORIGIN), "ws://a:1", "--server still beats same-origin")
 	check_eq(str(ProjectSettings.get_setting(NetConfig.SETTING + ".hosted")), NetConfig.SAME_ORIGIN, "The hosted export asks for same-origin")
 	check_eq(NetConfig.setting_url(), "ws://127.0.0.1:9080", "Without the hosted feature the dev URL stays")
+	# PD-126: only the public server has a second address.
+	var public_url := str(ProjectSettings.get_setting(NetConfig.SETTING + ".android_hosted"))
+	check_eq(NetConfig.resolve_same_origin(NetConfig.SAME_ORIGIN, "https:", "uiters.vinci-048.tech"), public_url, "The site and the app name the public server alike")
+	check_eq(NetConfig.fast_url(public_url), "wss://play.vinci-048.tech/ws", "The public server has a second address")
+	for url: String in ["ws://127.0.0.1:9080", "ws://localhost:8060/ws", "wss://lan.test/ws", ""]:
+		check_eq(NetConfig.fast_url(url), "", "'%s' has none" % url)
 
 
 func _test_rules() -> void:
@@ -90,7 +98,7 @@ func _test_interpolation() -> void:
 	for i in RemotePlayer.MAX_SNAPSHOTS + 5:
 		node.push_snapshot(3.0 + i * 0.1, Vector2(i, 0))
 	check_eq(node.sample(0.0), Vector2(5, 0), "Old snapshots are dropped")
-	check(is_equal_approx(RemotePlayer.INTERP_DELAY, 0.15), "Clients draw 150 ms behind (NET-03)")
+	check(is_equal_approx(RemotePlayer.Playout.START_DELAY, 0.15), "Clients start drawing 150 ms behind (NET-03); remote_sync_test has the rest")
 	node.free()
 	# A start after standing: the standing position is put back 50 ms before the new one, not where the stop began.
 	var start := (load("res://scenes/net/remote_player.tscn") as PackedScene).instantiate() as RemotePlayer
@@ -111,7 +119,7 @@ func _test_interpolation() -> void:
 
 
 ## NET-03: the server sends the position every 50 ms while it changes only every 67 ms (a player walking at 120 px/s
-## whose sends drift against the server's): drawn INTERP_DELAY behind at 60 fps, the player never stops for a frame
+## whose sends drift against the server's): drawn Playout.START_DELAY behind at 60 fps, the player never stops for a frame
 ## after the first 0.2 s and the Paperdoll keeps walking.
 func _test_smooth_walk() -> void:
 	var node := (load("res://scenes/net/remote_player.tscn") as PackedScene).instantiate() as RemotePlayer
@@ -127,7 +135,7 @@ func _test_smooth_walk() -> void:
 			node.push_snapshot(at, Vector2(120.0 * change * floorf(at / change + 0.000001), 0))
 			syncs += 1
 		var before := node.position
-		node.present(t - RemotePlayer.INTERP_DELAY, 1.0 / 60.0)
+		node.present(t - RemotePlayer.Playout.START_DELAY, 1.0 / 60.0)
 		if t > 0.2:
 			still += 1 if node.position.is_equal_approx(before) else 0
 			not_walking += 0 if node.paperdoll().walking else 1
@@ -243,6 +251,121 @@ func _test_keepalive() -> void:
 	check(not net_a.is_online() and await _wait(func() -> bool: return left.size() == 1), "and the server sees it leave")
 	check((b.net as NetClient).is_online(), "The player on the login screen keeps its connection")
 	NetTestSupport.cleanup(server, [a, b])
+	await ticks(2)
+
+
+## PD-126: the second address is tried first; when it does not open, or an open connection by it drops at once, the client
+## goes by the server's own address.
+func _test_second_address() -> void:
+	var kept := [ProjectSettings.get_setting(NetConfig.FAST_SETTING), ProjectSettings.get_setting(NetConfig.FAST_OF_SETTING)]
+	var server := NetTestSupport.start_server(self)
+	var own := NetTestSupport.url(server)
+	var fast := own.replace("127.0.0.1", "localhost")
+	ProjectSettings.set_setting(NetConfig.FAST_OF_SETTING, own)
+	ProjectSettings.set_setting(NetConfig.FAST_SETTING, fast)
+	var a := _client("FastA")
+	var net := a.net as NetClient
+	var now := [100.0]
+	net.clock = func() -> float: return now[0]
+	var failed := record(net.connect_failed)
+	var lost := record(net.connection_lost)
+	var online := func() -> bool: return net.is_online()
+	net.connect_to(own)
+	check(await _wait(online) and net._on_fast, "The second address is tried first")
+	check_eq(net.server_url, own, "The server keeps its own address (links are made from it)")
+	now[0] += NetClient.FAST_TRIAL_SECONDS + 1.0
+	net._close_now()
+	check(await _wait(func() -> bool: return lost.size() == 1), "A connection that held is lost")
+	await ticks(2)
+	net.connect_to(own)
+	check(await _wait(online) and net._on_fast, "and picked up by the same way")
+	net._close_now()
+	check(await _wait(func() -> bool: return lost.size() == 2), "One that drops at once")
+	await ticks(2)
+	net.connect_to(own)
+	check(await _wait(online) and not net._on_fast, "sends the client to the server's own address")
+	ProjectSettings.set_setting(NetConfig.FAST_SETTING, "ws://127.0.0.1:1")
+	var b := _client("FastB")
+	var net_b := b.net as NetClient
+	var failed_b := record(net_b.connect_failed)
+	net_b.connect_to(own)
+	check(net_b._on_fast and await _wait(func() -> bool: return net_b.is_online(), NetClient.FAST_CONNECT_TIMEOUT + TIMEOUT)
+			and not net_b._on_fast, "A second address that does not open gives way to the server's own")
+	check(failed.is_empty() and failed_b.is_empty(), "and the player is told of no failure")
+	net_b.disconnect_from_server()
+	net_b.connect_to(own)
+	net_b.go_offline()
+	await _wait(func() -> bool: return false, 1.0)
+	check(net_b.api == null, "Going offline during the first try starts no second one")
+	NetTestSupport.cleanup(server, [a, b])
+	await ticks(2)
+	var c := _client("FastC")
+	var failed_c := record((c.net as NetClient).connect_failed)
+	(c.net as NetClient).connect_to(own)
+	check(await _wait(func() -> bool: return failed_c.size() == 1, 2.0 * TIMEOUT + NetClient.FAST_CONNECT_TIMEOUT), "Neither opens: one failure is told")
+	await ticks(5)
+	check(failed_c.size() == 1 and (c.net as NetClient).api == null, "and only one")
+	(c.holder as Node).free()
+	ProjectSettings.set_setting(NetConfig.FAST_SETTING, kept[0])
+	ProjectSettings.set_setting(NetConfig.FAST_OF_SETTING, kept[1])
+	await process_frame
+
+
+## In a room the client times a ping every PING_SECONDS, one at a time; an answer that waited for a stopped game loop does
+## not count. The server answers only members of a room, and not a flood.
+func _test_ping() -> void:
+	var server := NetTestSupport.start_server(self)
+	var server_s := [0.0]
+	server.uptime = func() -> float: return server_s[0]
+	var a := _client("PingA")
+	var net := a.net as NetClient
+	var now := [100.0]
+	net.clock = func() -> float: return now[0]
+	net.connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return net.is_online()) and await NetTestSupport.login(self, a, "Lan"), "A client logs in")
+	var asked := record(server.lobby.ping_received)
+	var answered := record(a.lobby.pong_received)
+	var pings := record(net.pinged)
+	await ticks(10)
+	check(asked.is_empty() and net.ping_ms == -1, "Outside a room there is no ping")
+	net.lobby.send_ping()
+	check(await _wait(func() -> bool: return asked.size() == 1), "The server hears a ping from someone in no room")
+	await ticks(10)
+	check(answered.is_empty(), "and does not answer")
+	net.join("Lan", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return pings.size() == 1), "In a room the first ping comes at once")
+	check_eq([pings[0], net.ping_ms], [[0], 0], "timed by the client's clock")
+	now[0] += 0.4
+	net._process(0.0)
+	now[0] += 0.4
+	net._process(0.0)
+	await ticks(10)
+	check_eq(asked.size(), 2, "No other one before PING_SECONDS")
+	for i in 4:
+		now[0] += 0.3
+		net._process(0.0)
+	check(net._ping_open, "After 2 s the next one goes out")
+	now[0] += 0.12
+	check(await _wait(func() -> bool: return pings.size() == 2), "and is answered")
+	check_eq(net.ping_ms, 120, "after 120 ms")
+	net.set_process(false)
+	now[0] += 0.4
+	for i in 4:
+		now[0] += 0.4
+		net._process(0.0)
+	check(net._ping_open, "A third one goes out")
+	now[0] += 30.0
+	check(await _wait(func() -> bool: return answered.size() == 3), "and its answer waits for a hidden tab")
+	check(pings.size() == 2 and net.ping_ms == 120, "It says nothing about the network")
+	server_s[0] = 100.0
+	for i in 30:
+		net.lobby.send_ping()
+	check(await _wait(func() -> bool: return asked.size() == 34), "The server hears a flood")
+	await ticks(10)
+	check_eq(answered.size(), 3 + int(NetServer.PING_BURST), "and answers PING_BURST of it")
+	net.disconnect_from_server()
+	check_eq(net.ping_ms, -1, "Without a connection the ping is not known")
+	NetTestSupport.cleanup(server, [a])
 	await ticks(2)
 
 
@@ -501,8 +624,8 @@ func _client(branch: String) -> Dictionary:
 
 
 ## Waits up to TIMEOUT real seconds for `condition`.
-func _wait(condition: Callable) -> bool:
-	var deadline := Time.get_ticks_msec() + int(TIMEOUT * 1000.0)
+func _wait(condition: Callable, seconds: float = TIMEOUT) -> bool:
+	var deadline := Time.get_ticks_msec() + int(seconds * 1000.0)
 	while not condition.call():
 		if Time.get_ticks_msec() > deadline:
 			return false

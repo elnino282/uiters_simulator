@@ -22,18 +22,8 @@ func run_tests() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
-func _mount(path: String) -> Control:
-	var cell := Control.new()
-	cell.size = Vector2(640, 360)
-	root.add_child(cell)
-	var scene := (load(path) as PackedScene).instantiate() as Control
-	cell.add_child(scene)
-	await ticks(2)
-	return scene
-
-
 func _test_screen() -> void:
-	var screen := await _mount(ROOM_SCREEN) as RoomScreen
+	var screen := await mount_control(ROOM_SCREEN) as RoomScreen
 	check(not screen.visible, "The room screen starts hidden")
 	var joins := record(screen.join_requested)
 	var creates := record(screen.create_requested)
@@ -125,7 +115,7 @@ func _fits(control: Control) -> bool:
 
 
 func _test_layout() -> void:
-	var screen := await _mount(ROOM_SCREEN) as RoomScreen
+	var screen := await mount_control(ROOM_SCREEN) as RoomScreen
 	screen.open("Nguyễn Văn A")
 	screen.set_room_info(12, PackedStringArray(["Minh Anh", "Gia Huy", "Thu Trang", "Lan"]))
 	await ticks(2)
@@ -164,7 +154,7 @@ func _test_layout() -> void:
 
 
 func _test_panel() -> void:
-	var panel := await _mount(ROOM_PANEL) as RoomPanel
+	var panel := await mount_control(ROOM_PANEL) as RoomPanel
 	check(not panel.visible, "The room panel starts hidden")
 	var copies := record(panel.code_copied)
 	panel.show_room("K7F2QA", 8)

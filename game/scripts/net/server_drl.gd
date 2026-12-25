@@ -162,6 +162,7 @@ func send(peer_id: int) -> void:
 	if not new_items.is_empty():
 		progress.send_progress(peer_id)
 	var out := state(player, int(clock.call()))
+	out.merge(_daily_points(player))
 	out.gained = _gained.get(peer_id, 0)
 	out.reasons = _reasons.get(peer_id, [])
 	out.items = new_items
@@ -278,7 +279,25 @@ func _award_progress(peer_id: int) -> int:
 	return added
 
 
-## Each finished daily challenge of today: +5, and +5 more for all of them.
+## What today's challenges give, for the table of ways to earn (DrlTable): {daily_rewards: the ĐRL of each, daily_left:
+## the ĐRL not awarded yet, the bonus for all of them included}.
+func _daily_points(player_id: int) -> Dictionary:
+	if daily == null:
+		return {}
+	var now := int(clock.call())
+	var day := DailyRules.day_of(now)
+	var rewards: Array[int] = []
+	var left := 0
+	for challenge in daily.picked(day, daily.active_event(now)):
+		rewards.append(challenge.reward)
+		if not accounts.drl_has(player_id, DrlRules.DAILY, "%d:%s" % [day, challenge.challenge_id]):
+			left += challenge.reward
+	if not accounts.drl_has(player_id, DrlRules.DAILY_ALL, str(day)):
+		left += DrlRules.POINTS[DrlRules.DAILY_ALL]
+	return {"daily_rewards": rewards, "daily_left": left}
+
+
+## Each finished daily challenge of today: its reward, and +5 more for all of them.
 func _award_daily(peer_id: int) -> void:
 	if daily == null:
 		return
@@ -287,7 +306,7 @@ func _award_daily(peer_id: int) -> void:
 	var event := daily.active_event(now)
 	for row: Dictionary in today.challenges:
 		if bool(row.done):
-			add(peer_id, DrlRules.DAILY, "%d:%s" % [int(today.day), str(row.id)], DrlRules.POINTS[DrlRules.DAILY])
+			add(peer_id, DrlRules.DAILY, "%d:%s" % [int(today.day), str(row.id)], int(row.reward))
 			# The event challenge gives the event's limited item, for good (G12e).
 			if event != null and event.challenge != null and str(row.id) == String(event.challenge.challenge_id) \
 					and not event.limited_item.is_empty() and progress != null:

@@ -14,7 +14,6 @@ const FLOOR_G := "res://scenes/levels/toa_b/toa_b_g.tscn"
 const FLOOR_F1 := "res://scenes/levels/toa_b/toa_b_f1.tscn"
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const WALLS := 2
-const PLAYER_BOX := Vector2(13, 14)
 const REACH := 32.0
 const DRAWN_G := Rect2(0, 0, 1536, 480)
 ## From the northernmost face of the core down to the end of the ramps.
@@ -61,13 +60,7 @@ func _test_data() -> void:
 
 
 func _free_box(space: PhysicsDirectSpaceState2D, at: Vector2) -> bool:
-	var box := RectangleShape2D.new()
-	box.size = PLAYER_BOX
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = box
-	query.transform = Transform2D(0.0, at)
-	query.collision_mask = WALLS
-	return space.intersect_shape(query, 1).is_empty()
+	return AreaChecks.is_free(space, at)
 
 
 func _walk(space: PhysicsDirectSpaceState2D, start: Vector2, walk: Rect2) -> Dictionary[Vector2i, bool]:

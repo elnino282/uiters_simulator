@@ -9,7 +9,7 @@ const TEST_SETTINGS := "user://test_measure_settings.cfg"
 const GAME_SCENE := "res://scenes/main/game.tscn"
 ## Monday 2026-11-16 09:00 in Vietnam.
 const MORNING := 1794794400
-const KEYS := ["p", "len", "load", "link", "asked", "login", "campus", "from", "steps", "plays", "first_play", "room", "fps"]
+const KEYS := ["p", "len", "load", "link", "asked", "login", "campus", "from", "steps", "plays", "first_play", "room", "fps", "ping", "ping95"]
 
 var _now := MORNING
 
@@ -69,7 +69,7 @@ func _test_lines() -> void:
 	measure.play_finished(7, "pingpong_npc")
 	measure.play_started(7, "pingpong_npc")
 	measure.played(7, ServerMeasure.ONLINE)
-	measure.report(7, NetLobby.MEASURE, '{"fps": 58}')
+	measure.report(7, NetLobby.MEASURE, '{"fps": 58, "ping": 45, "ping95": 130}')
 	measure.in_room(7)
 	check(not DirAccess.dir_exists_absolute(DIR), "Nothing is written while the visit goes on")
 	measure.closed(7)
@@ -77,7 +77,7 @@ func _test_lines() -> void:
 	var lines := _lines("2026-11-16")
 	check_eq(lines.size(), 1, "A visit is one line")
 	var line := lines[0]
-	check_eq([line.load, line.link, line.fps], [8200.0, "match", 58.0], "with what the client told")
+	check_eq([line.load, line.link, line.fps, line.ping, line.ping95], [8200.0, "match", 58.0, 45.0, 130.0], "with what the client told")
 	check_eq([line.asked, line.login, line.campus, line.len], [20.0, 25.0, 35.0, 165.0], "the seconds to each step and in all")
 	check_eq([line.from, line.steps], [0.0, {"1": 75.0, "2": 105.0, "3": 105.0}], "the quest's steps")
 	check_eq([line.plays, line.first_play], [{"pingpong_npc": [2.0, 1.0], "online": [1.0, 1.0]}, 105.0], "the games started and finished")
@@ -101,7 +101,11 @@ func _test_reports() -> void:
 	measure.report(1, NetLobby.MEASURE, '{"load": -4, "note": "hello"}')
 	measure.report(1, NetLobby.MEASURE, '{"load": 900}')
 	measure.closed(1)
-	var line: Dictionary = _lines("2026-11-16")[-1]
+	measure.opened(3)
+	measure.report(3, NetLobby.MEASURE, '{"ping": -5, "ping95": 1e12}')
+	measure.closed(3)
+	check_eq(_lines("2026-11-16")[-1], {"p": "", "len": 0.0, "ping": 0.0, "ping95": float(ServerMeasure.PING_MAX_MS)}, "A ping stays in its range")
+	var line: Dictionary = _lines("2026-11-16")[-2]
 	check_eq(line.keys(), ["len", "load", "p"], "A report cannot put anything of its own in the line")
 	check_eq(line.load, 0.0, "a number stays in its range, the first loading time counts")
 	measure.opened(1)
@@ -164,12 +168,17 @@ func _test_wiring() -> void:
 	var frames := [60]
 	wiring.frames_per_second = func() -> int: return frames[0]
 	wiring.sample()
-	check_eq(wiring.median(), 0, "Outside a room no frame rate is taken")
+	check_eq(wiring.report(), {"fps": -1}, "Outside a room no frame rate is taken")
 	net.room_code = RoomRules.PUBLIC_CODE
 	for fps: int in [60, 58, 59, 12, 500]:
 		frames[0] = fps
 		wiring.sample()
-	check_eq(wiring.median(), 59, "The median, not the mean")
+	check_eq(wiring.report(), {"fps": 59}, "The median, not the mean; without a ping none is told")
+	for ms in range(1, 101):
+		net.pinged.emit(ms)
+	check_eq(wiring.report(), {"fps": 59, "ping": 50, "ping95": 95}, "The ping's median and 95th percentile")
+	net.pinged.emit(999999)
+	check_eq(MeasureWiring.percentile(wiring._pings, 1.0), MeasureWiring.PING_MAX, "A huge ping counts as the largest")
 	net.free()
 	await ticks(1)
 

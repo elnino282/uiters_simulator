@@ -14,6 +14,7 @@ func run_tests() -> void:
 	await _test_crowd()
 	await _test_priority()
 	_test_name_lifts()
+	_test_name_lifts_shortcuts()
 	await _test_six_close()
 	await _test_name_crowd()
 	await _test_spawn_spread()
@@ -207,6 +208,67 @@ func _test_name_lifts() -> void:
 	lifts = BubbleArranger.name_lifts(pile, distances, pinned)
 	check(lifts[19] != BubbleLayout.FOLD and lifts[0] == 0.0, "A pinned name (a friend, a speaker) finds room even furthest off")
 	check(not _any_overlap(_raised(pile, lifts)), "and covers nobody's")
+
+
+## name_lifts() skips the layout when no tags touch and stops looking at the first tag one touches: the same answer as
+## the whole layout, for random crowds from sparse to dense, with empty tags, ties and pinned ones.
+func _test_name_lifts_shortcuts() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var different := 0
+	var apart := 0
+	for i in 3000:
+		var rects: Array[Rect2] = []
+		var distances: Array[float] = []
+		var pinned: Array[bool] = []
+		var spread := [40, 200, 1200, 4000][i % 4] as int
+		for j in rng.randi_range(0, 14):
+			var tag := Vector2.ZERO if rng.randi() % 8 == 0 else Vector2(rng.randi_range(20, 70), 18)
+			rects.append(Rect2(Vector2(rng.randi_range(0, spread), rng.randi_range(0, spread / 2)), tag))
+			distances.append(float(rng.randi_range(0, 20)))
+			pinned.append(rng.randi() % 5 == 0)
+		apart += 1 if BubbleArranger._all_apart(rects) else 0
+		if BubbleArranger.name_lifts(rects, distances, pinned) != _whole_name_lifts(rects, distances, pinned):
+			different += 1
+	check(different == 0 and apart > 500 and apart < 2500, "The shortcuts change no name's place (%d differ, %d of 3000 crowds apart)" % [different, apart])
+
+
+## BubbleArranger.name_lifts() without its shortcuts.
+func _whole_name_lifts(rects: Array[Rect2], distances: Array[float], pinned: Array[bool]) -> PackedFloat32Array:
+	var count := rects.size()
+	var order: Array[int] = []
+	for i in count:
+		order.append(i)
+	order.sort_custom(func(a: int, b: int) -> bool:
+		return distances[a] < distances[b] or (distances[a] == distances[b] and a < b))
+	var nearest: Array[int] = []
+	nearest.resize(count)
+	var first: Array[int] = []
+	first.resize(count)
+	var shown := rects.duplicate()
+	var room := BubbleArranger.MAX_CROWD_NAMES
+	for place in count:
+		var i := order[place]
+		var alone := true
+		for j in count:
+			alone = alone and (j == i or not rects[i].intersects(rects[j]))
+		nearest[i] = count - place + (2 * count if alone else 0)
+		first[i] = nearest[i] + (count if pinned[i] and not alone else 0)
+		if not alone and not pinned[i]:
+			room -= 1
+			if room < 0:
+				shown[i] = Rect2()
+	var chosen := BubbleLayout.arrange(shown, BubbleArranger.MAX_NAME_LIFT, first)
+	for i in count:
+		if chosen[i] == BubbleLayout.FOLD:
+			shown[i] = Rect2()
+	var lifts := BubbleLayout.arrange(shown, BubbleArranger.MAX_NAME_LIFT, nearest)
+	if lifts.has(BubbleLayout.FOLD):
+		lifts = chosen
+	for i in count:
+		if not shown[i].has_area():
+			lifts[i] = BubbleLayout.FOLD
+	return lifts
 
 
 ## Six people within a tile or two of each other (PX-14): every name shows and none covers another, wherever they stand,

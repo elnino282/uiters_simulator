@@ -22,6 +22,7 @@ func run_tests() -> void:
 	screen.settings_path = TEST_SETTINGS
 	await ticks(2)
 	await _test_setup()
+	_test_ball_markings()
 	await _test_cue_ball_in_hand()
 	await _test_aiming()
 	await _test_mouse_only()
@@ -118,6 +119,18 @@ func _test_setup() -> void:
 	check(screen.table_view.frame_rect().end.y <= (screen.get_node("%Status") as Control).position.y + 2.0, "The status line is under the table")
 	check(not screen.table_view.frame_rect().intersects(screen.power_bar.get_global_rect()), "The power bar is beside the table")
 	check(not screen.table_view.frame_rect().intersects(screen.spin_picker.get_global_rect()), "The spin picker is beside the table")
+
+
+func _test_ball_markings() -> void:
+	check(PoolBallArt.caps(PoolSim.CUE).is_empty(), "The cue ball stays plain")
+	var eight := PoolBallArt.caps(PoolSim.EIGHT)
+	for ball in range(1, PoolSim.EIGHT):
+		var solid := PoolBallArt.caps(ball)
+		var stripe := PoolBallArt.caps(ball + 8)
+		check(solid.size() == 1 and sin(solid[0][1]) > 0.0 and sin(solid[0][1]) <= 1.0 / 3.0,
+				"The spot on solid %d spans at most a third of the coloured disc" % ball)
+		check(stripe.size() == 2 and solid[0][1] < eight[0][1] and eight[0][1] < stripe[0][1],
+				"The 8 keeps a larger spot and stripe %d has two broad white ends" % (ball + 8))
 
 
 func _test_cue_ball_in_hand() -> void:

@@ -24,6 +24,7 @@ func run_tests() -> void:
 	await _streak()
 	_rally()
 	await _duck()
+	await _redraws()
 	await _end_sequence()
 	await _end_outcomes()
 	await _end_skip()
@@ -165,6 +166,30 @@ func _trauma() -> void:
 	feel.calm = false
 	feel.stop()
 	target.queue_free()
+	feel.queue_free()
+
+
+## Nothing on show: nothing is drawn again. A pop-up is drawn at once, and cleared also when one long frame ends it.
+func _redraws() -> void:
+	var feel := _feel()
+	feel.set_process(false)
+	await ticks(2)
+	var drawn := record(feel.draw)
+	for i in 30:
+		feel.advance(1.0 / 60.0)
+		await ticks(1)
+	check_eq(drawn.size(), 0, "Idle: no redraw")
+	feel.advance(1.0 / 60.0)
+	feel.play(MEDIUM, Vector2(200, 200), 2, {"sound": false, "hit_stop": false})
+	await ticks(1)
+	check_eq(drawn.size(), 1, "A pop-up after this frame's step is drawn in this frame")
+	feel.advance(5.0)
+	await ticks(1)
+	check(feel._popups.is_empty() and drawn.size() == 2, "One long frame ends it: drawn again, so it leaves the screen")
+	feel.advance(1.0 / 60.0)
+	await ticks(1)
+	check_eq(drawn.size(), 2, "and idle again")
+	feel.stop()
 	feel.queue_free()
 
 

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- The admin page (PD-125). Served from its own host by deploy/Caddyfile (:8081) and on a developer's machine by
+     tools/admin_dev.py; its API is game/scripts/net/server_admin.gd. No inline script: the CSP refuses it. -->
+<html lang="vi">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="robots" content="noindex">
+		<title>Quản trị · UITERS SIMULATOR</title>
+		<link rel="stylesheet" href="admin.css">
+		<script src="admin.js" type="module"></script>
+	</head>
+	<body>
+		<noscript><p>Trang quản trị cần JavaScript.</p></noscript>
+		<section id="login" hidden>
+			<h1>Quản trị UITERS SIMULATOR</h1>
+			<p id="login-text"></p>
+			<div id="login-button"></div>
+			<div id="login-error" role="alert"></div>
+		</section>
+		<div id="app" hidden>
+			<header>
+				<strong>UITERS <span>Quản trị</span></strong>
+				<nav aria-label="Các trang"></nav>
+				<div id="me"><span id="me-name"></span> <button type="button" id="logout">Đăng xuất</button></div>
+			</header>
+			<main id="page" tabindex="-1"></main>
+		</div>
+		<dialog id="dialog"></dialog>
+		<div id="toasts">
+			<div id="toast-error" role="alert"></div>
+			<div id="toast" role="status"></div>
+		</div>
+	</body>
+</html>

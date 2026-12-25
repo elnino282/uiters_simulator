@@ -19,6 +19,7 @@ import argparse
 import struct
 import sys
 import wave
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -315,11 +316,11 @@ def smpl_chunk(frames: int) -> bytes:
     return b"smpl" + struct.pack("<I", len(body)) + body
 
 
-def write_wav(path: Path, pcm: np.ndarray, looped: bool) -> None:
+def write_wav(path: Path, pcm: np.ndarray, looped: bool = False, rate: int = RATE) -> None:
     with wave.open(str(path), "wb") as out:
         out.setnchannels(1)
         out.setsampwidth(2)
-        out.setframerate(RATE)
+        out.setframerate(rate)
         out.writeframes(pcm.tobytes())
     if looped:
         data = bytearray(path.read_bytes())
@@ -328,11 +329,11 @@ def write_wav(path: Path, pcm: np.ndarray, looped: bool) -> None:
         path.write_bytes(bytes(data))
 
 
-def read_wav(path: Path) -> np.ndarray | None:
+def read_wav(path: Path, rate: int = RATE) -> np.ndarray | None:
     if not path.exists():
         return None
     with wave.open(str(path), "rb") as source:
-        if (source.getnchannels(), source.getsampwidth(), source.getframerate()) != (1, 2, RATE):
+        if (source.getnchannels(), source.getsampwidth(), source.getframerate()) != (1, 2, rate):
             return None
         return np.frombuffer(source.readframes(source.getnframes()), dtype="<i2")
 
@@ -341,32 +342,41 @@ def has_loop(path: Path) -> bool:
     return b"smpl" in path.read_bytes()[-80:]
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+def cues(builders: dict[str, Callable[[], np.ndarray]], loops: tuple[str, ...] = ()) -> dict[str, tuple[np.ndarray, int, bool]]:
+    """Every sound of a CUES table as run() takes them."""
+    return {f"{name}.wav": (to_pcm(build()), RATE, name in loops) for name, build in builders.items()}
+
+
+def run(argv: list[str] | None, doc: str, label: str, out_dir: Path,
+        sounds: Callable[[], dict[str, tuple[np.ndarray, int, bool]]]) -> int:
+    """The command line of a sound tool. `sounds()` returns file name -> (pcm, rate, looped)."""
+    parser = argparse.ArgumentParser(description=doc.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail if a sound on disk differs from a fresh build")
     args = parser.parse_args(argv)
-    wanted = {f"{name}.wav": to_pcm(build()) for name, build in CUES.items()}
+    wanted = sounds()
     if args.check:
         stale = []
-        for name, pcm in wanted.items():
-            path = OUT_DIR / name
-            on_disk = read_wav(path)
+        for name, (pcm, rate, looped) in wanted.items():
+            on_disk = read_wav(out_dir / name, rate)
             if on_disk is None or on_disk.size != pcm.size or np.max(np.abs(on_disk.astype(np.int32) - pcm)) > 1:
                 stale.append(name)
-            elif (name[:-4] in LOOPS) != has_loop(path):
+            elif has_loop(out_dir / name) != looped:
                 stale.append(name)
-        extra = sorted(path.name for path in OUT_DIR.glob("*.wav") if path.name not in wanted)
+        extra = sorted(path.name for path in out_dir.glob("*.wav") if path.name not in wanted)
         if stale or extra:
-            print(f"Stale basketball sounds: {stale}; not built by this tool: {extra}", file=sys.stderr)
+            print(f"Stale {label} sounds: {stale}; not built by this tool: {extra}", file=sys.stderr)
             return 1
-        print(f"Basketball sounds up to date: {len(wanted)} files")
+        print(f"{label[0].upper()}{label[1:]} sounds up to date: {len(wanted)} files")
         return 0
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for name, pcm in wanted.items():
-        write_wav(OUT_DIR / name, pcm, name[:-4] in LOOPS)
-    total = sum(pcm.size * 2 for pcm in wanted.values())
-    print(f"{len(wanted)} files, {total / 1_000_000:.2f} MB")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, (pcm, rate, looped) in wanted.items():
+        write_wav(out_dir / name, pcm, looped, rate)
+    print(f"{len(wanted)} files, {sum(pcm.size * 2 for pcm, _, _ in wanted.values()) / 1000:.0f} KB")
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    return run(argv, __doc__, "basketball", OUT_DIR, lambda: cues(CUES, LOOPS))
 
 
 if __name__ == "__main__":

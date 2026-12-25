@@ -57,6 +57,9 @@ static func is_possible(summary: Dictionary, total: int, params: PianoParams) ->
 		if not summary.has(key) or typeof(summary[key]) not in [TYPE_INT, TYPE_FLOAT] \
 				or float(summary[key]) != floorf(float(summary[key])) or float(summary[key]) < 0.0:
 			return false
+	var shown: Variant = summary.get("accuracy", -1.0)
+	if typeof(shown) not in [TYPE_INT, TYPE_FLOAT]:
+		return false
 	var perfect := int(summary.perfect)
 	var good := int(summary.good)
 	var hits := perfect + good
@@ -67,7 +70,7 @@ static func is_possible(summary: Dictionary, total: int, params: PianoParams) ->
 			and int(summary.score) <= best_score(perfect, good, params) \
 			and int(summary.score) <= perfect * hit_points(PianoJudge.Grade.PERFECT, combo, params) \
 					+ good * hit_points(PianoJudge.Grade.GOOD, combo, params) \
-			and absf(float(summary.get("accuracy", -1.0)) - accuracy(perfect, good, total, int(summary.stray), params)) < 0.01
+			and absf(float(shown) - accuracy(perfect, good, total, int(summary.stray), params)) < 0.01
 
 
 ## How many of the notes a client sent during a play ([t_ms, midi, …] in song time, as PianoScreen.note_played gives

@@ -57,6 +57,11 @@ func _init(params: ClassParams, bank: QuestionBank, sender: Callable, room: Call
 	run_id = _rng.randi_range(1, 1000000000)
 
 
+## The bank of the next draw (act, Action.JOIN); the questions of a lesson under way stay.
+func set_bank(bank: QuestionBank) -> void:
+	_bank = bank
+
+
 func members() -> Array:
 	return _members.call()
 

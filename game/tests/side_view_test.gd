@@ -27,6 +27,7 @@ func run_tests() -> void:
 	await _test_feel_keeps_the_match()
 	await _test_defence_words()
 	await _test_reduced_motion()
+	await _test_court_redraws()
 	check(true, "Ran to the end")
 
 
@@ -340,3 +341,42 @@ func _test_reduced_motion() -> void:
 	full.queue_free()
 	await ticks(1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+## The court draws again only when the trees sway or a net changes: every tick, what was drawn last is the picture now.
+func _test_court_redraws() -> void:
+	var courts: Array[SideCourt] = []
+	var drawn: Array[Array] = []
+	var seen: Array[Array] = []
+	for layer: SideCourt.Layer in [SideCourt.Layer.BACK, SideCourt.Layer.FRONT]:
+		var court := SideCourt.new()
+		court.layer = layer
+		root.add_child(court)
+		court.setup(art, FEEL)
+		var shown: Array = []
+		court.draw.connect(func() -> void:
+			shown.assign([floori(court._ticks / (FEEL.tree_sway_seconds * 60.0)), court.net_frame(-1), court.net_frame(1)]))
+		courts.append(court)
+		seen.append(shown)
+		drawn.append(record(court.draw))
+	await ticks(1)
+	drawn[0].clear()
+	drawn[1].clear()
+	var fresh := true
+	var frames := {}
+	for i in 180:
+		if i == 20:
+			courts[1].swish(1)
+		elif i == 28:
+			courts[1].swish(-1)
+		courts[0].advance()
+		courts[1].advance()
+		await ticks(1)
+		fresh = fresh and seen[0][0] == floori(courts[0]._ticks / (FEEL.tree_sway_seconds * 60.0))
+		fresh = fresh and seen[1].slice(1) == [courts[1].net_frame(-1), courts[1].net_frame(1)]
+		frames[courts[1].net_frame(1)] = true
+	check(fresh and frames.size() > 1, "In every tick the court on screen has the current tree and net frames (net %s)" % [frames.keys()])
+	check(drawn[0].size() >= 1 and drawn[0].size() <= 6 and drawn[1].size() >= 2 and drawn[1].size() <= 20,
+			"with few redraws in 180 ticks (back %d, front %d)" % [drawn[0].size(), drawn[1].size()])
+	for court in courts:
+		court.free()

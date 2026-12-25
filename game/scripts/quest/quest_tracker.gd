@@ -56,10 +56,12 @@ func active_objective() -> QuestObjective:
 	return null
 
 
+## The step `quest` is at, or null when it is not active or its saved step is past its end (a quest that got shorter).
 func current_objective(quest: QuestDefinition) -> QuestObjective:
 	if state.status_of(quest.quest_id) != GameState.QuestStatus.ACTIVE:
 		return null
-	return quest.objectives[state.step_of(quest.quest_id)]
+	var step := state.step_of(quest.quest_id)
+	return quest.objectives[step] if step < quest.objectives.size() else null
 
 
 ## Who answers when the player talks to `subject_id`: the current step's target when `subject_id` stands at the same desk
@@ -81,7 +83,7 @@ func dialogue_for(subject_id: StringName) -> DialogueData:
 					return quest.offer_dialogue
 			GameState.QuestStatus.ACTIVE:
 				var objective := current_objective(quest)
-				if objective.kind == QuestObjective.Kind.TALK_TO and objective.target_id == subject_id and objective.dialogue != null:
+				if objective != null and objective.kind == QuestObjective.Kind.TALK_TO and objective.target_id == subject_id and objective.dialogue != null:
 					return objective.dialogue
 			GameState.QuestStatus.COMPLETED:
 				if quest.giver_id == subject_id and quest.completed_dialogue != null:
@@ -103,6 +105,8 @@ func record_event(kind: StringName, id: StringName) -> bool:
 					changed = true
 			GameState.QuestStatus.ACTIVE:
 				var objective := current_objective(quest)
+				if objective == null:
+					continue
 				if objective.kind == QuestObjective.Kind.PHOTOGRAPH:
 					# Only the first photo of a landmark the step accepts counts.
 					if kind == PHOTOGRAPHED and objective.targets().has(id) and state.count_of(PHOTOGRAPHED, id) == 1:

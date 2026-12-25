@@ -80,7 +80,8 @@ func setup(assets: VersusArt, seat: int, look: AvatarLook) -> void:
 		headgear.append({"sprite": hg, "entry": entry})
 
 
-func present(p: FootballPlayer, _ticks: int, reaction: StringName, ball: Vector2) -> void:
+## `offset`: a draw-only shift from where the match has the player (FootballMatchClient.own_offset).
+func present(p: FootballPlayer, _ticks: int, reaction: StringName, ball: Vector2, offset: Vector2 = Vector2.ZERO) -> void:
 	scale.x = p.facing
 	stance = reaction
 	frame = 0
@@ -128,7 +129,7 @@ func present(p: FootballPlayer, _ticks: int, reaction: StringName, ball: Vector2
 		turn = -deg_to_rad(BICYCLE_TURN[clampi(frame, 0, BICYCLE_TURN.size() - 1)]) * p.facing
 	rotation = turn
 	from_position = to_position
-	to_position = p.feet + HIP - HIP.rotated(turn)
+	to_position = p.feet + offset + HIP - HIP.rotated(turn)
 	if not _placed or from_position.distance_to(to_position) > SNAP_DISTANCE:
 		from_position = to_position
 		_placed = true

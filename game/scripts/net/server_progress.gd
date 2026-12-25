@@ -130,14 +130,17 @@ func may_travel(peer_id: int) -> bool:
 
 
 ## Replays a reported quest event on the server's copy; answers with the server's progress. An event reported away from
-## where it happens (is_there) is only answered.
+## where it happens (is_there) is only answered, and so is one about an ID no quest, place or Đi nhanh knows: it moves
+## nothing, and GameState.record would keep every made-up ID.
 func report(peer_id: int, kind: String, id: String) -> void:
 	if not _players.has(peer_id) or not EVENT_KINDS.has(StringName(kind)):
 		return
-	if not is_there(peer_id, StringName(kind), StringName(id)):
+	var target := StringName(id)
+	var known := SPOTS.has(target) or places.has(target) or _is_quest_target(target) or QuickTravel.opens_with(target)
+	if not known or not is_there(peer_id, StringName(kind), target):
 		_send(peer_id)
 		return
-	if not _record(peer_id, StringName(kind), StringName(id)):
+	if not _record(peer_id, StringName(kind), target):
 		_send(peer_id)
 
 

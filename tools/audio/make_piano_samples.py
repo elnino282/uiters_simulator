@@ -19,10 +19,12 @@ import argparse
 import json
 import re
 import sys
-import wave
 from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from make_bb_sfx import read_wav, to_pcm, write_wav  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SONG_DIR = ROOT / "game" / "data" / "minigames" / "piano" / "songs"
@@ -95,27 +97,6 @@ def tick() -> np.ndarray:
     t = np.arange(int(0.06 * RATE)) / RATE
     out = np.sin(2.0 * np.pi * 1200.0 * t) * np.exp(-t / 0.008) + 0.5 * np.sin(2.0 * np.pi * 2400.0 * t) * np.exp(-t / 0.004)
     return out * (PEAK / np.max(np.abs(out)))
-
-
-def to_pcm(samples: np.ndarray) -> np.ndarray:
-    return np.round(samples * 32767.0).astype("<i2")
-
-
-def write_wav(path: Path, pcm: np.ndarray) -> None:
-    with wave.open(str(path), "wb") as out:
-        out.setnchannels(1)
-        out.setsampwidth(2)
-        out.setframerate(RATE)
-        out.writeframes(pcm.tobytes())
-
-
-def read_wav(path: Path) -> np.ndarray | None:
-    if not path.exists():
-        return None
-    with wave.open(str(path), "rb") as source:
-        if (source.getnchannels(), source.getsampwidth(), source.getframerate()) != (1, 2, RATE):
-            return None
-        return np.frombuffer(source.readframes(source.getnframes()), dtype="<i2")
 
 
 def sample_name(midi: int) -> str:

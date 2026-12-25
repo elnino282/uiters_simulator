@@ -31,7 +31,7 @@ func follow(player: RemotePlayer) -> void:
 
 
 func _ready() -> void:
-	position = source.sample(RemotePlayer.now() - RemotePlayer.INTERP_DELAY)
+	position = source.sample(source.render_time(RemotePlayer.now()))
 	_overhead.set_display_name(source.display_name)
 	_overhead.set_title(_title())
 	_overhead.set_year(source.year)
@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(source):
 		return  # the member left while the level was stopped (PERF-02); LevelPresence frees this proxy
 	var before := position
-	position = source.sample(RemotePlayer.now() - RemotePlayer.INTERP_DELAY)
+	position = source.sample(source.render_time(RemotePlayer.now()))
 	var step := _walk.step(position - before, delta)
 	var sits := source.playing_piano or source.seated or source.on_bench
 	if sits:

@@ -11,6 +11,19 @@
 [ext_resource type="Texture2D" path="res://assets/ui/brand/ui_brand_google_v01.png" id="9_google"]
 [ext_resource type="Texture2D" path="res://assets/ui/brand/ui_brand_discord_v01.png" id="10_discord"]
 [ext_resource type="Texture2D" path="res://assets/ui/brand/ui_brand_discord_small_v01.png" id="11_discord_small"]
+[ext_resource type="Texture2D" path="res://assets/ui/kit/ui_kit_wood_v1.png" id="12_wood"]
+
+[sub_resource type="AtlasTexture" id="volume_knob"]
+atlas = ExtResource("12_wood")
+region = Rect2(89, 72, 13, 13)
+
+[sub_resource type="StyleBoxFlat" id="settings_heading"]
+content_margin_left = 8.0
+content_margin_right = 4.0
+bg_color = Color(0.87451, 0.74902, 0.541176, 1)
+border_width_left = 3
+border_color = Color(0.403922, 0.298039, 0.231373, 1)
+anti_aliasing = false
 
 [node name="GameMenu" type="Control"]
 layout_mode = 3
@@ -449,16 +462,19 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/separation = 16
+theme_override_constants/separation = 8
 
 [node name="Left" type="VBoxContainer" parent="Settings/SettingsScroll/Columns"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 3
+theme_override_constants/separation = 1
 
 [node name="SoundTitle" type="Label" parent="Settings/SettingsScroll/Columns/Left"]
 layout_mode = 2
-theme_type_variation = &"OnlineTitle"
+vertical_alignment = 1
+theme_override_styles/normal = SubResource("settings_heading")
+custom_minimum_size = Vector2(0, 26)
+theme_type_variation = &"UiSection"
 text = "Âm thanh"
 
 [node name="MusicRow" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Left"]
@@ -472,6 +488,9 @@ text = "Nhạc nền"
 [node name="MusicSlider" type="HSlider" parent="Settings/SettingsScroll/Columns/Left/MusicRow"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_icons/grabber_highlight = SubResource("volume_knob")
+theme_override_icons/grabber = SubResource("volume_knob")
+custom_minimum_size = Vector2(0, 20)
 size_flags_horizontal = 3
 size_flags_vertical = 4
 max_value = 100.0
@@ -480,11 +499,11 @@ value = 80.0
 
 [node name="MusicPercent" type="Label" parent="Settings/SettingsScroll/Columns/Left/MusicRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(36, 0)
+custom_minimum_size = Vector2(44, 0)
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "80%"
-horizontal_alignment = 2
+horizontal_alignment = 1
 
 [node name="SfxRow" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Left"]
 layout_mode = 2
@@ -497,6 +516,9 @@ text = "Hiệu ứng"
 [node name="SfxSlider" type="HSlider" parent="Settings/SettingsScroll/Columns/Left/SfxRow"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_icons/grabber_highlight = SubResource("volume_knob")
+theme_override_icons/grabber = SubResource("volume_knob")
+custom_minimum_size = Vector2(0, 20)
 size_flags_horizontal = 3
 size_flags_vertical = 4
 max_value = 100.0
@@ -505,11 +527,11 @@ value = 80.0
 
 [node name="SfxPercent" type="Label" parent="Settings/SettingsScroll/Columns/Left/SfxRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(36, 0)
+custom_minimum_size = Vector2(44, 0)
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "80%"
-horizontal_alignment = 2
+horizontal_alignment = 1
 
 [node name="PianoRow" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Left"]
 layout_mode = 2
@@ -522,6 +544,9 @@ text = "Đàn piano"
 [node name="PianoSlider" type="HSlider" parent="Settings/SettingsScroll/Columns/Left/PianoRow"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_icons/grabber_highlight = SubResource("volume_knob")
+theme_override_icons/grabber = SubResource("volume_knob")
+custom_minimum_size = Vector2(0, 20)
 size_flags_horizontal = 3
 size_flags_vertical = 4
 max_value = 100.0
@@ -530,16 +555,51 @@ value = 80.0
 
 [node name="PianoPercent" type="Label" parent="Settings/SettingsScroll/Columns/Left/PianoRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(36, 0)
+custom_minimum_size = Vector2(44, 0)
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "80%"
-horizontal_alignment = 2
+horizontal_alignment = 1
 
-[node name="DisplayTitle" type="Label" parent="Settings/SettingsScroll/Columns/Left"]
+[node name="StatsRow" type="BoxContainer" parent="Settings/SettingsScroll/Columns/Left"]
 layout_mode = 2
-theme_type_variation = &"OnlineTitle"
+theme_override_constants/separation = 2
+
+[node name="DisplayTitle" type="Label" parent="Settings/SettingsScroll/Columns/Left/StatsRow"]
+layout_mode = 2
+size_flags_vertical = 1
+vertical_alignment = 1
+theme_override_styles/normal = SubResource("settings_heading")
+custom_minimum_size = Vector2(0, 20)
+size_flags_horizontal = 3
+theme_type_variation = &"UiSection"
 text = "Hiển thị"
+
+[node name="Toggles" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Left/StatsRow"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="Settings/SettingsScroll/Columns/Left/StatsRow/Toggles"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Hiện ping và FPS"
+
+[node name="StatsOn" type="Button" parent="Settings/SettingsScroll/Columns/Left/StatsRow/Toggles"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(40, 0)
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "Bật"
+
+[node name="StatsOff" type="Button" parent="Settings/SettingsScroll/Columns/Left/StatsRow/Toggles"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(40, 0)
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"OnlineToggle"
+text = "Tắt"
 
 [node name="FullscreenRow" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Left"]
 layout_mode = 2
@@ -553,6 +613,7 @@ text = "Toàn màn hình"
 [node name="FullscreenOn" type="Button" parent="Settings/SettingsScroll/Columns/Left/FullscreenRow"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
 toggle_mode = true
 theme_type_variation = &"OnlineToggle"
 text = "Bật"
@@ -560,36 +621,7 @@ text = "Bật"
 [node name="FullscreenOff" type="Button" parent="Settings/SettingsScroll/Columns/Left/FullscreenRow"]
 unique_name_in_owner = true
 layout_mode = 2
-toggle_mode = true
-button_pressed = true
-theme_type_variation = &"OnlineToggle"
-text = "Tắt"
-
-[node name="LightRow" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Left"]
-layout_mode = 2
-theme_type_variation = &"UiHStackTight"
-
-[node name="Label" type="Label" parent="Settings/SettingsScroll/Columns/Left/LightRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Ánh sáng theo giờ thật"
-
-[node name="LightSoon" type="Label" parent="Settings/SettingsScroll/Columns/Left/LightRow"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "Sắp có"
-
-[node name="LightOn" type="Button" parent="Settings/SettingsScroll/Columns/Left/LightRow"]
-unique_name_in_owner = true
-layout_mode = 2
-toggle_mode = true
-theme_type_variation = &"OnlineToggle"
-text = "Bật"
-
-[node name="LightOff" type="Button" parent="Settings/SettingsScroll/Columns/Left/LightRow"]
-unique_name_in_owner = true
-layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
 toggle_mode = true
 button_pressed = true
 theme_type_variation = &"OnlineToggle"
@@ -607,6 +639,7 @@ text = "Cỡ chữ"
 [node name="TextNormal" type="Button" parent="Settings/SettingsScroll/Columns/Left/TextRow"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
 toggle_mode = true
 theme_type_variation = &"OnlineToggle"
 text = "Thường"
@@ -614,6 +647,7 @@ text = "Thường"
 [node name="TextLarge" type="Button" parent="Settings/SettingsScroll/Columns/Left/TextRow"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
 toggle_mode = true
 theme_type_variation = &"OnlineToggle"
 text = "Lớn"
@@ -625,11 +659,12 @@ theme_type_variation = &"UiHStackTight"
 [node name="Label" type="Label" parent="Settings/SettingsScroll/Columns/Left/ChatRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Chat hiện"
+text = "Hiện trong chat"
 
 [node name="ChatBubbles" type="Button" parent="Settings/SettingsScroll/Columns/Left/ChatRow"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(76, 0)
 toggle_mode = true
 button_pressed = true
 theme_type_variation = &"OnlineToggle"
@@ -638,6 +673,7 @@ text = "Bong bóng"
 [node name="ChatPresence" type="Button" parent="Settings/SettingsScroll/Columns/Left/ChatRow"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(92, 0)
 toggle_mode = true
 button_pressed = true
 theme_type_variation = &"OnlineToggle"
@@ -655,6 +691,7 @@ text = "Biểu cảm"
 [node name="ExpressionsReduced" type="Button" parent="Settings/SettingsScroll/Columns/Left/ExpressionRow"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(76, 0)
 tooltip_text = "Không hiện vỗ tay và lời mời vỗ tay"
 toggle_mode = true
 theme_type_variation = &"OnlineToggle"
@@ -663,6 +700,7 @@ text = "Giảm"
 [node name="ExpressionsFriends" type="Button" parent="Settings/SettingsScroll/Columns/Left/ExpressionRow"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(92, 0)
 tooltip_text = "Chỉ hiện biểu cảm của bạn bè"
 toggle_mode = true
 theme_type_variation = &"OnlineToggle"
@@ -673,6 +711,22 @@ layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
+[node name="LightRow" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Left"]
+layout_mode = 2
+tooltip_text = "Sắp có"
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="Settings/SettingsScroll/Columns/Left/LightRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Ánh sáng theo giờ thật"
+
+[node name="LightSoon" type="Label" parent="Settings/SettingsScroll/Columns/Left/LightRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Sắp có"
+
 [node name="Buttons" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Left"]
 layout_mode = 2
 theme_type_variation = &"UiHStackTight"
@@ -681,6 +735,7 @@ theme_type_variation = &"UiHStackTight"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"OnlineButton"
 text = "Khôi phục mặc định"
 script = ExtResource("8_touch_hit")
@@ -689,6 +744,7 @@ script = ExtResource("8_touch_hit")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"OnlineButton"
 text = "Quyền riêng tư"
 script = ExtResource("8_touch_hit")
@@ -697,48 +753,59 @@ script = ExtResource("8_touch_hit")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
+size_flags_horizontal = 3
 tooltip_text = "Liên kết tài khoản Discord, vào cộng đồng UITERS"
 theme_type_variation = &"OnlineButton"
 text = "Liên kết"
 script = ExtResource("8_touch_hit")
 
-[node name="Status" type="Label" parent="Settings/SettingsScroll/Columns/Left/Buttons"]
-unique_name_in_owner = true
+[node name="Divider" type="ColorRect" parent="Settings/SettingsScroll/Columns"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
-theme_type_variation = &"OnlineGood"
-text = ""
+mouse_filter = 2
+color = Color(0.768627, 0.603922, 0.423529, 1)
 
 [node name="Right" type="VBoxContainer" parent="Settings/SettingsScroll/Columns"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 2
 
-[node name="TipsRow" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Right"]
+[node name="TipsRow" type="BoxContainer" parent="Settings/SettingsScroll/Columns/Right"]
 layout_mode = 2
-theme_type_variation = &"UiHStackTight"
+theme_override_constants/separation = 2
 
 [node name="KeysTitle" type="Label" parent="Settings/SettingsScroll/Columns/Right/TipsRow"]
 layout_mode = 2
+size_flags_vertical = 1
+vertical_alignment = 1
+theme_override_styles/normal = SubResource("settings_heading")
+custom_minimum_size = Vector2(0, 20)
 size_flags_horizontal = 3
-theme_type_variation = &"OnlineTitle"
+theme_type_variation = &"UiSection"
 text = "Điều khiển"
 
-[node name="Label" type="Label" parent="Settings/SettingsScroll/Columns/Right/TipsRow"]
+[node name="Toggles" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Right/TipsRow"]
 layout_mode = 2
-theme_type_variation = &"OnlineMeta"
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="Settings/SettingsScroll/Columns/Right/TipsRow/Toggles"]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Gợi ý"
 
-[node name="TipsOn" type="Button" parent="Settings/SettingsScroll/Columns/Right/TipsRow"]
+[node name="TipsOn" type="Button" parent="Settings/SettingsScroll/Columns/Right/TipsRow/Toggles"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
 toggle_mode = true
 button_pressed = true
 theme_type_variation = &"OnlineToggle"
 text = "Bật"
 
-[node name="TipsOff" type="Button" parent="Settings/SettingsScroll/Columns/Right/TipsRow"]
+[node name="TipsOff" type="Button" parent="Settings/SettingsScroll/Columns/Right/TipsRow/Toggles"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
 toggle_mode = true
 theme_type_variation = &"OnlineToggle"
 text = "Tắt"
@@ -758,6 +825,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "W"
+compact = true
 quiet = true
 
 [node name="Cap1" type="Control" parent="Settings/SettingsScroll/Columns/Right/Key0"]
@@ -766,6 +834,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "A"
+compact = true
 quiet = true
 
 [node name="Cap2" type="Control" parent="Settings/SettingsScroll/Columns/Right/Key0"]
@@ -774,6 +843,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "S"
+compact = true
 quiet = true
 
 [node name="Cap3" type="Control" parent="Settings/SettingsScroll/Columns/Right/Key0"]
@@ -782,16 +852,33 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "D"
+compact = true
 quiet = true
 
 [node name="Key1" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Right"]
 layout_mode = 2
 theme_override_constants/separation = 2
 
+[node name="Jump" type="Label" parent="Settings/SettingsScroll/Columns/Right/Key1"]
+layout_mode = 2
+custom_minimum_size = Vector2(104, 0)
+text = "Nhảy"
+
+[node name="Space" type="Control" parent="Settings/SettingsScroll/Columns/Right/Key1"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 0)
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_key")
+text = "Space"
+compact = true
+quiet = true
+
 [node name="Label" type="Label" parent="Settings/SettingsScroll/Columns/Right/Key1"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Tương tác"
+horizontal_alignment = 1
 
 [node name="Cap0" type="Control" parent="Settings/SettingsScroll/Columns/Right/Key1"]
 layout_mode = 2
@@ -799,16 +886,33 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "E"
+compact = true
 quiet = true
 
 [node name="Key2" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Right"]
 layout_mode = 2
 theme_override_constants/separation = 2
 
+[node name="Sprint" type="Label" parent="Settings/SettingsScroll/Columns/Right/Key2"]
+layout_mode = 2
+custom_minimum_size = Vector2(104, 0)
+text = "Chạy nhanh"
+
+[node name="Shift" type="Control" parent="Settings/SettingsScroll/Columns/Right/Key2"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 0)
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_key")
+text = "Shift"
+compact = true
+quiet = true
+
 [node name="Label" type="Label" parent="Settings/SettingsScroll/Columns/Right/Key2"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Bản đồ"
+horizontal_alignment = 1
 
 [node name="Cap0" type="Control" parent="Settings/SettingsScroll/Columns/Right/Key2"]
 layout_mode = 2
@@ -816,6 +920,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "M"
+compact = true
 quiet = true
 
 [node name="Key3" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Right"]
@@ -833,6 +938,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "Tab"
+compact = true
 quiet = true
 
 [node name="Cap1" type="Control" parent="Settings/SettingsScroll/Columns/Right/Key3"]
@@ -841,6 +947,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "I"
+compact = true
 quiet = true
 
 [node name="Key4" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Right"]
@@ -858,6 +965,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "T"
+compact = true
 quiet = true
 
 [node name="Cap1" type="Control" parent="Settings/SettingsScroll/Columns/Right/Key4"]
@@ -866,6 +974,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "Enter"
+compact = true
 quiet = true
 
 [node name="TouchRow" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Right"]
@@ -879,6 +988,7 @@ text = "Cảm ứng"
 
 [node name="TouchAuto" type="Button" parent="Settings/SettingsScroll/Columns/Right/TouchRow"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 toggle_mode = true
 button_pressed = true
@@ -888,6 +998,7 @@ text = "Tự động"
 [node name="TouchOn" type="Button" parent="Settings/SettingsScroll/Columns/Right/TouchRow"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
 toggle_mode = true
 theme_type_variation = &"OnlineToggle"
 text = "Bật"
@@ -895,13 +1006,35 @@ text = "Bật"
 [node name="TouchOff" type="Button" parent="Settings/SettingsScroll/Columns/Right/TouchRow"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
 toggle_mode = true
 theme_type_variation = &"OnlineToggle"
 text = "Tắt"
 
+[node name="TouchGuide" type="VBoxContainer" parent="Settings/SettingsScroll/Columns/Right"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Automatic" type="Label" parent="Settings/SettingsScroll/Columns/Right/TouchGuide"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Tự động bật trên điện thoại hoặc khi chạm màn hình."
+
+[node name="Movement" type="Label" parent="Settings/SettingsScroll/Columns/Right/TouchGuide"]
+layout_mode = 2
+text = "Kéo cần để đi, chạm mũi tên lên để nhảy."
+
+[node name="Hand" type="Label" parent="Settings/SettingsScroll/Columns/Right/TouchGuide"]
+layout_mode = 2
+text = "Chạm nút bàn tay để tương tác, giữ để chạy nhanh."
+
 [node name="MinigameTitle" type="Label" parent="Settings/SettingsScroll/Columns/Right"]
 layout_mode = 2
-theme_type_variation = &"OnlineTitle"
+vertical_alignment = 1
+theme_override_styles/normal = SubResource("settings_heading")
+custom_minimum_size = Vector2(0, 20)
+theme_type_variation = &"UiSection"
 text = "Minigame"
 
 [node name="OffsetRow" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Right"]
@@ -915,7 +1048,7 @@ size_flags_horizontal = 3
 
 [node name="Calibrate" type="Button" parent="Settings/SettingsScroll/Columns/Right/OffsetRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(116, 26)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Hiệu chỉnh"
@@ -933,6 +1066,7 @@ text = "Giảm chuyển động (mọi môn)"
 [node name="FootballReduced" type="Button" parent="Settings/SettingsScroll/Columns/Right/MotionRow"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
 toggle_mode = true
 theme_type_variation = &"OnlineToggle"
 text = "Bật"
@@ -940,6 +1074,7 @@ text = "Bật"
 [node name="FootballFull" type="Button" parent="Settings/SettingsScroll/Columns/Right/MotionRow"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
 toggle_mode = true
 button_pressed = true
 theme_type_variation = &"OnlineToggle"
@@ -959,6 +1094,7 @@ text = "Rung điện thoại"
 [node name="VibrationOn" type="Button" parent="Settings/SettingsScroll/Columns/Right/VibrationRow"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
 toggle_mode = true
 button_pressed = true
 theme_type_variation = &"OnlineToggle"
@@ -967,16 +1103,19 @@ text = "Bật"
 [node name="VibrationOff" type="Button" parent="Settings/SettingsScroll/Columns/Right/VibrationRow"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
 toggle_mode = true
 theme_type_variation = &"OnlineToggle"
 text = "Tắt"
 
 [node name="AccountRow" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Right"]
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="AccountTitle" type="Label" parent="Settings/SettingsScroll/Columns/Right/AccountRow"]
 layout_mode = 2
-theme_type_variation = &"OnlineTitle"
+theme_override_styles/normal = SubResource("settings_heading")
+theme_type_variation = &"UiInkLabel"
 text = "Tài khoản"
 
 [node name="Account" type="Label" parent="Settings/SettingsScroll/Columns/Right/AccountRow"]
@@ -985,23 +1124,50 @@ layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = ""
 size_flags_horizontal = 3
+horizontal_alignment = 2
+text_overrun_behavior = 3
 clip_text = true
 
-[node name="SwitchRoom" type="Button" parent="Settings/SettingsScroll/Columns/Right/AccountRow"]
+[node name="AccountActions" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Right"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="SwitchRoom" type="Button" parent="Settings/SettingsScroll/Columns/Right/AccountActions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"OnlineButton"
 text = "Đổi phòng"
 script = ExtResource("8_touch_hit")
 
-[node name="Logout" type="Button" parent="Settings/SettingsScroll/Columns/Right/AccountRow"]
+[node name="Logout" type="Button" parent="Settings/SettingsScroll/Columns/Right/AccountActions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"OnlineButton"
 text = "Đăng xuất"
 script = ExtResource("8_touch_hit")
+
+[node name="ScrollGap" type="Control" parent="Settings/SettingsScroll/Columns"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Feedback" type="Control" parent="Settings"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Settings/Feedback"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 420.0
+offset_top = -36.0
+offset_right = 496.0
+offset_bottom = -18.0
+theme_type_variation = &"OnlineOnDark"
+horizontal_alignment = 2
 
 [node name="PrivacyInfo" type="VBoxContainer" parent="Settings"]
 unique_name_in_owner = true

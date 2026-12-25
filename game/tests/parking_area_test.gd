@@ -7,8 +7,6 @@ extends SceneTreeTest
 ## character scale of the bikes, the roofs, the props and the tall wall beside the player (owner, 2026-12-05/06).
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
-const WORLD_LAYER := 2
-const PLAYER_BOX := Vector2(13, 14)
 const CELL := 16.0
 ## The bend's centreline (parking_ground.tscn metadata/note): 10 %, 30 %, 50 %, 70 % and 90 % along the arc.
 const BEND_CENTRE: Array[Vector2] = [
@@ -488,13 +486,7 @@ func _test_fade() -> void:
 
 
 func _occupied(at: Vector2) -> bool:
-	var shape := RectangleShape2D.new()
-	shape.size = PLAYER_BOX
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = shape
-	query.transform = Transform2D(0.0, at)
-	query.collision_mask = WORLD_LAYER
-	return not main.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+	return not AreaChecks.is_free(main.get_world_2d().direct_space_state, at)
 
 
 func _centre(c: Vector2i) -> Vector2:

@@ -40,7 +40,7 @@ static func verify(token: String, keys: Dictionary, client_id: String, now: floa
 	if not header is Dictionary or not claims is Dictionary or signature.is_empty():
 		return result
 	result.claims = claims
-	if header.get("alg", "") != "RS256":
+	if str(header.get("alg", "")) != "RS256":
 		return _fail(result, Reason.BAD_ALGORITHM)
 	var key: CryptoKey = keys.get(str(header.get("kid", "")))
 	if key == null:
@@ -96,7 +96,8 @@ static func base64url_encode(data: PackedByteArray) -> String:
 
 static func _decode_json(part: String) -> Variant:
 	var bytes := base64url_decode(part)
-	return JSON.parse_string(bytes.get_string_from_utf8()) if not bytes.is_empty() else null
+	var json := JSON.new()  # JSON.parse_string logs an engine error for text that is not JSON
+	return json.data if not bytes.is_empty() and json.parse(bytes.get_string_from_utf8()) == OK else null
 
 
 static func _fail(result: Dictionary, reason: Reason) -> Dictionary:

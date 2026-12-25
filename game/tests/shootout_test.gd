@@ -61,6 +61,8 @@ func run_tests() -> void:
 	await ticks(3)
 	gameplay = game.gameplay
 	basketball = game.minigames.basketball
+	await _test_outline_label()
+	await _test_fx_redraws()
 	_test_entries()
 	await _test_menu()
 	await _test_round()
@@ -143,6 +145,71 @@ func _open_menu() -> CourtMenu:
 	await tap_action(&"interact")
 	await ticks(2)
 	return basketball.screen as CourtMenu
+
+
+## The HUD sets its labels' colours every frame: a label draws again only for a new value, theme or size.
+func _test_outline_label() -> void:
+	var label := OutlineLabel.new()
+	label.text = "12"
+	root.add_child(label)
+	await ticks(2)
+	var drawn := record(label.draw)
+	var narrow := label.get_combined_minimum_size().x
+	for i in 10:
+		label.text = "12"
+		label.colour = Color("eee5cf")
+		label.font_type = &"MinigameHudLabel"
+		await ticks(1)
+	check_eq(drawn.size(), 0, "The same text, colour and font: no redraw")
+	label.colour = Color.RED
+	await ticks(1)
+	check_eq(drawn.size(), 1, "A new colour is drawn")
+	label.text = "1234"
+	await ticks(1)
+	check(drawn.size() >= 2 and label.get_combined_minimum_size().x > narrow, "A new text is drawn and measured")
+	drawn.clear()
+	label.font_type = &"MinigameHudBig"
+	await ticks(1)
+	check(not drawn.is_empty(), "A new font is drawn")
+	drawn.clear()
+	var theme := Theme.new()
+	theme.set_font_size(&"font_size", &"MinigameHudBig", 40)
+	label.theme = theme
+	await ticks(1)
+	check(not drawn.is_empty(), "A new theme is drawn")
+	drawn.clear()
+	var was := root.size
+	root.size = was * 2
+	await ticks(2)
+	check(not drawn.is_empty(), "A new window scale is drawn (the font is rendered at the window's resolution)")
+	root.size = was
+	await ticks(2)
+	label.free()
+
+
+## ShotFx draws only while a word or confetti is on show, and clears the last one.
+func _test_fx_redraws() -> void:
+	var fx := ShotFx.new()
+	fx.size = Vector2(640, 360)
+	root.add_child(fx)
+	fx.set_process(false)
+	await ticks(2)
+	var drawn := record(fx.draw)
+	for i in 10:
+		fx._process(1.0 / 60.0)
+		await ticks(1)
+	check_eq(drawn.size(), 0, "No shot: no redraw")
+	fx._process(1.0 / 60.0)
+	fx.play(ShootoutRules.Grade.RIM_OUT, {}, Vector2(320, 100), false)
+	await ticks(1)
+	check(drawn.size() == 1 and not fx.texts().is_empty(), "A word after this frame's step is drawn in this frame")
+	fx._process(5.0)
+	await ticks(1)
+	check(drawn.size() == 2 and fx.texts().is_empty(), "One long frame ends it: drawn again, so it leaves the screen")
+	fx._process(1.0 / 60.0)
+	await ticks(1)
+	check_eq(drawn.size(), 2, "and idle again")
+	fx.free()
 
 
 func _test_menu() -> void:
