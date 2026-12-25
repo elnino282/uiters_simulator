@@ -20,6 +20,7 @@ func run_tests() -> void:
 	await _immediate()
 	await _touch()
 	await _withdraw()
+	await _watch()
 	ui.queue_free()
 	await ticks(2)
 
@@ -120,3 +121,20 @@ func _withdraw() -> void:
 	check_eq(ui._menu, "withdraw", "Still open through reveal")
 	await tap_gui((_buttons("Xác nhận dừng")[0] as Button).get_global_rect().get_center())
 	check_eq(sent.back(), [-17, 1, A.RACE_LEAVE, -1], "Quit the race and keep the seat")
+
+
+func _watch() -> void:
+	_play()
+	for i in 15:
+		if i < 14:
+			race.answer(i % 2, race.current_question().answer, race.deadline - 1)
+		else:
+			race.tick(race.deadline, rng)
+		race.tick(race.deadline, rng)
+	_show(3)
+	check_eq((ui._body.get_node("RaceRound") as Label).text, "Câu phụ 1 / 3", "Playoff label")
+	check((ui._body.get_node("RaceInfo") as Label).text.contains("đang xem"), "Explains the lock")
+	await tap_action(&"cl_answer_1")
+	check(sent.is_empty(), "Spectator cannot buzz in")
+	_show(1)
+	check(not ui._tiles[0].disabled, "Leader may play")
