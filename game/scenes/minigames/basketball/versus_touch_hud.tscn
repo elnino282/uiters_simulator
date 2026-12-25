@@ -70,11 +70,15 @@ super_unready_texture = SubResource("AtlasTexture_super_unready")
 
 [node name="PauseBtn" type="Control" parent="."]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 8.0
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -52.0
 offset_top = 8.0
-offset_right = 52.0
+offset_right = -8.0
 offset_bottom = 52.0
+grow_horizontal = 0
 script = ExtResource("2_btn")
 action = &"pause"
 label_text = "II"

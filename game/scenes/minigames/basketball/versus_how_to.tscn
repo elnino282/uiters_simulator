@@ -113,7 +113,7 @@ text = "Nhảy · Bật lên để ném hoặc chặn bóng"
 
 [node name="Pause" type="Label" parent="Panel/Rows/AndroidColumns/Left"]
 layout_mode = 2
-text = "II (góc trên trái) : Tạm dừng"
+text = "II (góc trên phải) : Tạm dừng"
 
 [node name="Right" type="VBoxContainer" parent="Panel/Rows/AndroidColumns"]
 layout_mode = 2

@@ -155,6 +155,8 @@ func _test_fits(game: String) -> void:
 		root.add_child(menu)
 		menu.set_touch_enabled(touch)
 		menu.show_levels(null, game)
+		if menu is FootballModeMenu:
+			menu.get_node("%Duel").pressed.emit()
 		await ticks(3)
 		var cards := (menu.get_node("Cards") as Control).get_global_rect()
 		check(Rect2(0, 0, 640, 360).encloses(cards) and cards.encloses((menu.get_node("%Stars") as Control).get_global_rect()),

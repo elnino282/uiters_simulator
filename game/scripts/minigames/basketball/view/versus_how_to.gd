@@ -9,7 +9,7 @@ extends Control
 
 signal back_requested
 
-enum LayoutKind { BASKETBALL, FOOTBALL, BADMINTON, POOL }
+enum LayoutKind { BASKETBALL, FOOTBALL, BADMINTON, POOL, FIVES }
 
 const INK := Color("222034")
 const COURT_GREEN := Color("527a49")
@@ -79,15 +79,28 @@ func _draw_mini_layout() -> void:
 	_mini_layout.draw_rect(r.grow(-1), COURT_GREEN)
 	var font := _mini_layout.get_theme_default_font()
 	var fsize := 16
+	_mini_box(_mini_layout, Rect2(r.size.x - 18, 4, 14, 14), BTN_FACE)
+	_mini_layout.draw_string(font, Vector2(r.size.x - 16, 16), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
 	if layout_kind == LayoutKind.POOL:
-		# The table in the middle, the power bar on the left; on the right the spin picker, the two turns, II.
+		# Spin and the two turns sit below pause.
 		_mini_box(_mini_layout, Rect2(26, 22, r.size.x - 52, r.size.y - 44), INK)
 		_mini_box(_mini_layout, Rect2(6, 14, 12, r.size.y - 28), BTN_FACE)
-		_mini_box(_mini_layout, Rect2(r.size.x - 20, 6, 14, 14), SUPER_RED)
-		_mini_box(_mini_layout, Rect2(r.size.x - 20, 30, 14, 14), BTN_FACE)
-		_mini_box(_mini_layout, Rect2(r.size.x - 20, 46, 14, 14), BTN_FACE)
-		_mini_box(_mini_layout, Rect2(r.size.x - 20, r.size.y - 20, 14, 14), BTN_FACE)
-		_mini_layout.draw_string(font, Vector2(r.size.x - 18, r.size.y - 8), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
+		_mini_box(_mini_layout, Rect2(r.size.x - 18, 22, 14, 14), SUPER_RED)
+		_mini_box(_mini_layout, Rect2(r.size.x - 18, 40, 14, 14), BTN_FACE)
+		_mini_box(_mini_layout, Rect2(r.size.x - 18, 58, 14, 14), BTN_FACE)
+		return
+	if layout_kind == LayoutKind.FIVES:
+		var stick := Vector2(19, r.size.y - 21)
+		_mini_layout.draw_circle(stick, 16, INK)
+		_mini_layout.draw_circle(stick, 15, BTN_FACE)
+		_mini_layout.draw_circle(stick, 7, INK)
+		var x := r.size.x - 129.0
+		for title: String in ["Đổi", "Chạy", "Chuyền", "Sút"]:
+			var width := 42.0 if title == "Chuyền" else 29.0 if title == "Chạy" else 24.0
+			var box := Rect2(x, r.size.y - 26, width, 21)
+			_mini_box(_mini_layout, box, SUPER_RED if title == "Sút" else BTN_FACE)
+			_mini_layout.draw_string(font, box.position + Vector2(0, 14), title, HORIZONTAL_ALIGNMENT_CENTER, width, 10, INK)
+			x += width + 2.0
 		return
 	# Jump above the left and right direction buttons.
 	_mini_box(_mini_layout, Rect2(4, r.size.y - 20, 14, 14), BTN_FACE)
@@ -95,24 +108,17 @@ func _draw_mini_layout() -> void:
 	_mini_box(_mini_layout, Rect2(15, r.size.y - 37, 14, 14), BTN_FACE)
 	match layout_kind:
 		LayoutKind.BADMINTON:
-			# Top-right II pause (leaves top-left level strip clear)
-			_mini_box(_mini_layout, Rect2(r.size.x - 18, 4, 14, 14), BTN_FACE)
 			# Trượt beside the larger Đánh button.
 			_mini_box(_mini_layout, Rect2(r.size.x - 40, r.size.y - 24, 12, 12), BTN_FACE)
 			_mini_box(_mini_layout, Rect2(r.size.x - 24, r.size.y - 24, 20, 20), SUPER_RED)
-			_mini_layout.draw_string(font, Vector2(r.size.x - 16, 16), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
 		LayoutKind.FOOTBALL:
-			_mini_box(_mini_layout, Rect2(4, 4, 14, 14), BTN_FACE)
 			_mini_box(_mini_layout, Rect2(r.size.x - 24, r.size.y - 24, 20, 20), SUPER_RED)
 			_mini_box(_mini_layout, Rect2(r.size.x - 46, r.size.y - 36, 18, 18), BTN_FACE)
-			_mini_layout.draw_string(font, Vector2(6, 30), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
 		_:
-			_mini_box(_mini_layout, Rect2(4, 4, 14, 14), BTN_FACE)
 			_mini_box(_mini_layout, Rect2(r.size.x - 25, r.size.y - 25, 21, 21), SUPER_RED)
 			_mini_box(_mini_layout, Rect2(r.size.x - 50, r.size.y - 32, 12, 12), BTN_FACE)
 			_mini_box(_mini_layout, Rect2(r.size.x - 36, r.size.y - 42, 13, 13), BTN_FACE)
 			_mini_box(_mini_layout, Rect2(r.size.x - 17, r.size.y - 45, 13, 13), BTN_FACE)
-			_mini_layout.draw_string(font, Vector2(6, 30), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
 
 
 static func _mini_box(canvas: Control, rect: Rect2, fill: Color) -> void:

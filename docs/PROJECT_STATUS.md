@@ -28,7 +28,7 @@ Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin �
 "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc bấm tiền tố "Phòng UIT:"), gõ tên bạn rồi Tab lần nữa để nhắn riêng; Tab trong cuộc riêng trở về phòng. Vỗ tay sau
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
-khi trao đổi (giao thức 33); bản cũ được báo tải lại trang (PD-082).
+khi trao đổi (giao thức 34); bản cũ được báo tải lại trang (PD-082).
 An toàn (PD-084, PD-099): bấm vào một người trong phòng để Ẩn tin (ẩn chat phòng của họ trên máy mình, tới khi rời phòng),
 Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời của nhau, lời rủ đang chờ và chỉ đường dở dang mất ngay; bỏ
 chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
@@ -171,12 +171,16 @@ Bóng bàn có Tập 5 quả (dưới 40 giây), bida có 3 cú mẫu trong Luy�
 Mỗi mức có ba sao (thắng, một điều kiện kỹ năng, một pha đẹp); điều kiện ghi sẵn ở màn vào trận, sao hiện ở đó, ở màn kết quả và trong Sổ tay.
 Trong phòng, sao tính từ các trận server đã lưu nên đổi máy vẫn còn.
 
-**Head football.** E ở sân bóng đá mở trận 1v1 với máy (Dễ / Vừa / Khó, 60 giây, một Siêu sút, có hòa), dùng khung UI
+**Bóng đá.** Nhấn E ở sân bóng đá để chọn **Chơi đối kháng** hoặc **Chơi sân 5**. Mỗi thẻ mở màn chọn trận riêng. Head Football có trận 1v1 với máy (Dễ / Vừa / Khó, 60 giây, một Siêu sút, có hòa), dùng khung UI
 đối kháng của bóng rổ, có thống kê (gồm "Phản lưới"), Thử một cú sút cho người mới (kèm 2 bài tập thêm), Học chơi 2 chương 8 bài; lượt đấu máy lưu `football_npc`.
 Bấm loạn phím bị chậm lại (hồi sau cú sút, nhảy mệt), bóng giằng co tự được gỡ. Online 1v1 có phòng chờ hai ghế khi
 giao hữu tại sân, mời bạn xuyên phòng,
 xếp hạng, đấu lại và giữ chỗ khi mất mạng. Máy chủ lưu trận `football` và tính Elo riêng, kể cả khi hòa.
-Độ khó Vừa và Khó chưa đo lại bằng người thật.
+Sân 5 có đấu máy Dễ, Vừa, Khó cho một người ngoại tuyến hoặc hai người cùng phòng, cùng đội. Hàng **Chơi với người**
+có 2v2 tại chỗ và phòng trận 2v2 xuyên phòng campus qua mã, link hoặc lời mời. **Cách chơi** hiện phím hoặc thao tác cảm ứng.
+**Học chơi** có bốn bước thực hành trên sân, dùng được cả khi ngoại tuyến.
+Thủ môn tự bắt và ném bóng lên, đối thủ không thể cướp bóng trên tay thủ môn.
+Sân 5 không tính Elo hay ĐRL. Các mức máy còn cần thử với người thật.
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
 
 **Cầu lông.** Hai khu sân trên campus (PD-074 a, b `Accepted`): menu đối kháng dùng chung, trận 1v1 với máy 3 mức, chạm
@@ -303,7 +307,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | G8R | Đối kháng làm lại nhìn ngang 1v1 (PD-059) | Xong (PR #74) |
 | G8S | Âm thanh, kiểu cầu thủ, Đang nóng, vật phẩm (PD-060) | S1 xong (PR #75); S2–S4 chưa làm |
 | G8T…T-5 | Lối chơi theo thể loại, thanh lực, khắc chế, Học chơi (PD-061…065) | Xong (PR #75) |
-| HF | [UIT Head Football](HEAD_FOOTBALL.md) trên campus (PD-066, PD-115) | Đã có đấu máy và online 1v1. Còn thử hai thiết bị thật và phát hành cùng máy chủ. |
+| HF | [UIT Head Football](HEAD_FOOTBALL.md) trên campus (PD-066, PD-115) | Đã có 1v1, Sân 5 đấu máy một hoặc hai người và 2v2. Còn thử trên thiết bị thật và phát hành cùng máy chủ. |
 | BD | UIT Badminton trên campus (PD-074) | Đã merge (PR #100, #101); còn thiếu như mục Cầu lông |
 | NX | Nhà xe theo video của chủ dự án, điểm khám phá thứ 10 | Đã dựng, art đã duyệt; còn đo FPS ở nhà xe lớn trên điện thoại |
 | TC | Nội thất Tòa C 3 tầng theo video (PD-090), prototype Figma "Tòa C – Nội thất" | T1, T2, T3 xong, nối bằng thang A, B, C; bốn lối ra vào (cửa chính, torii, phía quán cafe và phía Tòa E); art đã duyệt |
@@ -320,7 +324,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 200 check Godot, gồm hai suite fuzz (`fuzz_rules_test`, `fuzz_server_test`). Lần chạy đủ gần
+`game/tests/suites.txt` có 203 check Godot, gồm hai suite fuzz (`fuzz_rules_test`, `fuzz_server_test`). Lần chạy đủ gần
 nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web) đạt cả 194 check lúc đó (chưa có `boot_order_test`); các check Python và test công cụ Discord đạt. Cả
 danh sách chạy trên CI của mỗi PR. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
@@ -347,7 +351,7 @@ danh sách chạy trên CI của mỗi PR. Chạy ở máy:
 - Chữ gợi ý (placeholder) của mọi ô nhập `LineEdit` dùng `#987051` trên nền giấy, tương phản 3,51:1, dưới mức 4,5:1 của
   [UI_STYLE.md](art/UI_STYLE.md) mục 8; chưa test nào đo màu này. Sửa ở `font_placeholder_color` trong `ui_theme.tres`.
 - RPC `_discord_roles` (nút Bật/Tắt huy hiệu của app cũ) đã quá hạn gỡ: PD-107 hẹn gỡ ở lần tăng `NetProtocol.VERSION` kế
-  tiếp, nay giao thức là 33 mà RPC vẫn còn. App cần nó chỉ nói tới giao thức 29 nên không vào được nữa, chỉ còn test gọi.
+  tiếp, nay giao thức là 34 mà RPC vẫn còn. App cần nó chỉ nói tới giao thức 29 nên không vào được nữa, chỉ còn test gọi.
   Gỡ RPC làm đổi fingerprint nên phải tăng `VERSION` cùng lúc.
 - Các frame Figma 56:42, 57:76, 57:115, 57:145, 57:184 không còn khớp với code.
 

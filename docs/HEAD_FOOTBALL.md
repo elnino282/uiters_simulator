@@ -1,14 +1,98 @@
-# UIT Head Football (bóng đá đầu to)
+# Bóng đá UIT
+
+Tới biển **Sân bóng đá** rồi nhấn E hoặc nút tương tác. Chọn một trong hai thẻ để mở màn chọn trận.
+
+- **Chơi đối kháng** mở Bóng đá đối kháng 1v1, gồm đấu máy, chơi với người, thử sút và học chơi.
+- **Chơi sân 5** mở các trận đá đội, gồm đấu máy một hoặc hai người và giao hữu 2v2.
+
+Nhấn Esc hoặc **Quay lại** ở mỗi màn để về hai thẻ. Nhấn lần nữa để trở lại campus.
+Khi chuyển giữa hai thẻ, mỗi kiểu chơi giữ mức máy đã chọn.
+
+## Sân 5 giao hữu 2v2
+
+Chọn **Chơi sân 5**. Hàng **Đấu với máy** đặt hai nút một người và hai người cạnh nhau, dùng chung mức máy.
+Để mời người ở phòng campus khác, chọn **Tạo phòng, mã, link** trong hàng **Chơi với người**.
+
+1. Chủ phòng chọn **Tạo phòng**. Mã trận gồm 6 ký tự. Chọn **Chép mã**, **Chép link** trên bản Web
+   hoặc mời bạn bè đang online. **Đổi mã** làm mã cũ hết hiệu lực.
+2. Khách nhập mã hoặc dán link vào ô **Có mã của bạn bè?** rồi bấm **Vào phòng**. Mở link trận trực tiếp
+   trong trình duyệt cũng vào được sau khi đăng nhập. Mỗi người vẫn ở phòng campus của mình.
+3. Phòng riêng giữ chỗ 10 phút. Có thể **Chơi với máy trong lúc chờ**. Khi đủ người, xem lại hai đội.
+   Hai người vào trước ở đội Đỏ, hai người sau ở đội Trắng. Khách chọn **Chờ mình chút** nếu cần
+   rồi bấm **Sẵn sàng** khi trở lại. Chủ phòng bấm **Bắt đầu** khi cả bốn đã sẵn sàng.
+
+Các lựa chọn còn lại trên màn Sân 5 gồm
+
+| Nút | Cách vào trận |
+|---|---|
+| **1 người đấu máy** | Đá ngay với đội Trắng, kể cả khi ngoại tuyến. Bạn điều khiển cầu thủ Đỏ nhận bóng, máy hỗ trợ chạy chỗ. |
+| **2 người đấu máy** | Hai bạn dùng hai thiết bị, vào cùng phòng campus và cùng tới sân. Cả hai đá cho đội Đỏ. Phòng chờ hiện mức máy người vào trước đã chọn. |
+| **Đấu tại chỗ · 2v2** | Bốn người cùng phòng tới sân. Hai người vào trước cùng đội Đỏ, hai người sau cùng đội Trắng. |
+
+Hai kiểu đấu máy dùng chung ba mức, chọn độc lập với 1v1. Máy **Dễ** áp sát chậm, thường sút gần.
+Máy **Vừa** tăng tốc khi đuổi bóng và nhắm góc xa thủ môn. Máy **Khó** áp sát nhanh hơn, có thể sút từ xa,
+hậu vệ và thủ môn cũng di chuyển nhanh hơn. Trong trận 2v2, hai đội có cùng khả năng hỗ trợ.
+
+Khi đấu tại chỗ hoặc cùng đội đấu máy, kiểm tra tên đồng đội và mức máy nếu có rồi bấm **Sẵn sàng**. Trận tự bắt đầu
+khi đủ người sẵn sàng. Nếu có người rời phòng chờ, những người còn lại chọn lại **Sẵn sàng**
+sau khi kiểm tra đội mới. Phòng chờ mở tối đa 5 phút.
+
+| Vai trò | Đỏ, tấn công sang phải | Trắng, tấn công sang trái |
+|---|---|---|
+| Thủ môn | Trung Kiên | Lê Giang Patrik |
+| Hậu vệ | Đức Anh, Thành Chung | Chí Khải, Văn Hậu |
+| Tiền đạo | Đình Bắc, Văn Tùng | Thanh Nhàn, Xuân Son |
+
+Mỗi người bắt đầu ở một tiền đạo. Tam giác vàng chỉ cầu thủ của bạn, xanh nhạt chỉ đồng đội cùng chơi.
+Tên hai cầu thủ hiện dưới sân, cạnh sơ đồ thu nhỏ. Máy điều khiển các cầu thủ còn lại.
+Hai thủ môn luôn nhìn vào sân, tự khép góc và bắt bóng trong tầm với. Khi thủ môn ôm bóng, đối thủ
+không thể cướp hoặc đẩy thủ môn vào lưới. Trên màn hình cảm ứng, nút **Cướp** hiện **Chờ** và cả hai
+nút cướp, sút tạm mờ. Bạn vẫn có thể di chuyển, tăng tốc và đổi người để đón bóng.
+Sau khoảng hai phần ba giây, thủ môn tự ném lên cho đồng đội có đường nhận bóng thoáng. Nếu cả bốn
+đồng đội đều bị kèm hoặc ở quá gần, thủ môn đưa bóng dài ra cánh. Có thể đón hoặc cắt bóng khi bóng hạ xuống.
+
+Chọn **Học chơi** ở hàng **Hướng dẫn Sân 5** để tập ngay trên sân, kể cả khi ngoại tuyến. Bốn bước
+không giới hạn thời gian gồm dẫn bóng, chuyền cho Văn Tùng, đổi cầu thủ khi đối phương giữ bóng và sút
+vào khung thành trống bên phải. Mỗi bước có chỉ dẫn theo thiết bị. Sau bài cuối, chọn **Tập lại**,
+**Quay lại** hoặc vào trận đấu máy một người ở mức đã chọn.
+
+Chọn **Cách chơi** ở hàng **Hướng dẫn Sân 5** hoặc trong bảng tạm dừng. Khi dùng bàn phím, hướng dẫn
+hiện các phím bên dưới. Khi bật cảm ứng, hướng dẫn hiện sơ đồ nút, cách kéo cần gạt và phối hợp nhiều ngón.
+
+| Thao tác | Bàn phím | Cảm ứng |
+|---|---|---|
+| Di chuyển và tăng tốc | WASD hoặc phím mũi tên, giữ Shift để tăng tốc | Cần gạt và nút Chạy |
+| Chuyền cho đồng đội được ghi tên | Thả hướng rồi nhấn J | Thả cần gạt rồi chạm Chuyền |
+| Chuyền theo hướng, kể cả về hậu vệ | Giữ hướng và nhấn J | Đẩy cần gạt rồi chạm Chuyền |
+| Cướp bóng khi áp sát | J | Cướp |
+| Sút về khung thành đối phương | K, giữ lên hoặc xuống để nhắm góc | Sút, kết hợp cần gạt |
+| Đổi sang người gần bóng khi không giữ bóng | L | Đổi |
+| Mở bảng tạm dừng | Esc | II |
+
+Khi cầu thủ máy ngoài sân nhận đường chuyền của bạn, bạn chuyển sang điều khiển người nhận.
+Đồng đội cùng chơi luôn giữ quyền điều khiển cầu thủ của họ. Bóng bật lại ở đường biên và khi sút ra ngoài
+khung thành. Đội thủng lưới giao bóng. Trận có 90 giây bóng sống, hòa thì giữ nguyên tỉ số.
+Đây là giao hữu tại sân, không lưu lịch sử, không tính Elo hay ĐRL.
+
+Nhấn Esc hoặc chạm **II** ở góc trên bên phải để mở **Tiếp tục**, **Cách chơi**, **Cài đặt** và **Rời trận**.
+Từ **Cách chơi**, nhấn Esc hoặc **Quay lại** để về bảng tạm dừng. Khi đá một mình, đồng hồ dừng cả lúc
+đọc hướng dẫn. Chọn **Rời trận** để đổi mức máy hoặc kiểu đấu. Khi đá hết giờ, chọn **Về chọn trận**.
+Khi chơi qua mạng, mở bảng tạm dừng chỉ ngắt điều khiển của mình. Chủ động rời trận thì mọi người dừng chơi.
+Khi mất kết nối, trận đứng lại và máy chủ giữ ghế tối đa 30 giây cộng dồn mỗi người.
+Vào lại cùng tài khoản và cùng phòng để đá tiếp. Hết thời gian chờ, trận bị hủy.
+Xem cách thử [đấu máy](PLAYTEST.md#chơi-thử-sân-5-đấu-máy) và [giao hữu 2v2](PLAYTEST.md#chơi-thử-sân-5-giao-hữu-2v2).
+
+## UIT Head Football 1v1
 
 > Minigame 1v1 nhìn ngang ở sân bóng đá campus: luật, động tác, trình diễn và cách chơi thử. Quyết định: **PD-066
 > `Accepted`** (chủ dự án, 02/12/2026: nhận bản đang chạy trên campus, không cần buổi thử 6 cặp). Tài liệu mô tả bản
 > đang chạy; lịch sử các vòng chỉnh nằm trong
 > git, bản cuối trước khi dọn: [HEAD_FOOTBALL_PLAYTEST.md @ 50a2307](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/HEAD_FOOTBALL_PLAYTEST.md).
 
-## Chơi với người trên campus (PD-115, PD-123)
+## Chơi 1v1 với người trên campus (PD-115, PD-123)
 
 Đăng nhập, vào phòng và tới biển **Sân bóng đá**. Mở **Chơi bóng đá** bằng phím E hoặc nút tương tác.
-Ở hàng **Chơi với người**, chọn cách vào trận.
+Chọn **Chơi đối kháng**, rồi chọn cách vào trận.
 
 - **Đấu tại chỗ** mở phòng chờ hai ghế trên nền sân bóng đá. Người còn lại đến cùng sân trong cùng phòng campus
   và cũng chọn **Đấu tại chỗ**. Cả hai bấm **Sẵn sàng**, rồi chủ trận bấm **Bắt đầu**. Khi ghế thứ hai còn trống,
@@ -38,8 +122,8 @@ Xem [cách thử với hai thiết bị](PLAYTEST.md#chơi-thử-giao-hữu-và-
 
 1. Vào game như bình thường. Đi tới sân bóng đá ở bãi cỏ giữa đường dọc Tòa C và quảng trường Tòa D, phía tây bắc hai sân bóng rổ.
 2. Tới biển **Sân bóng đá** ở mép sân, phía con đường dọc Tòa C. Khi hiện chữ **Chơi bóng đá**, bấm E.
-3. Trận đầu tiên có từng câu nhắc ngắn (chạy, sút, nhảy) ở mép dưới, thay chỗ dải phím; làm theo, hoặc sau 8 giây, thì câu đó biến mất. Muốn tập trước thì chọn **Thử một cú sút** (xem dưới).
-4. Màn vào trận **Sân bóng đá** giống bóng rổ, mọi thứ trên một trang: chọn **Dễ / Vừa / Khó** (nhớ mức chơi lần trước) rồi **Đá ngay** là vào trận; cạnh đó là **Chơi với người**, **Thử một cú sút** và **Học chơi**. Esc lùi lại một màn.
+3. Chọn **Chơi đối kháng**. Trận đầu tiên có từng câu nhắc ngắn (chạy, sút, nhảy) ở mép dưới, thay chỗ dải phím; làm theo, hoặc sau 8 giây, thì câu đó biến mất. Muốn tập trước thì chọn **Thử một cú sút** (xem dưới).
+4. Trên màn **Bóng đá đối kháng**, chọn **Dễ / Vừa / Khó** (nhớ mức chơi lần trước) rồi **Đá ngay**. **Thử một cú sút** và **Học chơi** ở hàng cuối. Esc lùi lại một màn.
 5. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. HUD giống bóng rổ: bảng điểm gỗ có mặt hai cầu thủ, đồng hồ nháy đỏ 10 giây cuối, ô **Siêu sút** hai bên, thanh phím ở dưới. Phím: A/D chạy, W nhảy, J sút, I siêu sút (một lần mỗi trận). Esc mở màn tạm dừng (Tiếp tục, Cách chơi, Rời trận). Chuyển tab hoặc rời cửa sổ thì trận tự tạm dừng và nhả mọi phím.
 6. Hết giờ thì hiện **Thắng! / Thua / Hòa!** kèm bảng thống kê hai bên: Bàn thắng, Phản lưới (bóng mình đưa vào lưới nhà), Sút trúng / sút, Đánh đầu, Vô-lê · móc bóng, Siêu sút, Cứu thua, Đệm bóng. Dưới bảng có một câu khen từ số liệu trận và, khi không thắng, một gợi ý. Chọn **Đấu lại** để chơi tiếp cùng mức, nút giữa để lên mức (khi thắng), thử mức dễ hơn hoặc **Thử một cú sút** (khi thua), hoặc rời sân để về campus.
 
