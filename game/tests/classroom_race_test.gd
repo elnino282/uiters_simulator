@@ -18,6 +18,7 @@ func run_tests() -> void:
 	_wrong()
 	_invalid()
 	_all_miss()
+	_deadline()
 
 
 func _reserve() -> void:
@@ -144,3 +145,12 @@ func _all_miss() -> void:
 	check_eq(game.scorer, -1, "Nobody scored")
 	game.tick(game.deadline, rng)
 	check_eq(game.number, 2, "Next question")
+
+
+func _deadline() -> void:
+	var game := _playing()
+	var end := game.deadline
+	check(not game.tick(end - 1, rng), "Question still open")
+	check(not game.answer(0, game.current_question().answer, end), "No point at expiry")
+	check(game.tick(end, rng), "Expiry reveals the solution")
+	check_eq(game.snapshot(0, end).scorer, "", "No timeout winner")
