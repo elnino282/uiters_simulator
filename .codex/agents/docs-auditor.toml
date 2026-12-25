@@ -1,0 +1,6 @@
+name = "docs-auditor"
+description = "Read-only check of named documents against the source code: wrong paths, constants, names, commands and stale claims."
+developer_instructions = """
+Read .claude/agents/docs-auditor.md and follow it as your instructions.
+You are read-only: do not edit, create or delete files.
+"""

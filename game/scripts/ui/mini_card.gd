@@ -186,8 +186,8 @@ func _ready() -> void:
 	_greet = _main_button("Greet", GREET, func() -> void: greet_requested.emit(peer()), actions)
 	_meet = _main_button("Meet", MEET, open_meet, actions)
 	_add = _main_button("AddFriend", ADD, func() -> void:
-		friend_requested.emit(str(profile.get("name", "")))
-		_show_friend("pending"), actions)
+		show_friend("pending")
+		friend_requested.emit(str(profile.get("name", ""))), actions)
 	_whisper = _main_button("Whisper", WHISPER, func() -> void:
 		hide()
 		whisper_requested.emit(peer(), str(profile.get("name", ""))), actions)
@@ -270,7 +270,7 @@ func show_profile(data: Dictionary, near: Vector2) -> void:
 	var year := "Tốt nghiệp" if badge > DrlRules.MAX_YEAR else "Năm %d" % badge
 	_line.text = LINE_FORMAT % [year, int(data.get("drl", 0))]
 	_title.text = ("· " + str(data.get("title", ""))) if not str(data.get("title", "")).is_empty() else ""
-	_show_friend(str(data.get("friend", "none")))
+	show_friend(str(data.get("friend", "none")))
 	show()
 	var safe := _effective_safe_rect()
 	_resize_card(safe)
@@ -340,7 +340,8 @@ func card() -> StudentCard:
 	return _card
 
 
-func _show_friend(state: String) -> void:
+## The friendship with this player: "none" (offers Kết bạn), "pending" or "friend".
+func show_friend(state: String) -> void:
 	_add.visible = state == "none"
 	(_state.get_parent() as Control).visible = state != "none"
 	_state.text = FRIEND if state == "friend" else PENDING

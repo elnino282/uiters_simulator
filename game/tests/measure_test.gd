@@ -122,7 +122,7 @@ func _test_people_and_days() -> void:
 		measure.opened(peer)
 		measure.logged_in(peer, account, 4)
 		measure.closed(peer)
-		return str(_lines(ServerMeasure.date_of(DailyRules.day_of(_now)))[-1].p)
+		return str(_lines(DayFiles.date_of(DailyRules.day_of(_now)))[-1].p)
 	var first: String = visit.call(1, 41)
 	check(first.length() == 12 and first != "41", "A person is a random ID")
 	check_eq(visit.call(2, 41), first, "the same all day")

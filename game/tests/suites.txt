@@ -15,6 +15,7 @@ suite | 1 | --fixed-fps 60 --script res://tests/dialogue_box_test.gd | Dialogue 
 suite | 2 | --fixed-fps 60 --script res://tests/hud_widgets_test.gd | HUD widgets
 suite | 3 | --fixed-fps 60 --script res://tests/ui_screens_test.gd | UI screens
 suite | 2 | --fixed-fps 60 --script res://tests/boot_splash_test.gd | Boot splash (config, Web press gate, per-platform slogan and scene loading, skip, hosted title and music, PD-071; the address that opens first, PD-126)
+suite | 3 | --fixed-fps 60 --script res://tests/boot_order_test.gd | Boot order (the splash is drawn before the game's scripts compile, PD-071, PD-113)
 suite | 1 | --script res://tests/quest_tracker_test.gd | Quest tracker
 suite | 2 | --script res://tests/inventory_system_test.gd | Inventory and quest rewards
 suite | 8 | --script res://tests/fuzz_rules_test.gd | Fuzz: parsers, rules, score games and match state machines (seeded; no script error, no broken invariant, nothing left in memory)
@@ -161,7 +162,8 @@ suite | 2 | --fixed-fps 60 --script res://tests/android_platform_test.gd | Andro
 suite | 2 | --fixed-fps 60 --script res://tests/friends_test.gd | Friends on the server (parallel listeners, requests, both directions, limits, spam, presence; G10, PD-058)
 suite | 2 | --fixed-fps 60 --script res://tests/friends_page_test.gd | Friends tab (page, notices, shell with a real server; G10, Figma 100:140)
 suite | 14 | --fixed-fps 60 --script res://tests/moderation_test.gd | Blocking and reporting (store, migration, CLI with wipe-scores, server: block, report, merged and capped reports, mute, ban, ban check of online players; mini card, hidden chat, Đã chặn; PD-084; private message reports, unfiltered context, report retention, SEC-L7; deleted accounts file, SEC-L6)
-suite | 4 | --fixed-fps 60 --script res://tests/admin_test.gd | Admin page API (configuration, schema 11 → 12, audit, HTTP limits, Google login, sessions, reports, players, ban and log-out online, PD-125)
+suite | 2 | --script res://tests/analytics_test.gd | Admin page numbers (days online, schema 12 → 13, active players, retention, games, journey, anonymous visits, server health, alerts, errors, PD-128)
+suite | 4 | --fixed-fps 60 --script res://tests/admin_test.gd | Admin page API (configuration, schema 11 → 12, audit, HTTP limits, Google login, sessions, reports, players, ban and log-out online, numbers and live, PD-125, PD-128)
 suite | 3 | --fixed-fps 60 --script res://tests/admin_content_test.gd | Admin page content (questions: draft, check, publish, restore, a lesson under way; daily challenges: next day, rewards, preview, restart, PD-125)
 suite | 2 | --fixed-fps 60 --script res://tests/meet_test.gd | Meeting invitations (places, server: states to both, several at once, lapse, leaving, refusals, common; inbox, mini card Rủ gặp, invite card, pointer through doors and floors; PD-085, PD-098)
 suite | 16 | --fixed-fps 60 --script res://tests/social_privacy_test.gd | Privacy and blocking with three players, and the two-player demo (private message, greeting with one press, Ẩn tin, Chặn, invitation to clap; PD-084, PD-098, PX-27)

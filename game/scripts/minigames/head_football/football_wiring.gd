@@ -134,11 +134,11 @@ func _start_match() -> void:
 	game.settings = settings
 	game.my_look = player_look.call() as AvatarLook if player_look.is_valid() else null
 	game.start(difficulty, rng_seed)
-	MatchEntry.coach(game, settings, SETTINGS_SECTION, [
+	game.coach = MatchEntry.coach(game, settings, SETTINGS_SECTION, [
 		["A, D: chạy tới, lùi lại", "Nút trái, phải: chạy tới, lùi lại", MatchCoach.pressed([&"hf_p1_left", &"hf_p1_right"])],
 		["J: sút khi bóng tới chân", "Nút Sút: sút khi bóng tới chân", MatchCoach.pressed([&"hf_p1_kick"])],
 		["W: nhảy lên đánh đầu", "Mũi tên lên: nhảy lên đánh đầu", MatchCoach.pressed([&"hf_p1_jump"])],
-	])
+	], true)
 	report.begin(MatchEntry.marks(settings, SETTINGS_SECTION, difficulty, report))
 	if _net != null:
 		_net.open_round(NpcMatchScoreGame.FOOTBALL, court_id, String(difficulty))

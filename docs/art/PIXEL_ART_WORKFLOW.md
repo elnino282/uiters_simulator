@@ -32,14 +32,20 @@ reviewed hand-made art.
 | `game/art_source/codeart/<asset_id>/<asset_id>.pixelspec.json` | `game/assets/campus/gate_demo/<asset_id>.png` |
 | `tools/art/phase03_specs.py` | Writes the initial PixelSpec JSON. **Re-running it overwrites hand edits to the specs.** |
 
-Commands, run from the repository root (Python 3.11+, Pillow, numpy; codeart2d installed under
-`~/.claude/plugins/.../codeart2d`, or set `CODEART2D_DIR`):
+Commands, run from the repository root (Python 3.11+, Pillow, numpy). `CODEART2D_DIR` is the folder of the codeart2d
+skill: the project install is `.claude/skills/codeart2d` (git-ignored). Without the variable the script looks in
+`~/.claude/plugins/marketplaces/agent-sprite-forge/skills/codeart2d` and stops if the skill is not there.
 
 ```sh
+export CODEART2D_DIR=.claude/skills/codeart2d
 python tools/art/render_phase03_art.py          # render, strict QA, publish PNGs, manifests, TileSet, index
-python tools/art/render_phase03_art.py --check  # fail if a re-render changes any published byte
+python tools/art/render_phase03_art.py --check  # the same render, then fail if any published byte changed
 python tools/art/build_asset_index.py --check   # fail if docs/art/ASSET_MANIFEST.json is stale
 ```
+
+**`--check` is not read-only.** It re-renders over the palettes, `build/` folders, published PNGs, manifests, TileSet and
+index, and only then compares. Run it on a clean working tree. Even when it passes (`"changed": []`), the QA metadata in
+the `build/` folders can differ; restore those files with `git checkout -- <file>` instead of committing them.
 
 The render script:
 - runs `autotile_build.py --strict-qc`, an exhaustive seam proof (nothing is published if it fails), and

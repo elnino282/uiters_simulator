@@ -315,7 +315,7 @@ chế độ tại cùng sân trong cùng phòng. Trận riêng và trận xếp 
 - **Tạm dừng:** Esc mở thẻ tạm dừng nhưng trận vẫn chạy (thẻ ghi rõ); trong lúc thẻ mở nhân vật đứng yên. Nút rời
   ghi "Rời trận (xử thua)".
 - **Rời trận là thua ngay**, tỉ số giữ nguyên. Người ở lại thấy "… đã rời trận · bạn thắng" rồi tới màn kết quả.
-- **Mất kết nối giữa trận thì server giữ ghế 30 giây** (như bóng rổ và bóng bàn): trận đứng yên ở đúng chỗ đó (không giao
+- **Mất kết nối giữa trận thì server giữ ghế 30 giây** (như bóng rổ và bóng bàn; quá 5 giây máy đó không gửi phím nào, chẳng hạn đứt sóng hay ẩn tab, cũng tính là mất kết nối): trận đứng yên ở đúng chỗ đó (không giao
   cầu, không tính điểm), người ở lại thấy "Đối thủ mất kết nối · chờ N giây" đếm ngược. Game tự nối lại và vào lại
   phòng trong 30 giây thì được trả đúng ghế, trận hiện lại như server đang có, đếm 3-2-1 trong 2 giây ("Đã kết nối lại · chuẩn
   bị đánh tiếp") rồi chạy tiếp với tỉ số cũ. Quá 30 giây một lần, hoặc quá 60 giây cộng lại trong cả trận, thì

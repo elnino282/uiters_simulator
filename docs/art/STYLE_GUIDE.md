@@ -32,7 +32,7 @@ if needed, require a documented layout rather than undocumented padding.
 
 ## Shared palette: upl_core_v1
 
-Proposed common palette for new art (sRGB hex); alpha is separate. Existing
+The common palette for new art and all UI colours (sRGB hex); alpha is separate. Existing
 placeholder colors are grandfathered. Palette conformity is a human review
 criterion; the validator checks dimensions/transparency, not color aesthetics.
 

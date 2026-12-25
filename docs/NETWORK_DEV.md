@@ -12,9 +12,10 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   walking speed with tolerance (180 px/s) and saves up at most 49 px (`NetMovementRules.refill`), so sending more
   positions never moves it faster; a longer step is cut. The first position a player reports on the campus is taken
   within 160 px (`FIRST_REACH`) of where the server holds it or of the gate spawn, and moved that close when it is
-  further off. When a connection ends the server holds where the player stood for its account for 180 s
-  (`POSITION_HOLD_SECONDS`, longer than the two minutes of reconnecting), so a player who joins again appears where
-  it stood. A position that is not a number is ignored, and a level the server does not know counts as a private
+  further off. When a player leaves a room, by changing room or because its connection ended, the server holds where it
+  stood for its account for a day (`POSITION_HOLD_SECONDS`, in memory: the client keeps the player there as long as the
+  page is open), so it appears there in the next room. In another room on the same connection it just walks on, with no
+  first position to claim, so changing rooms moves nobody. A position that is not a number is ignored, and a level the server does not know counts as a private
   interior.
 - A client connects only when the game is started from the title screen (**Bắt đầu**); it gives the WebSocket
   handshake and the protocol hello 10 s each (Godot's default of 3 s stays on the server). Running `main.tscn` directly
@@ -22,19 +23,25 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   **Thử lại** connects again, **Xem thử trường (không lưu)** lets the player walk the campus with "Ngoại tuyến" in the
   room's place. The same screen opens when an open connection drops, or goes silent: the server sends each logged-in
   player a keepalive every 5 s (`NetServer.KEEPALIVE_SECONDS`, protocol 21), and a client that hears none for 15 s
-  (`NetClient.SILENCE_SECONDS`) while the game loop runs closes the connection (NET-13). A player who was logged in and in a room is then
+  (`NetClient.SILENCE_SECONDS`, counted from the login) while the game loop runs closes the connection (NET-13). A player who was logged in and in a room is then
   put back without asking: the screen counts down "Kết nối lại sau n giây… (lần k/8)" while the game connects again
   (after 1, 2, 4, 8, 15, 30, 30 and 30 seconds, two minutes in all, so that a server restart or a deploy is ridden out;
   NET-08; on the Web the browser's `online` event tries at once), logs in again (with the session token the server issued after a Google login, kept in memory; a dev login keeps its
-  name) and joins the same room (a
+  name) and joins the same room; a step without an answer for 15 s, or an attempt that has not opened after 21 s (`NetClient._opening_stuck`), starts over with the next one (a
   private room by its code; the shared room it was in, `UIT2` included, for 30 s while that has a place, NET-12, then
   wherever there is one). A private room whose last member's connection
-  ended stays open for ten minutes (`NetServer.empty_room_grace`, PX-26), so that member, or a friend with its link, can come to it. A player inside a building stays on its floor where it
+  ended stays open for ten minutes (`NetServer.empty_room_grace`, PX-26), so that member, or a friend with its link, can come to it. The open private rooms outlast a server restart the same way:
+  their codes are kept in `open_rooms.json` beside the database (`OpenRooms`), and the new server opens them again for ten
+  minutes; a code that was not open is refused as ever. A player inside a building stays on its floor where it
   stood: the client keeps the level, sends it again on joining, and the server takes the first position reported there
   within 96 px (`ARRIVAL_REACH`) of one of the level's arrival points (`SharedLevels.arrivals`), its entry or the spot
   held for the player in that level (`connection_screen_test`, Tòa C floor 2). If the login or the room is refused, the login
   screen or the room screen takes over (the room screen says why). After the eighth failed attempt Thử lại is the
   player's again, and picks the session up the same way (same room, floor and place).
+- **A silent player in a match**: a dead link closes nothing, and a hidden tab stops the game loop. In a running basketball,
+  football, badminton or table tennis match the server closes the connection of a player whose keys have not come for
+  5 s (`ServerMatchHub.SILENT_TICKS`), and the seat is held as after any lost connection. Not counted: the time before
+  its first keys (the game may still be loading), a match that stands still, and pool, which has a shot clock.
 - **One place per account** (NET-07, protocol 21): a login of an account that is online on another connection takes
   the session over. The server tells the old client (`NetLobby._taken_over`), cleans it up as a lost connection (the
   minigame round, the badminton, pool and classroom seats and the shared room are held as after a drop, and the new
@@ -74,11 +81,12 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   (`NetServer.LOGIN_DEADLINE_SECONDS`, checked with each keepalive round; the login screen opens only once connected) and gets room information only after login.
   Logins per connection: five at once, then one every two seconds, one at a time; after ten refused or held back the
   connection is closed. Accepted joins per account: ten at once, then one every two seconds (refused ones cost
-  nothing; one over the limit gets no answer). Database requests per account (`NetServer.may_query`: friends list,
-  friend request, letters, letter sent or heard, rating, profile save and mini-card, block, unblock): twenty at once,
-  then two a second; one held back is dropped (a friend request or a letter answers "too fast"). Blocking someone
-  already blocked only repeats the event. Requests past a limit are dropped without a new refusal value, so the
-  protocol is unchanged.
+  nothing there; one over the limit gets no answer). Joins asked for, refused ones included: thirty at once, then five a
+  second (`JOIN_TRY_RATE`), because checking the name is the costly part. Database requests per account (`NetServer.may_query`: friends list,
+  friend request, letters, letter sent or heard, rating, Elo board, profile save and mini-card, block, unblock, report
+  of private messages): twenty at once, then two a second; one held back is dropped (a friend request or a letter
+  answers "too fast", the Elo board a notice to wait). Blocking someone already blocked only repeats the event. Requests past a limit are dropped
+  without a new refusal value, so the protocol is unchanged.
 - **Character** (G4): the first login of an account opens the character creator (hair, colours, skin, top, bottom,
   display name, major). **Tiếp tục** saves the profile on the server; later logins skip it. Characters are 24×32
   paperdolls (`char_paperdoll_v04`, PD-078). Every player sees the others' looks.
@@ -162,6 +170,15 @@ The public server has a second address (`uiters/network/fast_url`, PD-126), whic
 is that one (`uiters/network/fast_url_of`), never by a local or staging build. Setup: [DEPLOYMENT.md](DEPLOYMENT.md) §12.
 
 ## 1. Run the server
+
+Once per clone or worktree, import the project first. Git ignores `game/.godot`, and without it the scripts do not parse
+and the server never listens:
+
+```sh
+godot --headless --path game --editor --quit
+```
+
+Then start the server:
 
 ```sh
 godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --dev-login
@@ -275,8 +292,9 @@ fixed seeds (`-- --rounds 200 --seed 7` runs others): no script error, and nothi
 - The server checks speed only, not walls: it has no campus collision. In a shared interior it also keeps the
   position inside the level's bounds.
 - The server checks only that a reported quest event happened near its target (`ServerProgress.SPOTS`), not that the
-  conversation took place. Minigame round summaries are also the client's word within the plausibility checks
-  (PD-070); a perfect Ném bóng summary still passes them.
+  conversation took place. For Ném bóng it replays the recorded throws and saves its own count (PD-108); for the piano
+  every claimed hit must match a note the client sent during the round. The summary of a match against the computer is
+  the client's word within the plausibility checks (`ScoreGame.is_possible`, PD-056).
 - On the campus and in interiors the local player is never corrected by the server; a step the server cuts changes
   only what the others see. Online versus matches are different: the server runs the match and the client predicts
   its own movement and reconciles with the server's snapshots (PD-055, `MatchClient`).
@@ -602,7 +620,10 @@ Google, works in debug builds only and listens on 127.0.0.1. Use a database of i
    **Các bản đã xuất bản** goes back to an older one.
 4. **Thử thách**: change a target or a reward and save. Today's three stay; the 14-day list shows tomorrow's.
 5. **Nhật ký** has a row for each change, also for `--mod` commands (actor `cli`).
-6. Restart the server without `--admin-port`: the published questions and challenges stay.
+6. **Tăng trưởng**, **Giữ chân**, **Hành trình**, **Trò chơi**, **Cộng đồng**: change the days, open a game, open **Bảng số** and take the CSV. On a new
+   database they say that there is nothing yet. **Sức khỏe** fills after a minute; stop the server with `kill -9` and start it again: it lists an
+   unplanned restart ([ANALYTICS.md](ANALYTICS.md)).
+7. Restart the server without `--admin-port`: the published questions and challenges stay.
 
 **With a real Google login**, instead of `--admin-dev`: start the server with `ADMIN_GOOGLE_CLIENT_ID` (a Web client whose
 JavaScript origins hold `http://localhost` and `http://localhost:8060`), `ADMIN_ORIGIN=http://localhost:8060` and an empty

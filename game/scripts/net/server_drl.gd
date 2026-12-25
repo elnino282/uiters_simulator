@@ -36,6 +36,8 @@ var milestones: DrlMilestoneList = preload("res://data/progression/drl_milestone
 var _gained: Dictionary[int, int] = {}
 ## peer → the sources (DrlRules) of that gain, in the order they came.
 var _reasons: Dictionary[int, Array] = {}
+## peer → the event items (G12e) given since the last send.
+var _event_items: Dictionary[int, Array] = {}
 ## peer → the badge of the last send (a year that starts is told once).
 var _badge: Dictionary[int, int] = {}
 
@@ -167,6 +169,7 @@ func send(peer_id: int) -> void:
 	out.reasons = _reasons.get(peer_id, [])
 	out.items = new_items
 	out.milestones = labels
+	out.event_items = _event_items.get(peer_id, [])
 	var before: int = _badge.get(peer_id, 0)
 	out.year_up = before > 0 and int(out.badge) > before and int(out.badge) <= DrlRules.MAX_YEAR
 	out.just_graduated = before > 0 and before <= DrlRules.MAX_YEAR and bool(out.graduated)
@@ -175,6 +178,7 @@ func send(peer_id: int) -> void:
 	_badge[peer_id] = int(out.badge)
 	_gained.erase(peer_id)
 	_reasons.erase(peer_id)
+	_event_items.erase(peer_id)
 	lobby.send_drl(peer_id, JSON.stringify(out))
 	state_sent.emit(peer_id, out)
 	if out.just_graduated:
@@ -184,6 +188,7 @@ func send(peer_id: int) -> void:
 func forget(peer_id: int) -> void:
 	_gained.erase(peer_id)
 	_reasons.erase(peer_id)
+	_event_items.erase(peer_id)
 	_badge.erase(peer_id)
 
 
@@ -309,7 +314,8 @@ func _award_daily(peer_id: int) -> void:
 			add(peer_id, DrlRules.DAILY, "%d:%s" % [int(today.day), str(row.id)], int(row.reward))
 			# The event challenge gives the event's limited item, for good (G12e).
 			if event != null and event.challenge != null and str(row.id) == String(event.challenge.challenge_id) \
-					and not event.limited_item.is_empty() and progress != null:
-				progress.grant(peer_id, event.limited_item)
+					and not event.limited_item.is_empty() and progress != null \
+					and progress.grant(peer_id, event.limited_item):
+				_event_items.get_or_add(peer_id, []).append(String(event.limited_item))
 	if int(today.total) > 0 and int(today.done) == int(today.total):
 		add(peer_id, DrlRules.DAILY_ALL, str(int(today.day)), DrlRules.POINTS[DrlRules.DAILY_ALL])

@@ -140,7 +140,7 @@ var api: SceneMultiplayer
 ## first and goes on to `server_url` when it does not open. `server_url` stays the server's own
 ## address either way (links to the game are made from it). False after a connection by it dropped at once.
 var _use_fast: bool = true
-## This connection (or attempt) goes by the second address, since when (`clock`).
+## This connection (or attempt) goes by the second address; since when it is open or being opened (`clock`).
 var _on_fast: bool = false
 var _fast_since: float = 0.0
 ## True after the player chose offline exploration; cleared only by an explicit connect_to().
@@ -186,8 +186,11 @@ var _awaiting_position: bool = false
 var _held_quest_events: Array = []
 var _held_round: Array = []
 var _confirmed: Array[int] = []
-## Piano notes waiting for the next batch: [t_ms, midi, t_ms, midi, …].
+## The piano notes sounded since the last play started (a round or a Song tấu), [t_ms, midi, t_ms, midi, …], and how many of these numbers
+## were sent on this connection. A new one gets them all again: what the client sent into a dead link never arrived, and
+## the server counts a note that comes twice once (PianoRules.matched_notes).
 var _piano_notes: PackedInt32Array = PackedInt32Array()
+var _piano_sent: int = 0
 var _since_piano: float = 0.0
 ## Positions inside an interior are relative to its root.
 var _level_root: Node2D
@@ -201,8 +204,8 @@ var _hidden_timer_id: Variant = null
 var _hidden_since_ms: int = -1
 ## A friend is expected or waiting at this player's table (MatchLobbyWiring): a hidden tab stays connected.
 var hold_hidden: bool = false
-## Seconds (tests replace it), and when the last keepalive arrived; -1 before the first one of this connection, so a
-## connection that has not logged in yet (which gets none) is never judged.
+## Seconds (tests replace it), and when the login or the last keepalive arrived; -1 before the login, so a connection
+## that has not logged in yet (which gets no keepalive) is never judged.
 var clock: Callable = RemotePlayer.now
 var _heard_at: float = -1.0
 ## The last ping (milliseconds): to the server and back, with the wait for a frame at both ends, as the game feels it.
@@ -275,7 +278,7 @@ func _open(address: String, url: String, fast: bool) -> Error:
 	api.connection_failed.connect(_on_failed)
 	api.server_disconnected.connect(_on_lost)
 	for pair: Array in [[lobby.auth_info_received, auth_info.emit], [lobby.logged_in, logged_in.emit],
-			[lobby.login_refused, login_refused.emit], [lobby.profile_saved, profile_saved.emit],
+			[lobby.logged_in, _on_logged_in], [lobby.login_refused, login_refused.emit], [lobby.profile_saved, profile_saved.emit],
 			[lobby.profile_refused, profile_refused.emit], [lobby.progress_received, progress_received.emit],
 			[lobby.room_info_received, _on_room_info], [lobby.joined, _on_joined],
 			[lobby.refused, _on_refused], [lobby.member_count_changed, _on_member_count],
@@ -427,6 +430,7 @@ func _sends_position() -> bool:
 ## Opens a minigame round of `game` at `court` (the server notes when and where it starts); `variant` is the piano's
 ## song and difficulty.
 func open_round(game: String, court: StringName, variant: String = "") -> void:
+	forget_piano_notes()
 	if is_online() and _awaiting_position and _sends_position():
 		_held_round = [game, court, variant]
 	elif is_online():
@@ -436,10 +440,9 @@ func open_round(game: String, court: StringName, variant: String = "") -> void:
 ## Sends the summary of the open round; the server answers round_result.
 func finish_round(game: String, summary: Dictionary) -> void:
 	if is_online():
-		# The server checks a piano play's hits against the notes sent (SEC-02): the last batch goes first.
-		if not _piano_notes.is_empty() and room != null:
-			room.send_piano_notes(_piano_notes)
-			_piano_notes.clear()
+		# The server checks a piano play's hits against the notes sent (SEC-02): those not sent yet go first.
+		while _piano_sent < _piano_notes.size() and room != null:
+			_send_piano_batch()
 		lobby.finish_round(game, JSON.stringify(summary))
 
 
@@ -455,11 +458,23 @@ func send_piano_session(playing: bool, at_ms: int, song_key: String) -> void:
 		room.send_piano_session(playing, at_ms, song_key)
 
 
-## Piano (G7): the player sounded `midi` at song time `at_ms`; sent in small batches (NetRoom.PIANO_SEND_RATE).
+## Piano (G7): the player sounded `midi` at song time `at_ms`; sent in small batches (NetRoom.PIANO_SEND_RATE), after a
+## lost connection once the room is joined again.
 func send_piano_note(at_ms: int, midi: int) -> void:
-	if room != null and is_online():
-		_piano_notes.append(at_ms)
-		_piano_notes.append(midi)
+	_piano_notes.append(at_ms)
+	_piano_notes.append(midi)
+
+
+## A new play starts: the notes of the last one are not sent again.
+func forget_piano_notes() -> void:
+	_piano_notes.clear()
+	_piano_sent = 0
+
+
+func _send_piano_batch() -> void:
+	var upto := mini(_piano_sent + NetRoom.PIANO_BATCH_NOTES * 2, _piano_notes.size())
+	room.send_piano_notes(_piano_notes.slice(_piano_sent, upto))
+	_piano_sent = upto
 
 
 ## Claps for the pianist who just finished (PD-094).
@@ -550,6 +565,7 @@ func disconnect_from_server() -> void:
 	# The branch keeps this API registered (SceneTree has no unregister); a closed peer makes it inert, and the next
 	# connect_to() replaces it.
 	if api.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
+		drop()  # tells the server that it is on purpose; close() alone looks like a lost connection there
 		api.multiplayer_peer.close()
 	api = null
 	room = null
@@ -629,14 +645,14 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	if _heard_at >= 0.0 and silent_too_long(float(clock.call()) - _heard_at):
-		_on_silent()
+		close_silent()
+	elif _opening_stuck():
+		_close_now()
 	_ping_tick(float(clock.call()))
 	_since_piano += delta
-	if not _piano_notes.is_empty() and _since_piano >= 1.0 / NetRoom.PIANO_SEND_RATE:
+	if _piano_sent < _piano_notes.size() and _since_piano >= 1.0 / NetRoom.PIANO_SEND_RATE and room != null and is_online():
 		_since_piano = 0.0
-		if room != null and is_online():
-			room.send_piano_notes(_piano_notes)
-		_piano_notes.clear()
+		_send_piano_batch()
 	if room == null or not is_online() or not _sends_position():
 		if _awaiting_position:
 			_flush_quest_events()  # no position will come here: nothing to wait for
@@ -709,17 +725,32 @@ func _on_keepalive() -> void:
 	_heard_at = float(clock.call())
 
 
+## Keepalives come from here on: a link that dies before the first one is heard as silent too.
+func _on_logged_in(_name: String, _major: String, _is_new: bool, _avatar_json: String) -> void:
+	_on_keepalive()
+
+
 ## A login somewhere else took this session over (NET-07): the connection closes, after this message is handled.
 func _on_taken_over() -> void:
 	taken_over = true
 	_close_now.call_deferred()
 
 
-## SILENCE_SECONDS without a keepalive (NET-13): drop() says goodbye, but a dead link never answers it, so the
-## connection is closed here as well. The next poll hears it as lost (_on_lost), and ConnectionWiring takes over.
-func _on_silent() -> void:
+## SILENCE_SECONDS without a keepalive (NET-13), or without an answer while ConnectionWiring picks the session up: drop()
+## says goodbye, but a dead link never answers it, so the connection is closed here as well. The next poll hears it as
+## lost (_on_lost), and ConnectionWiring takes over.
+func close_silent() -> void:
 	_heard_at = -1.0
 	_close_now()
+
+
+## The link died before both sides agreed on the protocol version: Godot's timeouts miss one that dies between the opened
+## WebSocket and the server's first message, and end the hello with a goodbye that a dead link never answers.
+func _opening_stuck() -> bool:
+	if api == null or _accepted:
+		return false
+	var steps := 1 if api.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTING else 2
+	return float(clock.call()) - _fast_since > steps * api.auth_timeout + 1.0
 
 
 ## Closes the connection at once, whether the server answers the goodbye or not; it is then heard as lost.
@@ -783,6 +814,7 @@ func _on_joined(code: String, joined_room: NetRoom) -> void:
 	room = joined_room
 	room_code = code
 	_sent_position = Vector2.INF
+	_piano_sent = 0
 	_last_room = [_join_name, RoomRules.PUBLIC_CODE if RoomRules.is_public(code) else code]
 	if away:
 		room.send_level(level_id)

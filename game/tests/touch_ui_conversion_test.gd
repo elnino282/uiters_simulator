@@ -637,11 +637,18 @@ func _test_chat_and_menus() -> void:
 	check((friends.get_node("%SendRequest") as Control).size.y >= 44.0, "A15: Friends SendRequest >= 44 px tall on touch")
 	check(friends.get_node_or_null("TouchComposeBar") != null, "A15: FriendsPage mounts TouchComposeBar")
 	friends.set_touch_enabled(false)
+	friends.show_list({}, true)
 	friends.focus_default()
 	await ticks(1)
-	check((friends.get_node("%FriendName") as LineEdit).has_focus(),
-			"Desktop FriendsPage keeps FriendName focus_default()")
-	(friends.get_node("%FriendName") as LineEdit).release_focus()
+	var join_match := friends.get_node("%JoinMatch") as Button
+	check(join_match.has_focus(), "Desktop FriendsPage focuses a button, not the name field: the digits stay tab keys")
+	join_match.release_focus()
+	friends.show_list({"friends": [{"id": 11, "name": "Minh Anh", "online": false}]}, true)
+	friends.focus_default()
+	await ticks(1)
+	var first_head := friends.get_node("%FriendList").get_child(0).find_child("Head", true, false) as Button
+	check(first_head.has_focus(), "and the first friend when there is one")
+	first_head.release_focus()
 	friends.show_invites([{"id": 5, "text": "Huy mời gặp ở Sân bóng rổ", "status": ""}])
 	friends.show_list({"friends": [{"id": 11, "name": "Minh Anh", "online": true, "room": "Phòng UIT", "here": true, "peer": 501}],
 			"incoming": [{"id": 21, "name": "Bảo Ngọc"}], "outgoing": [{"id": 31, "name": "Thu Hà"}]}, true)
@@ -1149,7 +1156,6 @@ func _test_piano_touch_conversion() -> void:
 	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
 	var pscreen := (load("res://scenes/minigames/piano/piano_screen.tscn") as PackedScene).instantiate() as PianoScreen
 	pscreen.settings = local
-	pscreen.use_audio_clock = false
 	root.add_child(pscreen)
 	pscreen.start(PianoRun.full(charts[0], &"normal"), 0)
 	await ticks(1)
@@ -1160,7 +1166,6 @@ func _test_piano_touch_conversion() -> void:
 	await ticks(1)
 
 	var pcal := await mount_control("res://scenes/minigames/piano/piano_calibration.tscn") as PianoCalibration
-	pcal.use_audio_clock = false
 	pcal.set_touch_enabled(true)
 	pcal.open(0)
 	await ticks(1)

@@ -55,6 +55,8 @@ var _pause_menu: Control
 ## The strip heads [player, computer] (TextureRects in %HUD, 18 x 20).
 var _faces: Array[TextureRect] = []
 var _how_to: Control
+## The hints of a first match (MatchEntry.coach), null without.
+var coach: MatchCoach
 @onready var _touch_hud: BadmintonTouchHud = %TouchHud
 
 
@@ -315,6 +317,8 @@ func _refresh_touch_hud() -> void:
 	if _touch_hud != null:
 		var active := touch_enabled and page == Page.LIVE and not menu_open and (_how_to == null or not _how_to.visible)
 		_touch_hud.set_active(active)
+	if coach != null:
+		coach.set_physics_process(page != Page.PAUSED)
 	var pause_btn := get_node_or_null("%Pause") as Control
 	if pause_btn != null:
 		pause_btn.visible = not touch_enabled

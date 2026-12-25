@@ -29,7 +29,7 @@ const SPOTS := {
 	&"npc_desk_staff": [&"level_toa_a", Vector2(548, 534)],
 	&"loc_toa_a_piano": [&"level_toa_a", Vector2(664, 516)],
 	&"loc_toa_a_lobby": [&"level_toa_a", Vector2(800, 616)],
-	&"loc_gate_a_arrival": [&"", Vector2(-4, -150)],
+	&"loc_gate_a_arrival": [&"", Vector2(-4, -70)],
 	&"loc_toa_b_door": [&"", Vector2(-853, -1435)],
 	&"loc_toa_c_door": [&"", Vector2(-207, -1890)],
 	&"loc_toa_d_door": [&"", Vector2(164, -2460)],

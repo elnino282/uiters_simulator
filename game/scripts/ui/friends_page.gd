@@ -5,7 +5,7 @@ extends PanelContainer
 ## for a friend in the player's room, Nhắn riêng for one online elsewhere, and for one offline a line saying nothing can
 ## be sent; then Xóa bạn and Báo cáo. Right: "Lời mời đang chờ (n)", the invitations to meet or play (show_invites; hidden while
 ## there are none), "Lời mời (n/10)" with Chấp nhận and Từ chối, "Đã gửi" with Hủy, and Thêm
-## bạn: the name of a player in the room and Gửi lời mời; "Đã chặn" lists the players the player blocked, with Bỏ chặn
+## bạn: the name of a player in the room and Gửi lời mời (the name stays until request_answered); "Đã chặn" lists the players the player blocked, with Bỏ chặn
 ## and Báo cáo (PD-084; the section hides while nobody is blocked). Xóa bạn asks once more (forgotten when another friend is
 ## picked). Báo cáo (SEC-L7) reports that player's private messages: it shows the three reasons and Hủy in place of the
 ## row's buttons, and a reason sends the report. A view only: it shows the server's list and reports
@@ -67,6 +67,8 @@ var _report_armed: int = 0
 var _data: Dictionary = {}
 var _invite_rows: Array[Dictionary] = []
 var _online: bool = false
+## The name sent and not answered yet ("": none).
+var _sent_name: String = ""
 var _touch_enabled: bool = false
 var _compose_bar: TouchComposeBar
 
@@ -108,9 +110,15 @@ func set_touch_enabled(on: bool) -> void:
 		show_invites(_invite_rows)
 
 
+## A button, never the name field: there the digits would be typed instead of changing tabs (GameMenu.tab_key).
 func focus_default() -> void:
-	if not _touch_enabled:
-		_name.grab_focus()
+	if _touch_enabled:
+		return
+	var first := %JoinMatch as Button
+	if _list.get_child_count() > 0:
+		first = _list.get_child(0).find_child("Head", true, false) as Button
+	if not first.disabled:
+		first.grab_focus()
 
 
 ## Shows the server's list: {friends: [{id, name, online, room, here}], incoming: [{id, name}], outgoing: [{id,
@@ -200,16 +208,25 @@ static func status_text(row: Dictionary) -> String:
 
 func _submit() -> void:
 	var wanted := _name.text.strip_edges()
-	if not _online or wanted.is_empty():
+	if not _online or wanted.is_empty() or not _sent_name.is_empty():
 		return
-	_name.clear()
+	_sent_name = wanted
 	_refresh_send()
 	request_submitted.emit(wanted)
 
 
+## The request submitted last was saved (the field empties) or refused (the name stays, to correct or send again).
+func request_answered(saved: bool) -> void:
+	if saved and _name.text.strip_edges() == _sent_name:
+		_name.clear()
+		_name.text_changed.emit("")
+	_sent_name = ""
+	_refresh_send()
+
+
 func _refresh_send() -> void:
 	_name.editable = _online
-	_send.disabled = not _online or _name.text.strip_edges().is_empty()
+	_send.disabled = not _online or not _sent_name.is_empty() or _name.text.strip_edges().is_empty()
 
 
 func _friend_row(row: Dictionary) -> Control:

@@ -4,8 +4,9 @@ extends SceneTreeTest
 ## edges at 00:00 Vietnam time), a forced event runs whatever the date, the multiplier only for its games. The shipped
 ## Christmas event: 15–31 Dec 2026, its challenge, the Santa hat (a limited item), Ném bóng ×1.5. NetConfig reads
 ## --event-now only in dev builds. ServerDaily: during the event its challenge replaces the third daily one, and the
-## day's state names the event. ServerDrl: ×1.5 before the minigame cap; the event challenge done gives the hat, kept
-## after the event. SeasonalDecor: shown only for its event. The campus and the Tòa A lobby list their Christmas decor.
+## day's state names the event. ServerDrl: ×1.5 before the minigame cap; the event challenge done gives the hat, told
+## once and kept after the event. SeasonalDecor: shown only for its event. The campus and the Tòa A lobby list their
+## Christmas decor.
 
 const EVENTS := "res://data/events/events.tres"
 ## 2026-12-15 00:00 in Vietnam (UTC+7) = 2026-12-14 17:00 UTC.
@@ -128,9 +129,16 @@ func _test_server() -> void:
 
 	# The event challenge gives the Santa hat, kept after the event.
 	check(not server.progress.state_of(a_id).items.has(&"item_santa_hat"), "No hat before the challenge")
+	var states := record(net_a.drl_received)
 	server.accounts.add_score(account, "basketball_shootout", 30, 0.6, JSON.stringify({"makes": 10}), now[0])
 	server.drl.on_round(a_id, "basketball_shootout", {"row_id": 4})
 	check(server.progress.state_of(a_id).items.has(&"item_santa_hat"), "The event challenge done gives the Santa hat")
+	server.drl.on_round(a_id, "basketball_shootout", {"row_id": 5})
+	var told := func() -> Array:
+		return states.map(func(args: Array) -> Array: return args[0].get("event_items", [])).filter(func(ids: Array) -> bool: return not ids.is_empty())
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return not told.call().is_empty() and (states.back()[0].event_items as Array).is_empty()), "Both rounds are answered")
+	check_eq(told.call(), [["item_santa_hat"]], "and the first one's answer alone names the hat")
 	now[0] = XMAS_START + 20 * DAY
 	server._refresh_daily(a_id)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return int(lists.back()[0].day) == DailyRules.day_of(now[0])),

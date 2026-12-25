@@ -76,6 +76,9 @@ godot --headless --path game --fixed-fps 60 --script res://tests/campus_pixel_ar
 The full list of Godot checks is in `game/tests/suites.txt`, run by `tools/run_godot_suites.py` (see `AGENTS.md`,
 "Testing requirements").
 
+`tools/art/render_phase03_art.py` needs `CODEART2D_DIR`, and its `--check` writes files, so run it only on a clean
+working tree: see [PIXEL_ART_WORKFLOW.md](PIXEL_ART_WORKFLOW.md), "Code-drawn starter art (Phase 03)".
+
 Use `python3` on macOS if `python` is unavailable. Run from repository root;
 the validator also accepts `--root PATH` for a checkout elsewhere. Tools are
 offline after development dependencies are installed; nothing is added to the
