@@ -39,6 +39,10 @@ standalone = true
 [node name="CourtFront" parent="." index="1"]
 visible = false
 
+[node name="TitleFrame" parent="."]
+offset_left = -104.0
+offset_right = 104.0
+
 [node name="Heading" parent="TitleFrame"]
 text = "Sân bóng đá"
 
