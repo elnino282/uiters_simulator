@@ -994,7 +994,14 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   carries actions tagged with run and question numbers (introduced in protocol 26). `ClassSession` owns the queue, host,
   shuffled deck, deadlines, locks and lifelines. It filters snapshots by recipient, checks voting eligibility
   by account and reveals the solution only after locking or timeout. An invited friend must be seated and eligible.
-  Offline, the wiring drives the same simulation with the practice bank and no save callback.
+  An online session can also run one independent `ClassRace`. The existing action RPC uses negative run IDs for
+  the contest. The server advertises `race_run` and `race_count` to available seats. Only entrants receive a nested
+  `race` snapshot. Old clients ignore those keys and new clients hide entry when the offer is absent. RPC signatures
+  and the existing action values stay unchanged. Seat indices survive peer changes. Server arrival order decides
+  the first correct answer, with a single server draw among remaining leaders after three scoreless playoffs.
+  `ClassRaceView` uses the classroom question board and answer styles with a scoreboard in place of lifelines.
+  Contest results never reach the hot-seat save callback.
+  Offline, the wiring drives the hot seat with the practice bank and no save callback.
   Client exports exclude the competitive bank and demo list. `--class-demo` fixes the deck and skips persistence.
   `ClassroomScreen` rebuilds its HUD from each snapshot out of theme variations (UI_STYLE.md §11): the MC's bust
   (`TeacherLines.busts`, by phase), the board, four answers, one action row and the ladder under the lifelines; under
