@@ -126,6 +126,16 @@ Khi mất kết nối giữa lượt, máy chủ giữ ghế tối đa 30 giây.
 
 Sai hoặc hết giờ thì về mốc cao nhất đã vượt ở câu 5 hoặc 10. Chưa vượt câu 5 thì nhận 0 điểm.
 
+### Điểm Đấu kiến thức
+
+Cả nhóm cùng nhận 15 câu. Mỗi người chỉ trả lời một lần mỗi câu. Người có đáp án đúng đến máy chủ đầu tiên được
+**1 điểm**. Sai hoặc hết giờ vẫn giữ nguyên điểm và chơi tiếp. Câu hỏi đóng ngay khi có người ghi điểm, khi tất cả
+đã trả lời sai hoặc khi hết giờ. Không có trợ giúp, mốc an toàn hay dừng lấy điểm.
+
+Sau câu 15, người nhiều điểm nhất thắng. Nếu có nhiều người cùng dẫn đầu, chỉ họ được trả lời **một câu phụ**.
+Ví dụ ở tỉ số 6–6–3, người có 3 điểm chỉ xem. Điểm từng trận chỉ dùng để phân thắng bại trong nhóm,
+không tính vào kỷ lục Ghế nóng, ĐRL hoặc thử thách.
+
 ## 7. Ba quyền trợ giúp
 
 Mỗi quyền dùng một lần. Khi chờ người khác hỗ trợ, đồng hồ câu hỏi tạm dừng tối đa 8 giây; ô đang chọn được giữ.
