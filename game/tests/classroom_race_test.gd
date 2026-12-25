@@ -28,6 +28,7 @@ func run_tests() -> void:
 	_departure()
 	_withdraw()
 	_withdraw_wait()
+	_withdraw_final()
 
 
 func _reserve() -> void:
@@ -266,3 +267,13 @@ func _withdraw_wait() -> void:
 	check_eq(game.phase, ClassRace.Phase.REVEAL, "No idle wait")
 	game.tick(game.deadline, rng)
 	check_eq(game.contenders, [1, 2], "Remaining two continue playing")
+
+
+func _withdraw_final() -> void:
+	var game := _tied()
+	game.leave(2, game.deadline - 20)
+	check_eq(game.phase, ClassRace.Phase.QUESTION, "Spectator does not decide the playoff")
+	game.leave(1, game.deadline - 10)
+	check_eq(game.winner, 0, "A finalist withdrawing decides the playoff")
+	game.leave(0, game.deadline - 5)
+	check_eq(game.phase, ClassRace.Phase.WAITING, "Empty group opens again")
