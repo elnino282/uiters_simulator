@@ -12,6 +12,7 @@ func run_tests() -> void:
 	_capacity()
 	_duplicate()
 	_minimum()
+	_captain()
 
 
 func _reserve() -> void:
@@ -67,3 +68,11 @@ func _minimum() -> void:
 	var game := _group(1)
 	check(not game.start(0, _deck(), 0), "No solo race")
 	check_eq(game.phase, ClassRace.Phase.WAITING, "Still taking entries")
+
+
+func _captain() -> void:
+	var game := _group(3)
+	check(not game.start(2, _deck(), 0), "Guest cannot start early")
+	check(game.start(0, _deck(), 12), "First player starts")
+	check(not game.join(3, "Late", ""), "Registration closed")
+	check(not game.start(0, _deck(), 20), "Start cannot reset an active round")
