@@ -184,6 +184,14 @@ func _test_floating_follow_and_deadzone() -> void:
 	check(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").dot(Vector2.LEFT) > 0.99,
 			"Immediate 180-degree reversal works around followed center")
 
+	# 6. Multi-touch ownership: second finger in stick zone cannot steal or reset the stick.
+	_finger(1, true, origin)
+	await ticks(1)
+	var still_followed := stick.get_global_transform_with_canvas() * stick.stick_center()
+	check(still_followed.distance_to(followed_hud) < 0.5 and Input.is_action_pressed(&"move_left"),
+			"Second finger in activation zone cannot steal ownership")
+	_finger(1, false, origin)
+
 	# 7. Dragging far into the right half keeps ownership.
 	var right_half := hud.size * Vector2(0.75, 0.72)
 	_drag(0, right_half)
