@@ -35,6 +35,17 @@ func run_tests() -> void:
 	_test_player_stays_on_ground()
 	_test_campus_reachable()
 	_test_lawns_reachable()
+	var camera := main.get_node("Camera2D") as Camera2D
+	var player := main.get_node("World/Player") as Node2D
+	for at in [Vector2(-2160, -2460), Vector2(-2110, -200), Vector2(700, -2410)]:
+		player.global_position = at
+		await ticks(3)
+		check(camera.limit_left >= -2288 and camera.limit_right == 816, "Crop the outer lawn at %s" % at)
+		check(camera.limit_top <= at.y - 90 and camera.limit_left <= at.x - 64, "Leave room for the player at %s" % at)
+		if at.x > 0:
+			check(camera.limit_top > -2600, "Follow the northeast tree line")
+		elif at.y > -500:
+			check(camera.limit_left > -2240, "Follow the southwest tree line")
 
 
 func _test_underlay() -> void:

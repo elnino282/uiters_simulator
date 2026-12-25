@@ -17,6 +17,19 @@ func _ready() -> void:
 		"CampusPixelArt has not been built yet: run res://scripts/campus/campus_pixel_cli.gd.")
 	campus_map.configure(area, player)
 	campus_map.hide()
+	camera.limit_right = 816
+	_frame_tree_rows()
+
+
+func _physics_process(_delta: float) -> void:
+	_frame_tree_rows()
+
+
+## Follow the sloping west and northeast tree rows without shrinking the map or movement bounds.
+func _frame_tree_rows() -> void:
+	var at := player.global_position.round()
+	camera.limit_left = roundi(remap(clampf(at.y, -2844, 256), -2844, 256, -2288, -2227))
+	camera.limit_top = -2976 + roundi(maxf(at.x + 580, 0) * 0.32)
 
 
 func _unhandled_input(event: InputEvent) -> void:
