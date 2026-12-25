@@ -81,3 +81,16 @@ func answer(seat: int, choice: int, now: int) -> bool:
 func _reveal(now: int) -> void:
 	phase = Phase.REVEAL
 	deadline = now + _params.reveal_ms
+
+
+func _leaders() -> Array[int]:
+	var best := -1
+	var leaders: Array[int] = []
+	for seat in contenders:
+		var points := int(_rows[seat].score)
+		if points > best:
+			best = points
+			leaders.clear()
+		if points == best:
+			leaders.append(seat)
+	return leaders
