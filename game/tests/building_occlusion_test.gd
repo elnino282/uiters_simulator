@@ -54,7 +54,7 @@ func _test_registration_and_materials() -> void:
 	for building_path in ["World/ToaB", "World/ToaE", "World/ToaC", "World/ToaD", "World/NhaAn", "World/CafeVoi"]:
 		var node := main.get_node(building_path) as Node2D
 		var base := node.get_node("Base") as Sprite2D
-		var apron := node.get_node("Apron") as Sprite2D
+		var apron := node.get_node("Apron") as CanvasItem
 		check(base.material == null, "%s/Base keeps no occlusion shader" % building_path)
 		check(apron.material == null, "%s/Apron keeps no occlusion shader" % building_path)
 		var upper_count := 0

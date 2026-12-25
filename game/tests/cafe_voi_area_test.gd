@@ -86,9 +86,15 @@ func _test_layers() -> void:
 	check_eq(base.texture.resource_path, ART, "Base uses the v02 atlas")
 	check_eq(base.position, PIVOT, "Base sits at the building pivot")
 	check(base.z_index < 0, "Base is drawn under the player")
-	var apron := set.get_node("Apron") as Sprite2D
+	var apron := set.get_node("Apron") as Polygon2D
 	check(apron.z_index < base.z_index, "The apron draws under the building")
 	check_eq(apron.texture.resource_path, PROPS, "The apron uses the props atlas")
+	check(apron.uv == apron.polygon, "The terrace preserves the atlas pixel grid")
+	check(Geometry2D.is_point_in_polygon(apron.to_local(Vector2(-500, -2295)), apron.polygon),
+		"The seating strip keeps its paving")
+	for pt in [Vector2(-715, -2315), Vector2(-565, -2195), Vector2(-395, -2375)]:
+		check(not Geometry2D.is_point_in_polygon(apron.to_local(pt), apron.polygon),
+			"The terrace does not paint over sidewalk %s" % pt)
 	var columns := _columns()
 	check_eq(columns.size(), COLUMNS, "%d upper columns" % COLUMNS)
 	for column in columns:

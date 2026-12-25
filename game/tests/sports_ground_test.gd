@@ -5,7 +5,10 @@ extends SceneTreeTest
 ## lawn trees (docs/CAMPUS_REFERENCE.md).
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
-const OVERLAYS: Array[String] = ["FootballPitchGround", "BasketballCourtMarkings1", "BasketballCourtMarkings2", "BasketballCourtMarkings3"]
+const OVERLAYS: Array[String] = [
+	"FootballPitchGround", "BasketballCourtMarkings1", "BasketballCourtMarkings2", "BasketballCourtMarkings3",
+	"NorthwestCourtWest", "NorthwestCourtEast", "BadmintonCourtMarkings1", "BadmintonCourtMarkings2",
+]
 ## Overlay -> [the court's ground v02 centre (CAMPUS_REFERENCE.md; the entry stands at the court's sign since
 ## 2026-12-02), generated court node that gives the court's rotation].
 const COURTS := {
@@ -25,6 +28,7 @@ func run_tests() -> void:
 	current_scene = main
 	await ticks(3)
 	_test_overlays()
+	_test_canteen_paths()
 	_test_court_markings()
 	var pitch := _pitch_polygon()
 	check(pitch.size() == 4, "The pitch apron is a four-corner polygon")
@@ -40,6 +44,17 @@ func _test_overlays() -> void:
 			continue
 		check_eq(overlay.z_index, -48, "%s draws above the ground and below the props" % overlay_name)
 		check(overlay.find_children("*", "CollisionObject2D", true, false).is_empty(), "%s is display only" % overlay_name)
+
+
+func _test_canteen_paths() -> void:
+	for path_name in ["CourtPath", "NorthPaving", "SouthLawn"]:
+		var paving := main.get_node("World/NhaAn/Apron/" + path_name) as Polygon2D
+		check(paving.global_transform.is_equal_approx(Transform2D.IDENTITY),
+			"%s uses the same tile origin as the campus" % path_name)
+		var expected_tex := CampusGroundV02Builder.TEXTURES["grass"] if path_name == "SouthLawn" else "res://assets/tiles/uit_paver_v03.png"
+		check(paving.texture.resource_path == expected_tex
+			and paving.texture_repeat == CanvasItem.TEXTURE_REPEAT_ENABLED,
+			"%s continues the campus ground pattern" % path_name)
 
 
 func _test_court_markings() -> void:

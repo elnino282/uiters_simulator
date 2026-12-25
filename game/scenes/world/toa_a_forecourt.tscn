@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/uit_plaza_tiles_v01.png" id="plaza"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_v03.png" id="plaza"]
 [ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_grass_v01.png" id="path"]
 
 [node name="ToaAForecourtGround" type="Node2D"]

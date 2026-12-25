@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_v02.png" id="pavers"]
-[ext_resource type="Texture2D" path="res://assets/tiles/uit_street_asphalt_v01.png" id="asphalt"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_v03.png" id="pavers"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_asphalt_v03.png" id="asphalt"]
 
 [node name="GateBApron" type="Node2D"]
 z_index = -48
@@ -21,4 +21,5 @@ polygon = PackedVector2Array(-56, -20, -46, -250, 46, -250, 56, -20)
 [node name="Lane" type="Polygon2D" parent="."]
 texture_repeat = 2
 texture = ExtResource("asphalt")
+texture_offset = Vector2(-32, -2741)
 polygon = PackedVector2Array(-46, -20, -36, -250, 36, -250, 46, -20)
