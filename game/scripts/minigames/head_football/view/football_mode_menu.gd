@@ -41,6 +41,7 @@ func show_page(next: Page) -> void:
 	$FivesCards.visible = page == Page.TEAM
 	match page:
 		Page.FORMATS:
+			_show_previews()
 			$TitleFrame/Heading.text = "Sân bóng đá"
 			if previous == Page.TEAM:
 				%Team.grab_focus()
@@ -85,3 +86,24 @@ func set_touch_enabled(on: bool) -> void:
 	$FivesCards.theme_type_variation = $Cards.theme_type_variation
 	for button: Button in [%Fives, %Solo, %Coop, %FivesEasy, %FivesNormal, %FivesHard]:
 		TouchUi.apply_min_height(button, on)
+
+
+## Set up only when the choice is visible. Reuse the same stills on back.
+func _show_previews() -> void:
+	if $Formats/Duel/Preview.get_child_count() > 0:
+		return
+	var duel := FootballPitchView.new()
+	duel.standalone = true
+	duel.position = Vector2(-17, -29)
+	duel.scale = Vector2(0.5, 0.5)
+	$Formats/Duel/Preview.add_child(duel)
+	duel.show_preview()
+	var team := FivesPitch.new()
+	team.position = Vector2(-17, -21)
+	team.scale = Vector2(0.5, 0.5)
+	$Formats/Team/Preview.add_child(team)
+	for i in team.runners.size():
+		var runner := team.runners[i]
+		var side := FivesRules.team(i)
+		runner.show_runner(FivesPitch.ORIGIN + FivesRules.home(i), 1 - 2 * side, false, 0, false)
+		runner.scale *= 1.5
