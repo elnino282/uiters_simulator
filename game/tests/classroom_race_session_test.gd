@@ -17,6 +17,7 @@ func run_tests() -> void:
 	_held()
 	_maintenance()
 	_drop()
+	_quit()
 
 
 func _receive(peer: int, kind: StringName, data: Dictionary) -> void:
@@ -151,3 +152,12 @@ func _drop() -> void:
 	game.sit(7, "Replacement", 6, 2001)
 	check(not states[7].has("race"), "Replacement cannot inherit the match")
 	check_eq(states[2].race.rows.size(), 2, "Two left to play")
+
+
+func _quit() -> void:
+	_start(2)
+	_send(1, A.RACE_ANSWER, game.race.current_question().answer, 2000)
+	game.act(1, game.race.run, 1, A.RACE_LEAVE, -1, game.race.deadline + 1)
+	check_eq(states[2].race.winner, "SV 2", "Last contestant wins")
+	check_eq(game.seat_of(1), 6, "Still in the classroom")
+	check(not states[1].has("race"), "Returns to the normal screen")
