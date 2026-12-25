@@ -133,7 +133,7 @@ stops a release whose first load is over `BUDGET` (§6; CI's builds are held to 
 | Backup the database now | `deploy/ctl.sh backup` |
 | Restore the database | `deploy/ctl.sh restore uiters-<timestamp>-<label>.db.zst` (safety backup first); only a plain file directly in `backups/` with that name is accepted, no other path |
 | Follow logs | `deploy/ctl.sh logs` or `deploy/ctl.sh logs server` |
-| Moderation (PD-084): reports, mutes, bans | `deploy/ctl.sh mod reports` · `mod find <name>` · `mod mute <account> <hours>` · `mod ban <account> <days>` · `mod done <report>` · `mod rename <account>` · `mod wipe-scores <account> [game]` (`unmute`, `unban`) · `mod discord-feed` (prints the weekly Discord leaderboard, PD-116) · `mod discord-status` (linked accounts, badges on and failing, last leaderboard week, open reports) |
+| Moderation (PD-084): reports, mutes, bans | `deploy/ctl.sh mod reports` · `mod find <name>` · `mod mute <account> <hours>` · `mod ban <account> <days> [harassment\|offensive\|spam\|cheating]` (the reason the player reads) · `mod done <report>` · `mod rename <account>` · `mod wipe-scores <account> [game]` (`unmute`, `unban`) · `mod discord-feed` (prints the weekly Discord leaderboard, PD-116) · `mod discord-status` (linked accounts, badges on and failing, last leaderboard week, open reports) |
 | Open staging in a browser | `deploy/ctl.sh tunnel`, then <http://localhost:8060> (no Google sign-in: the release OAuth client allows only the public site, [NETWORK_DEV.md](NETWORK_DEV.md)) |
 
 What `deploy.sh` does: refuses a commit that is not in `origin/main` or has not passed CI (`deploy/ci_gate.sh`:

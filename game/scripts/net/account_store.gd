@@ -1237,6 +1237,19 @@ func audit(before: int = 0, limit: int = 50, target: String = "", players: bool 
 			ORDER BY a.id DESC LIMIT ?""", [before, before, target, target, 1 if players else 0, limit])
 
 
+## The reason code the player may read (AccountLock.REASONS) of the ban of account `id` that ends at `until`: the newest
+## ban written for it, "" if that one ends at another time, names none or is no longer in the audit.
+func ban_code(id: int, until: int) -> String:
+	var rows := _select("SELECT detail_json FROM admin_audit WHERE target = ? AND action = 'ban' ORDER BY id DESC LIMIT 1",
+			[audit_player(id)])
+	var detail: Variant = JSON.parse_string(str(rows[0].detail_json)) if not rows.is_empty() \
+			and not str(rows[0].detail_json).is_empty() else null
+	if not detail is Dictionary or int(detail.get("until", 0)) != until:
+		return ""
+	var code := str(detail.get("why", ""))
+	return code if AccountLock.REASONS.has(code) else ""
+
+
 ## Deletes the audit rows written before Unix time `before` (ServerCleanup).
 func drop_audit_before(before: int) -> bool:
 	return _exec("DELETE FROM admin_audit WHERE at < ?", [before])

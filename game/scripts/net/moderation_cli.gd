@@ -11,7 +11,8 @@ extends SceneTree
 ##   find <name>             accounts whose name contains it: id, name, last login, mute and ban
 ##   mute <account> <hours>  no chat until then (the server reads it at each message)
 ##   unmute <account>
-##   ban <account> <days>    no login until then, and no chat if still online
+##   ban <account> <days> [reason]  no login until then, and no chat if still online; the player reads the reason, one of
+##                           harassment, offensive, spam, cheating (AccountLock.REASONS), or that none was given
 ##   unban <account>
 ##   rename <account>        replaces an offensive name by the default RENAMED_FORMAT (SEC-04); the player gets it at the
 ##                           next login and may pick another one the server accepts
@@ -26,7 +27,7 @@ extends SceneTree
 ## The server binary's flag that runs a command instead of the server.
 const MOD_FLAG := "--mod"
 const USAGE := """Lệnh: reports [--all] | done <báo cáo> | find <tên> | mute <tài khoản> <giờ> | unmute <tài khoản>
-	| ban <tài khoản> <ngày> | unban <tài khoản> | rename <tài khoản> | wipe-scores <tài khoản> [trò chơi]
+	| ban <tài khoản> <ngày> [harassment|offensive|spam|cheating] | unban <tài khoản> | rename <tài khoản> | wipe-scores <tài khoản> [trò chơi]
 	| discord-feed | discord-status"""
 ## The `actor` of these commands in the audit.
 const ACTOR := "cli"
@@ -69,8 +70,11 @@ static func run(store: AccountStore, args: PackedStringArray, now: int) -> Array
 		"mute", "ban":
 			if id == 0 or amount <= 0.0:
 				return [2, USAGE]
+			var why := args[3] if command == "ban" and args.size() > 3 else ""
+			if not why.is_empty() and not AccountLock.REASONS.has(why):
+				return [2, USAGE]
 			var until := now + int(amount * (3600.0 if command == "mute" else 86400.0))
-			var ok: bool = audited.call(command, {"until": until},
+			var ok: bool = audited.call(command, {"until": until} if why.is_empty() else {"until": until, "why": why},
 					(store.set_chat_muted_until if command == "mute" else store.set_banned_until).bind(id, until))
 			return [0, "%s tài khoản %d đến %s" % ["Khóa chat" if command == "mute" else "Khóa", id,
 					ModerationRules.clock_text(until)]] if ok else [1, "Không có tài khoản %d" % id]

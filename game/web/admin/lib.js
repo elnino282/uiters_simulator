@@ -40,6 +40,24 @@ export function groupReports(rows) {
 /** The reasons of `rows`, each once, as the first words of a ban's reason. */
 export const reasonsOf = (rows) => [...new Set(rows.map((row) => row.reason))].join(', ');
 
+/** The reasons a locked player may read (AccountLock.REASONS has the same codes): code → words. */
+export const LOCK_REASONS = {
+	harassment: 'Quấy rối người chơi khác',
+	offensive: 'Ngôn từ thô tục, xúc phạm',
+	spam: 'Spam tin nhắn',
+	cheating: 'Gian lận điểm hoặc trận đấu',
+};
+
+const REPORT_CODES = { 'Quấy rối': 'harassment', 'Thô tục': 'offensive', Spam: 'spam' };
+
+/** The code a ban starts with: the open reports' reason when they all give the same one, else the one of the ban being
+ * changed (`last`: its audit row), else none. */
+export function lockReason(reports, last) {
+	const codes = [...new Set(reports.map((row) => REPORT_CODES[row.reason] || ''))];
+	if (codes.length) return codes.length === 1 ? codes[0] : '';
+	return Object.hasOwn(LOCK_REASONS, last?.detail?.why ?? '') ? last.detail.why : '';
+}
+
 // --- questions ---
 
 /** `filter`: {text, subject, category, level, state: '' | 'draft' | 'shown' | 'hidden'}; `changed`: the IDs that differ

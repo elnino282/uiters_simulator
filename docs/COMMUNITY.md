@@ -150,6 +150,8 @@ server đã bắt buộc 2FA cho thao tác kiểm duyệt.
 **Báo cáo trong game.** `#admin-log` chỉ hiện số lượng và lý do, không có tên. Nội dung xem
 và xử lý ở mục Báo cáo của trang quản trị ([DEPLOYMENT.md](DEPLOYMENT.md) mục 11); khi trang chưa bật thì dùng `deploy/ctl.sh mod reports` và
 `mod done <số báo cáo>` (mục 3). Mọi lần khóa ghi lại trong Nhật ký, kèm lý do nếu làm trên trang.
+Khi khóa tài khoản, chọn **Lý do người chơi thấy**: màn khóa trong game hiện lý do đó, thời điểm mở lại, mã tài khoản và email
+hỗ trợ; ghi chú nội bộ thì không. Thư hỏi về khóa có kèm mã tài khoản để tra ở mục Người chơi.
 Người bị khóa hỏi ở Discord thì mời họ mở chủ đề riêng tư ở `#lien-he`, không tranh luận ở kênh chung.
 
 **Gỡ bảng xếp hạng theo yêu cầu.** Bài ở `#leaderboard` không tự đổi khi người chơi đổi tên hoặc xóa tài khoản. Khi có

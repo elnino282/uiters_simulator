@@ -12,7 +12,9 @@ extends RefCounted
 ## No screen waits for the server for ever (UI-02): a login, a saved session, a room or a new character that gets no
 ## answer within ANSWER_SECONDS gives the buttons back with NO_ANSWER. A saved session waits on the connection screen
 ## (Đang đăng nhập…), whose Thử lại then connects again and Xem thử trường goes on without a server. An answer that comes
-## later still counts. Cài đặt on the login and room screens opens the settings page over them (MENU-03).
+## later still counts. A locked account (NetClient.account_locked, OPS-02) gets LockedScreen over everything, however it
+## was found out: at the login, a saved session, a lost connection being picked up or in the middle of a game. The
+## remembered login is forgotten, so that another account can log in from there. Cài đặt on the login and room screens opens the settings page over them (MENU-03).
 
 enum Wait { NONE, LOGIN, SESSION, ROOM, PROFILE }
 
@@ -40,6 +42,8 @@ var logout_scene: String = PauseMenu.TITLE_SCENE
 var display_name: String = ""
 ## The character creator (set by the shell through bind_character()).
 var character_screen: CharacterScreen
+## The screen of a locked account (set by the shell through bind_locked()).
+var locked_screen: LockedScreen
 ## ANSWER_SECONDS; tests shorten it.
 var answer_seconds: float = ANSWER_SECONDS
 ## What waits for the server's answer now, and the count that tells a stale timer from the current one.
@@ -59,8 +63,7 @@ var to_match := false
 var _switching_room := false
 ## True from a join without the room screen until the server answers it.
 var _quick_joining := false
-## Why the server refused the login while a lost connection was picked up (a ban that ended the session, OPS-02): the
-## login screen says it when it takes over.
+## Why the server refused the login while a lost connection was picked up: the login screen says it when it takes over.
 var _resume_refusal := LoginRules.Refusal.NONE
 
 
@@ -118,6 +121,23 @@ func bind_character(screen: CharacterScreen) -> void:
 	character_screen = screen
 	character_screen.profile_submitted.connect(func(_name: String, _major: StringName, _look: String) -> void:
 		_begin_wait(Wait.PROFILE))
+
+
+func bind_locked(screen: LockedScreen) -> void:
+	locked_screen = screen
+	net.account_locked.connect(_on_account_locked)
+
+
+## The connection is closed already (NetClient): what was open goes, and the lock's own screen holds the controls.
+func _on_account_locked(lock: AccountLock) -> void:
+	_answered([Wait.LOGIN, Wait.SESSION, Wait.ROOM, Wait.PROFILE])
+	_resume_refusal = LoginRules.Refusal.NONE
+	menu.close()
+	_forget_login()
+	connection.stand_down()
+	login_screen.close()
+	modes.request(ModeController.Mode.MENU)
+	locked_screen.open(lock)
 
 
 ## Cài đặt on the login or room screen: the settings page over it, without the menu's other tabs (MENU-03). Closing it
@@ -241,10 +261,7 @@ func delete_account() -> void:
 
 func _leave_for_good(ask_server: Callable) -> void:
 	menu.close()
-	session.forget()
-	GoogleSignInWeb.sign_out()
-	if session.android != null:
-		session.android.sign_out()
+	_forget_login()
 	ask_server.call()
 	var tree := room_screen.get_tree()
 	var deadline := Time.get_ticks_msec() + int(SessionWiring.LOGOUT_WAIT * 1000.0)
@@ -253,6 +270,14 @@ func _leave_for_good(ask_server: Callable) -> void:
 	net.disconnect_from_server()
 	if not logout_scene.is_empty():
 		tree.change_scene_to_file(logout_scene)
+
+
+## Forgets the remembered login on this device; the next one asks which account.
+func _forget_login() -> void:
+	session.forget()
+	GoogleSignInWeb.sign_out()
+	if session.android != null:
+		session.android.sign_out()
 
 
 ## Đổi phòng in Cài đặt: the room screen over the game; the player stays in its room until it joins another one.
@@ -297,6 +322,8 @@ func _on_auth_info(dev_login: bool, client_id: String, nonce: String) -> void:
 
 ## A refused saved session is forgotten and the login screen opens; only a reason worth telling is shown there.
 func _on_login_refused(reason: LoginRules.Refusal) -> void:
+	if reason == LoginRules.Refusal.BANNED and locked_screen != null:
+		return  # _on_account_locked follows
 	_answered([Wait.LOGIN, Wait.SESSION])
 	if session.is_trying():
 		session.refused(reason)

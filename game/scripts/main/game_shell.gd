@@ -43,6 +43,8 @@ const SPREAD_DELAY := 0.5
 @export var game_menu: GameMenu
 @export var clock_panel: ClockPanel
 @export var connection_screen: ConnectionScreen
+## What a locked account sees, over everything else (OPS-02).
+@export var locked_screen: LockedScreen
 @export var ui_audio: UiAudio
 @export var room_screen: RoomScreen
 @export var room_panel: RoomPanel
@@ -226,6 +228,10 @@ func _ready() -> void:
 		connection.update_url = ConnectionWiring.ANDROID_UPDATE_URL
 	online.bind_connection(connection)
 	online.bind_character(character_screen)
+	online.bind_locked(locked_screen)
+	locked_screen.visibility_changed.connect(_on_locked_screen_shown)
+	locked_screen.title_requested.connect(_return_to_title)
+	locked_screen.login_requested.connect(_on_login_again)
 	if quest_hud is QuestHud:
 		daily = DailyWiring.new(net, quest_hud as QuestHud, toast)
 		daily.changed.connect(_refresh_bottom_hud)
@@ -341,7 +347,25 @@ func _ready() -> void:
 
 
 func _cover_under_login() -> void:
-	level_host.cover(login_screen.visible, LevelHost.COVER_LOGIN)
+	level_host.cover(login_screen.visible or locked_screen.visible, LevelHost.COVER_LOGIN)
+
+
+## What would go on by itself under the lock's screen goes: a minigame with its sound, and a conversation or a reward,
+## whose buttons would take the keyboard. The way out of that screen leaves this scene.
+func _on_locked_screen_shown() -> void:
+	_cover_under_login()
+	if not locked_screen.visible:
+		return
+	for covered: Control in [minigame_host, gameplay.dialogue_box, reward_dialog]:
+		covered.hide()
+		covered.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+## The lock is over: a new shell, as from the title screen, with nothing left of the game the lock ended.
+func _on_login_again() -> void:
+	back_to_title_requested.emit()
+	if handle_navigation:
+		TitleScreen.enter_game(get_tree())
 
 
 ## Restore the fixed stage before a minigame lays out its court, even on the mode-change frame.
@@ -489,6 +513,9 @@ func _notification(what: int) -> void:
 ## onboarding screens, preserves active NPC dialogue, or emits `pause` for menus, overlays, and minigames.
 func handle_back_request() -> bool:
 	if scene_transition != null and scene_transition.is_playing():
+		return true
+	if locked_screen.visible:
+		_return_to_title()
 		return true
 	var friends := game_menu.page(GameMenu.Tab.FRIENDS)
 	var compose_hosts: Array[Node] = [login_screen, character_screen, room_screen, friends]

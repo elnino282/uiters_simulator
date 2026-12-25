@@ -318,6 +318,13 @@ func _test_hold_with_reports(an: int, chi: int) -> void:
 	check((await _call("ban", ban)).json.closed == 2 and store.reports().size() == 1, "The ban closes both reports")
 	check(store.audit().size() == rows + 1 and store.audit()[0].action == "ban", "with one audit row")
 	check((await _call("ban", ban)).status == 200, "Sent again (a lost answer), it is no error")
+	# The reason the player reads: a code of the list, never the admins' own words.
+	check_eq(store.ban_code(chi, int(store.player(chi).banned_until)), "", "Without a reason for the player there is none")
+	for bad: Variant in ["x", "Quấy rối", 3, ["spam"], null]:
+		check_eq((await _call("ban", {"id": chi, "hours": 24, "reason": "x", "why": bad})).status, 422, "The reason %s for the player is refused" % str(bad))
+	var shown: Dictionary = (await _call("ban", {"id": chi, "hours": 48, "reason": "x", "why": "spam"})).json
+	check_eq(store.ban_code(chi, int(shown.until)), "spam", "A code of the list goes with the ban")
+	check((await _call("player", {"id": chi})).json.audit[0].detail.why == "spam", "and the player's card shows it to the admins")
 	var found: Dictionary = (await _call("players")).json
 	check(found.held.size() == 1 and int(found.held[0].id) == chi, "The banned player heads the list")
 	check_eq((await _call("report_done", {"ids": ids})).status, 422, "Reports about two players cannot be closed as one")

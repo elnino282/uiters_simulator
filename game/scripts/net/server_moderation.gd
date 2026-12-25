@@ -26,7 +26,7 @@ var name_of: Callable
 var list_changed: Callable = func(_account: int) -> void: pass
 ## Called with two peers when one blocks the other: what waits between them ends (NetServer sets it).
 var cut: Callable = func(_a: int, _b: int) -> void: pass
-## Called with a peer whose account is banned: NetServer closes its connection.
+## Called with a peer whose account is banned: NetServer tells it, ends its play and closes its connection.
 var kick: Callable = func(_peer: int) -> void: pass
 ## The latest private messages between two accounts (ServerFriends.whispers_between; NetServer sets it).
 var whispers_between: Callable = func(_a: int, _b: int) -> Array: return []
@@ -92,6 +92,13 @@ func muted_until(peer_id: int) -> int:
 func is_banned(peer_id: int) -> bool:
 	var account := login.account_of(peer_id)
 	return account != 0 and int(accounts.restrictions(account).get("banned_until", 0)) > int(clock.call())
+
+
+## Tells the peer that `account`, which it logs in with or is logged in as, is locked until `until`, and why
+## (AccountLock). Only a peer that proved the account is its own is told: ServerLogin checks the login first.
+func tell_ban(peer_id: int, account: int, until: int) -> void:
+	net.send_event(peer_id, AccountLock.EVENT, AccountLock.to_text(until, accounts.ban_code(account, until), account,
+			int(clock.call())))
 
 
 ## Every frame (NetServer); every BAN_CHECK_SECONDS it reads the bans of the logged-in players and kicks the banned ones,
