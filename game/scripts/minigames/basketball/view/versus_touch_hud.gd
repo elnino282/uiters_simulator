@@ -1,7 +1,7 @@
 class_name VersusTouchHud
 extends Control
 ## Touch controls for side-view 1v1 Basketball Versus (PD-068, Figma 112:294 / 63:201).
-## Left: Left, Right, Jump. Right: Throw/Steal, Dash, Super and Fake/Stance. Top-left: Pause.
+## Left: Left, Right, Jump. Right: Throw/Steal, Dash, Super and Fake/Stance. Pause sits at the upper right.
 
 ## The system took a finger away (a call, a gesture): the button was not let go on purpose.
 signal interrupted

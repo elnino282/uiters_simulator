@@ -40,6 +40,10 @@ func _init(lobby: NetLobby, login: ServerLogin, accounts: AccountStore, scores: 
 		basketball.leave(peer_id)
 		badminton.leave(peer_id)
 	lobbies = ServerMatchLobbies.new(lobby.get_node("Matches") as NetMatchLobby, login, accounts, scores, room_of, name_of)
+	lobbies.send_team = func(peer: int, kind: StringName, payload: Array) -> void:
+		var room := lobby.room(room_of.call(peer))
+		if room != null:
+			room.football.deliver(peer, kind, payload)
 	lobbies.occupied = _occupied
 	lobbies.court_busy = _court_busy
 	lobbies.may_query = func(peer: int) -> bool: return may_query.call(peer)
@@ -102,6 +106,8 @@ func _running(peer: int) -> RefCounted:
 	if table != null:
 		if table.round_id == 0 or table.ended or table.game == NetMatchLobby.POOL:
 			return null
+		if table.fives != null:
+			return table.fives
 		return table.play if table.play != null else table.pair.simulation
 	var basket := basketball.match_of(peer)
 	if basket != null:
@@ -116,6 +122,8 @@ static func _is_still(found: RefCounted) -> bool:
 		return (found as PingpongServerMatch).holding()
 	if found is FootballServerMatch:
 		return (found as FootballServerMatch).is_still()
+	if found is FivesServerMatch:
+		return (found as FivesServerMatch).is_still()
 	return found is BadmintonServerMatch and (found as BadmintonServerMatch).is_still()
 
 
@@ -146,12 +154,11 @@ func bind_room(room: NetRoom, code: String) -> void:
 	room.badminton.start_requested.connect(_start.bind(badminton.start))
 	room.badminton.leave_requested.connect(badminton.leave)
 	room.badminton.input_received.connect(badminton.input)
-	# Football always seats through the shared lobby, including the quick local button.
+	# Both football modes reserve the same pitch in ServerMatchLobbies.
 	room.football.input_received.connect(lobbies.court_input.bind(NetMatchLobby.FOOTBALL))
 	room.football.leave_requested.connect(lobbies.court_leave.bind(NetMatchLobby.FOOTBALL))
-	room.football.open_requested.connect(func(peer: int, _court: String, _mode: String) -> void:
-		if lobbies.room_of.call(peer) == code:
-			room.football.deliver(peer, &"refused", [ServerMatches.Refusal.BUSY]))
+	room.football.open_requested.connect(lobbies.open_fives.bind(code, room.football))
+	room.football.ready_requested.connect(lobbies.ready_fives.bind(code))
 	_bind_court(room.pool, code, ServerPoolMatches.GAME, pool.open)
 	room.pool.ready_requested.connect(pool.set_ready)
 	room.pool.start_requested.connect(_start.bind(pool.start))

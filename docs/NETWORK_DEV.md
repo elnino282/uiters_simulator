@@ -186,7 +186,13 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 
 It prints `NetServer: listening on port 9080 (dev login on)`. Drop `--dev-login` to allow Google sign-in only (desktop
 windows then cannot log in). `--class-demo` makes every classroom lesson use the 15 fixed questions in
-`data/minigames/classroom/demo_lesson.json` without saving scores or granting rewards. Stop it with Ctrl+C.
+`data/minigames/classroom/demo_lesson.json` without saving scores or granting rewards. A multiplayer quiz uses
+the same fixed first 15 questions in demo mode and draws its playoff questions from the packaged bank.
+Stop the server with Ctrl+C.
+
+For a local quiz, use two to four clients as in section 2 and follow the classroom steps in
+[PLAYTEST.md](PLAYTEST.md). The server needs the bundled SQLite extension for local logins. If it reports
+that the extension is missing, check for an untracked `game/addons/godot-sqlite/.gdignore` hiding it.
 
 ## 2. Run two clients
 
@@ -395,7 +401,7 @@ The room’s third `NetMatch` node, `Pool`, was added in protocol 18. Both build
 
 ### 5d. Shared private games and ranked courts (PD-115)
 
-Use protocol 33 on all clients and the server. Start the local server and two clients as in sections 1 and 2.
+Use protocol 34 on all clients and the server. Start the local server and two clients as in sections 1 and 2.
 Keep one account in UIT and one in a private campus room. At any of the five sports, open the shared online
 page (Bạn bè 1v1 for table tennis, Mã, link, xếp hạng for football), then Tạo phòng. On the other
 client use Bạn bè → Nhập mã trận, or accept a friend's invitation. The guest is ready on arrival: start as host.
@@ -436,6 +442,23 @@ Ranked matches use the `football` board. Matches against the computer still repo
 
 Run `python3 tools/run_godot_suites.py --godot <editor> --only match_lobbies --only football_online --only pingpong_online --only netcode_test --only net_protocol`.
 The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks. Check real browser latency separately.
+
+### 5e. Five-a-side football on one machine
+
+Use the server and clients from the same revision. Start two clients for co-op or four for 2v2 with separate
+dev logins, join the same room and walk to `loc_football_pitch`. Follow the [co-op](PLAYTEST.md#chơi-thử-sân-5-đấu-máy) or
+[2v2 playtest](PLAYTEST.md#chơi-thử-sân-5-giao-hữu-2v2).
+The existing Football channel takes `friend_2v2`, `coop_easy`, `coop_normal` or `coop_hard` on the local court.
+The first co-op request sets the level. The server includes it in the optional `difficulty` field of the lobby
+and start dictionaries, including on resume. Both clients confirm readiness at that level. A 2v2 request
+cannot join a co-op table. A private 2v2 is a football table of the shared lobby (`NetMatchLobby`) created with four
+seats: its code, link and invitations work from any campus room, and it is never ranked. Protocol 34 keeps older clients
+out, because they would read the start of such a match as a 1v1. Solo play opens no table and needs no server.
+
+Run `python tools/run_godot_suites.py --godot <editor> --only football_fives` for the rules, scene and loopback
+checks. The loopback test needs the bundled SQLite extension visible to the editor, as for 1v1. It starts
+a server with an in-memory database, connects four game shells, checks a fifth login, restores a dropped seat
+and plays co-op at each level.
 
 ## 6. Menu and friends on one machine (G10)
 
@@ -516,7 +539,7 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
 
 ## 10. Bench seats (PD-087)
 
-Run both clients and the local server on protocol 33. An older build must prompt for a reload during the handshake.
+Run both clients and the local server on protocol 34. An older build must prompt for a reload during the handshake.
 
 1. In UIT, walk both players to the same end of a bench in front of Tòa A. Press **E** or tap “Ngồi” together.
    Exactly one player sits. The other receives a notice and can sit at the other end. Chat and check both bubbles.
@@ -589,7 +612,7 @@ Troubleshooting:
 | **Tiếp tục** ends on "Đường dẫn liên kết không hợp lệ" (403) | The POST did not come from the page itself: the browser sent neither `Sec-Fetch-Site: same-origin` nor an `Origin` equal to the redirect URI's origin (a proxy that strips both, or an address other than the one in `DISCORD_REDIRECT_URI`) |
 | "Trang Discord này không được mở từ game trên trình duyệt này" | The callback came without the `uiters_discord` cookie: Discord's page was opened in another browser, the browser blocks cookies, or (Android) the Discord app sent the player back to a different browser |
 | The server log warns that Discord refused the client or the app's credentials | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal). Badge rows are kept; pushes start again after a restart or 60 minutes |
-| The game asks to reload for a new version | An older Web build against protocol 33 (PD-082): reload the page. The Android app offers **Tải bản mới** instead ([DEPLOYMENT.md](DEPLOYMENT.md) §8) |
+| The game asks to reload for a new version | An older Web build against protocol 34 (PD-082): reload the page. The Android app offers **Tải bản mới** instead ([DEPLOYMENT.md](DEPLOYMENT.md) §8) |
 | The page before Discord does not mention badges, and the toast names only the link | The server line says `roles: off`: `DISCORD_TOKEN_KEY` is missing or not 32 bytes in base64 |
 | A link finishes without badges and the log says `"discord_error":"invalid_scope"` | Discord refuses `role_connections.write` in a request with PKCE (`code_challenge`): the badge request must not carry it. Else the `DISCORD_CLIENT_ID` application has no role-connection metadata: run `tools/discord/role_metadata.mjs --apply` with that application's bot token (`DISCORD_LINK_BOT_TOKEN`) |
 

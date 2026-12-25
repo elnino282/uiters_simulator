@@ -33,7 +33,7 @@
 | 18 | Nhiệm vụ đầu | **"Trở thành Uiter"** – người mới vào trường nhận đồ UIT ở **tòa A**, nhân vật thay đổi ngay khi nhận; nhận thẻ SV là **đeo luôn dây thẻ** (xem 2a) |
 | 19 | Bóng rổ đối kháng | Duyệt 15/11, chi tiết ở [BASKETBALL.md](BASKETBALL.md) (xem 2c) |
 | 20 | Kiến trúc mới | **PD-044, PD-045, PD-046 duyệt** (15/11). PD-047 (mạng) và PD-048 (dữ liệu tài khoản) viết ở bước G0, duyệt 15/11. Số trong handoff là PD-038…042, nay là PD-044…048 |
-| 21 | Lớp học | [UITERS BILLIONAIRE](CLASSROOM.md) ở CLC Tòa C. Thầy Đông dẫn 15 câu, hai mốc an toàn và ba quyền trợ giúp. Cả lớp có thể bình chọn hoặc gợi ý riêng. |
+| 21 | Lớp học | [UITERS BILLIONAIRE](CLASSROOM.md) ở CLC Tòa C. Thầy Đông dẫn 15 câu, hai mốc an toàn và ba quyền trợ giúp. Cả lớp có thể bình chọn hoặc gợi ý riêng. Cũng tại đây, 2–4 người có thể chọn **Đấu kiến thức** để cùng trả lời 15 câu tính điểm theo tốc độ và độ chính xác. |
 | 22 | Minigame: bida | **Chốt 9/12, đã có code**: 8 bi nhìn từ trên xuống ở bốn bàn Tòa A tầng 2; đấu máy ba mức, luyện tập một mình và 1v1 giao hữu hoặc xếp hạng (giữ chỗ khi rớt mạng, đấu lại, mời xuyên phòng khi giao hữu); luật WPA rút gọn (không gọi lỗ, lỗi thì đối thủ đặt bi cái tự do, 30 giây mỗi cú khi online); giữ 640×360; art chính thức vẽ bằng script (chưa làm, bàn và bi đang vẽ bằng code). PD-102, PD-103. Chi tiết ở [POOL.md](POOL.md) |
 | 23 | Bóng bàn | Bốn bàn ở Tòa A tầng 2, đấu máy ba mức hoặc 1v1 tại bàn, xếp hạng và giao hữu xuyên phòng. Điều khiển vợt bằng chuột hoặc ngón tay. Xem [PINGPONG.md](PINGPONG.md) (PD-104, PD-114). |
 
@@ -58,6 +58,14 @@
 ### 2b. Laptop + điện thoại chơi chung
 - Đã có: chung server, chung tài khoản Google → nhân vật, đồ, điểm đi theo người; người laptop và điện thoại gặp nhau trong cùng phòng. Điện thoại chơi bằng trình duyệt hoặc **APK Android** ([DEPLOYMENT.md](DEPLOYMENT.md) mục 8), có cần gạt ảo, nút chạm và giao diện cảm ứng riêng (PD-068).
 - Còn mở: BXH công bằng giữa bàn phím và cảm ứng (tách bảng hoặc gắn icon 💻/📱). App iPhone để cuối.
+
+### Sân 5 giao hữu 2v2
+
+Nhấn E ở sân bóng đá, chọn **Chơi đối kháng** cho Bóng đá đối kháng 1v1 hoặc **Chơi sân 5** cho đá đội.
+[Sân 5](HEAD_FOOTBALL.md#sân-5-giao-hữu-2v2) cho phép đá một mình hoặc cùng một bạn trong phòng
+đấu với máy ở ba mức Dễ, Vừa, Khó. Bốn người cùng phòng có thể chia hai đội đá 2v2.
+Mỗi bên có năm cầu thủ phối hợp chuyền, đổi người và dứt điểm.
+Đây là chế độ giao hữu riêng, không tính điểm xếp hạng.
 
 ### Đấu online 1v1 (PD-115)
 

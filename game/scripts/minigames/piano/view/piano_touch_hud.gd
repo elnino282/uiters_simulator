@@ -21,8 +21,8 @@ func _ready() -> void:
 
 
 func apply_safe_area(insets: Dictionary) -> void:
-	# Shift only the bottom-left Pause button; %Pad stays aligned under the centered falling note lanes.
-	MobilePlatform.apply_anchored_safe_area(_pause_btn, insets, 1, -1)
+	# Keep the pad aligned with the falling notes as the pause button follows the top right inset.
+	MobilePlatform.apply_anchored_safe_area(_pause_btn, insets, -1, 1)
 
 
 func _apply_viewport_safe_area() -> void:

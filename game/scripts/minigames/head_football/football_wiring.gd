@@ -2,21 +2,23 @@ class_name FootballWiring
 extends RefCounted
 ## The head-football flow on the campus (PD-066), a Mediator laid out like the basketball versus flow (VersusWiring).
 ## The shell opens it when the player presses E at the football pitch's MinigameEntry; it holds ModeController's
-## MINIGAME mode while open and shows one screen at a time in the shell's MinigameHost: Vào trận (Đá ngay at the level
-## picked there; Chơi với người through the shared lobby; Thử một cú sút; Học chơi) → the match → the result (Đấu lại or Rời sân). Esc
-## goes one screen back; from Vào trận it leaves. Thử một cú sút (one goal on an empty net, nothing reported) leads into
-## a match at Dễ. The chapters finished are kept on this device (LocalSettings section `football`; without settings,
-## tests, for the session). Matches against the computer run on this device and are not rated; `match_finished` reports
-## each one, and online the server keeps its result (bind_net).
+## MINIGAME mode while open and shows one screen at a time in the shell's MinigameHost.
+## The pitch opens a choice of head football or five-a-side. Esc backs out one page at a time.
+## Thử một cú sút (one goal on an empty net, nothing reported) leads into a match at Dễ. The chapters finished are kept on this device (LocalSettings section `football`; without settings,
+## tests, for the session). Head football reports each local 1v1 match through `match_finished`.
+## Five-a-side friendlies play locally for solo and on the server for co-op and 2v2.
 
 signal match_finished(court_id: StringName, summary: Dictionary)
 signal closed
 ## Cài đặt in a match screen's pause (VersusPause): the shell opens the page over the match (MENU-02).
 signal settings_requested
 
+const Page = FootballModeMenu.Page
 const SCENE_DIR := "res://scenes/minigames/head_football/"
 const MODE_MENU := SCENE_DIR + "football_mode_menu.tscn"
 const MATCH := SCENE_DIR + "football_versus.tscn"
+const FIVES_LOBBY := SCENE_DIR + "fives_lobby.tscn"
+const FIVES_MATCH := SCENE_DIR + "fives.tscn"
 const RESULT := SCENE_DIR + "football_result.tscn"
 const TUTORIAL_MENU := SCENE_DIR + "football_tutorial_menu.tscn"
 const TUTORIAL := SCENE_DIR + "football_tutorial.tscn"
@@ -40,6 +42,8 @@ var _net: NetClient
 var lobbies: MatchLobbyWiring
 var _wire: NetMatch
 var _client: FootballMatchClient
+var _fives: FivesClient
+var _fives_level := &"easy"
 var _resume: Array = []
 
 ## What the match just played brought, for its result.
@@ -49,7 +53,7 @@ var report := GameReport.new(NpcMatchScoreGame.FOOTBALL)
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 	modes = mode_controller
 	host = minigame_host
-	modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _try_resume())
+	modes.mode_changed.connect(_try_resume.unbind(1))
 
 
 ## Online, each match against the computer is reported to the server (ServerScores, NpcMatchScoreGame).
@@ -70,38 +74,73 @@ func is_open() -> bool:
 	return screen != null
 
 
-func open(court: StringName) -> bool:
+func open(court: StringName, page: FootballModeMenu.Page = Page.FORMATS) -> bool:
 	if is_open() or not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
 		return false
 	court_id = court
-	_show_modes()
+	_show_modes(page)
 	return true
 
 
 func close() -> void:
 	if not is_open():
 		return
-	if _client != null and is_instance_valid(_wire):
+	if (_client != null or _fives != null or screen is FivesLobby) and is_instance_valid(_wire):
 		_wire.leave()
 	_client = null
+	_fives = null
 	_swap(null)
 	modes.release(ModeController.Mode.MINIGAME)
 	closed.emit()
 
 
-func _show_modes() -> void:
-	var menu := _show(MODE_MENU)
-	(menu as VersusModeMenu).show_levels(settings, SETTINGS_SECTION, report)
+func _show_modes(page: FootballModeMenu.Page = Page.DUEL) -> void:
+	var menu := _show(MODE_MENU) as FootballModeMenu
+	menu.pick_fives_level(_fives_level)
+	menu.show_levels(settings, SETTINGS_SECTION, report)
 	_refresh_online()
-	(menu as VersusModeMenu).matches_requested.connect(_open_lobby.bind(false))
-	menu.connect(&"mode_chosen", _on_mode_chosen)
-	menu.connect(&"back_requested", close)
-	menu.connect(&"tutorial_chosen", open_tutorial)
-	menu.connect(&"first_shot_chosen", _start_first_shot)
-	menu.call(&"focus_default")
+	menu.private_team_requested.connect(_private_team)
+	menu.matches_requested.connect(_open_lobby.bind(false))
+	menu.mode_chosen.connect(_on_mode_chosen)
+	menu.back_requested.connect(_back_from_menu)
+	menu.tutorial_chosen.connect(open_tutorial)
+	menu.practice_chosen.connect(_open_solo.bind(true))
+	menu.first_shot_chosen.connect(_start_first_shot)
+	menu.show_page(page)
+
+
+func _back_from_menu() -> void:
+	var menu := screen as FootballModeMenu
+	if menu.page == Page.FORMATS:
+		close()
+	elif menu.page == Page.GUIDE:
+		menu.show_page(Page.TEAM)
+	else:
+		menu.show_page(Page.FORMATS)
+
+
+func _open_solo(practice: bool) -> void:
+	if screen is FootballModeMenu:
+		_fives_level = (screen as FootballModeMenu).fives_level
+	mode = FivesRules.SOLO
+	var field := _show(FIVES_MATCH) as FivesScreen
+	field.settings = settings
+	field.leave_requested.connect(_show_modes.bind(Page.TEAM))
+	field.practice_choice.connect(_open_solo)
+	var session := FivesClient.new({"mode": mode, "difficulty": _fives_level})
+	if practice:
+		session.start_practice()
+	field.start(session)
 
 
 func _on_mode_chosen(chosen: StringName) -> void:
+	if chosen == FivesRules.SOLO:
+		_open_solo(false)
+		return
+	if chosen == FivesRules.MODE or FivesRules.COOP.has(chosen):
+		_fives_level = (screen as FootballModeMenu).fives_level
+		_open_fives(chosen)
+		return
 	if chosen == &"friend_1v1":
 		_open_lobby(true)
 		return
@@ -109,11 +148,17 @@ func _on_mode_chosen(chosen: StringName) -> void:
 
 
 ## A game against the computer while a guest is on the way.
-func play_first(court: StringName) -> bool:
+func play_first(court: StringName, team: bool = false) -> bool:
 	if is_open() or not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
 		return false
 	court_id = court
-	_play(MatchEntry.last_level(settings, SETTINGS_SECTION))
+	if team:
+		_open_solo(false)
+		var field := screen as FivesScreen
+		field.leave_requested.disconnect(_show_modes.bind(Page.TEAM))
+		field.leave_requested.connect(close)
+	else:
+		_play(MatchEntry.last_level(settings, SETTINGS_SECTION))
 	return true
 
 
@@ -212,13 +257,34 @@ func _on_chapter_completed(chapter: int) -> void:
 # --- Two players through the shared lobby (PD-115) ---
 
 func is_online_match() -> bool:
-	return _client != null and screen is FootballVersusScreen
+	return (_client != null and screen is FootballVersusScreen) or _fives != null
 
 
 func _refresh_online() -> void:
 	if screen is FootballModeMenu:
 		var online := is_instance_valid(_wire) and lobbies != null and _net.is_online()
-		(screen as FootballModeMenu).set_online_enabled(online, _net.others_in_room() if online else 0, lobbies != null)
+		var menu := screen as FootballModeMenu
+		menu.set_online_enabled(online, _net.others_in_room() if online else 0, lobbies != null)
+
+
+func _private_team() -> void:
+	_fives_level = (screen as FootballModeMenu).fives_level
+	if is_instance_valid(_wire) and lobbies != null and _net.is_online():
+		close()
+		lobbies.open(NetMatchLobby.FOOTBALL, court_id, "", false, true)
+	else:
+		var panel := MatchLobby.new()
+		panel.game = NetMatchLobby.FOOTBALL
+		panel.team = true
+		panel.offline = true
+		panel.court = court_id
+		var menu := screen
+		panel.back_requested.connect(func() -> void:
+			menu.remove_child(panel)
+			panel.queue_free()
+			menu.get_node("%Invite").grab_focus())
+		menu.add_child(panel)
+		panel.set_touch_enabled(TouchSettings.is_enabled(settings))
 
 
 func _open_lobby(local: bool) -> void:
@@ -232,19 +298,30 @@ func _on_room_joined(_code: String) -> void:
 	_wire = _net.room.football
 	_refresh_online()
 	if not _wire.started.is_connected(_on_started):
+		_wire.lobby_received.connect(_team_lobby)
+		_wire.refused.connect(_team_refused)
 		_wire.started.connect(_on_started)
 		_wire.snapshot_received.connect(_snapshot)
 		_wire.ended.connect(_ended)
-	if is_online_match():
+	if _fives != null:
+		var waiting := _fives
+		screen.get_tree().create_timer(5.0).timeout.connect(func() -> void:
+			if _fives == waiting and not waiting.send_input.is_valid():
+				_show_gone())
+	elif is_online_match():
 		var before := _client
 		screen.get_tree().create_timer(5.0).timeout.connect(func() -> void:
-			if is_online_match() and _client == before and not before.send_input.is_valid():
+			if _client != null and _client == before and not before.send_input.is_valid():
 				_show_gone())
 
 
 func _on_disconnected() -> void:
 	_wire = null
 	_resume.clear()
+	if screen is FivesLobby:
+		(screen as FivesLobby).closed("Đã mất kết nối, hãy vào lại sân")
+	if _fives != null:
+		_fives.send_input = Callable()
 	if _client != null:
 		_client.send_input = Callable()
 	_refresh_online()
@@ -257,12 +334,20 @@ func went_offline() -> void:
 
 
 func _show_gone() -> void:
+	if _fives != null:
+		_fives = null
+		(screen as FivesScreen).finish({"reason": "Đã mất kết nối với trận"})
+		return
 	_client = null
 	(screen as FootballVersusScreen).show_gone()
 
 
 func _on_started(info: Dictionary, bytes: PackedByteArray) -> void:
-	if lobbies == null or not lobbies.accept_start(info):
+	if info.get("mode", "") == FivesRules.MODE:
+		if not screen is FivesLobby and not info.get("resumed", false) and (lobbies == null or not lobbies.accept_start(info)):
+			_wire.leave()
+			return
+	elif lobbies == null or not lobbies.accept_start(info):
 		_wire.leave()
 		return
 	_resume = [info, bytes]
@@ -275,6 +360,16 @@ func _try_resume() -> void:
 	if not is_open() and (not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME)):
 		return
 	var info: Dictionary = _resume[0]
+	if info.get("mode", "") == FivesRules.MODE:
+		_fives = FivesClient.new(info, _resume[1])
+		_resume.clear()
+		_fives.send_input = _wire.send_input
+		mode = FivesRules.MODE
+		var field := _show(FIVES_MATCH) as FivesScreen
+		field.settings = settings
+		field.leave_requested.connect(close)
+		field.start(_fives)
+		return
 	_client = FootballMatchClient.new(info, _resume[1])
 	_resume.clear()
 	_client.send_input = _wire.send_input
@@ -289,12 +384,21 @@ func _try_resume() -> void:
 
 
 func _snapshot(ack: int, tick: int, bytes: PackedByteArray) -> void:
-	if _client != null:
+	if _fives != null:
+		_fives.snapshot(ack, tick, bytes)
+	elif _client != null:
 		_client.on_snapshot(ack, tick, bytes)
 
 
 func _ended(result: Dictionary) -> void:
-	if not is_online_match():
+	if result.get("mode", "") == FivesRules.MODE:
+		if screen is FivesLobby and int(result.round_id) == 0:
+			(screen as FivesLobby).closed(result.reason)
+		elif _fives != null and int(result.round_id) == _fives.round_id:
+			_fives = null
+			(screen as FivesScreen).finish(result)
+		return
+	if _client == null or not is_online_match():
 		return
 	lobbies.ended(result)
 	report.ended(bool(result.saved))
@@ -336,3 +440,26 @@ func _swap(next: Control) -> void:
 		host.add_child(next)
 		if next.has_signal(&"settings_requested"):
 			next.connect(&"settings_requested", settings_requested.emit)
+
+
+func _open_fives(chosen: StringName) -> void:
+	if not is_instance_valid(_wire) or not _net.is_online():
+		return
+	var lobby := _show(FIVES_LOBBY) as FivesLobby
+	lobby.ready_requested.connect(_wire.set_ready)
+	lobby.back_requested.connect(func() -> void:
+		if is_instance_valid(_wire):
+			_wire.leave()
+		_show_modes(Page.TEAM))
+	_wire.open(court_id, chosen)
+
+
+func _team_lobby(state: Dictionary) -> void:
+	if screen is FivesLobby and state.get("mode", "") == FivesRules.MODE:
+		_fives_level = state.get("difficulty", _fives_level)
+		(screen as FivesLobby).show_seats(state)
+
+
+func _team_refused(reason: int) -> void:
+	if screen is FivesLobby:
+		(screen as FivesLobby).refused(reason)

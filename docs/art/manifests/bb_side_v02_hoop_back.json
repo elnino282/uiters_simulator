@@ -33,6 +33,7 @@
     "uit_basketball_court_reference"
   ],
   "integration": [
-    "game/scenes/minigames/basketball/versus.tscn"
+    "game/scenes/minigames/basketball/versus.tscn",
+    "game/scenes/ui/login_screen.tscn"
   ]
 }

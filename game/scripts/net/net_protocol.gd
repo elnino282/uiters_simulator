@@ -27,7 +27,9 @@ extends RefCounted
 ## 32 adds the Football NetMatch to every room. Both endpoints need the new path.
 ## 33 sends when the player was at each position (`_submit_position`) and replicates it (RemotePlayer.net_stamp); the
 ## football snapshot says how many ticks were played on held keys; `_ping` and `_pong` time the connection.
-const VERSION := 33
+## 34 adds five-a-side to the Football NetMatch and four-seat football lobbies: an older client can take a seat by a
+## code, but reads the start of the match as a 1v1.
+const VERSION := 34
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
 const RPC_FINGERPRINT := "e8b475b3a588d8be"
 const PREFIX := "upl:"

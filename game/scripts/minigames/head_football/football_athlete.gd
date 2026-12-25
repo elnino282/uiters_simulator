@@ -42,6 +42,8 @@ var _clock: int = 0
 var _air_ticks: int = 0
 var _run_ball_left: int = 0
 var _placed: bool = false
+var _runner_facing := 1
+var _catch_ticks := 0
 
 
 func setup(assets: VersusArt, seat: int, look: AvatarLook) -> void:
@@ -106,23 +108,7 @@ func present(p: FootballPlayer, _ticks: int, reaction: StringName, ball: Vector2
 	elif not reaction.is_empty():
 		var shown_anim := (moves_art if moves_art.has_anim(stance) else art).anim(stance)
 		frame = int(_clock * float(shown_anim.get("fps", 8)) / 60.0) % int(shown_anim.get("count", 1))
-	var football := moves_art.has_anim(stance)
-	var shown: VersusArt = moves_art if football else art
-	var region := shown.frame_region(stance, frame)
-	for k in sheets.size():
-		sheets[k].visible = not football
-		move_sheets[k].visible = football
-	var layers := move_sheets if football else sheets
-	for sprite in layers:
-		sprite.region_rect = region
-	layers[1].texture = (right_jersey if p.facing > 0 else left_jersey)[1 if football else 0]
-	head_offset = shown.anchor(stance, &"head", frame)
-	var tilt := shown.tilt(stance, frame)
-	for gear in headgear:
-		var sprite := gear.sprite as Sprite2D
-		sprite.position = VersusArt.headgear_position(gear.entry, head_offset, tilt)
-		if not bool(gear.entry[1]):
-			_tuck_under(sprite, layers[layers.size() - 1])
+	_show_pose(p.facing)
 	# An overhead kick turns the athlete back about the hips (counter-clockwise when facing right).
 	var turn := 0.0
 	if stance == &"bicycle":
@@ -203,3 +189,63 @@ func _draw() -> void:
 		draw_rect(Rect2(head_offset + Vector2(14, -19), Vector2(12, 9)), Color("222034"))
 		draw_rect(Rect2(head_offset + Vector2(15, -18), Vector2(10, 7)), Color("eee5cf"))
 		draw_rect(Rect2(head_offset + Vector2(16, -17), Vector2(3, 4)), Color("0954d3"))
+
+
+func _show_pose(facing: int) -> void:
+	var football := moves_art.has_anim(stance)
+	var shown: VersusArt = moves_art if football else art
+	var region := shown.frame_region(stance, frame)
+	for k in sheets.size():
+		sheets[k].visible = not football
+		move_sheets[k].visible = football
+	var layers := move_sheets if football else sheets
+	for sprite in layers:
+		sprite.region_rect = region
+	layers[1].texture = (right_jersey if facing > 0 else left_jersey)[1 if football else 0]
+	head_offset = shown.anchor(stance, &"head", frame)
+	var tilt := shown.tilt(stance, frame)
+	for gear in headgear:
+		var sprite := gear.sprite as Sprite2D
+		sprite.position = VersusArt.headgear_position(gear.entry, head_offset, tilt)
+		if not bool(gear.entry[1]):
+			_tuck_under(sprite, layers[layers.size() - 1])
+
+
+## On the team pitch the match supplies ground positions in two dimensions.
+func show_runner(point: Vector2, attack: int, carrying: bool, kick: int, cheering: bool,
+		keeper: bool = false) -> void:
+	var delta := point - to_position if _placed else Vector2.ZERO
+	if not _placed or delta.length() > SNAP_DISTANCE:
+		delta = Vector2.ZERO
+		_runner_facing = attack
+	# Backpedalling towards a post must never turn a keeper towards the net.
+	if keeper:
+		_runner_facing = attack
+	elif absf(delta.x) > 0.2:
+		_runner_facing = int(signf(delta.x))
+	_catch_ticks = _catch_ticks + 1 if keeper and carrying else 0
+	scale = Vector2(_runner_facing, 1) * 0.5
+	_placed = true
+	to_position = point
+	position = point.round()
+	_clock += 1
+	_stride += delta.length()
+	stance = &"idle"
+	frame = int(_clock / 12.0) % 4
+	if cheering:
+		stance = &"celebrate"
+		frame = int(_clock / 8.0) % 4
+	elif _catch_ticks > 0:
+		# Reach out, then tuck the ball in against the chest.
+		stance = &"steal" if _catch_ticks <= 7 else &"fake"
+		frame = 1 if _catch_ticks <= 7 else 0
+	elif keeper and kick > 0:
+		stance = &"steal"
+		frame = 1 if kick >= 3 else 2
+	elif kick > 0:
+		stance = &"kick_drive"
+		frame = clampi(4 - ceili(kick / 2.0), 0, 3)
+	elif delta.length_squared() > 0.01:
+		stance = &"run_ball" if carrying else &"run"
+		frame = int(_stride / 8.0) % 6
+	_show_pose(_runner_facing)

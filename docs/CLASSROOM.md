@@ -6,6 +6,12 @@
 Bấm **Vào ghế nóng** để chơi hoặc xếp hàng theo thứ tự đăng ký. Mỗi phòng có một người chơi chính.
 Người đứng đầu có 10 giây nhận lượt. Các bạn còn lại được xem và trợ giúp khi có lời mời.
 
+### Đấu kiến thức
+
+Khi chơi trực tuyến, 2–4 người trong cùng phòng có thể ngồi ở các ghế khác nhau rồi chọn **Đấu kiến thức**.
+Người vào đầu tiên bấm **Bắt đầu** khi nhóm đã đủ người. Nếu người đó rời nhóm trước giờ chơi, quyền bắt đầu chuyển
+cho người vào kế tiếp. Mỗi phòng có một nhóm, khi trận đã bắt đầu thì người mới phải chờ trận sau.
+
 ## 2. Đề và xếp hạng
 
 Mỗi lượt rút một câu ở mỗi bậc khó từ 1 đến 15 và đảo vị trí đáp án. Đề trực tuyến đóng gói có 225 câu,
@@ -102,6 +108,10 @@ Hết giờ mà chưa chốt thì tính là sai, kể cả khi đã chọn một
 Từ câu 2, bấm X và xác nhận để dừng, giữ số điểm đã giành. Rời lớp giữa lượt sẽ bỏ lượt.
 Hàng dưới luôn ghi điểm của câu, số điểm còn lại nếu sai và số điểm giữ được nếu dừng.
 
+Trong **Đấu kiến thức**, chạm đáp án hoặc bấm A–D hay 1–4 là gửi ngay, không có bước Chốt.
+Bấm **Xin dừng** bất cứ lúc nào trong trận rồi xác nhận để rút khỏi nhóm và về sảnh lớp. Những người khác tiếp tục
+thi. Nếu chỉ còn một người đủ điều kiện tranh thắng, người đó thắng. Người rút không được bốc thăm.
+
 ## 5. Nhịp chơi
 
 Sau 1,8 giây mở màn, người chơi có 10 giây mỗi câu để suy nghĩ và chốt đáp án ở câu 1–5,
@@ -109,6 +119,10 @@ Sau 1,8 giây mở màn, người chơi có 10 giây mỗi câu để suy nghĩ 
 Sau khi chốt có 1 giây hồi hộp, 3,5 giây công bố kèm lời giải thích. Kết quả hiện trong 6,5 giây trước khi chuyển lượt. Ở đó người vừa chơi có nút **Chơi lại**: chưa ai chờ thì vào
 lượt mới ngay, có người chờ thì nút là **Đăng ký ghế nóng** và xếp sau họ.
 Khi mất kết nối giữa lượt, máy chủ giữ ghế tối đa 30 giây. Đồng hồ vẫn chạy.
+
+Đấu kiến thức dùng cùng thời gian suy nghĩ theo bậc, mỗi câu phụ có 30 giây. Máy chủ công bố đáp án ngay khi
+câu hỏi đóng. Tên, nhân vật và điểm của từng người nằm phía trên bảng. Màn kết quả ghi rõ nếu người thắng được
+chọn bằng bốc thăm. Bấm **Về sảnh lớp** để trở về màn lớp học mà vẫn ngồi tại ghế.
 
 ## 6. Thang điểm
 
@@ -119,6 +133,17 @@ Khi mất kết nối giữa lượt, máy chủ giữ ghế tối đa 30 giây.
 | 11–15 | 64.000 · 125.000 · 250.000 · 500.000 · **1.000.000** |
 
 Sai hoặc hết giờ thì về mốc cao nhất đã vượt ở câu 5 hoặc 10. Chưa vượt câu 5 thì nhận 0 điểm.
+
+### Điểm Đấu kiến thức
+
+Cả nhóm cùng nhận 15 câu. Mỗi người chỉ trả lời một lần mỗi câu. Người có đáp án đúng đến máy chủ đầu tiên được
+**1 điểm**. Sai hoặc hết giờ vẫn giữ nguyên điểm và chơi tiếp. Câu hỏi đóng ngay khi có người ghi điểm, khi tất cả
+đã trả lời sai hoặc khi hết giờ. Không có trợ giúp, mốc an toàn hay dừng lấy điểm.
+
+Sau câu 15, người nhiều điểm nhất thắng. Nếu có nhiều người cùng dẫn đầu, chỉ họ được trả lời **tối đa 3 câu phụ**.
+Ví dụ ở tỉ số 6–6–3, người có 3 điểm chỉ xem. Ai trả lời đúng nhanh nhất ở câu phụ thì được 1 điểm và thắng ngay.
+Nếu cả 3 câu đều không có người ghi điểm, máy chủ bốc thăm một người trong nhóm còn hòa. Bốc thăm không cộng điểm.
+Điểm từng trận chỉ dùng để phân thắng bại trong nhóm, không tính vào kỷ lục Ghế nóng, ĐRL hoặc thử thách.
 
 ## 7. Ba quyền trợ giúp
 
