@@ -1,0 +1,58 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/classroom_race_screen_test.gd
+const A := ClassRules.Action
+const LOBBY := {"phase": "lobby", "number": 0, "mine": false, "queue": [], "position": -1,
+		"hidden": [], "used": [], "ms": 0, "line": "", "run": 12, "who": "", "screen": {}}
+var ui := ClassroomScreen.new()
+var race: ClassRace
+var sent: Array
+var bank := QuestionBank.load_bank(QuestionBank.SUBJECTS)
+var rng := RandomNumberGenerator.new()
+
+
+func run_tests() -> void:
+	rng.seed = 25
+	root.add_child(ui)
+	sent = record(ui.action)
+	await ticks(2)
+	await _entry()
+	ui.queue_free()
+	await ticks(2)
+
+
+func _buttons(title: String) -> Array:
+	return ui._body.get_children().filter(func(node: Node) -> bool: return node is Button and node.text.begins_with(title))
+
+
+func _group(count: int) -> void:
+	sent.clear()
+	race = ClassRace.new(ClassParams.new(), 17)
+	for seat in count:
+		race.join(seat, ["An", "Bảo", "Ngọc Anh", "Nguyễn Trường Giang"][seat], "")
+
+
+func _play() -> void:
+	_group(4)
+	var deck := bank.demo_lesson()
+	deck.append_array(bank.playoffs(rng, deck.back()))
+	race.start(0, deck, 0)
+	race.tick(race.deadline, rng)
+
+
+func _show(seat: int = 0) -> void:
+	var state := LOBBY.merged({"race": race.snapshot(seat, maxi(0, race.deadline - 5000))})
+	ui.show_state(JSON.parse_string(JSON.stringify(state)))
+
+
+func _entry() -> void:
+	ui.show_state(LOBBY)
+	check(_buttons("Đấu kiến thức").is_empty(), "No entry on an older server")
+	ui.show_state(LOBBY.merged({"race_run": -17, "race_count": 2}))
+	await ticks(2)
+	var join := _buttons("Đấu kiến thức")[0] as Button
+	check(not join.disabled and join.text.ends_with("2/4"), "Offers current attendance")
+	await tap_gui(join.get_global_rect().get_center())
+	check_eq(sent.back(), [-17, 0, A.RACE_JOIN, -1], "The join uses the advertised run")
+	for count in [4, -1]:
+		ui.show_state(LOBBY.merged({"race_run": -17, "race_count": count}))
+		check(_buttons("Đấu kiến thức" if count == 4 else "Đang thi đấu")[0].disabled, "Closed group")
