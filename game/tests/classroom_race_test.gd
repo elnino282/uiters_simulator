@@ -22,6 +22,7 @@ func run_tests() -> void:
 	_clean_win()
 	_two_leaders()
 	_late_win()
+	_draw()
 
 
 func _reserve() -> void:
@@ -196,3 +197,18 @@ func _late_win() -> void:
 		check_eq(game.number, 16 + misses, "Still tied")
 		_score(game, 0)
 		check(game.phase == ClassRace.Phase.RESULT and not game.drawn and game.winner == 0, "A correct answer beats a draw")
+
+
+func _draw() -> void:
+	var winners := {}
+	for i in 20:
+		var game := _tied()
+		for n in 3:
+			check(not game.drawn and game.number == 16 + n, "No premature lottery")
+			_skip(game)
+		var result := game.snapshot(2, game.deadline - 1)
+		check(result.drawn and game.winner in [0, 1], "Only a leader can win the draw")
+		check_eq(result.rows[game.winner].score, 6, "No bonus for a draw")
+		winners[game.winner] = true
+		check_eq(result.winner, game.snapshot(0, game.deadline - 1).winner, "Repeated snapshots agree")
+	check_eq(winners.size(), 2, "Both finalists win across seeded runs")
