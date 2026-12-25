@@ -5,6 +5,8 @@ const R = preload("res://scripts/minigames/head_football/core/fives_rules.gd")
 const K = R.Key
 const DURATION := 90 * 60
 const COUNTDOWN := 3 * 60
+const KEEPER_HOLD := 40
+const RELEASE := 6
 
 var humans: int
 var difficulty: StringName
@@ -66,6 +68,15 @@ func switch_player(seat: int) -> void:
 			controlled[seat] = i
 
 
+func keeper_holding() -> bool:
+	return owner >= 0 and R.keeper(owner)
+
+
+func attacking(side: int) -> bool:
+	var player := owner if owner >= 0 else receiver
+	return player >= 0 and R.team(player) == side
+
+
 func receive(player: int, preferred: int = -1) -> void:
 	owner = player
 	release_ticks = 0
@@ -74,14 +85,17 @@ func receive(player: int, preferred: int = -1) -> void:
 	passer = -1
 	velocity = Vector2.ZERO
 	ball = positions[player]
-	if humans == 1 and R.team(player) == 0 and not R.keeper(player):
+	if R.keeper(player):
+		ball.x += R.THROW_START * (1 - 2 * R.team(player))
+		return
+	if humans == 1 and R.team(player) == 0:
 		# Follow the ball in solo play, including a pass to the supporting runner.
 		if controlled[1] == player:
 			controlled[1] = controlled[0]
 		controlled[0] = player
 		_commands[1] = 0
 		return
-	if R.keeper(player) or player in controlled:
+	if player in controlled:
 		return
 	var first := R.team(player) * 2
 	if preferred != first and preferred != first + 1:
@@ -101,11 +115,12 @@ func pass_to(target: int, run: Vector2) -> void:
 
 
 func _launch(destination: Vector2, speed: float) -> void:
-	ball = positions[owner]
+	if not keeper_holding():
+		ball = positions[owner]
 	velocity = ball.direction_to(destination) * speed
 	last_kicker = owner
 	owner = -1
-	release_ticks = 6
+	release_ticks = RELEASE
 	receiver = -1
 	passer = -1
 
@@ -119,23 +134,26 @@ func _move(keys: Array[int]) -> void:
 	for seat in R.SEATS:
 		if keys[seat] & K.SWITCH:
 			switch_player(seat)
+	var restart := keeper_holding()
 	var pressing := [
-		FivesAI.presser(0, positions, controlled, ball),
-		FivesAI.presser(1, positions, controlled, ball),
+		-1 if restart or attacking(0) else FivesAI.presser(0, positions, controlled, ball),
+		-1 if restart or attacking(1) else FivesAI.presser(1, positions, controlled, ball),
 	]
 	for i in positions.size():
+		if restart and owner == i:
+			continue
 		var seat := controlled.find(i)
 		if seat >= 0:
 			positions[i] = R.in_play(positions[i] + R.motion(keys[seat], owner == i) / 60.0)
 			continue
 		var side := R.team(i)
-		var attack := owner >= 0 and R.team(owner) == side
+		var attack := attacking(side)
 		var target := FivesAI.support(i, ball, attack)
 		var speed := 87.0
 		if R.keeper(i):
 			target = FivesAI.keeper_target(side, ball)
 			speed = 96.0
-		elif receiver == i or (not attack and i == pressing[side] and (owner < 0 or positions[i].distance_to(ball) < 146.0)):
+		elif receiver == i or (i == pressing[side] and (owner < 0 or positions[i].distance_to(ball) < 146.0)):
 			target = ball + velocity * 0.07
 			speed = 109.0
 		if side == 1 and humans < R.SEATS:
@@ -148,15 +166,23 @@ func _move(keys: Array[int]) -> void:
 
 
 func _separate() -> void:
+	# Feet at the same x need more depth to keep both shirts visible.
 	for i in positions.size():
+		if R.keeper(i):
+			continue
 		for j in i:
 			var offset := positions[i] - positions[j]
-			if offset.length_squared() >= 15.0 * 15.0:
+			if absf(offset.x) >= 18.0 or absf(offset.y) >= 24.0 or R.keeper(j):
 				continue
-			var normal := Vector2.RIGHT if offset.is_zero_approx() else offset.normalized()
-			var push := normal * (15.0 - offset.length()) * 0.5
+			var distance := Vector2(offset.x, offset.y * 0.75).length()
+			if distance >= 18.0:
+				continue
+			var push := offset * (18.0 / distance - 1.0) * 0.5 if distance > 0.001 else Vector2.RIGHT * 9.0
 			positions[i] = R.in_play(positions[i] + push)
 			positions[j] = R.in_play(positions[j] - push)
+	for i in positions.size():
+		if not R.keeper(i):
+			positions[i] = R.avoid_keeper(positions[i], positions)
 
 
 func _roll() -> void:
@@ -181,14 +207,22 @@ func _roll() -> void:
 
 
 func _collect() -> void:
+	# The first part of a keeper's throw travels above tackling height.
+	if release_ticks > 1 and R.keeper(last_kicker):
+		release_ticks -= 1
+		return
 	var closest := -1
 	var best := INF
 	for i in positions.size():
 		if release_ticks > 0 and i == last_kicker:
 			continue
-		var radius := 14.0 if R.keeper(i) else 10.0
 		var distance := positions[i].distance_to(ball)
-		if distance <= radius and distance < best:
+		if R.keeper(i):
+			if distance <= 14.0:
+				closest = i
+				break
+			continue
+		if distance <= 10.0 and distance < best:
 			closest = i
 			best = distance
 	release_ticks = maxi(0, release_ticks - 1)
@@ -197,7 +231,7 @@ func _collect() -> void:
 
 
 func _challenge(keys: Array[int]) -> void:
-	if hold_ticks < 12 or R.keeper(owner):
+	if hold_ticks < 12:
 		return
 	var winner := -1
 	var best := INF
@@ -219,17 +253,33 @@ func _challenge(keys: Array[int]) -> void:
 		receive(winner)
 
 
+func _distribute(keys: Array[int]) -> void:
+	var target := FivesAI.outlet(owner, positions, controlled)
+	if target < 0:
+		# Nobody is free. Clear towards the far wing, never back across goal.
+		var y := R.SIZE.y - 32.0 if ball.y <= R.MID.y else 32.0
+		_launch(Vector2(R.MID.x, y), 420.0)
+		return
+	var seat := controlled.find(target)
+	# CPU runners turn to meet the throw. Only lead a human running upfield.
+	var run := R.motion(keys[seat], false) if seat >= 0 and seat < humans else Vector2.ZERO
+	if run.x * (1 - 2 * R.team(owner)) < 0:
+		run = Vector2.ZERO
+	pass_to(target, run)
+
+
 func _possess(keys: Array[int]) -> void:
 	hold_ticks += 1
+	if keeper_holding():
+		if hold_ticks >= KEEPER_HOLD:
+			_distribute(keys)
+		return
 	var seat := controlled.find(owner)
 	var mask := keys[seat] if seat >= 0 else 0
 	var aim := R.direction(mask)
 	var facing := aim if aim != Vector2.ZERO else Vector2.RIGHT if R.team(owner) == 0 else Vector2.LEFT
 	ball = (positions[owner] + facing * 8.0).clamp(Vector2.ONE, R.SIZE - Vector2.ONE)
-	if seat < 0:
-		if hold_ticks >= 34:
-			pass_to(FivesAI.outlet(owner, positions, controlled), Vector2.ZERO)
-	elif mask & K.SHOOT:
+	if mask & K.SHOOT:
 		shoot(aim)
 	elif mask & K.PASS:
 		var target := R.receiver(positions, owner, controlled[seat ^ 1], aim)

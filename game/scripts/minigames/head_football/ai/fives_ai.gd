@@ -41,17 +41,31 @@ static func presser(side: int, points: Array[Vector2], controlled: Array[int], b
 	return closest
 
 
+## Prefer a free runner in front. A marked forward must not hide an open defender.
 static func outlet(keeper: int, points: Array[Vector2], controlled: Array[int]) -> int:
+	var side := R.team(keeper)
+	var opponents := (1 - side) * R.PER_TEAM
+	var start := points[keeper]
 	var best := -INF
 	var target := -1
-	for i in controlled:
-		if R.team(i) != R.team(keeper):
+	for i in range(keeper + 1, keeper + R.PER_TEAM):
+		var end := points[i]
+		var advance := R.oriented(end, side).x - R.oriented(start, side).x
+		if advance <= R.THROW_LANDING:
 			continue
-		var safety := 140.0
-		for opponent in points.size():
-			if R.team(opponent) != R.team(keeper):
-				safety = minf(safety, points[opponent].distance_to(points[i]))
-		var value := safety - points[keeper].distance_to(points[i]) * 0.24
+		# The throw clears a challenger immediately in front of the keeper.
+		var landing := start.move_toward(end, R.THROW_LANDING)
+		var space := 60.0
+		var lane := 40.0
+		for opponent in range(opponents, opponents + R.PER_TEAM):
+			var at := points[opponent]
+			space = minf(space, at.distance_to(end))
+			lane = minf(lane, at.distance_to(Geometry2D.get_closest_point_to_segment(at, landing, end)))
+		if lane < 13.0 or space < 25.0:
+			continue
+		var value := space + lane - start.distance_to(end) * 0.08
+		if i in controlled:
+			value += 20.0
 		if value > best:
 			best = value
 			target = i
@@ -85,23 +99,32 @@ static func command(game: FivesMatch, seat: int, level: StringName) -> int:
 				return K.PASS
 		var lane := 20.0 if game.ticks_left % 240 < 120 else -20.0
 		target = R.oriented(Vector2(R.SIZE.x, R.MID.y + lane), side)
+	elif game.keeper_holding():
+		# Spread out for the restart instead of running at a protected ball.
+		target = support(player, game.ball, R.team(game.owner) == side)
 	elif game.receiver == player:
 		# Meet a lead pass instead of abandoning the lane to chase its origin.
 		target = game.ball + game.velocity * minf(0.23, here.distance_to(game.ball) / 350.0)
-	elif game.owner >= 0 and R.team(game.owner) == side:
-		var lane := R.MID.y + (52.0 if game.ball.y <= R.MID.y else -52.0)
+	elif game.attacking(side):
+		var lane := R.MID.y + (62.0 if game.ball.y <= R.MID.y else -62.0)
 		var depth := minf(R.SIZE.x - 46.0, R.oriented(game.ball, side).x + 68)
 		target = R.oriented(Vector2(depth, lane), side)
 		sprint = level != &"easy"
 	elif game.owner >= 0 and here.distance_squared_to(game.ball) <= 23.0 * 23.0:
 		return K.PASS
-	elif side == 1 and other.distance_squared_to(target) < here.distance_squared_to(target):
+	elif side == 1 and _covers_pass(seat, here, other, target):
 		# One goes for the ball, the other cuts off the return pass.
 		target = game.positions[game.controlled[1 if game.owner == game.controlled[0] else 0]]
-		target.x += 24
+		target.x += 36
 	elif level == &"normal":
 		sprint = here.distance_to(target) > 72
 	return _steer(target - here, sprint)
+
+
+## At a symmetric kick-off the lower seat closes down and its partner marks.
+static func _covers_pass(seat: int, here: Vector2, other: Vector2, target: Vector2) -> bool:
+	var gap := here.distance_squared_to(target) - other.distance_squared_to(target)
+	return gap > 0.0 or (is_zero_approx(gap) and seat == 3)
 
 
 static func _open(game: FivesMatch, side: int, start: Vector2, end: Vector2) -> bool:

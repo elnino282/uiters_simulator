@@ -16,6 +16,9 @@ const NAMES := [
 const SIZE := Vector2(552, 244)
 const MID := SIZE * 0.5
 const MOUTH := 39.0
+const KEEPER_SPACE := 22.0
+const THROW_START := 10.0
+const THROW_LANDING := 42.0
 const HOMES := [Vector2(15, 122), Vector2(122, 66), Vector2(122, 178), Vector2(226, 83), Vector2(226, 161)]
 const ROLES := ["Thủ môn", "Hậu vệ", "Hậu vệ", "Tiền đạo", "Tiền đạo"]
 
@@ -42,6 +45,28 @@ static func home(player: int) -> Vector2:
 
 static func in_play(point: Vector2) -> Vector2:
 	return point.clamp(Vector2(6, 6), SIZE - Vector2(6, 6))
+
+
+## Keep predicted and authoritative runners outside the keeper's stance.
+static func avoid_keeper(point: Vector2, points: Array[Vector2]) -> Vector2:
+	var side := 0 if point.x < MID.x else 1
+	var keeper_at := points[side * PER_TEAM]
+	var offset := point - keeper_at
+	if absf(offset.x) >= KEEPER_SPACE:
+		return point
+	var distance := Vector2(offset.x, offset.y * 0.75).length()
+	if distance >= KEEPER_SPACE:
+		return point
+	if distance < 0.001:
+		return keeper_at + Vector2(KEEPER_SPACE * (1 - 2 * side), 0)
+	var result := keeper_at + offset * (KEEPER_SPACE / distance)
+	# If pinned between the keeper and the goal line, slide around the post.
+	if result.x < 6.0 or result.x > SIZE.x - 6.0:
+		result = in_play(result)
+		var x := result.x - keeper_at.x
+		var y := sqrt(maxf(0.0, KEEPER_SPACE * KEEPER_SPACE - x * x)) / 0.75
+		result.y = keeper_at.y + (y if offset.y >= 0 else -y)
+	return result
 
 
 static func direction(mask: int) -> Vector2:

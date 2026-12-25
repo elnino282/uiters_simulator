@@ -48,7 +48,7 @@ func snapshot(ack: int, at: int, bytes: PackedByteArray) -> void:
 		_pending.pop_front()
 	_predicted = game.positions[game.controlled[seat]]
 	for delta in _pending:
-		_predicted = FivesRules.in_play(_predicted + delta)
+		_predicted = FivesRules.avoid_keeper(FivesRules.in_play(_predicted + delta), game.positions)
 	_blend = FivesServerMatch.INTERVAL
 	away = remaining
 	tick = at
@@ -85,9 +85,10 @@ func advance(mask: int) -> void:
 	if away == 0 and game.countdown == 0 and _pending.size() < 12:
 		var delta := FivesRules.motion(mask, game.owner == player) / 60.0
 		_pending.append(delta)
-		_predicted = FivesRules.in_play(_predicted + delta)
+		_predicted = FivesRules.avoid_keeper(FivesRules.in_play(_predicted + delta), game.positions)
 		feet[player] += delta
 	feet[player] = feet[player].lerp(_predicted, 0.36) if feet[player].distance_to(_predicted) < 32 else _predicted
+	feet[player] = FivesRules.avoid_keeper(feet[player], feet)
 	if game.owner == player and away == 0 and game.countdown == 0:
 		var aim := FivesRules.direction(mask)
 		if aim == Vector2.ZERO:
