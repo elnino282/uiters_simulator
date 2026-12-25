@@ -51,6 +51,16 @@ class WorkflowTests(unittest.TestCase):
                     names.append(re.search(r"name: (report-\S+)", body)[1])
             self.assertEqual(len(names), len(set(names)), "two jobs would write the same artifact")
 
+    def test_actions_have_expressions_only_where_they_are_evaluated(self) -> None:
+        """GitHub evaluates `${{ }}` in the descriptions of an action too, and one it cannot evaluate there keeps the whole
+        action from loading. actionlint does not read the metadata of an action."""
+        for path in FOLDER.glob("actions/*/action.yml"):
+            with self.subTest(action=path.parent.name):
+                head, _, steps = path.read_text(encoding="utf-8").partition("\nruns:\n")
+                self.assertTrue(steps, "no `runs:`")
+                found = [line.strip() for line in head.splitlines() if "${{" in line and not re.match(r" +value: ", line)]
+                self.assertEqual(found, [], "only `value:` of an output may hold an expression above `runs:`")
+
     def test_a_hanging_test_leaves_time_for_the_report(self) -> None:
         """A job that reaches its own limit is cancelled, and a cancelled job reports nothing: the test step must end first."""
         browser = re.search(r"globalTimeout: CI \? (\d+) \* 60_000", (ROOT / "tests/e2e/playwright.config.mjs").read_text(encoding="utf-8"))

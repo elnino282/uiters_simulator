@@ -1,7 +1,7 @@
 name: Test report
 description: >-
   Puts the report of one job (the layer files of tools/test_report.py) in the job's summary and keeps the whole folder,
-  with every log, as an artifact. Call it with `if: ${{ !cancelled() }}` after the tests. It fails when the report has a
+  with every log, as an artifact. Call it after the tests with the condition `!cancelled()`. It fails when the report has a
   failed or flaky check or holds nothing, so a runner that forgot to exit non-zero cannot end green.
 inputs:
   dir:
