@@ -742,8 +742,11 @@ window.uitersGoogle = (function () {
 					const sw = slot.scrollWidth || slot.offsetWidth;
 					const sh = slot.scrollHeight || slot.offsetHeight;
 					if (!sw || !sh) return;
-					const s = Math.min(1, boxW / sw, boxH / sh);
-					slot.style.transform = s < 0.999 ? 'scale(' + s.toFixed(4) + ')' : 'none';
+					// Google draws at most 400 px: on a large canvas the button grows with the game, in half steps from two
+					// CSS px a game px, so it keeps its place in the screen and covers the slot's text.
+					const grown = Math.max(1, Math.floor(boxW / w) / 2);
+					const s = Math.min(grown, boxW / sw, boxH / sh);
+					slot.style.transform = Math.abs(s - 1) > 0.001 ? 'scale(' + s.toFixed(4) + ')' : 'none';
 				};
 				google.accounts.id.renderButton(slot, {
 					type: 'standard', theme: 'outline', size: boxH >= 38 ? 'large' : 'medium', text: 'signin_with',

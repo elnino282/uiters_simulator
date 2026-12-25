@@ -186,7 +186,13 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 
 It prints `NetServer: listening on port 9080 (dev login on)`. Drop `--dev-login` to allow Google sign-in only (desktop
 windows then cannot log in). `--class-demo` makes every classroom lesson use the 15 fixed questions in
-`data/minigames/classroom/demo_lesson.json` without saving scores or granting rewards. Stop it with Ctrl+C.
+`data/minigames/classroom/demo_lesson.json` without saving scores or granting rewards. A multiplayer quiz uses
+the same fixed first 15 questions in demo mode and draws its playoff questions from the packaged bank.
+Stop the server with Ctrl+C.
+
+For a local quiz, use two to four clients as in section 2 and follow the classroom steps in
+[PLAYTEST.md](PLAYTEST.md). The server needs the bundled SQLite extension for local logins. If it reports
+that the extension is missing, check for an untracked `game/addons/godot-sqlite/.gdignore` hiding it.
 
 ## 2. Run two clients
 

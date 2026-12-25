@@ -49,6 +49,7 @@
     "game/data/locations/loc_toa_b_door.tres",
     "game/data/locations/loc_toa_c_door.tres",
     "game/data/locations/loc_nha_an_door.tres",
-    "game/data/locations/loc_cafe_voi.tres"
+    "game/data/locations/loc_cafe_voi.tres",
+    "game/scenes/ui/login_screen.tscn"
   ]
 }

@@ -129,6 +129,12 @@ func show_board(data: Dictionary) -> void:
 
 
 func show_state(data: Dictionary) -> void:
+	if data.has("race"):
+		_show_race(data)
+		return
+	if state.has("race"):
+		state = {}
+		_menu = ""
 	# Online the state comes through JSON, whose numbers are floats, and has() tells 3.0 from 3.
 	data = data.duplicate()
 	for key: String in ["used", "hidden", "distribution"]:
@@ -187,6 +193,27 @@ func show_state(data: Dictionary) -> void:
 	_render()
 
 
+func _show_race(data: Dictionary) -> void:
+	var previous: Dictionary = state.get("race", {})
+	var race: Dictionary = data.race
+	if previous.is_empty():
+		_menu = ""
+		_held = false
+		feel.stop()
+		music.apply({"phase": "lobby", "run": race.run, "number": 0})
+	if race.phase == "result":
+		_menu = ""
+	if race.phase != previous.get("phase") or race.number != previous.get("number"):
+		audio.stop_countdown()
+		if race.phase == "question":
+			audio.start_countdown(int(race.ms))
+	state = data
+	number = int(race.number)
+	_end = Time.get_ticks_msec() + int(race.ms)
+	_duration = maxi(1, int(race.get("total_ms", race.ms)))
+	_render()
+
+
 ## The shared end over the last question: the million is a win, nothing is the player's loss, and a kept score (or
 ## somebody else's run) says its points.
 func _play_end() -> void:
@@ -221,6 +248,17 @@ func _act(command: int, value: int = -1) -> void:
 		_render()  # the card closes even when the server lets the action drop
 
 
+func _race_act(command: int, value: int = -1) -> void:
+	_menu = ""
+	if command == A.RACE_JOIN:
+		action.emit(int(state.race_run), 0, command, value)
+	elif state.has("race"):
+		if command == A.RACE_ANSWER:
+			for tile in _tiles:
+				tile.disabled = true
+		action.emit(int(state.race.run), int(state.race.number), command, value)
+
+
 func _open(menu: String) -> void:
 	_menu = menu
 	_page = 0
@@ -233,6 +271,11 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause"):
 		if _menu != "":
 			_open("")
+		elif state.has("race"):
+			if state.race.phase in ["waiting", "result"]:
+				_race_act(A.RACE_LEAVE)
+			else:
+				_open("withdraw")
 		elif state.get("mine", false) and state.phase != "result":
 			_open("leave")
 		else:
@@ -340,6 +383,11 @@ func _render() -> void:
 	if state.is_empty():
 		_text("Đang nhận ghế…", Rect2(0, 0, w, h), &"OnlineSubheading", PAPER)
 		return
+	if state.has("race"):
+		ClassRaceView.render(self, state.race, w, h)
+		if _menu != "":
+			_overlay(w, h)
+		return
 	var playing: bool = state.phase in ["question", "locked", "reveal", "help"]
 	var wide := w >= WIDE
 	var width := w - LADDER_WIDTH if wide else w
@@ -362,8 +410,11 @@ func _header(width: float, playing: bool, wide: bool) -> void:
 		_button("Tháp · Câu %d / 15" % number, Rect2(2, 1, 150, 44), _open.bind("ladder"))
 	else:
 		_text("UITERS BILLIONAIRE", Rect2(4, 0, 150, 46), &"UiSection", GOLD)
-	_text("%s  •  Câu %02d / 15" % [state.who, number] if number else "Lớp CLC · Tòa C", Rect2(156, 0, width - 316, 46),
-			&"OnlineTitle", PAPER)
+	if state.phase != "lobby" and state.has("race_run") and state.race_count >= 0:
+		_race_button(Rect2(156, 1, width - 316, 44))
+	else:
+		_text("%s  •  Câu %02d / 15" % [state.who, number] if number else "Lớp CLC · Tòa C", Rect2(156, 0, width - 316, 46),
+				&"OnlineTitle", PAPER)
 	if playing or (state.phase == "lobby" and not state.queue.is_empty()):
 		_clock = _text("", Rect2(width - 158, 0, 72, 46), &"OnlineSubheading", PAPER)
 
@@ -470,7 +521,11 @@ func _stage(w: float, h: float, wide: bool) -> void:
 			lines.append("… và %d bạn nữa" % (names.size() - 6))
 		_text("\n".join(lines) if not lines.is_empty() else "Ghế nóng đang trống.\nEm lên trước nhé!",
 				Rect2(inner.position + Vector2(0, 18), inner.size - Vector2(0, 18)))
-		_queue_button(Rect2(4, h - 100, w - 8, 46))
+		if state.has("race_run") and not practice:
+			_queue_button(Rect2(4, h - 100, w / 2 - 6, 46))
+			_race_button(Rect2(w / 2 + 2, h - 100, w / 2 - 6, 46))
+		else:
+			_queue_button(Rect2(4, h - 100, w - 8, 46))
 		var more: Array = [["Cách chơi", "guide"]]
 		if not practice:
 			more.append(["Bảng xếp hạng", "week"])
@@ -522,6 +577,13 @@ func _stage(w: float, h: float, wide: bool) -> void:
 		_button("Xếp hạng", Rect2(4 + action_width * 2, h - 50, action_width - 4, 46), _open.bind("week"))
 
 
+func _race_button(rect: Rect2) -> void:
+	var count := int(state.race_count)
+	var title := "Đấu kiến thức · %d/4" % count if count >= 0 else "Đang thi đấu"
+	var button := _button(title, rect, _race_act.bind(A.RACE_JOIN), &"OnlinePrimary")
+	button.disabled = count < 0 or count >= ClassRace.MAX_PLAYERS
+
+
 func _queue_button(rect: Rect2) -> void:
 	if state.phase == "result" and state.get("queue", []).is_empty():
 		_button("Chơi lại", rect, _act.bind(A.JOIN), &"OnlinePrimary", "cl_lock")
@@ -533,11 +595,41 @@ func _queue_button(rect: Rect2) -> void:
 		_button("Đăng ký ghế nóng", rect, _act.bind(A.JOIN), &"OnlinePrimary")
 
 
+## The same board, time bar and optional clip in both modes.
+func _project_question(data: Dictionary, board: Rect2) -> void:
+	var clip: Dictionary = data.screen if data.screen.has("clip") else {}
+	_panel(board)
+	var inner := board.grow(-8)
+	if data.phase in ["question", "help"]:
+		var track := _fill(Rect2(inner.position.x, inner.end.y - 3, inner.size.x, 3), Color("c49a6c"))
+		_bar = ColorRect.new()
+		_bar.size = track.size
+		track.add_child(_bar)
+		inner.size.y -= 5
+	var text_width := inner.size.x if clip.is_empty() else floorf(inner.size.x * 0.5)
+	var long: bool = str(data.text).length() > 60 or inner.size.y < 60
+	_text(data.text, Rect2(inner.position, Vector2(text_width, inner.size.y)), &"UiSection" if long else &"OnlineSubheading").name = "Question"
+	if not clip.is_empty():
+		var view := ProjectorView.new()
+		view.reduced = feel.reduced_motion
+		_put(view, Rect2(inner.position.x + text_width + 4, inner.position.y, inner.size.x - text_width - 4, inner.size.y))
+		view.play(clip.clip, int(clip.beat))
+
+
+func _style_answer(tile: Button, ground: Variant, hidden: bool = false) -> void:
+	if ground != null:
+		_paint(tile, ground, INK if ground == GOLD else PAPER)
+	elif not hidden:
+		# A watcher reads the answers too: only an answer 50:50 removed looks locked.
+		tile.add_theme_stylebox_override("disabled", tile.get_theme_stylebox("normal"))
+		tile.add_theme_color_override("font_disabled_color", tile.get_theme_color("font_color"))
+	_tiles.append(tile)
+
+
 func _question(w: float, h: float, wide: bool) -> void:
 	var reveal: bool = state.phase == "reveal"
 	var choosing: bool = state.mine and state.phase == "question"
 	var answering: bool = choosing or state.get("poll", false) or state.get("hint", false)
-	var clip: Dictionary = state.screen if state.screen.has("clip") else {}
 	var tiles_top := h - 148
 	var stage_bottom := tiles_top - (4.0 if wide else 50.0)
 	var speech: String = MC.confirm if picked >= 0 and choosing else str(state.line)
@@ -548,24 +640,8 @@ func _question(w: float, h: float, wide: bool) -> void:
 	elif state.get("poll", false):
 		speech = "Cả lớp bình chọn giúp %s nhé! Chạm một đáp án." % state.who
 	var left := _mc(48, stage_bottom, w, wide, speech)
-	# The projector board: the question, its clip and the time bar.
 	var board := Rect2(left, 48, w - left - 4, stage_bottom - (42.0 if wide else 26.0) - 48)
-	_panel(board)
-	var inner := board.grow(-8)
-	if state.phase in ["question", "help"]:
-		var track := _fill(Rect2(inner.position.x, inner.end.y - 3, inner.size.x, 3), Color("c49a6c"))
-		_bar = ColorRect.new()
-		_bar.size = track.size
-		track.add_child(_bar)
-		inner.size.y -= 5
-	var text_width := inner.size.x if clip.is_empty() else floorf(inner.size.x * 0.5)
-	var long: bool = str(state.text).length() > 60 or inner.size.y < 60
-	_text(state.text, Rect2(inner.position, Vector2(text_width, inner.size.y)), &"UiSection" if long else &"OnlineSubheading").name = "Question"
-	if not clip.is_empty():
-		var view := ProjectorView.new()
-		view.reduced = feel.reduced_motion
-		_put(view, Rect2(inner.position.x + text_width + 4, inner.position.y, inner.size.x - text_width - 4, inner.size.y))
-		view.play(clip.clip, int(clip.beat))
+	_project_question(state, board)
 	if not wide:
 		_helps(Rect2(4, tiles_top - 48, w - 6, 44), true)
 	# The four answers.
@@ -590,13 +666,7 @@ func _question(w: float, h: float, wide: bool) -> void:
 		var tile := _button("—" if hidden else mark + "ABCD"[i] + ".  " + str(state.choices[i]), rect, _pick.bind(i),
 				&"OnlineButton", "cl_answer_%d" % (i + 1))
 		tile.disabled = hidden or not answering
-		if ground != null:
-			_paint(tile, ground, INK if ground == GOLD else PAPER)
-		elif not hidden:
-			# A watcher reads the answers too: only an answer 50:50 removed looks locked.
-			tile.add_theme_stylebox_override("disabled", tile.get_theme_stylebox("normal"))
-			tile.add_theme_color_override("font_disabled_color", tile.get_theme_color("font_color"))
-		_tiles.append(tile)
+		_style_answer(tile, ground, hidden)
 		if votes.size() == 4 and not hidden:
 			var percent := int(votes[i])
 			_fill(Rect2(rect.position + Vector2(3, 40), Vector2(floorf((rect.size.x - 6) * percent / 100.0), 3)), RED if ground == null else PAPER)
@@ -704,7 +774,13 @@ func _overlay(w: float, h: float) -> void:
 	_panel(card)
 	_button("Quay lại", Rect2(card.end.x - 108, 10, 100, 44), _open.bind(""))
 	var inner := Rect2(card.position.x + 12, 58, card.size.x - 24, h - 74)
-	if _menu in ["leave", "stop"]:
+	if _menu == "withdraw":
+		_text("Rút khỏi trận này?", Rect2(inner.position, Vector2(inner.size.x, 56)), &"OnlineSubheading")
+		_text("Bạn sẽ về sảnh lớp và không thể vào lại trận đang chơi.",
+				Rect2(inner.position + Vector2(0, 56), Vector2(inner.size.x, 52)))
+		_button("Xác nhận dừng", Rect2(mid - 90, inner.position.y + 118, 180, 48), _race_act.bind(A.RACE_LEAVE),
+				&"OnlinePrimary")
+	elif _menu in ["leave", "stop"]:
 		var stop := _menu == "stop"
 		_clock = _text("", Rect2(card.position.x + 8, 10, 90, 44), &"OnlineSubheading", INK)
 		_clock_ink = INK
