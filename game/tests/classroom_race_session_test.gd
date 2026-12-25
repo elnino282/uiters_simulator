@@ -20,6 +20,7 @@ func run_tests() -> void:
 	_quit()
 	_demo()
 	_no_rewards()
+	_paused_offer()
 
 
 func _receive(peer: int, kind: StringName, data: Dictionary) -> void:
@@ -192,3 +193,12 @@ func _no_rewards() -> void:
 	check(saved.is_empty(), "No personal best or reward")
 	game.tick(game.race.deadline)
 	check_eq(states[2].race_count, 0, "Classroom available again")
+
+
+func _paused_offer() -> void:
+	_room(1)
+	game.paused = true
+	game.send_state_to(2)
+	check(not states[2].has("race_run"), "No new invitation while draining")
+	_send(2, A.RACE_JOIN)
+	check_eq(game.race.players.size(), 1, "Stale invitation refused")
