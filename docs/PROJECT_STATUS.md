@@ -66,6 +66,10 @@ mỗi ngày, số người ở từng bước nhiệm vụ đầu), báo cáo g�
 đăng xuất, đặt lại tên, xóa điểm), câu hỏi Ghế nóng (nháp, xem câu cũ và mới, xuất bản có hiệu lực từ lượt kế tiếp, quay lại bản cũ),
 thử thách ngày (bật tắt, mục tiêu, điểm thưởng, áp dụng từ 0 giờ hôm sau), nhật ký 180 ngày. Đang bật trên site thật: Cloudflare chỉ cho thiết bị có chứng chỉ, rồi mới tới đăng nhập Google theo danh sách.
 
+**Số liệu và sức khỏe máy chủ (PD-128).** Trang quản trị có thêm năm trang số liệu (tăng trưởng, giữ chân, hành trình người mới, trò chơi, cộng đồng) với khoảng ngày
+tùy chọn, so với kỳ trước, bảng số và tệp CSV, và trang Sức khỏe (online lúc này, nhịp server, rớt mạng, bộ nhớ, lỗi, cảnh báo gửi vào `#admin-log`). Server ghi mỗi tài khoản online ngày
+nào, bao nhiêu phút. Công thức và cách ghi: [ANALYTICS.md](ANALYTICS.md). Chưa deploy.
+
 **App Android.** Khẩu hiệu phát mỗi khi khởi động app từ đầu. App Android thuần dùng `MobilePlatform` (PD-009). Nút và cử chỉ Back đi
 đúng từng màn mà không thoát nhầm, giao diện chừa lề khoét màn hình và bàn phím ảo, vùng chạm tối thiểu 44×44 trên các
 màn và menu minigame, ô nhập chờ người chơi chạm mới mở bàn phím, khóa ngang và giữ sáng màn hình khi chơi. Preset
@@ -82,8 +86,8 @@ Hosted release và tài khoản UIT trên máy thật, trận 1v1 online hai má
 
 **Tài khoản và lưu trữ.** Bản Web nhận mọi tài khoản Google (server kiểm token, PD-100); người ngoài UIT có MSSV ngẫu nhiên
 `YY99xxxx`, và MSSV chỉ chủ thẻ thấy. Cài đặt có Quyền riêng tư (`privacy.html`), Ghi công (`credits.html`) và Xóa tài khoản. Bản desktop dùng `--dev-login`
-với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 12 (`AccountStore.SCHEMA_VERSION`): ngoại
-hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL, phiên đăng nhập, thư giai điệu, liên kết Discord, huy hiệu Discord, nhật ký quản trị, bộ câu hỏi và thử thách đã xuất bản.
+với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 13 (`AccountStore.SCHEMA_VERSION`): ngoại
+hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL, phiên đăng nhập, thư giai điệu, liên kết Discord, huy hiệu Discord, nhật ký quản trị, bộ câu hỏi và thử thách đã xuất bản, ngày online.
 Cài đặt → Liên kết cho liên kết một tài khoản Discord (PD-105): server giữ secret, tự nhận callback của Discord
 ở cổng 9081 sau Caddy, chỉ lưu mã, tên và thời điểm, Ngắt kết nối hoặc xóa tài khoản là xóa. Liên kết mặc định ẩn;
 công tắc "Bạn bè thấy" Bật/Tắt ở Thẻ SV cho **bạn bè** thấy `@tên` trên thẻ khi bấm vào nhân vật (có nút Chép),
@@ -214,7 +218,7 @@ câu nhắc ngắn thay cho trang hướng dẫn. Mọi màn kết quả có chu
 gần nhất); chưa lưu được thì nói lý do kèm Thử lại, server chỉ lưu một lần. Chưa ai chơi thử bằng tay với người mới.
 
 **Đo ẩn danh (PD-122).** Server ghi một dòng cho mỗi lượt vào (thời gian tới từng bước, lượt chơi, thời gian tải, FPS, ping), không
-tên, không tài khoản, mã người chỉ sống một ngày, tự xóa sau 90 ngày; `tools/playtest_report.py` đọc và chỉ in tỉ lệ từ 20
+tên, không tài khoản, mã người chỉ sống một ngày, tự xóa sau 90 ngày; trang quản trị và `tools/playtest_report.py` đọc, chỉ tính tỉ lệ từ 20
 người. Luôn bật, không có nút trong game; trang Quyền riêng tư trên web ghi rõ. Đang chạy trên server thật.
 
 **Phản hồi chung của minigame.** Bảy màn minigame kết thúc trận cùng một kiểu trong 1,7 giây (khựng hình, chữ, nhạc, màn kết quả trượt lên), bấm
@@ -396,3 +400,5 @@ danh sách chạy trên CI của mỗi PR. Chạy ở máy:
     (Chrome), iPhone (Safari) và iPad, kèm bảng "Đo hiệu năng trên điện thoại". Cần kết quả riêng cho ba việc: đăng nhập
     Google khi mở game từ màn hình chính của iPhone, lề tai thỏ trên iPhone, và gõ tiếng Việt với bàn phím ảo.
 14. Trang quản trị (PD-125): gia hạn chứng chỉ thiết bị trước ngày 24/12/2027 ([DEPLOYMENT.md](DEPLOYMENT.md) mục 11).
+15. Số liệu và cảnh báo (PD-128): sau khi deploy, xem lại ngưỡng cảnh báo sau một tuần chạy thật và đo thời gian truy vấn trên VPS. Server sập hẳn thì
+    không tự báo được: cần một nơi bên ngoài gọi `/healthz/game` (chủ dự án chọn dịch vụ).

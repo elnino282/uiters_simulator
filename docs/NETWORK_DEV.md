@@ -596,7 +596,10 @@ Google, works in debug builds only and listens on 127.0.0.1. Use a database of i
    **Các bản đã xuất bản** goes back to an older one.
 4. **Thử thách**: change a target or a reward and save. Today's three stay; the 14-day list shows tomorrow's.
 5. **Nhật ký** has a row for each change, also for `--mod` commands (actor `cli`).
-6. Restart the server without `--admin-port`: the published questions and challenges stay.
+6. **Tăng trưởng**, **Giữ chân**, **Hành trình**, **Trò chơi**, **Cộng đồng**: change the days, open a game, open **Bảng số** and take the CSV. On a new
+   database they say that there is nothing yet. **Sức khỏe** fills after a minute; stop the server with `kill -9` and start it again: it lists an
+   unplanned restart ([ANALYTICS.md](ANALYTICS.md)).
+7. Restart the server without `--admin-port`: the published questions and challenges stay.
 
 **With a real Google login**, instead of `--admin-dev`: start the server with `ADMIN_GOOGLE_CLIENT_ID` (a Web client whose
 JavaScript origins hold `http://localhost` and `http://localhost:8060`), `ADMIN_ORIGIN=http://localhost:8060` and an empty

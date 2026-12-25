@@ -25,6 +25,7 @@ in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are En
 | [TRAILER.md](TRAILER.md) | EN | How the promotional trailer is filmed with the Movie Maker and rendered from `tools/trailer/edl.json` |
 | [NETWORK_DEV.md](NETWORK_DEV.md) | EN | Run the game server and several clients locally; reach a local server from a Web build |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | EN | The VPS: build, deploy, roll back, back up, the public tunnel |
+| [ANALYTICS.md](ANALYTICS.md) | VI | The admin page's numbers: sources, events, data dictionary, formulas, time zone, retention, alerts |
 | [../tools/discord/README.md](../tools/discord/README.md) | EN | The Discord community server tool (dry-run, create-only) and Đậu Đậu patch notes |
 
 ## Minigames and progression (specs)

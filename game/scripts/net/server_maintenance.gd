@@ -11,6 +11,7 @@ extends RefCounted
 const CHECK_SECONDS := 5.0
 const NOTICE_FILE := "maintenance.json"
 const STATUS_FILE := "status.json"
+const RESTART_FILE := "restart.txt"
 const SOON_FORMAT := "Máy chủ cập nhật sau %d giây."
 const NOW_TEXT := "Máy chủ sắp cập nhật."
 const MAX_TEXT := 200
@@ -53,6 +54,17 @@ static func parse(json: String, start_time: int) -> Dictionary:
 	if when <= start_time:
 		return {}
 	return {"at": when, "text": str(data.get("text", "")).strip_edges().left(MAX_TEXT)}
+
+
+## When a script last restarted the server on purpose (`restart.txt`, written by deploy/remote/common.sh), 0 for never. The
+## file is good for one start: a server that then goes down again did not mean to.
+static func take_restart(folder: String) -> int:
+	var path := folder.path_join(RESTART_FILE)
+	if folder.is_empty() or not FileAccess.file_exists(path):
+		return 0
+	var when := int(FileAccess.get_file_as_string(path))
+	DirAccess.remove_absolute(path)
+	return when
 
 
 ## Of `peers`, the ones not told about the current notice yet; each is returned once.

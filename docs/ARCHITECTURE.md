@@ -294,6 +294,8 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerClassroom` | One authoritative `ClassSession` per room, ticked on physics frames. Holds a dropped seat for up to 30 seconds during play (PD-111). |
 | `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
 | `ServerMeasure` | anonymous measurements (PD-122): one JSON line per visit, written when it ends to `measure/<day>.jsonl` beside the database: seconds to the login, the campus, each step of the first quest and the first game, games started and finished, loading time, median FPS, and median and 95th percentile of the ping (told by `MeasureWiring` as the `measure` kind of `report_quest_event`). No account, name or address; a person's random ID lasts one day and lives in memory only; files go after 90 days. Read by `tools/playtest_report.py` |
+| `ServerActivity` | which Vietnam days each account was online, for how many minutes and visits (PD-128): `player_days`, written every 5 minutes. A gap under 30 minutes is the same visit |
+| `ServerHealth` | a sample of the server a minute, a line every 5 in `health/<day>.jsonl`, its grouped errors (`ErrorLog`) and the alerts of `HealthRules`, posted by `ServerDiscordFeed.alert` (PD-128) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058); a sender that takes its request back waits `FriendRules.WITHDRAW_COOLDOWN` (120 s) before asking the same player again (SEC-L4) |
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
@@ -454,11 +456,14 @@ buttons end with Báo cáo; there Báo cáo shows the three reasons and Hủy in
 `FriendsWiring` → `NetFriends.report_whispers`).
 
 **Admin page (PD-125).** `game/web/admin` (plain HTML, CSS, JS) calls `/api/admin/<request>` on `AdminHttpServer`
-(`--admin-port`), which hands the request to `ServerAdmin.handle` and writes its answer. Six pages: overview, reports,
-players, questions, daily challenges, audit. `lib.js` holds what needs no page (`tests/web_admin.mjs`); `admin.js` starts with
-the three rules that keep unsaved text.
-- Every good answer carries `waiting` (`reports`, `draft`; null when the database is busy) for the numbers in the menu. The page
-  never polls: a request renews the session, which must end after 30 idle minutes.
+(`--admin-port`), which hands the request to `ServerAdmin.handle` and writes its answer. Pages: overview, reports,
+players, server health; growth, retention, journey, games, community (PD-128); questions, daily challenges, audit. `lib.js` holds what
+needs no page (`tests/web_admin.mjs`), `dom.js` the building blocks, `charts.js` the SVG charts, `numbers.js` the pages of PD-128;
+`admin.js` starts with the three rules that keep unsaved text. A new file must be copied by `deploy/build.sh` (`tests/test_admin_page.py`).
+- Every good answer carries `waiting` (`reports`, `draft`, `alerts`; null when the database is busy) for the numbers in the menu. A
+  request renews the session, which must end after 30 idle minutes; only `live`, asked for every 20 s while the page is visible, does not.
+- `ServerAnalytics.routes()` answers the pages of numbers (PD-128, [ANALYTICS.md](ANALYTICS.md)): counts for at most 90 Vietnam days, one query a frame,
+  one route at a time, files on a worker thread, kept 2 minutes. A part the database could not answer is null, never 0.
 - `NetServer._start_admin` wires it; `NetConfig.admin_config` reads `ADMIN_GOOGLE_CLIENT_ID`, `ADMIN_ORIGIN` and
   `ADMIN_GOOGLE_SUB_HASHES`. `--admin-dev` (debug builds only) skips Google and listens on 127.0.0.1.
 - A change goes through `AccountStore.audited(actor, action, target, reason, detail, at, work)`: the work and its
@@ -471,7 +476,7 @@ the three rules that keep unsaved text.
   builds the bank, `ServerClassroom.set_bank` passes it to every `ClassSession`, and a lesson under way keeps the
   questions it drew. `ServerContent.differences` compares the draft with the bank in use (`changes` counts it); a draft without a
   difference is dropped, and `question_revert` takes one question back. Daily challenges: `ServerDaily.pool_of(day)`.
-- These four scripts are in every client preset's `exclude_filter` (`tests/test_export_presets.py`).
+- These scripts and the ones of PD-128 are in every client preset's `exclude_filter` (`tests/test_export_presets.py`).
 
 **Greetings.** No RPC of their own. The client says `ChatRules.greeting_to(name)` ("Chào An!") through `ChatWiring.say`, so
 the server's rate, mutes, filter and blocks apply as to any room line. `ServerChat` recognises a line that greets a member
@@ -549,11 +554,11 @@ summary sent again after it was saved gets the same answer for `RESUME_SECONDS` 
 player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng result shows "Lượt trước").
 
 **Database.** `AccountStore` (`scripts/net/account_store.gd`) is the only class that touches SQLite;
-`SCHEMA_VERSION` is **12**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
+`SCHEMA_VERSION` is **13**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
 `avatar_json`, `progress_json`, `mssv`, `drl_total`, `last_login`, `chat_muted_until`, `banned_until`), `scores`,
 `ratings`, `matches`, `match_players`, `friendships`, `drl_events`, `blocks`, `reports`, `sessions` (token hash, player,
 created, expiry, `replaced_by`), `piano_letters`, `discord_links` (one per player, `discord_user_id` UNIQUE, written by UPSERT; PD-105),
-`discord_role_sync` (Huy hiệu Discord: a sealed refresh token per opted-in player, what was last sent; PD-107), `admin_audit` (every moderation or content change of the admin page and the CLI) and `content_revisions` (published questions and challenge pools, and the questions' draft; PD-125). Multi-row writes go through `transaction()`.
+`discord_role_sync` (Huy hiệu Discord: a sealed refresh token per opted-in player, what was last sent; PD-107), `admin_audit` (every moderation or content change of the admin page and the CLI) and `content_revisions` (published questions and challenge pools, and the questions' draft; PD-125) and `player_days` (one row for an account and a day online; PD-128). Multi-row writes go through `transaction()`.
 `open()` turns on `PRAGMA secure_delete`, so deleted rows (a deleted account's name and student number) are overwritten in the file.
 Besides the per-game indexes of `scores` (`scores_by_game`, `scores_by_song`), `open()` keeps per-player lookup indexes
 (PERF-06): `scores_by_player`, `sessions_by_player`, `sessions_by_replaced`, `friendships_by_a`, `friendships_by_b` and

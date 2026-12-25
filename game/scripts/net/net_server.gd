@@ -61,6 +61,8 @@ const LOGIN_DEADLINE_SECONDS := 300.0
 const LOGIN_RATE := 0.5
 const LOGIN_BURST := 5.0
 const MAX_LOGIN_REFUSALS := 10
+## Close codes of a client that ended the connection itself: NetClient.drop(), and the Web export's own close.
+const LEFT_CODES := [1000, 3001]
 ## Accepted room joins of an account: ten at once, then one every two seconds (SEC-M6). Refused joins cost nothing;
 ## `_room_ready` does its work once per accepted join, so this bounds it too. The burst is generous because a join held
 ## back gets no answer: a quick room switch or a few reconnects in a row must never meet it.
@@ -106,6 +108,8 @@ const POSITION_HOLD_SECONDS := 180.0
 @export var deleted_accounts_path: String = ""
 ## The folder of the anonymous measurements (ServerMeasure, PX-49): beside the database file; empty for none (tests set one).
 @export var measure_dir: String = ""
+## The folder of the server's own health numbers (ServerHealth, PD-128): the same.
+@export var health_dir: String = ""
 var maintenance: ServerMaintenance
 var _maintenance_timer: Timer
 ## The Discord app (NetConfig.discord_config); tests set it before start().
@@ -147,6 +151,9 @@ var piano_mail: ServerPianoMail
 ## Drops old letters and expired sessions every hour (DATA-04).
 var cleanup: ServerCleanup
 var measure: ServerMeasure
+## The days each account was online, and how the server is doing (PD-128).
+var activity: ServerActivity
+var health: ServerHealth
 var daily: ServerDaily
 var drl: ServerDrl
 var accounts := AccountStore.new()
@@ -215,6 +222,7 @@ func _ready() -> void:
 		maintenance_dir = db_path.get_base_dir()
 		deleted_accounts_path = db_path.get_base_dir().path_join(DeletedAccounts.FILE_NAME)
 		measure_dir = db_path.get_base_dir().path_join(ServerMeasure.FOLDER)
+		health_dir = db_path.get_base_dir().path_join(ServerHealth.FOLDER)
 		client_id = NetConfig.google_client_id(args)
 		event_now = NetConfig.event_now(args)
 		dev_mssv = NetConfig.dev_mssv(args)
@@ -369,6 +377,7 @@ func start() -> Error:
 		get_tree().physics_frame.connect(keepalive_tick)
 	_start_discord()
 	_start_discord_feed()
+	_start_health()
 	_start_maintenance()
 	lobby.ping_received.connect(_on_ping)
 	content = ServerContent.new(accounts, classroom, daily)
@@ -430,6 +439,14 @@ func stop() -> void:
 		_maintenance_timer.stop()
 	if measure != null:
 		measure.close_all()
+	if activity != null:
+		if get_tree().physics_frame.is_connected(activity.tick):
+			get_tree().physics_frame.disconnect(activity.tick)
+		activity.close_all()
+	if health != null:
+		if get_tree().physics_frame.is_connected(_health_tick):
+			get_tree().physics_frame.disconnect(_health_tick)
+		health.stop()
 	accounts.close()
 
 
@@ -510,6 +527,7 @@ func _on_peer_connected(peer_id: int) -> void:
 		socket.heartbeat_interval = HEARTBEAT_INTERVAL
 	_connected_at[peer_id] = float(uptime.call())
 	measure.opened(peer_id)
+	health.count("opened")
 	login.greet(peer_id)
 	peer_joined.emit(peer_id)
 
@@ -519,6 +537,10 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	_login_refusals.erase(peer_id)
 	_login_limit.forget(peer_id)
 	_ping_limit.forget(peer_id)
+	# Before the clean-up: a client that closed the connection itself (a page left, hidden for a while or loaded again)
+	# lost nothing. After a lost network there is no code, or another one.
+	var socket := (api.multiplayer_peer as WebSocketMultiplayerPeer).get_peer(peer_id)
+	activity.closed(peer_id, socket != null and socket.get_close_code() in LEFT_CODES)
 	if not _taken_over.erase(peer_id):
 		_clean_up(peer_id)
 
@@ -549,6 +571,7 @@ func _clean_up(peer_id: int) -> void:
 	scores.forget(peer_id)
 	drl.forget(peer_id)
 	measure.closed(peer_id)
+	activity.closed(peer_id)
 	peer_left.emit(peer_id)
 
 
@@ -614,6 +637,7 @@ func _start_admin() -> void:
 	admin.playing = func() -> Dictionary: return {"matches": match_hub.playing(), "lessons": classroom.lessons()}
 	admin.kick = moderation.kick
 	admin.log_out = _on_logout_everywhere_requested
+	admin.show_numbers(health, get_tree().process_frame, measure_dir)
 	admin_http = AdminHttpServer.new()
 	admin_http.name = "AdminHttp"
 	admin_http.request_received.connect(admin.handle)
@@ -641,6 +665,29 @@ func _start_measure() -> void:
 		measure.played(peer_id, ClassRules.GAME_ID))
 
 
+## How the server is doing and who was online on which day (PD-128).
+func _start_health() -> void:
+	activity = ServerActivity.new(accounts)
+	health = ServerHealth.new(health_dir)
+	cleanup.health = health
+	activity.came_back = health.count.bind("back")
+	health.look = func() -> Dictionary:
+		return {"online": login.logged_in_peers().size(), "matches": match_hub.playing(), "lessons": classroom.lessons()}
+	health.clients = measure.live
+	health.database_answers = func() -> bool: return accounts.is_open() and accounts.read("SELECT 1 FROM meta LIMIT 1") != null
+	if discord_feed != null:
+		health.post = discord_feed.alert
+	health.start(ServerMaintenance.take_restart(maintenance_dir))
+	if not get_tree().physics_frame.is_connected(activity.tick):
+		get_tree().physics_frame.connect(activity.tick)
+	if not get_tree().physics_frame.is_connected(_health_tick):
+		get_tree().physics_frame.connect(_health_tick)
+
+
+func _health_tick() -> void:
+	health.tick(Time.get_ticks_usec())
+
+
 func _start_maintenance() -> void:
 	maintenance = ServerMaintenance.new(maintenance_dir, int(Time.get_unix_time_from_system()))
 	if maintenance_dir.is_empty():
@@ -665,6 +712,8 @@ func check_maintenance() -> void:
 	var peers := login.logged_in_peers()
 	for peer in maintenance.to_tell(peers):
 		lobby.send_announcement(peer, maintenance.message(now), false)
+	if on:
+		activity.flush()  # the server is about to be stopped without a last word
 	maintenance.write_status(now, peers.size(), match_hub.playing(), classroom.lessons())
 
 
@@ -675,14 +724,20 @@ func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
 	if not _login_limit.allow(peer_id, float(uptime.call())):
 		_count_login_refusal(peer_id)
 		return
+	if login.is_logged_in(peer_id):
+		return
 	measure.login_asked(peer_id)
 	var refusal: LoginRules.Refusal = await login.login(peer_id, kind, value,
 			func() -> bool: return api != null and api.get_peers().has(peer_id))
 	if refusal != LoginRules.Refusal.NONE:
+		if not _login_refusals.has(peer_id):
+			health.count("refused")  # once for a connection, or one client could raise the alert
 		_count_login_refusal(peer_id)
 	elif login.is_logged_in(peer_id):
 		_connected_at.erase(peer_id)
 		measure.logged_in(peer_id, login.account_of(peer_id), progress.state_of(peer_id).step_of(ServerProgress.FIRST_QUEST))
+		activity.opened(peer_id, login.account_of(peer_id))
+		health.count("logins")
 		scores.resume(peer_id)  # a round left open by a lost connection (NET-06)
 
 
@@ -699,6 +754,7 @@ func _count_login_refusal(peer_id: int) -> void:
 ## room closes now); then the connection closes and the usual disconnect clean-up runs.
 func _on_logout_requested(peer_id: int) -> void:
 	discord.end_account(login.account_of(peer_id))
+	activity.closed(peer_id, true)
 	login.logout(peer_id)
 	_leave(peer_id)
 	api.multiplayer_peer.disconnect_peer(peer_id)
@@ -721,6 +777,7 @@ func _on_account_deletion_requested(peer_id: int) -> void:
 	var others := accounts.friends_of(account) + accounts.requests_to(account) + accounts.requests_from(account)
 	var google_sub := str(accounts.player(account).get("google_sub", ""))
 	discord.delete_account(account)
+	activity.forget(peer_id)
 	_leave(peer_id)
 	login.forget(peer_id)
 	moderation.forget(account)

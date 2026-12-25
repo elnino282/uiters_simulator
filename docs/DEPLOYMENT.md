@@ -163,6 +163,10 @@ saved, and goes on. The file is removed when `activate.sh` ends; a server starte
 recent status (the server is down, or the live release is older than the notice) or with nobody online there is no wait.
 `rollback.sh` gives no notice.
 
+**Planned restarts (PD-128).** `common.sh` writes the time to `data/restart.txt` before a deploy, a rollback or a restore restarts the
+server; the server reads and removes it at its start. Without it the start counts as unplanned and is posted to `#admin-log`: also after a
+reboot of the VPS or a `docker compose restart` by hand.
+
 **After a deploy a reload is enough (OPS-01).** `index.html` is revalidated on every load and names this release's files,
 so a reloaded tab gets the new client whatever the browser or Cloudflare cached, even when the purge failed (logged as a
 `WARNING` with Cloudflare's answer; the deploy still goes on).
@@ -505,7 +509,7 @@ mod discord-status` shows the last week done and the open reports, not whether a
 | `DISCORD_CLIENT_SECRET` (UITERS SIMULATOR) | VPS `~/apps/uiters/.env` | §9 "Rotate the secret" | New links fail and badge updates pause; links and badge rows stay |
 | `DISCORD_TOKEN_KEY` | VPS `.env` only, never copied anywhere else | New `openssl rand -base64 32`, re-activate; only if it leaked | Every stored badge token: those players unlink and link again. Losing the VPS disk loses it too |
 | `DISCORD_FEED_WEBHOOK_URL` (#leaderboard) | VPS `.env` | Delete the webhook in the channel's Integrations, make a new one, paste its URL, re-activate | The weekly leaderboard |
-| `DISCORD_MOD_WEBHOOK_URL` (#admin-log) | VPS `.env` | The same | Report notices and reminders; the reports stay in the database |
+| `DISCORD_MOD_WEBHOOK_URL` (#admin-log) | VPS `.env` | The same | Report notices and reminders, server alerts; the reports stay in the database, the alerts on the admin page |
 | `DISCORD_PATCH_WEBHOOK_URL` (#changelog) | Mac `tools/discord/.env` | The same, without re-activating | Patch notes: a deploy with notes stops at the check while the variable is empty. With the old URL still there the check passes (it tests the URL's form only), the release goes live and the note fails: send it by hand |
 | `DISCORD_BOT_TOKEN` (Đậu Đậu) | Mac `tools/discord/.env` | Developer Portal → Đậu Đậu → Bot → Reset Token | `setup.mjs` and publishing patch notes; the game server does not use it |
 | `DISCORD_LINK_BOT_TOKEN` (UITERS SIMULATOR) | Mac `tools/discord/.env` | Developer Portal → UITERS SIMULATOR → Bot → Reset Token | `role_metadata.mjs` only |
@@ -597,6 +601,10 @@ also ends every session.
 challenges of that day. After the first publication an edit of `data/minigames/classroom/questions/*.json` or
 `data/daily/daily_challenges.tres` no longer reaches the players until the page goes back to the packaged version. A
 rollback to a release before schema 12 uses the packaged files; the revisions stay for the next newer release.
+
+**Numbers and health (PD-128).** `data/health/` holds 30 days of the server's own samples and its grouped errors, `data/measure/` the anonymous visits; neither is in
+the backups. A rollback to a release before schema 13 leaves `player_days` as it is; the days until the next newer release are missing. Alerts need
+`DISCORD_MOD_WEBHOOK_URL` (§10); without it they are on the page only.
 
 **Logs.** The `:8081` site has no access log, because its requests carry the page's session token: do not add `log` to that
 site. After a deploy `check_admin` asks the API for a nonce from inside the caddy container; a wrong answer is a `WARNING`.

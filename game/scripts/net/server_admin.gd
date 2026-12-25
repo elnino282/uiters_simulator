@@ -18,8 +18,9 @@ const SESSION_SECONDS := 8 * 3600
 ## Requests without a session (nonce, login, an old token), per address.
 const GUEST_RATE := 0.5
 const GUEST_BURST := 15.0
-const ACTIVITY_DAYS := 14
-const ACTIVITY_CACHE_SECONDS := 60
+## Requests of a session: a page asks for a few at once.
+const SESSION_RATE := 4.0
+const SESSION_BURST := 40.0
 const PREVIEW_DAYS := 14
 ## How many audit rows, players and reports an answer holds at most.
 const PAGE := 50
@@ -51,8 +52,9 @@ var _sessions: Dictionary[String, Dictionary] = {}
 ## Nonce → when it stops being accepted.
 var _nonces: Dictionary[String, int] = {}
 var _guests := RateLimit.new(GUEST_RATE, GUEST_BURST)
-var _activity: Dictionary = {}
-var _activity_at: int = 0
+var _limit := RateLimit.new(SESSION_RATE, SESSION_BURST)
+## Growth, retention, the games and the server's health (show_numbers()).
+var _numbers: ServerAnalytics
 var _routes: Dictionary[String, Callable] = {}
 
 
@@ -77,6 +79,14 @@ func _init(store: AccountStore, google_keys: GoogleKeys, admin_config: Dictionar
 	}
 
 
+## Adds the routes with the numbers (PD-128). `frame` is emitted once a frame.
+func show_numbers(health: ServerHealth, frame: Signal, measure_dir: String) -> void:
+	_numbers = ServerAnalytics.new(accounts, health, frame)
+	_numbers.measure_dir = measure_dir
+	_numbers.clock = func() -> int: return int(clock.call())
+	_routes.merge(_numbers.routes())
+
+
 ## What ADMIN_GOOGLE_SUB_HASHES lists for the account stored as `google_sub` ("google:<sub>").
 static func hash_of(google_sub: String) -> String:
 	return google_sub.sha256_text()
@@ -93,7 +103,8 @@ func handle(request: Dictionary, reply: Callable) -> void:
 		return
 	var path := str(request.path)
 	var body: Dictionary = request.body
-	var session := _session(str(request.token))
+	# The page asks for "live" by itself: it must not keep a session alive that nobody uses (PD-125).
+	var session := _session(str(request.token), path != "live")
 	if session.is_empty():
 		if not _guests.allow(ServerDiscord.ip_key(str(request.client_ip)), float(clock.call())):
 			reply.call(429, _error("Quá nhiều lần thử. Đợi một phút."))
@@ -104,15 +115,22 @@ func handle(request: Dictionary, reply: Callable) -> void:
 		else:
 			reply.call(401, _error("Phiên đã hết. Đăng nhập lại."))
 		return
-	if not accounts.is_open():
+	if not _limit.allow(hash(str(request.token)), float(clock.call())):
+		reply.call(429, _error("Quá nhiều yêu cầu. Đợi vài giây."))
+	elif not accounts.is_open():
 		reply.call(503, _error("Cơ sở dữ liệu đang đóng."))
+	elif path == "live" and _numbers != null:
+		reply.call(200, _numbers.live())
 	elif path == "logout":
 		_sessions.erase(str(request.token).sha256_text())
 		reply.call(200, {})
 	elif path == "session":
 		reply.call(200, {"name": session.name, "waiting": _waiting()})
 	elif _routes.has(path):
-		var answer: Dictionary = _routes[path].call(body, str(session.actor))
+		var answer: Dictionary = await _routes[path].call(body, str(session.actor))
+		if stopped or not accounts.is_open():
+			reply.call(503, _error("Máy chủ đang dừng."))
+			return
 		var status := int(answer.get("status", 200))
 		answer.erase("status")
 		if status == 200:
@@ -179,18 +197,19 @@ func _new_session(actor: String, name: String) -> Dictionary:
 ## What waits for the owner, for the page's menu: every good answer carries it, so that the numbers there follow each
 ## change. null for what a locked database could not tell.
 func _waiting() -> Dictionary:
-	return {"reports": accounts.open_reports().get("count"), "draft": accounts.has_draft(ServerContent.QUESTIONS)}
+	return {"reports": accounts.open_reports().get("count"), "draft": accounts.has_draft(ServerContent.QUESTIONS),
+			"alerts": _numbers.health.alerts.size() if _numbers != null else 0}
 
 
-## The session of `token` if it still runs, its idle time starting again; {} otherwise.
-func _session(token: String) -> Dictionary:
+## The session of `token` if it still runs, its idle time starting again with `used`; {} otherwise.
+func _session(token: String, used: bool = true) -> Dictionary:
 	var now := int(clock.call())
 	for key: String in _sessions.keys():
 		var session := _sessions[key]
 		if now - int(session.seen) >= IDLE_SECONDS or now - int(session.started) >= SESSION_SECONDS:
 			_sessions.erase(key)
 	var found: Dictionary = _sessions.get(token.sha256_text(), {}) if not token.is_empty() else {}
-	if not found.is_empty():
+	if not found.is_empty() and used:
 		found.seen = now
 	return found
 
@@ -212,19 +231,14 @@ static func _error(text: String, status: int = 0, errors: PackedStringArray = Pa
 
 func _overview(_body: Dictionary, _actor: String) -> Dictionary:
 	var now := int(clock.call())
-	if _activity.is_empty() or now - _activity_at >= ACTIVITY_CACHE_SECONDS:
-		var first := DailyRules.day_of(now) - ACTIVITY_DAYS + 1
-		_activity = accounts.activity(DailyRules.day_start(first))
-		_activity["first_day"] = first
-		_activity["days"] = ACTIVITY_DAYS
-		_activity_at = now if _activity.has("players") else 0
 	var online: Array = []
 	for peer in login.logged_in_peers():
 		online.append({"id": login.account_of(peer), "name": str(accounts.player(login.account_of(peer)).get("name", "")),
 				"room": room_of.call(peer)})
 	var editing := content.editing()
 	return {"now": now, "online": online, "playing": playing.call(), "reports": accounts.open_reports(),
-			"changes": content.changes(editing.subjects) if editing.draft else null, "activity": _activity, "questions": content.bank_id, "daily": content.daily_latest().id}
+			"alerts": _numbers.live().alerts if _numbers != null else [],
+			"changes": content.changes(editing.subjects) if editing.draft else null, "today": DailyRules.day_of(now), "questions": content.bank_id, "daily": content.daily_latest().id}
 
 
 func _audit(body: Dictionary, _actor: String) -> Dictionary:
@@ -633,7 +647,10 @@ func _quests(_body: Dictionary, _actor: String) -> Dictionary:
 	var steps: Array = quest.objectives.map(func(step: QuestObjective) -> Dictionary: return {"text": step.description, "count": 0})
 	var waiting := 0
 	var done := 0
-	for row: Dictionary in accounts.quest_progress(FIRST_QUEST):
+	var rows: Variant = accounts.quest_progress(FIRST_QUEST)
+	if rows == null:
+		return {"title": quest.title, "steps": null}  # the page says so: it is no zero
+	for row: Dictionary in rows:
 		var count := int(row.count)
 		var status := int(row.status) if row.status != null else GameState.QuestStatus.NOT_STARTED
 		var step := int(row.step) if row.step != null else 0
