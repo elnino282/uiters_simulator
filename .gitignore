@@ -98,3 +98,7 @@ mono_crash.*.json
 # Trailer footage and renders (docs/TRAILER.md)
 trailer_out/
 game/override.cfg
+
+# Reports of tools/test.py and the browser tests
+/test-results/
+/tests/e2e/node_modules/

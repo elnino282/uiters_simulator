@@ -229,6 +229,7 @@ func _test_store_lock() -> void:
 	check(holder.wait_to_finish(), "The other transaction commits")
 	# A lock held past the timeout (this thread holds it, so it cannot end while the write waits): the write fails
 	# after waiting, and the log names it.
+	expect_error("SQL error: database is locked")
 	var warnings := WarningLog.new()
 	OS.add_logger(warnings)
 	var waited := [0]
@@ -250,7 +251,6 @@ func _test_server() -> void:
 	var server := (load(NetTestSupport.SERVER_SCENE) as PackedScene).instantiate() as NetServer
 	server.name = "Server"
 	server.start_on_ready = false
-	server.port = 20000 + randi() % 20000
 	server.client_id = CLIENT_ID
 	var keys := GoogleKeys.new()
 	keys.fetch_enabled = false
@@ -258,7 +258,7 @@ func _test_server() -> void:
 	server.google_keys = keys
 	server.add_child(keys)
 	root.add_child(server)
-	server.start()
+	check_eq(NetTestSupport.start_on_free_port(server), OK, "The server starts")
 	check(server.cleanup != null and server.get_tree().physics_frame.is_connected(server.cleanup.tick),
 			"The server ticks its hourly cleanup")
 	var clients: Array = []
@@ -521,7 +521,6 @@ func _test_sessions() -> void:
 	var server := (load(NetTestSupport.SERVER_SCENE) as PackedScene).instantiate() as NetServer
 	server.name = "Server"
 	server.start_on_ready = false
-	server.port = 20000 + randi() % 20000
 	server.client_id = CLIENT_ID
 	var keys := GoogleKeys.new()
 	keys.fetch_enabled = false
@@ -529,7 +528,7 @@ func _test_sessions() -> void:
 	server.google_keys = keys
 	server.add_child(keys)
 	root.add_child(server)
-	server.start()
+	check_eq(NetTestSupport.start_on_free_port(server), OK, "The server starts")
 	var clients: Array = [NetTestSupport.make_client(self, "SessionA"), NetTestSupport.make_client(self, "SessionB")]
 	var a := clients[0].net as NetClient
 	var b := clients[1].net as NetClient
@@ -712,7 +711,6 @@ func _test_guests() -> void:
 	var server := (load(NetTestSupport.SERVER_SCENE) as PackedScene).instantiate() as NetServer
 	server.name = "Server"
 	server.start_on_ready = false
-	server.port = 20000 + randi() % 20000
 	server.client_id = CLIENT_ID
 	var keys := GoogleKeys.new()
 	keys.fetch_enabled = false
@@ -720,7 +718,7 @@ func _test_guests() -> void:
 	server.google_keys = keys
 	server.add_child(keys)
 	root.add_child(server)
-	server.start()
+	check_eq(NetTestSupport.start_on_free_port(server), OK, "The server starts")
 	var client: Dictionary = NetTestSupport.make_client(self, "Guest")
 	var net := client.net as NetClient
 	var refused := record(net.login_refused)

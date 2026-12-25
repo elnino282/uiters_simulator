@@ -531,6 +531,7 @@ func _test_failed_insert() -> void:
 	var recorded := record(server.scores.round_recorded)
 	var lessons := record(server.classroom.lesson_saved)
 	var lesson := {"step": 5, "score": 1000, "correct": 5, "helps": 1, "peers": []}
+	expect_error("SQL error: test")
 	check(server.accounts._exec("CREATE TRIGGER no_scores BEFORE INSERT ON scores BEGIN SELECT RAISE(ABORT, 'test'); END"), "The database refuses new scores")
 	check_eq(server.accounts.add_score(account, GAME, 1, 0.5, "{}", now[0]), 0, "add_score answers 0")
 

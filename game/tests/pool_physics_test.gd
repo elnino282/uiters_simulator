@@ -235,13 +235,15 @@ func _repeatable() -> void:
 	for sim: PoolSim in [a, b]:
 		sim.rack(11)
 		sim.strike(PoolShot.make(Vector2(1, 0.03).normalized(), 0.9, Vector2(0.4, -0.5)))
+	var racked := a.pos.duplicate()
 	var same := true
 	for tick in 400:
 		a.step()
 		b.step()
 		same = same and a.to_bytes() == b.to_bytes() and a.hits == b.hits
 	check(same, "The same shot on the same table is the same, tick for tick")
-	check(a.is_at_rest() or a.energy() > 0.0, "It ran")
+	var moved := range(PoolSim.BALLS).filter(func(ball: int) -> bool: return not a.pos[ball].is_equal_approx(racked[ball])).size()
+	check(moved > PoolSim.BALLS / 2, "It ran: the shot moved %d balls" % moved)
 
 
 ## A table read back from its snapshot in the middle of a shot carries on exactly as the first one.

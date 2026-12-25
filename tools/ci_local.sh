@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Runs all of CI on the developer's own machine, in about three minutes, and shows the results on the pull request:
+# Runs the Python and Godot checks of CI on the developer's own machine, in about three minutes, and shows the results on the
+# pull request. It leaves out the Discord tools tests, net-tests, web-export and web-e2e: only GitHub Actions runs those.
 #   tools/ci_local.sh               test HEAD (pushed) merged with main; statuses mac/assets and mac/headless on GitHub
 #   tools/ci_local.sh --no-status   the same for a commit that is not pushed, telling nobody
 #   --trust                         also run a branch with commits by somebody else, after you have read them

@@ -268,11 +268,15 @@ func _press(at: Vector2, button_index: MouseButton, pressed: bool) -> void:
 
 
 func _wait_for(condition: Callable, frames: int = 400) -> bool:
+	var stack := get_stack()
 	for i in frames:
 		if condition.call():
 			return true
 		await ticks(1)
-	return condition.call()
+	if condition.call():
+		return true
+	wait_timed_out(stack)
+	return false
 
 
 func _ready_for_ball(screen: ShootoutScreen) -> bool:
@@ -760,6 +764,7 @@ func _test_daily() -> void:
 	var hud := screen.get_node("%Hud") as ShootoutHud
 	_check_screen(hud, {"%Score": "0/0", "%Caption": "Toàn ném xa", "%Clock": "Quả 1/10"}, "Daily HUD")
 	var rounds := record(basketball.round_finished)
+	var best := basketball.best_points
 	for index in DailyShot.SHOTS:
 		check(await _ready_for_ball(screen) and _at_spot(screen, index), "Daily throw %d from its spot" % (index + 1))
 		if index == 1:
@@ -770,7 +775,7 @@ func _test_daily() -> void:
 	check(await _wait_for(func() -> bool: return basketball.screen is DailyShotResult), "The tenth throw ends the set")
 	var result := basketball.screen as DailyShotResult
 	_check_screen(result, {"%DayLabel": "Đề ngày 23/12 · Toàn ném xa", "%Makes": "9/10 vào rổ", "%Best": "Tốt nhất của bạn với đề này: 9/10", "%OtherDay": "Đề hôm qua"}, "Daily result")
-	check(rounds.is_empty() and basketball.best_points >= 0, "It is no Arcade round")
+	check(rounds.is_empty() and basketball.best_points == best, "It is no Arcade round")
 	(result.get_node("%Copy") as Button).pressed.emit()
 	await ticks(1)
 	_check_screen(result, {"%Note": DailyShotResult.COPIED}, "Daily result, copied")

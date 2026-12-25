@@ -1,4 +1,4 @@
-extends SceneTree
+extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/gate_pixel_art_demo_test.gd
 ## Phase 03: gate alignment, ground tiles without gaps, pixel-perfect settings, FenceRow without overlaps,
 ## Y-sort chain, collision independent of art, passable gate, instance isolation, scale report.
@@ -8,20 +8,14 @@ const PLAYER_SIZE := Vector2(13, 14)
 ## Known, documented exceptions to "scale 1": existing in-review stone sign drawn at 0.5 (256x160 art).
 const SCALE_EXCEPTIONS: PackedStringArray = ["StoneSign", "RightGateLeaf"]
 
-var checks: int = 0
-var failures: int = 0
 var demo: Node2D
 var builder: GateDemoBuilder
 
 
-func _initialize() -> void:
-	call_deferred(&"_run")
-
-
-func _run() -> void:
+func run_tests() -> void:
 	var config := load(GateDemoBuilder.CONFIG_PATH) as CampusConversionConfig
 	var result := CampusLayoutImporter.load_dir(config.data_dir)
-	_check(result.ok, "Phase 01 data validates")
+	check(result.ok, "Phase 01 data validates")
 	builder = GateDemoBuilder.new(result, config)
 	demo = SCENE.instantiate() as Node2D
 	root.add_child(demo)
@@ -36,38 +30,29 @@ func _run() -> void:
 	_test_isolation()
 	_test_scale_report()
 	_test_rebuild_is_stable(result, config)
-	print("GATE PIXEL ART DEMO: %d checks, %d failures" % [checks, failures])
-	quit(0 if failures == 0 else 1)
-
-
-func _check(ok: bool, message: String) -> void:
-	checks += 1
-	if not ok:
-		failures += 1
-		push_error("FAIL: " + message)
 
 
 func _test_alignment(result: CampusLayoutImporter.Result) -> void:
 	var gate := demo.get_node("Phase02/Gate/gate_a") as Node2D
 	var anchor := builder.conv.position_to_2d(result.by_id["gate_a"].transform.position)
-	_check(anchor.length() < 0.01, "Gate A anchor is the demo origin (%s)" % anchor)
-	_check(gate.position.distance_to(anchor) < 0.01, "Gate A placeholder stays on its converted anchor")
+	check(anchor.length() < 0.01, "Gate A anchor is the demo origin (%s)" % anchor)
+	check(gate.position.distance_to(anchor) < 0.01, "Gate A placeholder stays on its converted anchor")
 	var o := builder.opening()
-	_check(absf(o.angle_deg) < 0.5, "Opening is horizontal in the demo frame (%.3f deg)" % o.angle_deg)
-	_check(absf(o.width - 184.56) < 0.5, "Opening width preserved from Phase 01 fence ends (%.1f px)" % o.width)
+	check(absf(o.angle_deg) < 0.5, "Opening is horizontal in the demo frame (%.3f deg)" % o.angle_deg)
+	check(absf(o.width - 184.56) < 0.5, "Opening width preserved from Phase 01 fence ends (%.1f px)" % o.width)
 	var art := demo.get_node("World/GateAArtSet") as Node2D
-	_check(art.position.distance_to((o.centre as Vector2).round()) < 0.01, "Art set sits on the data opening centre %s" % (o.centre as Vector2).round())
+	check(art.position.distance_to((o.centre as Vector2).round()) < 0.01, "Art set sits on the data opening centre %s" % (o.centre as Vector2).round())
 	var stored: Dictionary = demo.get_meta(&"demo_opening")
-	_check((stored.left as Vector2).is_equal_approx(o.left) and (stored.right as Vector2).is_equal_approx(o.right), "Saved opening matches the data")
+	check((stored.left as Vector2).is_equal_approx(o.left) and (stored.right as Vector2).is_equal_approx(o.right), "Saved opening matches the data")
 	# Gate leaves leave the opening clear (footprints outside [left, right]).
 	for leaf_name in ["LeftGateLeaf", "RightGateLeaf"]:
 		var r := _footprint_rect(art.get_node("Gate/" + leaf_name) as CollisionObject2D)
-		_check(r.end.x <= o.left.x + 0.5 or r.position.x >= o.right.x - 0.5, "%s footprint %s is outside the opening" % [leaf_name, r])
+		check(r.end.x <= o.left.x + 0.5 or r.position.x >= o.right.x - 0.5, "%s footprint %s is outside the opening" % [leaf_name, r])
 
 
 func _test_ground() -> void:
 	var layer := demo.get_node("Ground") as TileMapLayer
-	_check(layer.tile_set == GateDemoBuilder.TILESET, "Ground uses the shared TileSet")
+	check(layer.tile_set == GateDemoBuilder.TILESET, "Ground uses the shared TileSet")
 	var v := builder.vertex_materials()
 	var cols := int(builder.area.size.x / GateDemoBuilder.CELL)
 	var rows := int(builder.area.size.y / GateDemoBuilder.CELL)
@@ -90,11 +75,11 @@ func _test_ground() -> void:
 				if data.get_terrain_peering_bit(bits[k]) != c[k]:
 					wrong += 1
 					break
-	_check(expected > 2000, "Ground covers the data area (%d cells)" % expected)
-	_check(gaps == 0, "No ground gaps where all corners are known (%d gaps)" % gaps)
-	_check(wrong == 0, "Every tile's corners match its vertices, so neighbours share corners (%d mismatches)" % wrong)
-	_check(layer.get_used_cells().size() == expected, "No tiles outside the data-backed area")
-	_check(layer.position == layer.position.round(), "Ground grid aligned to whole pixels")
+	check(expected > 2000, "Ground covers the data area (%d cells)" % expected)
+	check(gaps == 0, "No ground gaps where all corners are known (%d gaps)" % gaps)
+	check(wrong == 0, "Every tile's corners match its vertices, so neighbours share corners (%d mismatches)" % wrong)
+	check(layer.get_used_cells().size() == expected, "No tiles outside the data-backed area")
+	check(layer.position == layer.position.round(), "Ground grid aligned to whole pixels")
 
 
 func _walk(node: Node, out: Array) -> void:
@@ -104,8 +89,8 @@ func _walk(node: Node, out: Array) -> void:
 
 
 func _test_pixel_settings() -> void:
-	_check(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter") == 0, "Project default texture filter is Nearest")
-	_check(ProjectSettings.get_setting("rendering/2d/snap/snap_2d_transforms_to_pixel") == true, "2D transforms snap to pixels")
+	check(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter") == 0, "Project default texture filter is Nearest")
+	check(ProjectSettings.get_setting("rendering/2d/snap/snap_2d_transforms_to_pixel") == true, "2D transforms snap to pixels")
 	var nodes: Array = []
 	_walk(demo.get_node("World"), nodes)
 	var linear := PackedStringArray()
@@ -126,12 +111,12 @@ func _test_pixel_settings() -> void:
 						named = true
 				if not named:
 					scaled.append("%s %s" % [node.get_path(), owner_scale])
-	_check(linear.is_empty(), "No linear or mipmapped filtering in the demo (%s)" % [linear])
-	_check(fractional.is_empty(), "Every sprite sits on a whole pixel (%s)" % [fractional])
-	_check(scaled.is_empty(), "Sprites drawn at native scale except documented exceptions (%s)" % [scaled])
+	check(linear.is_empty(), "No linear or mipmapped filtering in the demo (%s)" % [linear])
+	check(fractional.is_empty(), "Every sprite sits on a whole pixel (%s)" % [fractional])
+	check(scaled.is_empty(), "Sprites drawn at native scale except documented exceptions (%s)" % [scaled])
 	for png in ["res://assets/tiles/uit_ground_wang_v01.png", "res://assets/tiles/uit_concrete_flat_v01.png", "res://assets/campus/gate_demo/uit_tree_round_v01.png", "res://assets/campus/gate_demo/uit_street_lamp_v01.png"]:
 		var text := FileAccess.get_file_as_string(png + ".import")
-		_check("mipmaps/generate=false" in text and "compress/mode=0" in text, "%s imported lossless without mipmaps" % png)
+		check("mipmaps/generate=false" in text and "compress/mode=0" in text, "%s imported lossless without mipmaps" % png)
 
 
 func _footprint_rect(body: CollisionObject2D) -> Rect2:
@@ -144,31 +129,31 @@ func _footprint_rect(body: CollisionObject2D) -> Rect2:
 
 func _test_fences() -> void:
 	var rows := demo.get_node("World/FenceRows").get_children()
-	_check(rows.size() == 2, "Two FenceRow runs generated (%d)" % rows.size())
+	check(rows.size() == 2, "Two FenceRow runs generated (%d)" % rows.size())
 	for row in rows:
 		var count: int = row.get("segment_count")
 		var spacing: int = row.get("spacing")
-		_check(row.scale == Vector2.ONE, "%s at native scale" % row.name)
-		_check(float(row.get_meta(&"max_deviation_px")) <= 16.0, "%s within 16 px of the data line (%.1f px)" % [row.name, row.get_meta(&"max_deviation_px")])
-		_check(row.get_child_count() == 2 * count + 1, "%s has %d segments + %d pillars" % [row.name, count, count + 1])
+		check(row.scale == Vector2.ONE, "%s at native scale" % row.name)
+		check(float(row.get_meta(&"max_deviation_px")) <= 16.0, "%s within 16 px of the data line (%.1f px)" % [row.name, row.get_meta(&"max_deviation_px")])
+		check(row.get_child_count() == 2 * count + 1, "%s has %d segments + %d pillars" % [row.name, count, count + 1])
 		var xs := {}
 		for i in count + 1:
 			var pillar := row.get_node_or_null("Pillar_%03d" % i) as Node2D
-			_check(pillar != null and is_equal_approx(pillar.position.x, i * spacing), "%s pillar %d at %d px" % [row.name, i, i * spacing])
+			check(pillar != null and is_equal_approx(pillar.position.x, i * spacing), "%s pillar %d at %d px" % [row.name, i, i * spacing])
 			if pillar != null:
-				_check(not xs.has(pillar.position.x), "%s has no duplicate pillar at x %d" % [row.name, pillar.position.x])
+				check(not xs.has(pillar.position.x), "%s has no duplicate pillar at x %d" % [row.name, pillar.position.x])
 				xs[pillar.position.x] = true
 		for i in count - 1:
 			var a := _footprint_rect(row.get_node("Segment_%03d" % i))
 			var b := _footprint_rect(row.get_node("Segment_%03d" % (i + 1)))
-			_check(not a.grow(-0.01).intersects(b.grow(-0.01)), "%s segments %d and %d do not overlap" % [row.name, i, i + 1])
+			check(not a.grow(-0.01).intersects(b.grow(-0.01)), "%s segments %d and %d do not overlap" % [row.name, i, i + 1])
 		# FenceRow's own design: each segment footprint tucks 2 px under the neighbouring pillars so the
 		# collision base is continuous (tests/fence_row_test.gd). Allow exactly that joint, nothing more.
 		for i in count:
 			var seg := _footprint_rect(row.get_node("Segment_%03d" % i))
 			for k in [i, i + 1]:
 				var pil := _footprint_rect(row.get_node("Pillar_%03d" % k))
-				_check(seg.intersection(pil).size.x <= 2.01, "%s segment %d overlaps pillar %d by at most the 2 px joint" % [row.name, i, k])
+				check(seg.intersection(pil).size.x <= 2.01, "%s segment %d overlaps pillar %d by at most the 2 px joint" % [row.name, i, k])
 	# No two solid footprints in the art (fence pieces, gate pieces, props) overlap.
 	var bodies: Array = []
 	var all: Array = []
@@ -185,14 +170,14 @@ func _test_fences() -> void:
 			var b := _footprint_rect(bodies[j])
 			if a.size != Vector2.ZERO and b.size != Vector2.ZERO and a.grow(-0.01).intersects(b.grow(-0.01)):
 				overlaps.append("%s × %s" % [bodies[i].name, bodies[j].name])
-	_check(overlaps.is_empty(), "No overlapping footprints between separate art objects (%d pieces) (%s)" % [bodies.size(), overlaps])
+	check(overlaps.is_empty(), "No overlapping footprints between separate art objects (%d pieces) (%s)" % [bodies.size(), overlaps])
 	var missing := demo.get_node("DemoOverlay/MissingFenceArt").get_child_count()
-	_check(missing > 0, "Diagonal fence stretches are marked as missing art (%d)" % missing)
+	check(missing > 0, "Diagonal fence stretches are marked as missing art (%d)" % missing)
 
 
 func _test_y_sort() -> void:
 	var world := demo.get_node("World") as Node2D
-	_check(world.y_sort_enabled, "World is Y-sorted")
+	check(world.y_sort_enabled, "World is Y-sorted")
 	var all: Array = []
 	_walk(world, all)
 	var broken := PackedStringArray()
@@ -206,9 +191,9 @@ func _test_y_sort() -> void:
 					broken.append(str(p.get_path()))
 					break
 				p = p.get_parent()
-	_check(broken.is_empty(), "Y-sort chain unbroken from World to every sprite (%s)" % [broken])
-	_check(demo.get_node("World/Player").get_parent() == world, "Player sorts in the same World as the gate art")
-	_check((demo.get_node("Ground") as CanvasItem).z_index < 0, "Ground draws below the Y-sorted world")
+	check(broken.is_empty(), "Y-sort chain unbroken from World to every sprite (%s)" % [broken])
+	check(demo.get_node("World/Player").get_parent() == world, "Player sorts in the same World as the gate art")
+	check((demo.get_node("Ground") as CanvasItem).z_index < 0, "Ground draws below the Y-sorted world")
 
 
 func _occupied(at: Vector2, size: Vector2 = PLAYER_SIZE) -> bool:
@@ -239,15 +224,15 @@ func _test_collision() -> void:
 	var same := true
 	for i in probes.size():
 		same = same and _occupied(probes[i], Vector2(4, 4)) == before[i]
-	_check(same, "Collision is identical with every sprite and tile hidden (%d probes)" % probes.size())
+	check(same, "Collision is identical with every sprite and tile hidden (%d probes)" % probes.size())
 	for node in all:
 		if node is CanvasItem:
 			(node as CanvasItem).visible = true
 	(demo.get_node("ReferenceOverlay") as CanvasItem).visible = false
 	for y in range(60, -100, -8):
-		_check(not _occupied(art.position + Vector2(0, y)), "Gate opening passable at y %+d" % y)
-	_check(_occupied(art.to_global((art.get_node("Gate/LeftGateLeaf") as Node2D).position) + Vector2(0, -3), Vector2(2, 2)), "Gate leaf blocks movement")
-	_check(_occupied(art.to_global((art.get_node("GuardBooth") as Node2D).position) + Vector2(0, -10), Vector2(2, 2)), "Guard booth blocks movement")
+		check(not _occupied(art.position + Vector2(0, y)), "Gate opening passable at y %+d" % y)
+	check(_occupied(art.to_global((art.get_node("Gate/LeftGateLeaf") as Node2D).position) + Vector2(0, -3), Vector2(2, 2)), "Gate leaf blocks movement")
+	check(_occupied(art.to_global((art.get_node("GuardBooth") as Node2D).position) + Vector2(0, -10), Vector2(2, 2)), "Guard booth blocks movement")
 	# Walk in from the street side through the gate with the standard action.
 	var player := demo.get_node("World/Player") as CharacterBody2D
 	player.global_position = art.position + Vector2(0, 60)
@@ -256,7 +241,7 @@ func _test_collision() -> void:
 	for i in 90:
 		await physics_frame
 	Input.action_release(&"move_up")
-	_check(player.global_position.y < art.position.y - 40, "Player walks through the gate into the campus (y %.0f)" % (player.global_position.y - art.position.y))
+	check(player.global_position.y < art.position.y - 40, "Player walks through the gate into the campus (y %.0f)" % (player.global_position.y - art.position.y))
 
 
 func _test_isolation() -> void:
@@ -264,22 +249,22 @@ func _test_isolation() -> void:
 	var c := demo.get_node("World/GateAArtSet/Dressing/TreeC") as StaticBody2D
 	var sa := (a.get_node("Footprint") as CollisionShape2D).shape
 	var sc := (c.get_node("Footprint") as CollisionShape2D).shape
-	_check(sa != sc, "Two instances of the same tree have separate footprint resources")
+	check(sa != sc, "Two instances of the same tree have separate footprint resources")
 	var before := (sc as RectangleShape2D).size
 	(sa as RectangleShape2D).size = Vector2(30, 30)
-	_check((sc as RectangleShape2D).size == before, "Editing one instance's footprint leaves the other unchanged")
+	check((sc as RectangleShape2D).size == before, "Editing one instance's footprint leaves the other unchanged")
 	(sa as RectangleShape2D).size = before
 	var rows := demo.get_node("World/FenceRows").get_children()
 	var s0 := ((rows[0] as Node).get_node("Segment_000/Footprint") as CollisionShape2D).shape
 	var s1 := ((rows[1] as Node).get_node("Segment_000/Footprint") as CollisionShape2D).shape
-	_check(s0 != s1, "FenceRow collision resources isolated per row")
+	check(s0 != s1, "FenceRow collision resources isolated per row")
 	var textures := {}
 	for scene_file in DirAccess.get_files_at("res://scenes/campus/gate_demo/props"):
 		if not scene_file.ends_with(".tscn"):
 			continue
 		var inst := (load("res://scenes/campus/gate_demo/props/" + scene_file) as PackedScene).instantiate()
 		var tex := (inst.get_node("Sprite2D") as Sprite2D).texture.resource_path
-		_check(not textures.has(tex), "%s uses its own texture %s" % [scene_file, tex.get_file()])
+		check(not textures.has(tex), "%s uses its own texture %s" % [scene_file, tex.get_file()])
 		textures[tex] = true
 		inst.free()
 
@@ -300,15 +285,15 @@ func _test_scale_report() -> void:
 	]
 	for r in rows:
 		print("SCALE %-28s %s px" % [r[0], r[1]])
-	_check(frame_size == Vector2(Paperdoll.CELL_SIZE), "Player frames are 24x32 (paperdoll v03, PD-078)")
+	check(frame_size == Vector2(Paperdoll.CELL_SIZE), "Player frames are 24x32 (paperdoll v03, PD-078)")
 
 
 func _test_rebuild_is_stable(result: CampusLayoutImporter.Result, config: CampusConversionConfig) -> void:
 	var a := SCENE.instantiate(PackedScene.GEN_EDIT_STATE_MAIN) as Node2D
 	var report := GateDemoBuilder.new(result, config).build(a)
-	_check((report.errors as PackedStringArray).is_empty(), "Rebuilding the saved demo succeeds")
+	check((report.errors as PackedStringArray).is_empty(), "Rebuilding the saved demo succeeds")
 	var phase02_changes: Dictionary = report.get("phase02_summary", {})
-	_check(phase02_changes.is_empty(), "Saved demo is up to date with the data (Phase 02 changes: %s)" % [phase02_changes])
-	_check((a.get_node("Ground") as TileMapLayer).tile_map_data == (demo.get_node("Ground") as TileMapLayer).tile_map_data, "Rebuilt ground tiles are byte-identical")
-	_check(report.art_set_offset_from_data == Vector2.ZERO, "Hand-editable art set left where it is")
+	check(phase02_changes.is_empty(), "Saved demo is up to date with the data (Phase 02 changes: %s)" % [phase02_changes])
+	check((a.get_node("Ground") as TileMapLayer).tile_map_data == (demo.get_node("Ground") as TileMapLayer).tile_map_data, "Rebuilt ground tiles are byte-identical")
+	check(report.art_set_offset_from_data == Vector2.ZERO, "Hand-editable art set left where it is")
 	a.free()

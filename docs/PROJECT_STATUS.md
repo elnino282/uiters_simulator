@@ -312,19 +312,25 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 194 check Godot, gồm hai suite fuzz (`fuzz_rules_test`, `fuzz_server_test`). Lần chạy đủ gần
-nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web) đạt cả 194; các check Python và test công cụ Discord đạt. Cả
-danh sách chạy trên CI của mỗi PR. Chạy ở máy:
-`python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
+Một lệnh cho mọi loại test: `python tools/test.py` (chạy phần mà nhánh thay đổi; `all` là toàn bộ, `doctor` cho biết máy
+còn thiếu gì). Các lớp, báo cáo và luật nằm ở [TESTING_STRATEGY.md](TESTING_STRATEGY.md).
+
+`game/tests/suites.txt` có 204 check Godot (152.684 phép kiểm trong 195 suite). Lần chạy đủ gần nhất ở máy (macOS, Godot
+4.7.2, gồm check bản xuất Web) đạt cả 204; các check Python và test công cụ Discord đạt. Ngoài ra có lớp `net` (server và
+người chơi là các tiến trình riêng: rớt mạng, `kill -9`, dữ liệu xấu), lớp `e2e` (bản Web thật trong Chromium) và phần chạy
+hằng đêm (fuzz với seed mới, chạy dài, tìm test chập chờn, cài bug giả để thử bộ test). CI chạy cả danh sách trên mỗi PR.
 
 ## Lỗi đã biết
 
+- **Lỗi có test canh giữ** (mã `TB-…`): danh sách, bằng chứng và gợi ý sửa ở [`tests/known_bugs.json`](../tests/known_bugs.json);
+  mỗi báo cáo test liệt kê lỗi nào còn. Nặng nhất là TB-01: khi database không ghi được, một lần đăng nhập có thể nhận
+  tài khoản của người khác.
 - Trận bóng rổ online mà cả hai người đứng yên hòa 0–0 thì vào hiệp phụ mãi và giữ sân; giới hạn thời gian là câu hỏi
   mở trong [GDD.md](GDD.md) §8.
 - `python tools/art/render_phase03_art.py --check` render lại và ghi đè file đã xuất (tileset `.tres`, palette,
   `docs/art/manifests/*`, `docs/art/ASSET_MANIFEST.json`) trước khi so. Đừng chạy khi cây làm việc còn thay đổi chưa commit.
-- Godot vẫn thoát 0 sau lỗi script trong hàm `await` (xem `TESTING_STRATEGY.md`); `run_godot_suites.py` bắt dòng
-  `SCRIPT ERROR` và dòng tóm tắt, chạy Godot tay thì không.
+- Godot vẫn thoát 0 sau lỗi script trong hàm `await` (xem `TESTING_STRATEGY.md`); `SceneTreeTest` và
+  `run_godot_suites.py` đều bắt lỗi này, script không dùng `SceneTreeTest` mà chạy tay thì không.
 - Khi có server phát triển nghe ở cổng 9080, `ui_screens_test` có thể hỏng chập chờn ("rpc node checksum failed").
 - Trên site public, kết nối WebSocket có lúc bị đóng giữa chừng khi người chơi đang đi lại; server, Caddy và
   cloudflared không ghi lý do (nghi phía Cloudflare hoặc mạng). Game tự nối lại và vào lại phòng.

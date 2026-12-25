@@ -280,6 +280,7 @@ func _test_failed_save() -> void:
 	var matches := server.accounts.match_count()
 	var before := [server.accounts.rating(_account("A"), GAME, 1200), server.accounts.rating(_account("B"), GAME, 1200)]
 	var count := results["A"].size()
+	expect_error("SQL error: test")
 	check(server.accounts._exec("CREATE TRIGGER refuse BEFORE INSERT ON match_players WHEN NEW.seat = 1 BEGIN SELECT RAISE(ABORT, 'test'); END"), "(the database refuses the second player's row)")
 	var found := await _start_1v1()
 	found.sim.rules.score[0] = 9

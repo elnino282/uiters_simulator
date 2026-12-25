@@ -38,9 +38,8 @@ func _start() -> void:
 	server.start_on_ready = false
 	server.dev_login = true
 	server.db_path = DB
-	server.port = 40000 + randi() % 10000
 	root.add_child(server)
-	check_eq(server.start(), OK, "A server with a database file starts")
+	check_eq(NetTestSupport.start_on_free_port(server), OK, "A server with a database file starts")
 	check(server.admin == null and server.content != null, "The admin page is off, the content is loaded anyway")
 	var clock := func() -> int: return _now
 	server.content.clock = clock
@@ -186,6 +185,7 @@ func _test_publishing() -> void:
 	_do("question_save", {"id": slot[0].id, "text": "Câu đã sửa?", "choices": slot[0].choices, "answer": slot[0].answer, "why": slot[0].why, "category": "tech", "difficulty": 4})
 	check(_texts().find("Câu đã sửa?") < 0, "A draft does not reach the lessons")
 	# The database refuses the write: the lessons keep their bank.
+	expect_error("SQL error: test")
 	server.accounts._exec("CREATE TRIGGER busy BEFORE INSERT ON content_revisions BEGIN SELECT RAISE(ABORT, 'test'); END")
 	check(_do("questions_publish").status == 503 and server.content.bank_id == 0 and _do("questions").draft, "A publish that cannot be saved changes nothing")
 	server.accounts._exec("DROP TRIGGER busy")
@@ -290,6 +290,8 @@ func _test_after_restart() -> void:
 	check(server.content.bank_id > 0 and server.classroom._bank.questions(&"dsa").is_empty(), "After a restart, with the page off, the lessons keep the published questions")
 	check(server.daily.published.size() == 1 and server.daily.pool_of(DailyRules.day_of(_now)).any(func(one: DailyChallenge) -> bool: return one.target == 8), "and the challenges")
 	var good := server.content.bank_id
+	expect_error("does not load; trying the one before")
+	expect_error("does not load; skipped")
 	server.accounts.add_revision("questions", "{\"dsa\": 5}", "", "t", _now, _now)
 	server.accounts.add_revision("daily", "{\"challenges\": [{}]}", "", "t", _now, _now, 1)
 	server.content.load_published()

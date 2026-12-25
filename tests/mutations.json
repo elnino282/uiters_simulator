@@ -1,0 +1,465 @@
+{
+	"about": "Small bugs for tools/mutation_check.py. Each `old` is in `file` exactly once and is replaced by `new`; at least one of `suites` (game/tests/<name>.gd) must then fail. `why` is what a player would notice.",
+	"mutations": [
+		{
+			"id": "auth-nonce",
+			"file": "game/scripts/net/google_id_token.gd",
+			"old": "if nonce.is_empty() or str(claims.get(\"nonce\", \"\")) != nonce:",
+			"new": "if nonce.is_empty():",
+			"why": "A Google token copied from another player's login logs in as that player.",
+			"suites": [
+				"auth_test"
+			]
+		},
+		{
+			"id": "auth-audience",
+			"file": "game/scripts/net/google_id_token.gd",
+			"old": "if client_id.is_empty() or str(claims.get(\"aud\", \"\")) != client_id:",
+			"new": "if client_id.is_empty():",
+			"why": "A token Google issued for any other website logs in here.",
+			"suites": [
+				"auth_test"
+			]
+		},
+		{
+			"id": "auth-expiry",
+			"file": "game/scripts/net/google_id_token.gd",
+			"old": "if float(claims.get(\"exp\", 0)) + CLOCK_SKEW < now:",
+			"new": "if float(claims.get(\"exp\", 0)) + CLOCK_SKEW * 60.0 < now:",
+			"why": "A Google token stays good for an hour after it expired.",
+			"suites": [
+				"auth_test"
+			]
+		},
+		{
+			"id": "auth-nonce-reuse",
+			"file": "game/scripts/net/server_login.gd",
+			"old": "if reason == LoginRules.Refusal.NONE and not claims.is_empty():",
+			"new": "if reason != LoginRules.Refusal.NONE and not claims.is_empty():",
+			"why": "The same Google token logs in again on its connection after a logout.",
+			"suites": [
+				"auth_test"
+			]
+		},
+		{
+			"id": "session-rotation",
+			"file": "game/scripts/net/account_store.gd",
+			"old": "expires_at = MIN(expires_at, ?) WHERE token_hash",
+			"new": "expires_at = MAX(expires_at, ?) WHERE token_hash",
+			"why": "A stolen session token that was already swapped stays good for weeks instead of two minutes.",
+			"suites": [
+				"auth_test"
+			]
+		},
+		{
+			"id": "session-lifetime",
+			"file": "game/scripts/net/account_store.gd",
+			"old": "[new_hash, int(old.player_id), expires_at, int(old.created_at)]",
+			"new": "[new_hash, int(old.player_id), expires_at, now]",
+			"why": "A session is renewed for ever: the 90-day limit never ends it.",
+			"suites": [
+				"auth_test"
+			]
+		},
+		{
+			"id": "session-everywhere",
+			"file": "game/scripts/net/server_login.gd",
+			"old": "accounts.delete_sessions_of(account_of(peer_id))",
+			"new": "accounts.delete_session(session_of(peer_id))",
+			"why": "Đăng xuất mọi nơi leaves the player's other devices logged in.",
+			"suites": [
+				"auth_test"
+			]
+		},
+		{
+			"id": "ban-login",
+			"file": "game/scripts/net/server_login.gd",
+			"old": ".get(\"banned_until\", 0)) > now:",
+			"new": ".get(\"chat_muted_until\", 0)) > now:",
+			"why": "A banned player logs in, and a player who is only muted cannot.",
+			"suites": [
+				"moderation_test"
+			]
+		},
+		{
+			"id": "ban-deleted-account",
+			"file": "game/scripts/net/account_store.gd",
+			"old": "int(row.chat_muted_until) > now or int(row.banned_until) > now",
+			"new": "int(row.chat_muted_until) > now",
+			"why": "A banned player deletes the account, logs in again and plays on.",
+			"suites": [
+				"moderation_test"
+			]
+		},
+		{
+			"id": "move-budget-spent",
+			"file": "game/scripts/net/net_server.gd",
+			"old": "budget -= node.net_position.distance_to(accepted)",
+			"new": "budget -= 0.0",
+			"why": "A modified client crosses the campus at once by sending many positions.",
+			"suites": [
+				"net_anti_cheat_test"
+			]
+		},
+		{
+			"id": "room-size",
+			"file": "game/scripts/net/room_rules.gd",
+			"old": "if members >= capacity:",
+			"new": "if members > capacity:",
+			"why": "A room takes a 21st player.",
+			"suites": [
+				"net_rooms_test"
+			]
+		},
+		{
+			"id": "chat-filter",
+			"file": "game/scripts/net/server_chat.gd",
+			"old": "var shown := ChatRules.filter(cleaned, words)\n\t_remember(code",
+			"new": "var shown := cleaned\n\t_remember(code",
+			"why": "Blocked words reach everyone in the room.",
+			"suites": [
+				"chat_test"
+			]
+		},
+		{
+			"id": "chat-rate-by-account",
+			"file": "game/scripts/net/server_chat.gd",
+			"old": "if reason == ChatRules.Refusal.NONE and not _rate.allow(account_of.call(peer_id), now):",
+			"new": "if reason == ChatRules.Refusal.NONE and not _rate.allow(-peer_id, now):",
+			"why": "Connecting again gives a spammer a new allowance of messages.",
+			"suites": [
+				"regression_gaps_test"
+			]
+		},
+		{
+			"id": "whisper-mute",
+			"file": "game/scripts/net/server_chat.gd",
+			"old": "if until > int(clock.call()):\n\t\treturn {\"refusal\"",
+			"new": "if until > int(clock.call()) + 86400:\n\t\treturn {\"refusal\"",
+			"why": "A muted player goes on insulting people in private messages.",
+			"suites": [
+				"moderation_test"
+			]
+		},
+		{
+			"id": "whisper-friends-only",
+			"file": "game/scripts/net/server_friends.gd",
+			"old": "or int(row.status) != AccountStore.FRIEND_ACCEPTED or bool(blocked.call(me, other)):",
+			"new": "or bool(blocked.call(me, other)):",
+			"why": "A friend request alone lets a stranger send private messages.",
+			"suites": [
+				"regression_gaps_test"
+			]
+		},
+		{
+			"id": "friends-their-limit",
+			"file": "game/scripts/net/server_friends.gd",
+			"old": " or accounts.friends_of(from).size() >= FriendRules.MAX_FRIENDS:",
+			"new": ":",
+			"why": "Accepting old requests takes a player past 50 friends.",
+			"suites": [
+				"regression_gaps_test"
+			]
+		},
+		{
+			"id": "block-both-ways",
+			"file": "game/scripts/net/account_store.gd",
+			"old": "UNION SELECT blocker AS other FROM blocks WHERE blocked = ?\"\"\"",
+			"new": "UNION SELECT blocker AS other FROM blocks WHERE blocked = -?\"\"\"",
+			"why": "The blocked player still reads everything the one who blocked them says.",
+			"suites": [
+				"moderation_test"
+			]
+		},
+		{
+			"id": "score-too-early",
+			"file": "game/scripts/net/server_scores.gd",
+			"old": "if elapsed < rules.min_seconds(variant):",
+			"new": "if elapsed < 0:",
+			"why": "A cheat posts a full round one second after opening it.",
+			"suites": [
+				"scores_test"
+			]
+		},
+		{
+			"id": "score-throw-gap",
+			"file": "game/scripts/minigames/basketball/core/shootout_rules.gd",
+			"old": "if at < last_at + gap + (glide if moved else 0.0) - GAP_SLACK:",
+			"new": "if at < last_at:",
+			"why": "A cheat's Ném bóng round throws faster than a ball can come back.",
+			"suites": [
+				"basketball_core_test"
+			]
+		},
+		{
+			"id": "score-piano-notes",
+			"file": "game/scripts/net/score_games/piano_score_game.gd",
+			"old": "<= PianoRules.matched_notes(sent, song[2], window)",
+			"new": "<= sent.size()",
+			"why": "Any keys at any time count as a perfect piano song.",
+			"suites": [
+				"piano_relay_test"
+			]
+		},
+		{
+			"id": "score-badminton-past-end",
+			"file": "game/scripts/net/score_games/badminton_score_game.gd",
+			"old": "return won > lost and RULES.decides(won, lost) and not RULES.decides(won - 1, lost)",
+			"new": "return won > lost and RULES.decides(won, lost)",
+			"why": "The leaderboard takes 15 to 0, though a match ends at 11.",
+			"suites": [
+				"badminton_campus_test"
+			]
+		},
+		{
+			"id": "elo-leaver",
+			"file": "game/scripts/net/elo_rules.gd",
+			"old": "0.0 if left_a[index] else points_a",
+			"new": "points_a",
+			"why": "A player who walks out while ahead still gains rating.",
+			"suites": [
+				"elo_test"
+			]
+		},
+		{
+			"id": "elo-repeat",
+			"file": "game/scripts/net/server_ratings.gd",
+			"old": "EloRules.repeat_k(k, earlier))",
+			"new": "k)",
+			"why": "Two accounts of one person play each other all day and climb the ranking.",
+			"suites": [
+				"match_lobbies_test"
+			]
+		},
+		{
+			"id": "drl-match-cap",
+			"file": "game/scripts/net/server_drl.gd",
+			"old": "\"match:%d\" % match_id, DrlRules.capped_minigame(points, used))",
+			"new": "\"match:%d\" % match_id, points)",
+			"why": "Online matches give ĐRL without a daily limit.",
+			"suites": [
+				"regression_gaps_test"
+			]
+		},
+		{
+			"id": "daily-vietnam-day",
+			"file": "game/scripts/daily/daily_rules.gd",
+			"old": "return floori(float(now + TIME_ZONE) / DAY)",
+			"new": "return floori(float(now) / DAY)",
+			"why": "The day changes at 7 in the morning instead of midnight.",
+			"suites": [
+				"daily_test"
+			]
+		},
+		{
+			"id": "migration-moderation",
+			"file": "game/scripts/net/account_store.gd",
+			"old": "if schema_version() < 6:",
+			"new": "if schema_version() < 5:",
+			"why": "A database from before bans opens without their columns: nobody's account loads.",
+			"suites": [
+				"moderation_test"
+			]
+		},
+		{
+			"id": "migration-sessions",
+			"file": "game/scripts/net/account_store.gd",
+			"old": "if schema_version() < 11:",
+			"new": "if schema_version() < 10:",
+			"why": "After an update from schema 10 nobody's remembered login works.",
+			"suites": [
+				"auth_test"
+			]
+		},
+		{
+			"id": "protocol-version",
+			"file": "game/scripts/net/net_protocol.gd",
+			"old": "return version_of(data) == version",
+			"new": "return version_of(data) >= 0",
+			"why": "An old build stays connected and its calls reach the wrong functions.",
+			"suites": [
+				"net_protocol_test"
+			]
+		},
+		{
+			"id": "quest-visit",
+			"file": "game/scripts/net/server_progress.gd",
+			"old": "node.level_id == spot[0] and node.net_position.distance_to(spot[1]) <= reach",
+			"new": "node.level_id == spot[0]",
+			"why": "A client finishes the first quest without walking anywhere.",
+			"suites": [
+				"progress_test"
+			]
+		},
+		{
+			"id": "quest-target",
+			"file": "game/scripts/quest/quest_tracker.gd",
+			"old": "if objective.target_id != id:",
+			"new": "if id.is_empty():",
+			"why": "Talking to anybody at all finishes the step that asks for one person.",
+			"suites": [
+				"quest_tracker_test"
+			]
+		},
+		{
+			"id": "basketball-three",
+			"file": "game/scripts/minigames/basketball/core/match_rules.gd",
+			"old": "absf(from.x - hoop.x) >= match_params",
+			"new": "absf(from.x - hoop.x) > match_params",
+			"why": "A shot from exactly the line gives 2 points instead of 3.",
+			"suites": [
+				"match_rules_test"
+			]
+		},
+		{
+			"id": "football-held-key",
+			"file": "game/scripts/minigames/head_football/football_match.gd",
+			"old": "players[1].previous = right_keys\n\t\tkickoff_ticks -= 1",
+			"new": "kickoff_ticks -= 1",
+			"why": "The right-hand player holds the kick key through the 3-2-1 and kicks first.",
+			"suites": [
+				"regression_gaps_test"
+			]
+		},
+		{
+			"id": "football-away-budget",
+			"file": "game/scripts/minigames/head_football/net/football_server_match.gd",
+			"old": "return _away[seat] > REJOIN_TICKS or _used[seat] > AWAY_BUDGET",
+			"new": "return _away[seat] > REJOIN_TICKS",
+			"why": "A losing player drops the connection again and again and the match never ends.",
+			"suites": [
+				"regression_gaps_test"
+			]
+		},
+		{
+			"id": "badminton-short-serve",
+			"file": "game/scripts/minigames/badminton/core/badminton_match.gd",
+			"old": "(under_net or short_serve)",
+			"new": "under_net",
+			"why": "A serve that falls before the service line wins the point.",
+			"suites": [
+				"badminton_core_test"
+			]
+		},
+		{
+			"id": "pool-early-eight",
+			"file": "game/scripts/minigames/pool/core/pool_rules.gd",
+			"old": "elif group != Group.NONE and cleared:",
+			"new": "elif group != Group.NONE:",
+			"why": "Potting the 8 with balls of the group left wins the game.",
+			"suites": [
+				"pool_rules_test"
+			]
+		},
+		{
+			"id": "pool-spin",
+			"file": "game/scripts/minigames/pool/core/pool_sim.gd",
+			"old": "roll[ball] = q + along * (2.5 * slide)",
+			"new": "roll[ball] = q + along * (2.0 * slide)",
+			"why": "Follow and draw no longer carry the cue ball where the guide says.",
+			"suites": [
+				"pool_physics_test"
+			]
+		},
+		{
+			"id": "pingpong-deuce-serve",
+			"file": "game/scripts/minigames/pingpong/core/pingpong_params.gd",
+			"old": "if a >= close and b >= close:",
+			"new": "if a > close and b > close:",
+			"why": "At deuce the serve does not change after every point.",
+			"suites": [
+				"pingpong_rules_test"
+			]
+		},
+		{
+			"id": "piano-combo-miss",
+			"file": "game/scripts/minigames/piano/core/piano_judge.gd",
+			"old": "miss += 1\n\t\t\tcombo = 0",
+			"new": "miss += 1",
+			"why": "A missed note does not break the combo, so the score is too high and the server refuses it.",
+			"suites": [
+				"piano_core_test"
+			]
+		},
+		{
+			"id": "classroom-floor",
+			"file": "game/scripts/minigames/classroom/net/class_session.gd",
+			"old": "_finish(ClassRules.floor_step(number - 1)",
+			"new": "_finish(ClassRules.floor_step(number)",
+			"why": "A wrong answer to question 5 or 10 still pays its milestone.",
+			"suites": [
+				"classroom_session_test"
+			]
+		},
+		{
+			"id": "classroom-answer-leak",
+			"file": "game/scripts/minigames/classroom/net/class_session.gd",
+			"old": "if phase == Phase.REVEAL:\n\t\t\tstate.screen.answer",
+			"new": "if phase in [Phase.LOCKED, Phase.REVEAL]:\n\t\t\tstate.screen.answer",
+			"why": "The answer is sent to the class before it is revealed.",
+			"suites": [
+				"regression_gaps_test"
+			]
+		},
+		{
+			"id": "ban-session-login",
+			"file": "game/scripts/net/server_login.gd",
+			"old": ".get(\"banned_until\", 0)) > now:",
+			"new": ".get(\"banned_until\", 0)) > now and session_hash.is_empty():",
+			"why": "A banned player comes back with the session the browser kept.",
+			"suites": [
+				"moderation_test"
+			]
+		},
+		{
+			"id": "deletion-major",
+			"file": "game/scripts/net/account_store.gd",
+			"old": "SET google_sub = ?, name = ?, major = '', avatar_json",
+			"new": "SET google_sub = ?, name = ?, avatar_json",
+			"why": "A deleted account keeps the major its player chose.",
+			"suites": [
+				"account_store_test"
+			]
+		},
+		{
+			"id": "match-saved-score",
+			"file": "game/scripts/net/server_ratings.gd",
+			"old": "\"score_a\": int(result.score[0]), \"score_b\": int(result.score[1])",
+			"new": "\"score_a\": int(int(result.winner) == 0), \"score_b\": int(int(result.winner) == 1)",
+			"why": "Every match saved with ratings is kept as 1:0 or 0:1 instead of its score.",
+			"suites": [
+				"minigame_outcomes_test"
+			]
+		},
+		{
+			"id": "round-refused-stays-open",
+			"file": "game/scripts/net/server_scores.gd",
+			"old": "\t\t_rounds.erase(player_id)\n\t\tlobby.send_round_result(",
+			"new": "\t\tlobby.send_round_result(",
+			"why": "A modified client tries forged summaries of one round until one is accepted.",
+			"suites": [
+				"minigame_outcomes_test"
+			]
+		},
+		{
+			"id": "round-equal-record",
+			"file": "game/scripts/net/server_scores.gd",
+			"old": "{\"row_id\": row_id, \"new_record\": score > best_before",
+			"new": "{\"row_id\": row_id, \"new_record\": score >= best_before",
+			"why": "The best score reached again pays the point of a record every time.",
+			"suites": [
+				"minigame_outcomes_test"
+			]
+		},
+		{
+			"id": "friend-bonus-pending",
+			"file": "game/scripts/net/server_drl.gd",
+			"old": "if not row.is_empty() and int(row.status) == AccountStore.FRIEND_ACCEPTED:",
+			"new": "if not row.is_empty():",
+			"why": "A friend request nobody accepted already pays the friend bonus.",
+			"suites": [
+				"minigame_outcomes_test"
+			]
+		}
+	]
+}

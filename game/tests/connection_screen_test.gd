@@ -148,14 +148,15 @@ func _server(port: int, dev_login: bool = true) -> NetServer:
 	server.dev_login = dev_login
 	server.db_path = RESUME_DB
 	root.add_child(server)
-	server.start()
+	NetTestSupport.allow_late_packets(self)
+	check_eq(server.start(), OK, "The server listens on port %d" % port)
 	return server
 
 
 ## A lost connection is picked up without asking: connect again, log in again, join the same room again.
 func _test_resume() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(RESUME_DB))
-	var port := 20000 + randi() % 20000
+	var port := NetTestSupport.free_port()
 	var server := _server(port)
 	var game := await _start("ws://127.0.0.1:%d" % port)
 	var screen := game.connection_screen

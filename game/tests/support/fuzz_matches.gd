@@ -5,6 +5,8 @@ extends RefCounted
 ## anything more and the match has to end by itself. "" when every rule held, else what went wrong.
 
 ## Per tick: the chance that seat 1 sends something, that a player's connection changes, and that a message is lost.
+## Strokes of a table-tennis rally that will not end (TB-17): people reach a tenth of it.
+const ENDLESS_RALLY := 60
 const SEND := 0.35
 const JOLT := 0.004
 const LOST := 0.15
@@ -281,7 +283,10 @@ static func pingpong(gen: FuzzGen) -> String:
 			for paddle in play.game.paddles:
 				if not paddle.position.is_finite() or absf(paddle.position.x) > 3.0:
 					return "a paddle is gone (%s)" % paddle.position
-			return players.score_problem(play.game.score))
+			return players.score_problem(play.game.score), func() -> void:
+				# TB-17: nobody moves any more, and the ball may still go from paddle to paddle. Any other match has to end by itself.
+				if play.game.rules.strokes > ENDLESS_RALLY:
+					play.forfeit(0, "x"))
 
 
 ## A lesson of the classroom with five people pressing anything, standing up and dropping out.

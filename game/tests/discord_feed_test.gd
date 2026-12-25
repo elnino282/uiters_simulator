@@ -136,6 +136,7 @@ func _test_weekly() -> void:
 	await process_frame
 	check_eq(sent.size(), 2, "A restarted server posts nothing twice")
 	# The database refuses the week after the post.
+	expect_error("SQL error: test")
 	store._exec("CREATE TRIGGER no_week BEFORE UPDATE ON meta BEGIN SELECT RAISE(ABORT, 'test'); END")
 	store.add_score(a, ShootoutRules.GAME_ID, 22, 1.0, "{}", next + 86400)
 	now[0] = next + 7 * 86400 + 8 * 3600
@@ -198,6 +199,7 @@ func _test_locked_reminder() -> void:
 	store.add_report(a, b, ModerationRules.Reason.SPAM, "ABCD", "[]", int(now[0]))
 	var sent: Array = []
 	var feed := _feed(store, {"mod_url": MOD}, now, sent, [204])
+	expect_error("SQL error: database is locked")
 	check(other._exec("BEGIN EXCLUSIVE"), "Another process locks the database")
 	feed.tick()
 	await process_frame

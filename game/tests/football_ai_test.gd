@@ -1,29 +1,17 @@
-extends SceneTree
+extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/football_ai_test.gd
 ## The head-football computer player (PD-066): every level plays, matches repeat by seed, shots go forward, and the
 ## levels are ordered.
 
 const LEVELS: Array[StringName] = [&"easy", &"normal", &"hard"]
 
-var checks := 0
-var failures := 0
 
-
-func _init() -> void:
+func run_tests() -> void:
 	_levels_play()
 	_repeatable()
 	_shots_go_forward()
 	_beats_a_statue()
 	_hard_beats_easy()
-	print("FOOTBALL_AI_TEST: %d checks, %d failures" % [checks, failures])
-	quit(1 if failures > 0 else 0)
-
-
-func check(condition: bool, label: String) -> void:
-	checks += 1
-	if not condition:
-		failures += 1
-		push_error("FAIL: " + label)
 
 
 func _params(level: StringName) -> FootballAIParams:

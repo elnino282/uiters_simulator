@@ -62,7 +62,7 @@ func _start() -> void:
 		nets.back().connect_to(NetTestSupport.url(server))
 	await NetTestSupport.wait_until(self, func() -> bool: return nets.all(func(net: NetClient) -> bool: return net.is_online()))
 	for index in 3:
-		await NetTestSupport.login(self, clients[index], names[index])
+		check(await NetTestSupport.login(self, clients[index], names[index]), "%s logs in" % names[index])
 		nets[index].join(names[index], RoomRules.PUBLIC_CODE)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return nets.all(func(net: NetClient) -> bool:
 		return net.room != null and _room().player_node(net.api.get_unique_id()) != null)), "Three clients are in the room")

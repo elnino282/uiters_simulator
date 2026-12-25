@@ -115,7 +115,7 @@ func _test_network() -> void:
 		(client.net as NetClient).connect_to(NetTestSupport.url(server))
 	check(await _wait(func() -> bool: return clients.all(func(c: Dictionary) -> bool: return (c.net as NetClient).is_online())), "Two clients connect")
 	for i in clients.size():
-		await NetTestSupport.login(self, clients[i], ["An", "Binh"][i])
+		check(await NetTestSupport.login(self, clients[i], ["An", "Binh"][i]), "Client %d logs in" % i)
 		(clients[i].net as NetClient).join(["An", "Binh"][i], RoomRules.PUBLIC_CODE)
 	var net_a := clients[0].net as NetClient
 	var net_b := clients[1].net as NetClient

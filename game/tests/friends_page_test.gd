@@ -386,7 +386,7 @@ func _test_shell() -> void:
 	var third_net := third.net as NetClient
 	third_net.connect_to(NetTestSupport.url(server))
 	await _wait(func() -> bool: return third_net.is_online())
-	await NetTestSupport.login(self, third, "Gia Huy")
+	check(await NetTestSupport.login(self, third, "Gia Huy"), "Gia Huy logs in")
 	third_net.join("Gia Huy", RoomRules.PUBLIC_CODE)
 	await _wait(func() -> bool: return third_net.room != null)
 	var third_account := server.login.account_of(third_net.api.get_unique_id())

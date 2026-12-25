@@ -249,6 +249,7 @@ func _test_store() -> void:
 	check_eq([store.discord_of(a).discord_user_id, store.discord_of(a).discord_visible], ["222", 0], "and starts hidden again")
 	check_eq(store._select("SELECT COUNT(*) AS n FROM discord_links")[0].n, 1, "one row per player")
 	# The constraint holds without the check in discord_link: a raw insert of a taken ID fails.
+	expect_error("UNIQUE constraint failed: discord_links.discord_user_id")
 	check(not store._exec("INSERT INTO discord_links (player_id, discord_user_id, discord_username, discord_linked_at) VALUES (?, '222', 'x', 1)", [b]),
 			"The table refuses a Discord ID that is taken (UNIQUE)")
 	check_eq(store.discord_owner("222"), a, "and the owner keeps it")
@@ -351,14 +352,13 @@ func _start() -> void:
 	server = (load(NetTestSupport.SERVER_SCENE) as PackedScene).instantiate() as NetServer
 	server.name = "Server"
 	server.start_on_ready = false
-	server.port = 20000 + randi() % 20000
-	http_port = 40000 + randi() % 20000
+	http_port = NetTestSupport.free_port()
 	server.http_port = http_port
 	server.dev_login = true
 	server.discord_config = NetConfig.discord_config({"DISCORD_LINK_ENABLED": "1", "DISCORD_CLIENT_ID": CLIENT_ID,
 			"DISCORD_CLIENT_SECRET": SECRET, "DISCORD_REDIRECT_URI": REDIRECT}, false)
 	root.add_child(server)
-	server.start()
+	check_eq(NetTestSupport.start_on_free_port(server), OK, "The server starts")
 	check(server.discord.enabled, "The server starts with linking on")
 	check(server.http != null and server.http.is_listening(), "and its HTTP port open")
 	server.discord.oauth.transport_override = _transport

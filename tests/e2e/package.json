@@ -1,0 +1,13 @@
+{
+	"name": "uiters-e2e",
+	"private": true,
+	"type": "module",
+	"description": "Browser tests of the Web Hosted release against a real server (npx playwright test; see playwright.config.mjs)",
+	"engines": { "node": ">=22.13" },
+	"scripts": {
+		"build": "node build.mjs",
+		"test": "playwright test",
+		"test:pr": "playwright test --grep @pr"
+	},
+	"devDependencies": { "@playwright/test": "1.66.1" }
+}

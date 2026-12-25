@@ -1,6 +1,6 @@
 ---
 name: godot-testing
-description: Write, run or fix automated checks for University Pixel Life — headless import, smoke, GDScript SceneTree suites (unit, signal, state-transition, integration, scene-load, server data), Python repository checks, builder freshness and Web export smoke. Use whenever code changes need verification, a test fails, CI is red, or someone asks whether something works.
+description: Write, extend or repair automated tests for University Pixel Life — GDScript SceneTree suites (unit, signal, state-transition, integration, scene-load, server data), multi-process network scenarios, browser tests of the Web build, fuzz and Python repository checks. Use when a feature or a fix needs a test, a test fails or is flaky, or CI is red. For the verdict whether a change works, use verify.
 ---
 
 # Godot testing
@@ -9,8 +9,8 @@ description: Write, run or fix automated checks for University Pixel Life — he
 Produce real, reproducible evidence of behaviour, and report it exactly as it happened.
 
 ## Trigger conditions
-"Add tests", "run the tests", "CI is failing", "does X still work", and any gameplay or
-pipeline change before reporting it as done.
+"Add tests", "this test is flaky", "CI is failing", and any new logic or fixed bug. To judge whether a change works before
+calling it done, use the `verify` skill.
 
 ## Required context
 `AGENTS.md` ("Testing requirements", "Definition of Done"); `docs/TESTING_STRATEGY.md`;
@@ -35,12 +35,12 @@ The change under test, its acceptance criteria, and the path to the Godot 4.7.2 
    `ticks()`, `tap_action()`). Model it on `gameplay_loop_test.gd`. Add a header comment with the exact
    run command. Build your own fixtures. Print a summary line and exit non-zero on failure.
 3. **Add to CI:** add a `suite` line to `game/tests/suites.txt` in the same change (kind, seconds, flags and
-   `--script res://tests/<feature>_test.gd`, label); CI picks it up.
+   `--script res://tests/<feature>_test.gd`, label) and its number of checks to `suite_counts.json`
+   (`run_godot_suites.py --only <feature>_test --update-counts`); CI picks it up.
 4. **Run by scope** (`AGENTS.md`, "Testing requirements"):
    1. The Python checks for touched tools or data.
    2. A game change: `python tools/run_godot_suites.py --godot <Godot 4.7.2> --only <text> --list`, confirm it lists
-      the suites you need besides "Import and parse" (a filter that matches nothing runs only the import and passes),
-      then run it without `--list`.
+      the suites you need besides "Import and parse" (a filter that matches nothing is an error), then run it without `--list`.
    3. A broad change: the same, one `--only` run for each area it affects. The full run is CI's job: run it locally
       only when the user asks, and do not repeat a check that passed unless its code has changed since.
 

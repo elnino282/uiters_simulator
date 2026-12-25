@@ -31,6 +31,10 @@ func run_tests() -> void:
 			_seed = int(argument.get_slice("=", 1))
 		elif argument.begins_with("--fuzz-only="):
 			_only = argument.get_slice("=", 1)
+	for refused: String in ["CryptoCore::b64_decode", "Condition \"ret.is_empty()\" is true"]:
+		allow_error(refused, "Marshalls reports base64 it cannot read, and encoding nothing; which cases hit it follows the seed")
+	allow_error("(ustring.cpp:2281, from net_config.gd:", "a --port with too many digits: the operator's own argument, and the default port is used")
+	allow_error("(ustring.cpp:2281, from admin_rules.gd:", "a number of 20 digits in the text of a challenge: only the admin writes it, and the warning stays right")
 	OS.add_logger(_watcher)
 	_text_targets()
 	_request_targets()

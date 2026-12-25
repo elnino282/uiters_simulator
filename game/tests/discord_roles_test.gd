@@ -62,6 +62,7 @@ func run_tests() -> void:
 # --- units ---
 
 func _test_vault() -> void:
+	expect_error("CryptoCore::b64_decode")
 	for bad: String in ["", "   ", "abc", Marshalls.raw_to_base64(PackedByteArray([1, 2, 3]))]:
 		check(DiscordTokenVault.from_base64(bad) == null, "A key that is not 32 bytes is refused ('%s')" % bad)
 	var vault := DiscordTokenVault.from_base64(KEY)
@@ -228,6 +229,7 @@ func _test_pushes() -> void:
 	after.tick()
 	check(calls.put == 1 and stored_at_put[-1] == "rt-2", "The rotated token is stored before the values are written")
 	check_eq(int(store.discord_counts().failing), 0, "and the push that worked clears the failures")
+	expect_error("SQL error: test")
 	store._exec("CREATE TRIGGER no_token BEFORE UPDATE OF refresh_sealed ON discord_role_sync BEGIN SELECT RAISE(ABORT, 'test'); END")
 	check(not store.discord_roles_set_token(a, "x"), "A token the database refuses is reported")
 	refresh[0] = token.call("rt-3")
@@ -260,6 +262,7 @@ func _test_locked_push() -> void:
 	oauth.transport_override = func(_method: int, url: String, _headers: PackedStringArray, body: String) -> Dictionary:
 		if url.ends_with("/oauth2/token"):
 			calls.append("token")
+			expect_error("SQL error: database is locked")
 			check(other._exec("BEGIN EXCLUSIVE"), "Another process locks the database")
 			return _ok(JSON.stringify({"access_token": "t", "scope": "identify role_connections.write", "refresh_token": "rt-2"}))
 		if url.ends_with("/role-connection"):
@@ -313,14 +316,13 @@ func _start() -> void:
 	server = (load(NetTestSupport.SERVER_SCENE) as PackedScene).instantiate() as NetServer
 	server.name = "Server"
 	server.start_on_ready = false
-	server.port = 20000 + randi() % 20000
-	http_port = 40000 + randi() % 20000
+	http_port = NetTestSupport.free_port()
 	server.http_port = http_port
 	server.dev_login = true
 	server.discord_config = NetConfig.discord_config({"DISCORD_LINK_ENABLED": "1", "DISCORD_CLIENT_ID": CLIENT_ID,
 			"DISCORD_CLIENT_SECRET": SECRET, "DISCORD_REDIRECT_URI": REDIRECT, "DISCORD_TOKEN_KEY": KEY}, false)
 	root.add_child(server)
-	server.start()
+	check_eq(NetTestSupport.start_on_free_port(server), OK, "The server starts")
 	check(server.discord.roles != null, "The server starts with the badges on")
 	check(server.discord.describe().contains("roles: on"), "and says so")
 	server.discord.oauth.transport_override = _transport

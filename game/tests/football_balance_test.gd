@@ -1,4 +1,4 @@
-extends SceneTree
+extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/football_balance_test.gd
 ## Head football round 7 (PD-066): shooting is the main way to score. Computer-against-computer matches with fixed
 ## seeds: kicks (drive, chip, volley, overhead, Super, driven down) score more goals than headers, headers are a
@@ -18,11 +18,8 @@ const FEWEST := 2
 const MOST := 18
 const IN_RANGE := 0.95
 
-var checks := 0
-var failures := 0
 
-
-func _init() -> void:
+func run_tests() -> void:
 	_low_drive()
 	_kick_beats_header()
 	var even := _series(&"normal", &"normal")
@@ -30,15 +27,6 @@ func _init() -> void:
 	var ladder := _series(&"hard", &"easy")
 	_report("Khó v Dễ", ladder)
 	check(ladder.score[0] > ladder.score[1] * 2, "Khó still beats Dễ clearly (%s)" % [ladder.score])
-	print("FOOTBALL_BALANCE_TEST: %d checks, %d failures" % [checks, failures])
-	quit(1 if failures > 0 else 0)
-
-
-func check(condition: bool, label: String) -> void:
-	checks += 1
-	if not condition:
-		failures += 1
-		push_error("FAIL: " + label)
 
 
 ## A ball on the grass clear of the toe is driven low (ground_drive_angle), not lofted as before (35° and more).

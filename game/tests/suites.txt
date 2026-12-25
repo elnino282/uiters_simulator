@@ -1,13 +1,16 @@
 # Every Godot check of CI, in order: tools/run_godot_suites.py runs them (CI: two suites at a time).
-# kind | seconds | arguments after `godot --headless --path game` | label
-#   import: the project import (runs first)   check: passes on exit 0 with no SCRIPT ERROR
-#   suite: a SceneTreeTest, which must also print "<SUITE>: N checks, M failures"   export: the Web export check
+# kind | seconds | arguments after `godot --headless --path game` | label | text a `check` prints only when it worked
+#   import: the project import (runs first)   export: the Web export check
+#   check: must exit 0 and print the text of the fifth column (Godot also exits 0 when it cannot load the script)
+#   suite: a SceneTreeTest, which must print "<SUITE>: N checks, M failures", with at least the N of suite_counts.json
 # seconds: the run time on a CI runner, measured there or taken as twice a Mac's (they balance the shards, and the longest
 #   suites start first; they never decide what runs); a new suite may say 2.
 
 import | 13 | --editor --quit | Import and parse
-check | 3 | --quit-after 60 | Smoke test
+check | 14 | --script res://tests/tools/parse_all.gd | All scripts compile (every .gd outside addons, also those that no suite loads) | scripts, 0 broken
+check | 3 | --verbose --quit-after 60 | Smoke test (the game starts at its splash screen, loads the title and the game shell and runs 60 frames) | Completed load for: 'res://scenes/main/game.tscn'
 export | 43 | export_overrides_check.gd | Web export and server export keep every scene's properties and the data resources (compare inside each pack)
+suite | 34 | --script res://tests/harness_test.gd | Test harness (error gate, expected errors, known bugs, waits that ran out)
 suite | 4 | --script res://tests/scene_load_test.gd | Scene loading (and the glyphs of every scene text in its font)
 suite | 1 | --script res://tests/dialogue_runner_test.gd | Dialogue runner
 suite | 9 | --script res://tests/ui_theme_test.gd | UI theme (and the tooltip panel)
@@ -36,6 +39,10 @@ suite | 12 | --fixed-fps 60 --script res://tests/chat_test.gd | Chat (rules, roo
 suite | 3 | --fixed-fps 60 --script res://tests/chat_panel_test.gd | Chat box, bottom HUD, name tags and bubbles in the shell (G2c)
 suite | 2 | --fixed-fps 60 --script res://tests/bubble_layout_test.gd | Chat bubbles in a crowd (two per speaker, timing, tail, lift and fold, twenty on one spot), name tags in a crowd (UI-10), six people close together (PX-14) and the spawn spread
 suite | 1 | --fixed-fps 60 --script res://tests/auth_test.gd | Accounts (Google ID tokens, SQLite store, login on the server, G3; a new login takes the session over, NET-07; session rotation, grace, 90-day lifetime, log out everywhere, SEC-L2)
+suite | 18 | --fixed-fps 60 --script res://tests/account_store_test.gd | Accounts database over its versions (files of the real stores of schema 1 to 12, schema equal to a new one, one failed statement, a cut-off migration, a newer file; an account deleted from every table)
+suite | 50 | --fixed-fps 60 --script res://tests/account_faults_test.gd | Accounts database against the disk and other programs (damaged, cut, read-only, locked files, a full disk; logins over a real server while the database is locked)
+suite | 32 | --fixed-fps 60 --script res://tests/account_crash_test.gd | Accounts database after kill -9 (a writer killed inside its transactions, the real server while players log in, save and check in)
+suite | 24 | --fixed-fps 60 --script res://tests/account_google_test.gd | Google's signing keys over HTTP (key set, max-age, unknown key once a minute, bad answers, login with a fetched and a changed key)
 suite | 3 | --fixed-fps 60 --script res://tests/login_screen_test.gd | Login screen and logging in from the shell (G3)
 suite | 22 | --fixed-fps 60 --script res://tests/session_test.gd | Remembered login, Đổi phòng, Đăng xuất and Đăng xuất mọi nơi in the shell (PD-088, SEC-L2)
 suite | 20 | --fixed-fps 60 --script res://tests/connection_screen_test.gd | Connection screen (covers campus during startup, server unreachable or lost, retry, reconnect on Tòa C floor 2, banned account, paused round, offline)
@@ -97,6 +104,10 @@ suite | 3 | --fixed-fps 60 --script res://tests/pingpong_campus_test.gd | Table 
 suite | 3 | --script res://tests/pingpong_netcode_test.gd | Table tennis netcode (two predictive clients, delayed bursts, the shown ball never jumps, service limits, drop in a rally, seat hold and its total, PD-114)
 suite | 10 | --fixed-fps 60 --script res://tests/pingpong_online_test.gd | Table tennis online (cross-room code, friends, races, shell, persistence, reconnect, PD-114)
 suite | 8 | --fixed-fps 60 --script res://tests/match_lobbies_test.gd | Shared 1v1 lobbies (private matches, court locks, rematch, reconnect, ranked play and per-sport Elo, PD-115)
+suite | 12 | --fixed-fps 60 --script res://tests/minigame_outcomes_test.gd | Every minigame played to its end (one row, exact ĐRL, daily, Elo, the court free again)
+suite | 30 | --fixed-fps 60 --script res://tests/minigame_exits_test.gd | Every way out of every minigame (leave, drop, both, takeover, room change, deletion, ban), and a server stop
+suite | 14 | --fixed-fps 60 --script res://tests/minigame_parallel_test.gd | Eight matches at once in two rooms (no snapshot, input or result in the wrong one)
+suite | 8 | --fixed-fps 60 --script res://tests/regression_gaps_test.gd | Rules that no other suite watched, found by planting bugs (tools/mutation_check.py)
 suite | 2 | --fixed-fps 60 --script res://tests/game_feel_test.gd | Shared game feel (tier values, hit-stop cap, trauma decay and squared curve, lean, less motion, streak pitch reset, rally particles, Music duck, pool, table tennis and classroom event map; the end of a match: length, words, skip, vibration, less motion, sliding result)
 suite | 16 | --script res://tests/basketball_core_test.gd | Basketball core (G6a; the server's replay of a round's throws, SEC-H2)
 suite | 1 | --script res://tests/shot_camera_test.gd | Ném bóng camera (G6a)
@@ -190,12 +201,12 @@ suite | 2 | --fixed-fps 60 --script res://tests/campus_movement_test.gd | Campus
 suite | 2 | --fixed-fps 60 --script res://tests/foot_box_sort_test.gd | Player foot box and Y-sort (GF-08: drawn in front of the props, desks and chairs it walks up to)
 suite | 1 | --fixed-fps 60 --script res://tests/fence_row_test.gd | Fence row regression
 suite | 7 | --fixed-fps 60 --script res://tests/campus_2d_prototype_test.gd | Campus 2D prototype (Phase 02)
-check | 1 | --script res://scripts/campus/campus_reimport_cli.gd -- --dry-run | Campus re-import is up to date
+check | 1 | --script res://scripts/campus/campus_reimport_cli.gd -- --dry-run | Campus re-import is up to date | "Summary: no changes"
 suite | 2 | --fixed-fps 60 --script res://tests/gate_pixel_art_demo_test.gd | Gate pixel-art demo (Phase 03)
 suite | 1 | --fixed-fps 60 --script res://tests/campus_debug_keys_test.gd | Campus debug keys
-check | 1 | --script res://scripts/campus/gate_demo_cli.gd -- --check | Gate demo is up to date
+check | 1 | --script res://scripts/campus/gate_demo_cli.gd -- --check | Gate demo is up to date | GatePixelArtDemo: no changes
 suite | 3 | --fixed-fps 60 --script res://tests/campus_pixel_art_test.gd | Full pixel-art campus (main scene)
-check | 2 | --script res://scripts/campus/campus_pixel_cli.gd -- --check | Full campus scene is up to date
+check | 2 | --script res://scripts/campus/campus_pixel_cli.gd -- --check | Full campus scene is up to date | CampusPixelArt: no changes
 suite | 2 | --fixed-fps 60 --script res://tests/campus_ground_v02_test.gd | Ground v02 overlay (main scene)
-check | 1 | --script res://scripts/campus/campus_ground_v02_cli.gd -- --check | Ground v02 overlay is up to date
-check | 1 | --script res://scripts/campus/campus_map_cli.gd -- --check | Campus map shapes are up to date (PERF-06)
+check | 1 | --script res://scripts/campus/campus_ground_v02_cli.gd -- --check | Ground v02 overlay is up to date | CampusGroundV02: no changes
+check | 1 | --script res://scripts/campus/campus_map_cli.gd -- --check | Campus map shapes are up to date (PERF-06) | CampusMapShapes: no changes

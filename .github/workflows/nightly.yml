@@ -1,0 +1,197 @@
+name: Nightly tests
+# What is too long or too random for a pull request (docs/TESTING_STRATEGY.md): new seeds for the fuzz suites, the long
+# multiplayer run, every browser test, the whole suite list three times to find flaky suites, and whether the suites notice
+# planted bugs. It blocks nothing: a red run is a bug or a flaky test to look at. Its report names the seed and the command
+# that repeats a failure. By hand: Actions tab, with a seed to repeat a run. A test step has a shorter time limit than its job:
+# a job that runs out of time is cancelled and reports nothing.
+# GitHub starts it from main only, and stops scheduling it after 60 days without activity in the repository.
+on:
+  schedule:
+    - cron: '37 19 * * *' # 02:37 in Vietnam
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Seed of the random tests (empty = the number of the run)
+        default: ''
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  GIT_LFS_SKIP_SMUDGE: "1"
+  SEED: ${{ inputs.seed || github.run_number }}
+  # The same release and checksums as ci.yml (tests/test_ci_workflows.py keeps them equal).
+  GODOT_RELEASE: 4.7.2-stable
+  GODOT_BIN: Godot_v4.7.2-stable_linux.x86_64
+  GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+  TEMPLATES_SHA512: ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079
+  # Three files of that templates archive, checked on every run before the cached copies are used.
+  WEB_TEMPLATE_SHA256: d3ee2f08cef0cf3cf6678a6355a92a8db48ccdd35cbd2e8bfd5f0e8a0b4032a0
+  LINUX_TEMPLATE_SHA256: d9f79ab89b5ae369aeed11c6052d402e8218cd503bf85b4a235f9c30c46a7c63
+  TEMPLATE_VERSION_SHA256: 38885c88f75abbc797a1db7559719800279a00cfb9fa8b2e2868a7f6f84bad2e
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pinned Godot editor
+        id: godot
+        uses: ./.github/actions/setup-godot
+      - name: Import the project
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+        run: '"$GODOT" --headless --path game --editor --quit'
+      - name: Fuzz suites with new seeds
+        timeout-minutes: 25
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+          REPORT_DIR: ${{ runner.temp }}/report
+        run: python3 tools/test.py fuzz --godot "$GODOT" --seed "$SEED" --jobs 4 --report-dir "$REPORT_DIR"
+      - name: Report
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/test-report
+        with:
+          dir: ${{ runner.temp }}/report
+          name: report-fuzz
+
+  net-long:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pinned Godot editor
+        id: godot
+        uses: ./.github/actions/setup-godot
+      - name: Import the project
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+        run: '"$GODOT" --headless --path game --editor --quit'
+      - name: Long multiplayer run (tests/net/run.py)
+        timeout-minutes: 50
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+          REPORT_DIR: ${{ runner.temp }}/report
+        run: python3 tests/net/run.py --godot "$GODOT" --profile long --seed "$SEED" --report-dir "$REPORT_DIR"
+      - name: Report
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/test-report
+        with:
+          dir: ${{ runner.temp }}/report
+          name: report-net-long
+
+  e2e:
+    # Every browser test, on a release built here.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pinned Godot editor and export templates
+        id: godot
+        uses: ./.github/actions/setup-godot
+        with:
+          templates: 'true'
+      - name: Import the project
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+        run: '"$GODOT" --headless --path game --editor --quit'
+      - name: Build the release (deploy/build.sh)
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+          UITERS_NO_BROTLI: '1'
+        run: bash deploy/build.sh "$RUNNER_TEMP/release" "$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short=8 HEAD)"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+      - name: Playwright and its Chromium (package-lock.json)
+        working-directory: tests/e2e
+        run: npm ci --ignore-scripts && npx playwright install --with-deps --only-shell chromium
+      - name: The Web build in a browser (tests/e2e, all)
+        timeout-minutes: 43 # Playwright ends the run itself after its globalTimeout
+        working-directory: tests/e2e
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+          UITERS_WEB_DIR: ${{ runner.temp }}/release/web
+          UITERS_REPORT_DIR: ${{ runner.temp }}/report
+        run: npx playwright test
+      - name: Report
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/test-report
+        with:
+          dir: ${{ runner.temp }}/report
+          name: report-e2e
+
+  flaky:
+    # Each suite three times in a row: one that does not end the same way each time is flaky.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pinned Godot editor
+        id: godot
+        uses: ./.github/actions/setup-godot
+      - name: Every suite three times, shard ${{ matrix.shard }}/4
+        timeout-minutes: 50
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+          REPORT_DIR: ${{ runner.temp }}/report
+          SHARD: ${{ matrix.shard }}/4
+        run: >-
+          python3 tools/run_godot_suites.py --godot "$GODOT" --shard "$SHARD" --jobs 2 --timeout 300 --repeat 3
+          --report-dir "$REPORT_DIR"
+      - name: Report
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/test-report
+        with:
+          dir: ${{ runner.temp }}/report
+          name: report-flaky-${{ matrix.shard }}
+
+  mutation:
+    # Planted bugs that the suites must notice (tests/mutations.json).
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pinned Godot editor
+        id: godot
+        uses: ./.github/actions/setup-godot
+      - name: Import the project
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+        run: '"$GODOT" --headless --path game --editor --quit'
+      - name: Mutations (tools/mutation_check.py)
+        timeout-minutes: 50
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+          REPORT_DIR: ${{ runner.temp }}/report
+        run: python3 tools/mutation_check.py --godot "$GODOT" --jobs 3 --report-dir "$REPORT_DIR"
+      - name: Report
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/test-report
+        with:
+          dir: ${{ runner.temp }}/report
+          name: report-mutation
