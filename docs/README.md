@@ -1,13 +1,14 @@
 # Documentation index
 
-Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) (current state, roadmap, open items) and the repository rules in
-[AGENTS.md](../AGENTS.md), which say which docs to read for each kind of task and set the documentation rules: one fact in one place, current state only, history
-in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are English (EN).
+The repository rules are in [AGENTS.md](../AGENTS.md); its table says which document to read for which task. One fact lives
+in one place, and documents hold the current state only: history is in git. Language: owner-facing documents are Vietnamese
+(VI), engineering documents are English (EN).
 
 ## Project
 
 | Doc | Lang | Contents |
 |---|---|---|
+| [PRODUCT.md](PRODUCT.md) | VI | What the game is, for whom, its principles and what it will not do |
 | [PROJECT_STATUS.md](PROJECT_STATUS.md) | VI | State of each area, the roadmap, latest test baseline, known issues, risks, owner items |
 | [GDD.md](GDD.md) | VI | Game design: vision, decisions, first quest, avatars, screen flow, technology |
 | [PLAYTEST.md](PLAYTEST.md) | VI | Playtest session plan, the two-player demo script, and the real-phone checks still open |
@@ -18,6 +19,9 @@ in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are En
 
 | Doc | Lang | Contents |
 |---|---|---|
+| [SECURITY.md](SECURITY.md) | EN | Reporting, threat model, and the rules for server, data, admin and secrets |
+| [LESSONS.md](LESSONS.md) | EN | Mistakes that cost time: cause, rule, evidence and what guards them |
+| [AI_WORKFLOW.md](AI_WORKFLOW.md) | EN | Claude Code and Codex setup, several agents at once, reviews, context |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | EN | The running system by area: shell and levels, network and server, campus, characters, minigames, UI, CI |
 | [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md) | EN | Decision log (PD-001…); only `Accepted` entries may be implemented |
 | [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md) | EN | Why the design looks like this: goals, dependency rules, patterns in use and deferred |
@@ -61,6 +65,7 @@ in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are En
 
 | Doc | Lang | Contents |
 |---|---|---|
+| [DESIGN.md](DESIGN.md) | EN | The design in one page: main tokens and rules, and where each source of truth is |
 | [art/STYLE_GUIDE.md](art/STYLE_GUIDE.md) | EN | Pixel-art style rules, shared palette, render settings, naming |
 | [art/UI_STYLE.md](art/UI_STYLE.md) | VI | UI style "Sổ tay gỗ": palette, panels, type scale, layouts per screen, touch mode, Figma node IDs |
 | [art/ASSET_PIPELINE.md](art/ASSET_PIPELINE.md) | EN | Folders, manifests, statuses, validation |

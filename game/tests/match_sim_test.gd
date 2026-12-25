@@ -297,16 +297,19 @@ func _test_jump() -> void:
 
 
 ## One jump shot by the holder of `team` from `x`, J held for `hold` ticks then let go, the other athlete far away.
-## Returns the points scored.
-func _shoot(rng_seed: int, x: float, hold: int, team: int = 0) -> int:
+## Returns the points scored. With `button` SUPER and a full bar it is a super shot.
+func _shoot(rng_seed: int, x: float, hold: int, team: int = 0, button: int = Intent.THROW) -> int:
 	var sim := _live(rng_seed)
 	if team == 1:
 		sim.rules.possession = 1
 		sim._setup_inbound(-1)
 		_step(sim, {}, PARAMS.inbound_ticks)
 	sim.athletes[team].pos = Vector2(x, 0)
-	sim.athletes[1 - team].pos = Vector2(PARAMS.rim_x(-MatchRules.attack_side(team)), 0)
-	_step(sim, {team: Intent.make(Vector2.ZERO, Intent.THROW)}, hold + 1)
+	# Out of the way: behind the shooter, or under the rim when it shoots from its own end.
+	var side := MatchRules.attack_side(team)
+	sim.athletes[1 - team].pos = Vector2(PARAMS.rim_x(side if absf(PARAMS.rim_x(side) - x) > 300.0 else -side), 0)
+	sim.athletes[team].energy = PARAMS.energy_max
+	_step(sim, {team: Intent.make(Vector2.ZERO, button)}, hold + 1)
 	_step(sim, {}, 240)
 	var score := _last(&"score")
 	return int(score[3]) if not score.is_empty() else 0
@@ -375,6 +378,16 @@ func _test_jump_shot() -> void:
 	for rng_seed in 30:
 		near_late += 1 if _shoot(rng_seed, HOOP.x - 100.0, PARAMS.sweet_tick + 3) > 0 else 0
 	check(off_far < near_late, "Three ticks late is still green near the rim but not far out (%d near, %d far, of 30)" % [near_late, off_far])
+
+	# From any distance: a release at once scores now and then, one on the sweet tick far more.
+	for distance: float in [100.0, 140.0, 185.0, 200.0, 260.0, 320.0, 420.0, 500.0]:
+		var tapped := 0
+		var sweet := 0
+		for rng_seed in 60:
+			tapped += 1 if _shoot(rng_seed * 13 + 1, HOOP.x - distance, 2) > 0 else 0
+			sweet += 1 if _shoot(rng_seed * 13 + 1, HOOP.x - distance, PARAMS.sweet_tick) > 0 else 0
+		check(tapped <= 21, "%d px: the worst release scores 35 %% at the very most (%d of 60)" % [distance, tapped])
+		check(sweet >= (54 if distance <= 320.0 else 36) and sweet >= tapped * 2, "%d px: a sweet one far more (%d of 60)" % [distance, sweet])
 
 	var held := _live()
 	held.athletes[0].pos = Vector2(HOOP.x - 100.0, 0)
@@ -481,6 +494,12 @@ func _test_super() -> void:
 		_step(far, {}, 240)
 		makes += 1 if far.rules.score[0] == 3 else 0
 	check_eq(makes, 10, "A super shot has no error: from 280 px it scores every time")
+	var missed := []
+	for seat in 2:
+		for distance in range(60, 541, 20):
+			if _shoot(1, PARAMS.rim_x(MatchRules.attack_side(seat)) - MatchRules.attack_side(seat) * distance, 0, seat, Intent.SUPER) == 0:
+				missed.append([seat, distance])
+	check_eq(missed, [], "and so it does from anywhere on the court, at either rim")
 	for jump_at: int in [PARAMS.super_ticks / 2, PARAMS.super_ticks + 2]:
 		var guarded := _live()
 		guarded.athletes[0].pos = Vector2(HOOP.x - 120.0, 0)

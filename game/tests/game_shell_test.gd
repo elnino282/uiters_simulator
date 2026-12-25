@@ -27,6 +27,7 @@ func run_tests() -> void:
 	_test_binding()
 	await _test_reload()
 	_test_npc_memory()
+	_test_event_item()
 	_test_announcements()
 	check(true, "Ran to the end")
 	game.queue_free()
@@ -121,6 +122,18 @@ func _test_npc_memory() -> void:
 	check(memory.facts_for(BINH).match_result.is_empty(), "NPCs: another login starts without the first one's match")
 	game.net.drl_received.emit({"drl": 410, "badge": 3, "mssv": "26990001"})
 	check_eq(memory.facts_for(BINH).match_result, DialogueFacts.WON, "NPCs: the first account finds its own again")
+
+
+## A seasonal event's item (the Santa hat, G12e) comes with the ĐRL state and has its notice.
+func _test_event_item() -> void:
+	game.toast.seconds = 0.0
+	_clear_toast()
+	game.net.drl_received.emit({"drl": 418, "badge": 3, "gained": 8, "reasons": [DrlRules.DAILY], "items": [], "event_items": ["item_santa_hat"]})
+	var notices: Array[String] = []
+	while game.toast.visible:
+		notices.append(game.toast.current())
+		game.toast._process(1.0)
+	check(notices.has(Toast.ITEM_FORMAT % "Mũ Noel"), "The event's item is told (%s)" % [notices])
 
 
 ## Both kinds of line come over the one announcement channel (net.announcement): the deploy's notice, with or without

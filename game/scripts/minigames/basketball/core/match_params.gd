@@ -92,6 +92,10 @@ extends Resource
 @export var max_error: float = 60.0
 @export var free_range: float = 120.0
 @export var distance_error: float = 0.02
+## A shot from farther than arc_range peaks this much higher (above ball.arc_height) per pixel beyond it, so that a long
+## one still drops into the ring.
+@export var arc_range: float = 180.0
+@export var arc_per_px: float = 0.18
 ## G8T-3: a shot from a W jump (J held in the air) has its window this many times as wide as a jump shot's.
 @export var air_green_scale: float = 1.0
 ## A pump fake (S/↓ held with the ball) stays up while held; after letting go, a moment before anything else.

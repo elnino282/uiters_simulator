@@ -68,15 +68,12 @@ func _bodies() -> Array[Node]:
 
 func _test_props() -> void:
 	var roads: Array[PackedVector2Array] = []
-	for node in main.get_node("CampusGroundV02/Roads").get_children():
-		# Slivers hidden by main.tscn (under the Sân cờ plaza) are not drawn, so they are not roads to keep off.
-		if (node as Polygon2D).visible:
-			roads.append((node as Polygon2D).polygon)
+	for road in CampusGroundV02Builder.pieces(main.get_node("CampusGroundV02/Roads")):
+		roads.append(road.polygon)
 	# Parking surfaces painted over the road (the checkpoint patches, the strip) are not road to keep off.
 	var paved: Array[PackedVector2Array] = []
-	for node in main.get_node("CampusGroundV02/Courts").get_children():
-		var court := node as Polygon2D
-		if court.visible and court.texture != null and court.texture.resource_path.contains("parking"):
+	for court in CampusGroundV02Builder.pieces(main.get_node("CampusGroundV02/Courts")):
+		if court.surface == "parking":
 			paved.append(court.polygon)
 	# So are the parking pads of the hand-owned overlay (the strip pad, the hall's apron; it sits at the origin).
 	for node in main.get_node("ParkingGround").find_children("*", "Polygon2D", true, false):
@@ -167,18 +164,18 @@ func _test_grass_plot_tree_placement(trees: Node2D) -> void:
 	var off_grass := PackedStringArray()
 	var too_close := PackedStringArray()
 	var forecourt := main.get_node("ToaAForecourtGround")
+	var surfaces := {}
+	for layer in ["Pavement", "Verges", "Kerbs", "Roads", "Courts"]:
+		surfaces[layer] = CampusGroundV02Builder.pieces(main.get_node("CampusGroundV02/%s" % layer))
 	for i in points.size():
 		var point := points[i]
 		for offset in [Vector2.ZERO, Vector2(-4, 0), Vector2(4, 0), Vector2(0, -3), Vector2(0, 3)]:
 			var at: Vector2 = point + offset
 			var on_grass := true
-			for layer in ["Pavement", "Verges", "Kerbs", "Roads", "Courts"]:
-				for child in main.get_node("CampusGroundV02/%s" % layer).get_children():
-					var surface := child as Polygon2D
-					if surface == null or not surface.is_visible_in_tree():
-						continue
-					if Geometry2D.is_point_in_polygon(surface.to_local(at), surface.polygon):
-						on_grass = surface.texture != null and surface.texture.resource_path.contains("grass")
+			for layer: String in surfaces:
+				for piece: CampusGroundV02Builder.Piece in surfaces[layer]:
+					if Geometry2D.is_point_in_polygon(at, piece.polygon):
+						on_grass = piece.surface.contains("grass")
 			for path in ["Plaza", "Path"]:
 				var overlay := forecourt.get_node(path) as Polygon2D
 				if Geometry2D.is_point_in_polygon(overlay.to_local(at), overlay.polygon):
@@ -208,19 +205,20 @@ func _test_san_co() -> void:
 		check(ground.find_children("*", "CollisionObject2D", true, false).is_empty(), "SanCoGround is display only")
 		check(is_equal_approx(fposmod(ground.global_position.x, 16.0), 0.0) and is_equal_approx(fposmod(ground.global_position.y, 16.0), 0.0),
 			"SanCoGround aligns to the 16 px paver grid (%s)" % ground.global_position)
-	for stray_path in [
-		"CampusGroundV02/Lawn/lawn_7c516110_0",
-		"CampusGroundV02/Pavement/pavement_95957e27_0_hole4",
-		"CampusGroundV02/Pavement/pavement_95957e27_0_hole5",
-		"CampusGroundV02/Verges/road_12bdbb69_0",
-		"CampusGroundV02/Verges/road_12bdbb69_1",
-		"CampusGroundV02/Kerbs/road_12bdbb69_0",
-		"CampusGroundV02/Kerbs/road_12bdbb69_1",
-		"CampusGroundV02/Roads/road_12bdbb69_0",
-		"CampusGroundV02/Roads/road_12bdbb69_1",
+	for stray_path: String in [
+		"Lawn/lawn_7c516110_0",
+		"Pavement/pavement_95957e27_0_hole4",
+		"Pavement/pavement_95957e27_0_hole5",
+		"Verges/road_12bdbb69_0",
+		"Verges/road_12bdbb69_1",
+		"Kerbs/road_12bdbb69_0",
+		"Kerbs/road_12bdbb69_1",
+		"Roads/road_12bdbb69_0",
+		"Roads/road_12bdbb69_1",
 	]:
-		var stray := main.get_node_or_null(stray_path) as CanvasItem
-		check(stray != null and not stray.visible, "Stray GroundV02 sliver %s is hidden" % stray_path)
+		var layer := CampusGroundV02Builder.pieces(main.get_node("CampusGroundV02").get_node(stray_path.get_slice("/", 0)))
+		check(not layer.is_empty() and layer.all(func(piece: CampusGroundV02Builder.Piece) -> bool: return piece.name != stray_path.get_slice("/", 1)),
+			"Stray GroundV02 sliver %s is not drawn" % stray_path)
 
 
 ## Line-up after the owner's photos: bare, white emblem, national (tallest), UIT, bare; all behind the sculpture.
@@ -353,9 +351,8 @@ func _test_trees() -> void:
 	check(trees.size() > 800, "The campus trees are in the scene (%d)" % trees.size())
 	var asphalt: Array[PackedVector2Array] = []
 	for layer in ["Roads", "Kerbs"]:
-		for node in main.get_node("CampusGroundV02/" + layer).get_children():
-			if (node as Polygon2D).visible:
-				asphalt.append((node as Polygon2D).polygon)
+		for piece in CampusGroundV02Builder.pieces(main.get_node("CampusGroundV02/" + layer)):
+			asphalt.append(piece.polygon)
 	var close := PackedStringArray()
 	var on_road := PackedStringArray()
 	for i in trees.size():

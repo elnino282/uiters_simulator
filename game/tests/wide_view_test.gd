@@ -28,6 +28,10 @@ func run_tests() -> void:
 		_test_map_and_card(view)
 	_test_insets_within()
 	await _set_view(BASE)
+	for window: Vector2i in [Vector2i(2532, 1170), Vector2i(1920, 945), Vector2i(2399, 1078)]:
+		await _test_dialogue(window)
+	root.size = BASE
+	await ticks(2)
 	game.queue_free()
 	await ticks(1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
@@ -91,6 +95,37 @@ func _test_map_and_card(view: Vector2i) -> void:
 	var card := game.mini_card
 	check_eq(card._effective_safe_rect(), Rect2(Vector2.ZERO, Vector2(view)).grow(-8.0),
 			"%s: a player's card may use the whole view less its margin" % view)
+
+
+## A talk starts in the wide campus view and is read on the 640x360 stage: the box must fit the stage, with a portrait
+## (the guard's) and without one, and a line's pages must be those of the stage.
+func _test_dialogue(window: Vector2i) -> void:
+	var gameplay := game.gameplay
+	var box := gameplay.dialogue_box
+	var text := box.get_node("%Text") as Label
+	var line := DialogueLine.new()
+	line.speaker = "Bảo vệ"
+	line.text = "Có giấy báo nhập học rồi thì hôm nay em vào bằng giấy này nhé. ".repeat(6).strip_edges()
+	var data := DialogueData.new()
+	data.lines.append(line)
+	for subject: StringName in [&"npc_gate_guard", &"npc_nobody"]:
+		root.size = window
+		await ticks(3)
+		check(root.get_visible_rect().size.x > BASE.x, "%s: the campus view is wide before the talk" % window)
+		gameplay._talk(data, subject, null)
+		await ticks(4)
+		var view := root.get_visible_rect()
+		var label := "%s, %s" % [window, subject]
+		check_eq(view.size, Vector2(BASE), "%s: the talk is on the stage" % label)
+		check_eq((box.get_node("%Portrait") as Control).visible, subject == &"npc_gate_guard", "%s: only the guard has a portrait" % label)
+		check(view.encloses(box.get_global_rect()), "%s: the box is on the screen (%s)" % [label, box.get_global_rect()])
+		for path: String in ["%Text", "%Speaker", "%Portrait"]:
+			var part := box.get_node(path) as Control
+			check(not part.visible or view.encloses(part.get_global_rect()), "%s: %s is on the screen" % [label, path])
+		check_eq(box._page_bounds.size() - 1, ceili(text.get_line_count() / float(DialogueBox.MAX_LINES)), "%s: every line of the text has a page" % label)
+		while gameplay.dialogue.is_active():
+			gameplay.dialogue.advance()
+		await ticks(2)
 
 
 func _test_insets_within() -> void:

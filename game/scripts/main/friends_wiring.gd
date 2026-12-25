@@ -3,7 +3,8 @@ extends RefCounted
 ## Friends on the client (G10, PD-058), split from the shell: the menu's Bạn bè page sends what the player asks to
 ## the server (NetFriends) and shows the list the server sends back. The same list gives the map column its
 ## "friends in the room" and the versus lobby the friends among the people it can invite. Refusals and events
-## (someone asked, someone accepted) show as notices. Nothing is kept on the client:
+## (someone asked, someone accepted) show as notices. A friend request, from the page or from a player's card, is said to be
+## sent once the server's list holds it. Nothing is kept on the client:
 ## offline, or before a room is joined, the page is empty and sends nothing.
 
 ## The page's Nhắn riêng (P1-4): the shell closes the menu and opens the chat to that friend.
@@ -36,6 +37,9 @@ var invites_waiting: int = 0:
 		invites_waiting = value
 		_refresh_dot()
 var _channel: NetFriends
+## The friend requests without an answer yet, oldest first (the server answers in order): {text (the notice once it is
+## saved), answered (Callable, see request)}.
+var _asked: Array[Dictionary] = []
 
 
 func _init(net_client: NetClient, friends_page: FriendsPage, menu_pages: MenuPages, hud_toast: Toast,
@@ -48,11 +52,12 @@ func _init(net_client: NetClient, friends_page: FriendsPage, menu_pages: MenuPag
 	net.room_joined.connect(func(_code: String) -> void:
 		_bind()
 		_channel.request_list())
-	net.disconnected.connect(func() -> void: _on_list({}))
+	net.disconnected.connect(func() -> void:
+		while not _asked.is_empty():
+			_settle(FriendRules.Refusal.NOT_LOGGED_IN)
+		_on_list({}))
 	page.request_submitted.connect(func(display_name: String) -> void:
-		if _ready_to_send():
-			_channel.send_request(display_name)
-			toast.show_message(SENT))
+		request(display_name, SENT, func(refusal: int) -> void: page.request_answered(refusal == FriendRules.Refusal.NONE)))
 	page.answered.connect(func(account_id: int, accept: bool) -> void:
 		if _ready_to_send():
 			_channel.answer(account_id, accept))
@@ -77,6 +82,16 @@ func open() -> void:
 		_channel.request_list()
 
 
+## Asks the room member called `display_name` to be friends. `sent_text` shows once the server has saved the request;
+## `answered` gets a FriendRules.Refusal: NONE then, or why it was not saved.
+func request(display_name: String, sent_text: String, answered: Callable) -> void:
+	if not _ready_to_send():
+		answered.call(FriendRules.Refusal.NOT_LOGGED_IN)
+		return
+	_asked.append({"text": sent_text, "answered": answered})
+	_channel.send_request(display_name)
+
+
 ## The account of the friend who is peer `peer_id` in this room; 0 for anyone else.
 func account_of_peer(peer_id: int) -> int:
 	for row: Dictionary in data.get("friends", []):
@@ -95,7 +110,9 @@ func _bind() -> void:
 		return
 	_channel = channel
 	_channel.friends_received.connect(_on_list)
-	_channel.refused.connect(func(reason: int) -> void: toast.show_message(FriendRules.refusal_text(reason)))
+	_channel.refused.connect(func(reason: int) -> void:
+		_settle(reason)
+		toast.show_message(FriendRules.refusal_text(reason)))
 	_channel.event_received.connect(func(kind: String, display_name: String) -> void:
 		var format: String = {"asked": ASKED_FORMAT, "accepted": ACCEPTED_FORMAT,
 				"blocked": BLOCKED_FORMAT, "reported": REPORTED_FORMAT, "letter": LETTER_FORMAT, "letters": LETTERS_FORMAT}.get(kind, "")
@@ -104,6 +121,7 @@ func _bind() -> void:
 
 
 func _on_list(list: Dictionary) -> void:
+	var known := _accounts_in(data, ["friends", "incoming", "outgoing"])
 	data = list
 	var here := PackedStringArray()
 	var peers: Array[int] = []
@@ -115,6 +133,25 @@ func _on_list(list: Dictionary) -> void:
 	_refresh_dot()
 	versus.friend_peers = peers
 	page.show_list(data, _ready_to_send())
+	# The list does not say which request it answers, and the name typed may be spelled differently in it: an account
+	# that was not in the list before is the one asked.
+	if not _asked.is_empty() and _accounts_in(list, ["friends", "outgoing"]).any(func(id: int) -> bool: return id not in known):
+		toast.show_message(_asked[0].text)
+		_settle(FriendRules.Refusal.NONE)
+
+
+## The oldest friend request on its way has its answer.
+func _settle(refusal: int) -> void:
+	if not _asked.is_empty():
+		(_asked.pop_front().answered as Callable).call(refusal)
+
+
+static func _accounts_in(list: Dictionary, keys: Array[String]) -> Array[int]:
+	var out: Array[int] = []
+	for key in keys:
+		for row: Dictionary in list.get(key, []):
+			out.append(int(row.id))
+	return out
 
 
 ## A red dot on the Bạn bè tab while friend requests (P1-6) or invitations wait for an answer.

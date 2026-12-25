@@ -2,6 +2,8 @@ class_name VirtualStick
 extends Control
 ## Multi-touch virtual thumbstick (PD-068) feeding `move_left`, `move_right`, `move_up`, `move_down`.
 ## Tracks its own finger index (`InputEventScreenTouch`/`Drag`) and also accepts mouse drag for PC testing.
+## Hiding the stick lets the actions go but still follows the finger, which steers again when the stick comes back;
+## release_all() forgets it.
 
 const INK := Color("222034")
 const WOOD := Color("674c3b")
@@ -15,6 +17,12 @@ const DEADZONE := 0.18
 @export var knob_texture: Texture2D
 
 var _finger: int = -1
+## Where the finger is and the point it steers around, in window pixels: a door can change the view (PD-069) and move
+## the stick on the screen while the thumb stays where it is. A window of another size (a phone's address bar, the phone
+## turned) moves both, so the point is then taken from the stick again.
+var _finger_at := Vector2.ZERO
+var _steer_from := Vector2.ZERO
+var _window_size := Vector2i.ZERO
 var _vector: Vector2 = Vector2.ZERO
 var _held := {&"move_left": 0.0, &"move_right": 0.0, &"move_up": 0.0, &"move_down": 0.0}
 
@@ -25,14 +33,21 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
-		release_all()
+	if what == NOTIFICATION_VISIBILITY_CHANGED:
+		if not is_visible_in_tree():
+			_let_go()
+		elif _finger != -1:
+			_steer()
 	elif what == NOTIFICATION_EXIT_TREE:
 		release_all()
 
 
 func release_all() -> void:
 	_finger = -1
+	_let_go()
+
+
+func _let_go() -> void:
 	_vector = Vector2.ZERO
 	for action: StringName in _held:
 		if _held[action] > 0.0:
@@ -42,13 +57,12 @@ func release_all() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
+	if _finger == -1 and not is_visible_in_tree():
 		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed and _finger == -1 and _contains_global(touch.position):
-			_finger = touch.index
-			_update_from_global(touch.position)
+			_take(touch.index, touch.position)
 			get_viewport().set_input_as_handled()
 		elif not touch.pressed and touch.index == _finger:
 			release_all()
@@ -62,8 +76,7 @@ func _input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed and _finger == -1 and _contains_global(mb.position):
-				_finger = -2
-				_update_from_global(mb.position)
+				_take(-2, mb.position)
 				get_viewport().set_input_as_handled()
 			elif not mb.pressed and _finger == -2:
 				release_all()
@@ -77,10 +90,27 @@ func _contains_global(pos: Vector2) -> bool:
 	return Rect2(Vector2.ZERO, size).has_point(get_global_transform_with_canvas().affine_inverse() * pos)
 
 
+func _take(finger: int, pos: Vector2) -> void:
+	_finger = finger
+	_window_size = Vector2i.ZERO
+	_update_from_global(pos)
+
+
+func _to_window() -> Transform2D:
+	return get_viewport().get_final_transform() * get_global_transform_with_canvas()
+
+
 func _update_from_global(pos: Vector2) -> void:
-	var local := get_global_transform_with_canvas().affine_inverse() * pos
-	var center := size * 0.5
-	var offset := local - center
+	_finger_at = get_viewport().get_final_transform() * pos
+	if is_visible_in_tree():
+		_steer()
+
+
+func _steer() -> void:
+	if _window_size != get_window().size:
+		_window_size = get_window().size
+		_steer_from = _to_window() * (size * 0.5)
+	var offset := _to_window().affine_inverse().basis_xform(_finger_at - _steer_from)
 	if offset.length() > radius:
 		offset = offset.normalized() * radius
 	_vector = offset / radius

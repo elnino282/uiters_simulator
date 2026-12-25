@@ -68,6 +68,10 @@ const LEFT_CODES := [1000, 3001]
 ## back gets no answer: a quick room switch or a few reconnects in a row must never meet it.
 const JOIN_RATE := 0.5
 const JOIN_BURST := 10.0
+## Joins an account may ask for, refused ones included: checking the name costs far more than the rest of a refusal, so
+## a flood of bad joins would hold up every player. Nobody types codes this fast; one over it gets no answer.
+const JOIN_TRY_RATE := 5.0
+const JOIN_TRY_BURST := 30.0
 ## Database requests of an account through may_query (profile card, friends list, friend request, letters, letter
 ## sent, letter heard, rating, profile save, block, unblock): twenty at once, then two a second (SEC-M6). Each piano
 ## screen asks for the letters and the friends list, and a request held back may get no answer, hence the burst.
@@ -76,9 +80,9 @@ const QUERY_BURST := 20.0
 ## Pings answered to a member in a room: a client sends one every NetClient.PING_SECONDS.
 const PING_RATE := 1.0
 const PING_BURST := 5.0
-## Seconds where a player stood is held after its connection ended (_position_holds): longer than ConnectionWiring
-## tries to pick the session up (RETRY_DELAYS, about two minutes).
-const POSITION_HOLD_SECONDS := 180.0
+## Seconds where a player stood is held after it left a room (_position_holds). Its client keeps the player there for as
+## long as the page is open, so this outlasts a tab left hidden or a laptop closed overnight.
+const POSITION_HOLD_SECONDS := 86400.0
 
 @export var lobby: NetLobby
 ## 0 reads the port from the command line (NetConfig).
@@ -101,8 +105,8 @@ const POSITION_HOLD_SECONDS := 180.0
 @export var client_id: String = ""
 ## The port of HttpCallbackServer (Discord's redirect, PD-105); 0 keeps it closed. Tests set it.
 @export var http_port: int = 0
-## The folder of the deploy's notice and of status.json (ServerMaintenance, OPS-03): the database's folder when the
-## server starts on ready; "" keeps it off (tests set one).
+## The folder of the deploy's notice and of status.json (ServerMaintenance, OPS-03), and of the open private rooms
+## (OpenRooms): the database's folder when the server starts on ready; "" keeps them off (tests set one).
 @export var maintenance_dir: String = ""
 ## The deleted accounts' file (DeletedAccounts, SEC-L6): beside the database file; empty for none (a database in memory).
 @export var deleted_accounts_path: String = ""
@@ -180,9 +184,10 @@ var _arriving: Dictionary[int, bool] = {}
 var _move_budget: Dictionary[int, float] = {}
 ## When each member was at the positions it reports, for the others to draw.
 var _stamps: Dictionary[int, PositionStamp] = {}
-## Account → {campus, level, at, until: uptime}: where the player stood when its connection ended (`campus`: on the
-## campus; `at` in `level` when it was in a shared level), POSITION_HOLD_SECONDS long, so that the session picked up
-## again (NET-08) or taken over (NET-07) starts there and its first positions are placed near it.
+## Account → {campus, level, at, placed, until: uptime}: where the player stood when it left its room (`campus`: on the
+## campus; `at` in `level` when it was in a shared level), POSITION_HOLD_SECONDS long, so that in the next room, and in a
+## session picked up again (NET-08) or taken over (NET-07), it starts there and its first positions are placed near it.
+## `placed`: the peer whose campus position was already placed (0: none); in another room it just walks on (_on_room_ready).
 var _position_holds: Dictionary[int, Dictionary] = {}
 var shared_levels: SharedLevels = preload("res://data/net/shared_levels.tres")
 ## A seasonal event to run whatever the date (`--event-now`, dev builds only, G12e).
@@ -206,6 +211,7 @@ var _connected_at: Dictionary[int, float] = {}
 var _login_refusals: Dictionary[int, int] = {}
 var _login_limit := RateLimit.new(LOGIN_RATE, LOGIN_BURST)
 var _join_limit := RateLimit.new(JOIN_RATE, JOIN_BURST)
+var _join_tries := RateLimit.new(JOIN_TRY_RATE, JOIN_TRY_BURST)
 var _query_limit := RateLimit.new(QUERY_RATE, QUERY_BURST)
 var _ping_limit := RateLimit.new(PING_RATE, PING_BURST)
 
@@ -354,6 +360,8 @@ func start() -> Error:
 	friends.may_query = may_query
 	moderation.may_query = may_query
 	match_hub.may_query = may_query
+	# As a lost connection: the match holds the seat, and a client still there hears the close and picks its session up.
+	match_hub.silent = func(peer_id: int) -> void: api.multiplayer_peer.disconnect_peer(peer_id)
 	chat.account_of = login.account_of
 	chat.name_of = func(peer_id: int) -> String: return _names.get(peer_id, "")
 	chat.greeted = func(peer_id: int, member: int) -> void:
@@ -398,6 +406,10 @@ func start() -> Error:
 	lobby.join_requested.connect(_on_join_requested)
 	lobby.room_ready.connect(_on_room_ready)
 	_open_room(RoomRules.PUBLIC_CODE)
+	for code in OpenRooms.read(maintenance_dir):
+		_open_room(code)
+		_listed[code] = false
+		_close_later(code)
 	print("NetServer: listening on port %d%s" % [listen_port, " (dev login on)" if dev_login else ""])
 	started.emit(listen_port)
 	return OK
@@ -779,6 +791,7 @@ func _on_account_deletion_requested(peer_id: int) -> void:
 	discord.delete_account(account)
 	activity.forget(peer_id)
 	_leave(peer_id)
+	_position_holds.erase(account)
 	login.forget(peer_id)
 	moderation.forget(account)
 	var now := int(Time.get_unix_time_from_system())
@@ -839,6 +852,8 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 	if not login.is_logged_in(peer_id):
 		lobby.send_refused(peer_id, RoomRules.Refusal.NOT_LOGGED_IN)
 		return
+	if not _join_tries.allow(login.account_of(peer_id), float(uptime.call())):
+		return
 	if display_name.length() > ServerLogin.NAME_RECEIVED_MAX:
 		lobby.send_refused(peer_id, RoomRules.Refusal.BAD_NAME)
 		return
@@ -887,6 +902,7 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 		_open_room(target)
 		if create:
 			_listed[target] = listed
+			OpenRooms.write(maintenance_dir, _listed.keys())
 	_leave(peer_id, false, target)
 	_closing.erase(target)
 	_room_holds.erase(login.account_of(peer_id))
@@ -909,7 +925,10 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	var node := room.spawn_player(peer_id, held.get("campus", SPAWN), _names[peer_id], login.avatar_of(peer_id))
 	_last_seen[peer_id] = RemotePlayer.now()
 	_stamps[peer_id] = PositionStamp.new()
-	_unplaced[peer_id] = true
+	if int(held.get("placed", 0)) == peer_id:
+		_move_budget[peer_id] = 0.0  # the same connection in another room: changing rooms moves nobody
+	else:
+		_unplaced[peer_id] = true
 	for member in members(code):
 		if member == peer_id:
 			node.set_visible_to(member, true)
@@ -937,8 +956,7 @@ func _leave(peer_id: int, dropped: bool = false, keep: String = "") -> void:
 	if code.is_empty():
 		return
 	_release_bench(lobby.room(code).player_node(peer_id))
-	if dropped:
-		_hold_position(peer_id, code)
+	_hold_position(peer_id, code)
 	piano_duet.forget(peer_id)
 	_room_of.erase(peer_id)
 	_last_seen.erase(peer_id)
@@ -961,9 +979,7 @@ func _leave(peer_id: int, dropped: bool = false, keep: String = "") -> void:
 	if dropped and RoomRules.is_public(code):
 		_hold_room(peer_id, code)
 	if dropped and RoomRules.is_private_code(code) and members(code).is_empty():
-		var timer := get_tree().create_timer(empty_room_grace)
-		_closing[code] = timer
-		timer.timeout.connect(_on_grace_over.bind(code, timer))
+		_close_later(code)
 	elif code != keep and code != RoomRules.PUBLIC_CODE and members(code).is_empty():
 		_close_room(code)
 	else:
@@ -983,6 +999,13 @@ func _hold_room(peer_id: int, code: String) -> void:
 		_room_holds[account] = {"code": code, "until": now + ROOM_HOLD_SECONDS}
 
 
+## Private room `code` is empty: it closes after empty_room_grace unless somebody joins it.
+func _close_later(code: String) -> void:
+	var timer := get_tree().create_timer(empty_room_grace)
+	_closing[code] = timer
+	timer.timeout.connect(_on_grace_over.bind(code, timer))
+
+
 ## Nobody came back to the emptied room in time (a later drop starts a timer of its own).
 func _on_grace_over(code: String, timer: SceneTreeTimer) -> void:
 	if _closing.get(code) == timer:
@@ -992,7 +1015,8 @@ func _on_grace_over(code: String, timer: SceneTreeTimer) -> void:
 func _close_room(code: String) -> void:
 	_closing.erase(code)
 	lobby.remove_room(code)
-	_listed.erase(code)
+	if _listed.erase(code):
+		OpenRooms.write(maintenance_dir, _listed.keys())
 	chat.forget_room(code)
 
 
@@ -1209,10 +1233,9 @@ func _move(node: RemotePlayer, where: Vector2) -> void:
 
 
 ## Where a member's first position may be: where the server holds it (on the campus where it left the campus or stood
-## when its connection ended, in a shared level its entry); on the campus also the spawn point for the `first` one of
+## when it left its last room, in a shared level its entry); on the campus also the spawn point for the `first` one of
 ## the connection (a new login on another device starts there) and, `arrived` from another level, the courts of Đi
-## nhanh (PX-17); in a shared level its arrival points and where it stood in that level when its connection
-## ended.
+## nhanh (PX-17); in a shared level its arrival points and where it stood in that level when it left its last room.
 func _first_anchors(peer_id: int, node: RemotePlayer, first: bool, arrived: bool) -> PackedVector2Array:
 	if not node.away:
 		var campus := PackedVector2Array([node.net_position])
@@ -1242,7 +1265,7 @@ func _on_travel_reported(peer_id: int, kind: String, target: String) -> void:
 	_last_seen[peer_id] = RemotePlayer.now()
 
 
-## The peer's connection ended in room `code`: where it stood is held for its account (_position_holds).
+## The peer leaves room `code`: where it stood is held for its account (_position_holds).
 func _hold_position(peer_id: int, code: String) -> void:
 	var now := float(uptime.call())
 	for account: int in _position_holds.keys():
@@ -1254,11 +1277,10 @@ func _hold_position(peer_id: int, code: String) -> void:
 		return
 	_position_holds[account] = {"campus": _campus_position.get(peer_id, SPAWN) if node.away else node.net_position,
 			"level": node.level_id if shared_levels.is_shared(node.level_id) else &"", "at": node.net_position,
-			"until": now + POSITION_HOLD_SECONDS}
+			"placed": 0 if _unplaced.has(peer_id) else peer_id, "until": now + POSITION_HOLD_SECONDS}
 
 
-## Where the account's player stood when its last connection ended, or {} (none, or longer ago than
-## POSITION_HOLD_SECONDS).
+## Where the account's player stood when it last left a room, or {} (none, or longer ago than POSITION_HOLD_SECONDS).
 func _held_position(account: int) -> Dictionary:
 	var held: Dictionary = _position_holds.get(account, {})
 	return held if not held.is_empty() and float(uptime.call()) <= float(held.until) else {}

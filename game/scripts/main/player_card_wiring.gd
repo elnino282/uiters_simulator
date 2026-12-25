@@ -2,7 +2,7 @@ class_name PlayerCardWiring
 extends RefCounted
 ## The mini card over another player (G12c): the picker finds a member under the pointer, the server sends that
 ## member's card (NetClient.profile_received), the MiniCard shows it beside the member; "Kết bạn" sends a friend
-## request by name (the friends channel of G10). Only in a room, while exploring. Safety (PD-084): Ẩn tin hides
+## request by name (ask_friend) and is offered again when the server refuses it. Only in a room, while exploring. Safety (PD-084): Ẩn tin hides
 ## the member's chat here (ChatWiring); Chặn and Báo cáo go to the server, and hide the member's chat at once too.
 ## A speaker's name in the chat opens the same card (PD-097), and the card of a friend offers Nhắn riêng;
 ## the Bạn bè tab's Rủ gặp opens it at the places to meet (PD-098). Chào goes to the GreetWiring (PX-27).
@@ -28,6 +28,9 @@ var _meet_peer: int = 0
 var _chat: ChatWiring
 ## Peer → the account of that friend, 0 for anyone else (FriendsWiring; the shell sets it).
 var friend_account: Callable = func(_peer: int) -> int: return 0
+## Sends a friend request: name, notice once it is saved, what to call with the answer (FriendsWiring.request; the shell
+## sets it).
+var ask_friend: Callable = func(_name: String, _sent_text: String, _answered: Callable) -> void: pass
 
 
 func _init(net: NetClient, picker: PlayerPicker, card: MiniCard, toast: Toast, chat: ChatWiring = null, greet: GreetWiring = null) -> void:
@@ -58,9 +61,10 @@ func _init(net: NetClient, picker: PlayerPicker, card: MiniCard, toast: Toast, c
 			_meet_peer = 0)
 	card.discord_copied.connect(func(discord_name: String) -> void: toast.show_message(DISCORD_COPIED % discord_name))
 	card.friend_requested.connect(func(display_name: String) -> void:
-		if net.friends != null and not display_name.is_empty():
-			net.friends.send_request(display_name)
-			toast.show_message(REQUEST_SENT % display_name))
+		var asked := card.peer()
+		ask_friend.call(display_name, REQUEST_SENT % display_name, func(refusal: int) -> void:
+			if refusal not in [FriendRules.Refusal.NONE, FriendRules.Refusal.ALREADY_ASKED] and card.peer() == asked:
+				card.show_friend("none")))
 	card.whisper_requested.connect(func(peer_id: int, display_name: String) -> void:
 		var account: int = friend_account.call(peer_id)
 		picker.clear()

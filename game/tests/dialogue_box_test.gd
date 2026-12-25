@@ -39,6 +39,7 @@ func run_tests() -> void:
 	await _test_portrait()
 	await _test_gate()
 	await _test_choices()
+	await _test_choice_burst()
 	await _test_npc_lines()
 	await _test_preview()
 
@@ -532,6 +533,51 @@ func _choice_data() -> DialogueData:
 		choice.reply = PackedStringArray(["Đáp: " + label])
 		data.lines[0].choices.append(choice)
 	return data
+
+
+## Someone who skims the lines meets the menu in the middle of a burst: nothing is picked before a pause, however the
+## presses come, and the first press after it picks at once.
+func _test_choice_burst() -> void:
+	_open_box()
+	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var made := record(runner.choice_made)
+	var data := _choice_data()
+	for how: String in ["E", "a click", "a tap"]:
+		for period: int in [6, 8, 12, 20]:
+			made.clear()
+			runner.start(data, &"npc_test")
+			await ticks(2)
+			var on_choice := Vector2.ZERO
+			for i in int(180.0 / period):
+				if box.is_choosing():
+					on_choice = box.choice_buttons()[0].get_global_rect().get_center()
+				if how == "E":
+					await tap_action(&"interact")
+				elif how == "a click":
+					await tap_gui(on_choice)
+				else:
+					await _tap(on_choice)
+				await ticks(period - 2)
+			var label := "%s every %.2f s" % [how, period / 60.0]
+			check(box.is_choosing() and made.is_empty(), "%s picks nothing unseen" % label)
+			await ticks(24)
+			check(box.choice_buttons()[0].has_focus(), "%s: the menu takes a pick 0.4 s after the last press" % label)
+			await tap_action(&"interact")
+			check_eq(made.size(), 1, "%s: then one press picks" % label)
+			while runner.is_active():
+				runner.advance()
+			await ticks(1)
+	# ↓ before the menu armed: it moves, so the E after it does not pick the first choice.
+	made.clear()
+	runner.start(data, &"npc_test")
+	await ticks(2)
+	await _press()
+	check(box.is_choosing() and box.is_input_locked(), "The menu has just opened")
+	await tap_action(&"ui_down")
+	check(box.choice_buttons()[1].has_focus(), "An arrow key moves at once")
+	await tap_action(&"interact")
+	check(made.size() == 1 and made[0][0] == 1, "and E picks the choice it moved to")
+	await _close_box()
 
 
 func _test_choices() -> void:

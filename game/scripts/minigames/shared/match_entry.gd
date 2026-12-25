@@ -76,10 +76,11 @@ static func keep_drilled(settings: LocalSettings, section: String) -> void:
 		settings.set_value(section, DRILLED_KEY, true)
 
 
-## Shows `steps` (MatchCoach.begin) over `screen`, under its pause, until each was done once on this device.
-static func coach(screen: Control, settings: LocalSettings, section: String, steps: Array) -> void:
+## Shows `steps` (MatchCoach.begin) over `screen`, under its pause, until each was done once on this device; `low` for a
+## side-view game (MatchCoach.low). Returns the hints, or null when none show.
+static func coach(screen: Control, settings: LocalSettings, section: String, steps: Array, low: bool = false) -> MatchCoach:
 	if settings == null or bool(settings.value(section, COACHED_KEY, false)):
-		return
+		return null
 	var hints := MatchCoach.new()
 	screen.add_child(hints)
 	for child in screen.get_children():
@@ -87,4 +88,6 @@ static func coach(screen: Control, settings: LocalSettings, section: String, ste
 			screen.move_child(hints, child.get_index())
 			break
 	hints.learned.connect(func() -> void: settings.set_value(section, COACHED_KEY, true))
+	hints.low = low
 	hints.begin(steps, TouchSettings.is_enabled(settings))
+	return hints

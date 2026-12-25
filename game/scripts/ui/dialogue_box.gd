@@ -4,12 +4,15 @@ extends PanelContainer
 ## Observes the runner; owns no dialogue state. Pages, typing and the blinking marker are display state.
 ## A press finishes the typing, the next one turns the page, and only the last page advances the runner.
 ## A line with choices (DialogueChoice) opens a menu above the box once its last page is read: the buttons arm after
-## the input lock, so a burst of E cannot pick one unseen; ↑/↓ move, E/Enter or a click picks, and the runner
-## plays the chosen reply.
+## CHOICE_QUIET_SECONDS without a press, so a burst of E, clicks or taps cannot pick one unseen; ↑/↓ move, E/Enter or
+## a click picks, and the runner plays the chosen reply.
 
 ## At most this many lines show at once; a longer line is split into pages (docs/art/UI_STYLE.md).
 const MAX_LINES := 3
 const PORTRAIT_GAP := 4.0
+## The choice menu takes no pick until this long has passed without a press: longer than the pause between two presses of
+## someone skimming the lines, shorter than it takes to read the choices.
+const CHOICE_QUIET_SECONDS := 0.4
 ## Choice buttons: one row of the 16 px body text (G2f); 44 px on touch (A10).
 const CHOICE_SIZE := Vector2(288, 24)
 const CHOICE_SIZE_TOUCH := Vector2(288, 44)
@@ -30,11 +33,13 @@ var _runner: DialogueRunner
 ## Character offset where each page starts, then the length of the text.
 var _page_bounds := PackedInt32Array()
 var _page: int = 0
+## The text width the pages were split for.
+var _wrap_width: float = 0.0
 var _typing: bool = false
 var _typed: float = 0.0
 var _lock_left: float = 0.0
 var _blink_time: float = 0.0
-## The choice menu takes presses only once armed (after the input lock); the focused row survives a pause.
+## The choice menu takes presses only once armed (after CHOICE_QUIET_SECONDS); the focused row survives a pause.
 var _choices_armed: bool = false
 var _choice_focus: int = 0
 var _touch_enabled: bool = false
@@ -50,6 +55,7 @@ var _touch_enabled: bool = false
 func _ready() -> void:
 	hide()
 	_text.max_lines_visible = MAX_LINES
+	get_viewport().size_changed.connect(_refit)
 
 
 ## The text at the size chosen in Cài đặt (UiTextSize); the next line is split into pages for it.
@@ -74,8 +80,13 @@ func set_portrait(texture: Texture2D) -> void:
 	_portrait.texture = texture
 	_portrait.visible = texture != null
 	_text.size_flags_horizontal = Control.SIZE_SHRINK_END if _portrait.visible else Control.SIZE_FILL
-	_text.custom_minimum_size.x = _text_width() if _portrait.visible else 0.0
 	if _is_open():
+		_start_text()
+
+
+## A talk starts in the wide campus view, which becomes the 640x360 stage once the dialogue has the controls (PD-069).
+func _refit() -> void:
+	if _is_open() and not is_equal_approx(_text_width(), _wrap_width):
 		_start_text()
 
 
@@ -130,8 +141,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not visible or not _is_open():
 		return
 	var tap := (event is InputEventScreenTouch or (event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT)) and event.is_pressed()
-	if event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept") or (tap and not _choices.visible):
+	if event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept") or (tap and not _choices_armed):
 		get_viewport().set_input_as_handled()
+		if _choices.visible and not _choices_armed:
+			_lock_left = CHOICE_QUIET_SECONDS
+			return
 		# A tap arrives as a touch and again as an emulated mouse click: the click is taken, but counts for nothing.
 		if is_input_locked() or (tap and event.device == InputEvent.DEVICE_ID_EMULATION):
 			return
@@ -146,6 +160,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_show_page(_page + 1)
 		else:
 			_runner.advance()
+	elif _choices.visible and not _choices_armed and (event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"ui_down")):
+		# Moving in the menu shows that the player has seen it.
+		get_viewport().set_input_as_handled()
+		_choice_focus += 1 if event.is_action_pressed(&"ui_down") else -1
+		_arm_choices()
 
 
 func _is_open() -> bool:
@@ -167,6 +186,8 @@ func _on_finished(_subject_id: StringName) -> void:
 
 
 func _start_text() -> void:
+	_wrap_width = _text_width()
+	_text.custom_minimum_size.x = _wrap_width if _portrait.visible else 0.0
 	_page_bounds = _paginate()
 	_show_page(0)
 
@@ -225,7 +246,7 @@ func set_touch_enabled(on: bool) -> void:
 
 func _disarm_choices() -> void:
 	_choices_armed = false
-	_lock_left = input_lock_seconds
+	_lock_left = CHOICE_QUIET_SECONDS
 	for button in choice_buttons():
 		button.focus_mode = Control.FOCUS_NONE
 		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -233,6 +254,7 @@ func _disarm_choices() -> void:
 
 func _arm_choices() -> void:
 	_choices_armed = true
+	_lock_left = 0.0
 	var buttons := choice_buttons()
 	for button in buttons:
 		button.focus_mode = Control.FOCUS_ALL
@@ -259,7 +281,7 @@ func _on_choice_pressed(index: int) -> void:
 func _paginate() -> PackedInt32Array:
 	var paragraph := TextParagraph.new()
 	paragraph.break_flags = WRAP_FLAGS
-	paragraph.width = _text_width()
+	paragraph.width = _wrap_width
 	paragraph.add_string(_text.text, _text.get_theme_font(&"font"), _text.get_theme_font_size(&"font_size"))
 	var bounds := PackedInt32Array()
 	for line in range(0, paragraph.get_line_count(), MAX_LINES):
@@ -268,8 +290,9 @@ func _paginate() -> PackedInt32Array:
 	return bounds
 
 
-## Measured from the box, not from %Text: a hidden box has not laid out its children yet.
+## Measured from the box's place in the view: a hidden box has not laid out its children yet, and an open one can still
+## be held wider by the text's old minimum width.
 func _text_width() -> float:
-	var width := size.x - get_theme_stylebox(&"panel").get_minimum_size().x \
-			- _frame.get_theme_stylebox(&"panel").get_minimum_size().x
+	var width := get_parent_area_size().x * (anchor_right - anchor_left) + offset_right - offset_left \
+			- get_theme_stylebox(&"panel").get_minimum_size().x - _frame.get_theme_stylebox(&"panel").get_minimum_size().x
 	return width - _portrait.custom_minimum_size.x - PORTRAIT_GAP if _portrait.visible else width

@@ -346,6 +346,7 @@ func _round(round_seed: int) -> void:
 	await _connect_all()
 	# Loose limits: the rates have their own suites, and here they would only stop most requests at the door.
 	server._join_limit = _loose()
+	server._join_tries = _loose()
 	server._login_limit = _loose()
 	server._query_limit = _loose()
 	server.chat._rate = _loose()
@@ -425,7 +426,7 @@ func _left_behind() -> String:
 	var held := {"_room_of": server._room_of, "_names": server._names, "_taken_over": server._taken_over, "_last_seen": server._last_seen,
 			"_unplaced": server._unplaced, "_arriving": server._arriving, "_stamps": server._stamps, "_move_budget": server._move_budget,
 			"_campus_position": server._campus_position, "_connected_at": server._connected_at, "_login_refusals": server._login_refusals,
-			"accounts": server.login._account_of, "logins": server.login._pending, "nonces": server.login._nonce_of,
+			"accounts": server.login._account_of, "logins": server.login._pending, "nonces": server.login._nonce_of, "quiet": hub._quiet,
 			"progress": server.progress._players, "boards": server.scores._boards_sent, "piano": server.piano._sessions,
 			"applause": server.piano._applause, "guests": server.piano._guests, "duets": server.piano_duet._waiting,
 			"partners": server.piano_duet._partners, "seats": hub.lobbies._by_peer, "busy": hub.lobbies._busy}
