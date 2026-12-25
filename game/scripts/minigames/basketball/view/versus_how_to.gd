@@ -79,18 +79,16 @@ func _draw_mini_layout() -> void:
 	_mini_layout.draw_rect(r.grow(-1), COURT_GREEN)
 	var font := _mini_layout.get_theme_default_font()
 	var fsize := 16
-	if layout_kind == LayoutKind.POOL:
-		# The table in the middle, the power bar on the left; on the right the spin picker, the two turns, II.
-		_mini_box(_mini_layout, Rect2(26, 22, r.size.x - 52, r.size.y - 44), INK)
-		_mini_box(_mini_layout, Rect2(6, 14, 12, r.size.y - 28), BTN_FACE)
-		_mini_box(_mini_layout, Rect2(r.size.x - 20, 6, 14, 14), SUPER_RED)
-		_mini_box(_mini_layout, Rect2(r.size.x - 20, 30, 14, 14), BTN_FACE)
-		_mini_box(_mini_layout, Rect2(r.size.x - 20, 46, 14, 14), BTN_FACE)
-		_mini_box(_mini_layout, Rect2(r.size.x - 20, r.size.y - 20, 14, 14), BTN_FACE)
-		_mini_layout.draw_string(font, Vector2(r.size.x - 18, r.size.y - 8), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
-		return
 	_mini_box(_mini_layout, Rect2(r.size.x - 18, 4, 14, 14), BTN_FACE)
 	_mini_layout.draw_string(font, Vector2(r.size.x - 16, 16), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
+	if layout_kind == LayoutKind.POOL:
+		# Spin and the two turns sit below pause.
+		_mini_box(_mini_layout, Rect2(26, 22, r.size.x - 52, r.size.y - 44), INK)
+		_mini_box(_mini_layout, Rect2(6, 14, 12, r.size.y - 28), BTN_FACE)
+		_mini_box(_mini_layout, Rect2(r.size.x - 18, 22, 14, 14), SUPER_RED)
+		_mini_box(_mini_layout, Rect2(r.size.x - 18, 40, 14, 14), BTN_FACE)
+		_mini_box(_mini_layout, Rect2(r.size.x - 18, 58, 14, 14), BTN_FACE)
+		return
 	# Jump above the left and right direction buttons.
 	_mini_box(_mini_layout, Rect2(4, r.size.y - 20, 14, 14), BTN_FACE)
 	_mini_box(_mini_layout, Rect2(27, r.size.y - 20, 14, 14), BTN_FACE)
