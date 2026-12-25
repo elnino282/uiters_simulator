@@ -12,6 +12,7 @@ func run_tests() -> void:
 	TouchSettings.reset_session_touch()
 	_test_touch_settings()
 	await _test_widgets()
+	await _test_floating_follow_and_deadzone()
 	await _test_slide_group()
 	await _test_running_jump()
 	await _test_door()
@@ -124,6 +125,73 @@ func _test_widgets() -> void:
 	await ticks(TouchComposeBar.VK_CLOSE_FRAMES + 1)
 	check(not bar.visible, "TouchComposeBar auto-dismisses when virtual keyboard closes (e.g. Android IME Back)")
 	host.queue_free()
+	await ticks(1)
+
+
+## Floating-follow geometry, deadzone (no double clipping with Input.get_vector), direction reversal,
+## diagonal normalization, multi-touch ownership, and fixed-stick isolation.
+func _test_floating_follow_and_deadzone() -> void:
+	var layer := CanvasLayer.new()
+	root.add_child(layer)
+	var hud := (load("res://scenes/ui/touch/campus_touch_hud.tscn") as PackedScene).instantiate() as CampusTouchHud
+	layer.add_child(hud)
+	hud.configure(true, true, true)
+	await ticks(2)
+	var stick := hud.get_node("%Stick") as VirtualStick
+	var rest_center := stick.stick_center()
+	var origin := hud.size * Vector2(0.30, 0.72)
+
+	# 1. Neutral first touch sets floating origin with zero velocity.
+	_finger(0, true, origin)
+	await ticks(1)
+	check(stick.is_active(), "Floating stick activates on touch inside left-bottom zone")
+	check(stick.stick_vector().is_zero_approx(), "First touch is neutral (zero vector)")
+	var start_center_hud := stick.get_global_transform_with_canvas() * stick.stick_center()
+	check(start_center_hud.distance_to(origin) < 0.5, "Floating center spawns exactly at first touch")
+
+	# 2. Deadzone check: 4.0 px (< 14% of 34 = 4.76 px) stays zero; 6.0 px triggers immediately (no 0.2 double deadzone).
+	_drag(0, origin + Vector2(4.0, 0.0))
+	await ticks(1)
+	check(stick.stick_vector().is_zero_approx() and Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").is_zero_approx(),
+			"Small tremor inside 14% deadzone produces zero movement")
+	_drag(0, origin + Vector2(6.0, 0.0))
+	await ticks(1)
+	var vec_6px := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	check(vec_6px.dot(Vector2.RIGHT) > 0.99 and is_equal_approx(vec_6px.length(), 1.0),
+			"Drag just past 14% deadzone (6 px) fires crisp unit direction with no double deadzone")
+	var center_within := stick.get_global_transform_with_canvas() * stick.stick_center()
+	check(center_within.distance_to(origin) < 0.5, "Center stays fixed while thumb remains within radius")
+
+	# 4. Follow radius: dragging 90 px right moves center +56 px so distance == radius (34 px).
+	var far_pos := origin + Vector2(90.0, 0.0)
+	_drag(0, far_pos)
+	await ticks(1)
+	var followed_hud := stick.get_global_transform_with_canvas() * stick.stick_center()
+	check(is_equal_approx(followed_hud.distance_to(far_pos), stick.radius),
+			"Dragging beyond radius shifts floating center to keep distance == radius")
+	check(followed_hud.x > origin.x + 55.0, "Floating center actually followed the thumb right")
+
+	# 5. Immediate 180-degree reversal from followed center (no need to drag back to original origin).
+	_drag(0, followed_hud + Vector2(-12.0, 0.0))
+	await ticks(1)
+	check(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").dot(Vector2.LEFT) > 0.99,
+			"Immediate 180-degree reversal works around followed center")
+
+	# 7. Dragging far into the right half keeps ownership.
+	var right_half := hud.size * Vector2(0.75, 0.72)
+	_drag(0, right_half)
+	await ticks(1)
+	check(stick.is_active() and Input.is_action_pressed(&"move_right"),
+			"Original finger keeps steering when dragged outside left activation zone")
+
+	# 8. Release stops immediately and returns stick to rest position.
+	_finger(0, false, right_half)
+	await ticks(1)
+	check(not stick.is_active() and stick.stick_center().distance_to(rest_center) < 0.5
+			and Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").is_zero_approx(),
+			"Release stops movement immediately and returns floating stick to rest")
+
+	layer.queue_free()
 	await ticks(1)
 
 

@@ -9,7 +9,10 @@ const INK := Color("222034")
 const WOOD := Color("674c3b")
 const FACE := Color("dfbf8a")
 const PRESSED := Color("e5ac69")
-const DEADZONE := 0.18
+## 14% of radius (4.76 px at radius=34): filters thumb tremor while staying crisp.
+## Outputs a unit direction past the deadzone so Input.get_vector()'s 0.2 deadzone never double-clips.
+const FLOATING_DEADZONE := 0.14
+const FIXED_DEADZONE := 0.18
 
 ## On the exploration HUD the thumb chooses its own starting point.
 @export var floating := false
@@ -26,6 +29,7 @@ var _finger_at := Vector2.ZERO
 var _steer_from := Vector2.ZERO
 var _window_size := Vector2i.ZERO
 var _vector: Vector2 = Vector2.ZERO
+var _visual_vector: Vector2 = Vector2.ZERO
 var _held := {&"move_left": 0.0, &"move_right": 0.0, &"move_up": 0.0, &"move_down": 0.0}
 
 
@@ -44,6 +48,20 @@ func _notification(what: int) -> void:
 		release_all()
 
 
+func is_active() -> bool:
+	return _finger != -1
+
+
+func stick_center() -> Vector2:
+	if floating and _finger != -1:
+		return _to_window().affine_inverse() * _steer_from
+	return size * 0.5
+
+
+func stick_vector() -> Vector2:
+	return _vector
+
+
 func release_all() -> void:
 	_finger = -1
 	_let_go()
@@ -51,6 +69,7 @@ func release_all() -> void:
 
 func _let_go() -> void:
 	_vector = Vector2.ZERO
+	_visual_vector = Vector2.ZERO
 	for action: StringName in _held:
 		if _held[action] > 0.0:
 			_held[action] = 0.0
@@ -135,15 +154,25 @@ func _update_from_global(pos: Vector2) -> void:
 
 
 func _steer() -> void:
+	var to_win := _to_window()
 	if _window_size != get_window().size:
 		_window_size = get_window().size
-		_steer_from = _to_window() * (size * 0.5)
-	var offset := _to_window().affine_inverse().basis_xform(_finger_at - _steer_from)
-	if offset.length() > radius:
-		offset = offset.normalized() * radius
-	_vector = offset / radius
-	if _vector.length() < DEADZONE:
-		_vector = Vector2.ZERO
+		_steer_from = to_win * (size * 0.5)
+	var offset := to_win.affine_inverse().basis_xform(_finger_at - _steer_from)
+	var dist := offset.length()
+	if dist > radius:
+		var dir := offset / dist
+		offset = dir * radius
+		if floating:
+			_steer_from = _finger_at - to_win.basis_xform(offset)
+		dist = radius
+	var raw := offset / radius
+	if floating:
+		_vector = offset / dist if dist >= radius * FLOATING_DEADZONE else Vector2.ZERO
+		_visual_vector = raw
+	else:
+		_vector = raw if raw.length() >= FIXED_DEADZONE else Vector2.ZERO
+		_visual_vector = _vector
 	_apply_actions()
 	queue_redraw()
 
@@ -168,19 +197,17 @@ func _apply_actions() -> void:
 
 
 func _draw() -> void:
-	var center := (size * 0.5).round()
-	if floating and _finger != -1:
-		center = (_to_window().affine_inverse() * _steer_from).round()
+	var center := stick_center().round()
 	if base_texture != null and knob_texture != null:
 		draw_texture_rect(base_texture, Rect2(center - size * 0.5, size), false)
 		var knob_size := knob_texture.get_size()
-		var knob_pos := (center + _vector * (radius - knob_size.x * 0.5) - knob_size * 0.5).round()
+		var knob_pos := (center + _visual_vector * (radius - knob_size.x * 0.5) - knob_size * 0.5).round()
 		draw_texture(knob_texture, knob_pos)
 		return
 	draw_circle(center, radius + 1.0, INK)
 	draw_circle(center, radius, WOOD)
 	draw_circle(center, radius - 3.0, Color(FACE.r, FACE.g, FACE.b, 0.72))
-	var knob_pos := (center + _vector * (radius - knob_radius * 0.5)).round()
+	var knob_pos := (center + _visual_vector * (radius - knob_radius * 0.5)).round()
 	draw_circle(knob_pos, knob_radius + 1.0, INK)
 	draw_circle(knob_pos, knob_radius, PRESSED if _finger != -1 else FACE)
 
