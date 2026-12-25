@@ -198,8 +198,8 @@ func refresh(in_room: bool, room_shown: bool, chat_holds_menu: bool) -> void:
 	if net_stats != null:
 		net_stats.set_free(free)
 	if touch_hud != null:
-		touch_hud.configure(touch, gameplay.modes.is_exploring() and not gameplay.is_transition_locked() and not chat_holds_menu,
-				in_room)
+		touch_hud.configure(touch, gameplay.modes.is_exploring() and not chat_holds_menu, in_room,
+				gameplay.is_transition_locked())
 	apply_viewport_safe_area()
 	clock_panel.visible = free
 

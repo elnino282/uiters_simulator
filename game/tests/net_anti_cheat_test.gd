@@ -7,7 +7,7 @@ extends SceneTreeTest
 ## session picked up again or started on another device, and a first position inside a level. SEC-H2: the piano's
 ## notes only count through ServerPiano's limits and in time with the round (PianoScoreGame.notes_on_time): the whole
 ## chart sent at once is dropped and its perfect summary refused, while an honest play, whose last batch comes after
-## its session ended, is saved. SEC-M3: an NPC match's winner must be the side its score names (pool's foul on the 8
+## its session ended, is saved, also when the link stalled or was lost in the middle. SEC-M3: an NPC match's winner must be the side its score names (pool's foul on the 8
 ## aside), and statistics keep only short snake_case names.
 
 const LEVEL_A := &"level_toa_a"
@@ -31,6 +31,7 @@ func run_tests() -> void:
 	_test_stat_keys()
 	await _test_movement_online()
 	await _test_piano_online()
+	await _test_piano_reconnect()
 
 
 func _test_budget() -> void:
@@ -277,6 +278,14 @@ func _test_movement_online() -> void:
 	check_eq(node_b.net_position, spot, "B comes back where it stood, not at the gate")
 	check(await _placed(server, joined[1]) and node_b.net_position.is_equal_approx(spot), "and its first report there is taken (%s, %s)" % [node_b.net_position, server._unplaced.has(joined[1])])
 	check(not server._position_holds.has(server.login.account_of(joined[1])), "The held position is used once")
+	# Minutes later (a tab left hidden, a phone locked) the page still has its player there, and so does the server.
+	var late_id: int = joined[1]
+	((joined[0] as Dictionary).net as NetClient).disconnect_from_server()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return room.player_node(late_id) == null), "B's connection ends once more")
+	server.uptime = func() -> float: return RemotePlayer.now() + 3600.0
+	joined = await _join(server, "B4", "Bao Ngoc", spot)
+	clients.append(joined[0])
+	check(await _placed(server, joined[1]) and (joined[2] as RemotePlayer).net_position.is_equal_approx(spot), "An hour later B still comes back where it stood")
 
 	# The same account on another device (NET-07) starts at the gate: its first report there is taken too.
 	var gone_id: int = joined[1]
@@ -439,5 +448,74 @@ func _test_piano_online() -> void:
 	net.finish_round(PianoRules.GAME_ID, perfect)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() == 2), "Its summary is answered")
 	check(bool(answers.back()[0].saved), "and saved (%s)" % answers.back()[0])
+
+	# The same play over a link that stalls once in the middle: what it held back arrives together.
+	for stall: int in [3, 15]:
+		now[0] += 100
+		relay_now[0] += 100.0
+		net.open_round(PianoRules.GAME_ID, PIANO_PLACE, KEY)
+		await ticks(10)
+		opened = now[0]
+		var relay_opened: float = relay_now[0]
+		for first in range(0, whole.size(), 2):  # a batch for every note: as many as the client can send
+			var at := (whole[first] + chart.lead_in_ms) / 1000.0
+			at = 25.0 if at > 25.0 - stall and at < 25.0 else at
+			now[0] = opened + floori(at)
+			relay_now[0] = relay_opened + at
+			server.piano.notes(a_id, whole.slice(first, first + 2), RoomRules.PUBLIC_CODE)
+		check_eq(heard.call(), total, "A link that stalls for %d s loses no note of the play" % stall)
+		now[0] = opened + chart.duration_ms / 1000 + 3
+		var count := answers.size()
+		net.finish_round(PianoRules.GAME_ID, perfect)
+		check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() > count) and bool(answers.back()[0].saved),
+				"and it is saved (%s)" % answers.back()[0])
+	NetTestSupport.cleanup(server, [client])
+	await ticks(2)
+
+
+## A connection lost during a song: the notes that went into the dead link and those played before the client was back are
+## sent once it is in the room again, in batches the server takes, and the play is saved.
+func _test_piano_reconnect() -> void:
+	var server := NetTestSupport.start_server(self)
+	var now := [1_800_000_000]
+	server.scores.clock = func() -> int: return now[0]
+	var joined := await _join(server, "R", "Minh Khoa", shared.entry(LEVEL_A), LEVEL_A)
+	var client: Dictionary = joined[0]
+	var net := client.net as NetClient
+	var node: RemotePlayer = joined[2]
+	check(await NetTestSupport.wait_until(self, func() -> bool: return node.level_id == LEVEL_A) and await _placed(server, joined[1]), "The pianist is in Tòa A")
+	(client.player as Node2D).position = AT_PIANO
+	node.net_position = AT_PIANO
+	var answers := record(net.round_result)
+	var chart := PianoChart.load_song(SONG)
+	var notes := chart.notes(&"hard")
+	var total := notes.size()
+	var submitted := record(server.lobby.room(RoomRules.PUBLIC_CODE).piano_notes_submitted)
+	net.open_round(PianoRules.GAME_ID, PIANO_PLACE, KEY)
+	await ticks(10)
+	now[0] += chart.duration_ms / 1000 + 3
+	for index in 40:
+		net.send_piano_note(notes[index].x, notes[index].z)
+		await ticks(1)
+	await ticks(20)
+	# The link died twenty notes ago; the client only hears of it now, and plays on.
+	var entry: Dictionary = server.scores._rounds.values()[0]
+	entry.notes = (entry.notes as PackedInt32Array).slice(0, 40)
+	net.disconnect_from_server()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return int(entry.peer) == 0), "The server hears that the pianist's connection ended")
+	for index in range(40, total - 1):
+		net.send_piano_note(notes[index].x, notes[index].z)
+	net.connect_to(NetTestSupport.url(server))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return net.is_online()) and await NetTestSupport.login(self, client, "Minh Khoa"), "The same account is back")
+	net.join("Minh Khoa", RoomRules.PUBLIC_CODE)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return net.room != null), "and in the room")
+	await ticks(5)
+	net.send_piano_note(notes[total - 1].x, notes[total - 1].z)
+	net.finish_round(PianoRules.GAME_ID, {"total": total, "perfect": total, "good": 0, "miss": 0, "stray": 0, "max_combo": total,
+			"score": PianoRules.best_score(total, 0, PARAMS), "accuracy": 1.0, "song": String(SONG), "difficulty": "hard"})
+	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() == 1) and bool(answers.back()[0].saved),
+			"The play is saved with every note (%s)" % [answers])
+	check(submitted.all(func(call: Array) -> bool: return (call[1] as PackedInt32Array).size() <= NetRoom.PIANO_BATCH_NOTES * 2),
+			"None of the batches was larger than the server takes")
 	NetTestSupport.cleanup(server, [client])
 	await ticks(2)

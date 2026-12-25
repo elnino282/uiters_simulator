@@ -17,6 +17,7 @@ QUESTIONS = "data/minigames/classroom/questions/*"
 SERVER_ONLY = (
     "scenes/net/server_main.tscn",
     "scripts/net/net_server.gd",
+    "scripts/net/open_rooms.gd",
     "scripts/net/moderation_cli.gd",
     "scripts/net/http_callback_server.gd",
     "scripts/net/server_badminton_matches.gd",

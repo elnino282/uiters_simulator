@@ -19,6 +19,7 @@ func run_tests() -> void:
 	_test_rules()
 	await _test_card()
 	await _test_mini_card()
+	_test_mini_card_layer()
 	await _test_picker()
 	await _test_server()
 
@@ -103,6 +104,18 @@ func _test_mini_card() -> void:
 	await _test_mini_greeting(mini)
 	cell.queue_free()
 	await ticks(1)
+
+
+## In the shell the card draws over the panels of the play HUD, and so gets the mouse before them.
+func _test_mini_card_layer() -> void:
+	var game := (load("res://scenes/main/game.tscn") as PackedScene).instantiate()
+	var hud := game.get_node("HUD")
+	var layer := hud.get_node("MiniCard").get_index()
+	for path: String in ["RoomPanel", "QuestHud", "ChatPanel", "KeyHints", "NetStats", "CampusTouchHud", "InteractionPrompt", "ClockPanel"]:
+		check(hud.get_node(path).get_index() < layer, "The mini card is over %s" % path)
+	for path: String in ["RewardDialog", "GameMenu", "MinigameHost", "ConnectionScreen"]:
+		check(hud.get_node(path).get_index() > layer, "and under %s" % path)
+	game.free()
 
 
 ## Chào on the card and what the two share (PX-14, PX-27); Esc closes the card and nothing else.

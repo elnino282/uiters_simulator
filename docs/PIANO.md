@@ -146,9 +146,10 @@ game/art_source/piano_midi/*.mid + songs.json
 | Âm thanh | `game/default_bus_layout.tres` (bus Music, SFX, Piano) |
 | Server | `scripts/net/score_games/` (`ScoreGame`, `ShootoutScoreGame`, `PianoScoreGame`), `server_scores.gd`, `server_piano.gd`, `server_piano_duet.gd`, `server_piano_mail.gd` (bảng `piano_letters`), `rate_limit.gd` |
 
-**Đồng hồ bài.** `PianoClock` không cộng dồn `delta`: nó là đồng hồ đơn điệu neo lúc bắt đầu, được kéo về vị trí phát của một track
-im lặng (đồng hồ audio). Kết quả đo trên Web ở PD-051. Mỗi khung hình chỉ kéo 2 % chỗ lệch, vì vị trí phát nhảy không đều và nốt rơi sẽ giật theo; nốt
-vẽ ở vị trí lẻ, không làm tròn về điểm ảnh gốc. Độ trễ hiệu chỉnh dịch cả việc chấm lẫn vị trí nốt rơi.
+**Đồng hồ bài.** `PianoClock` không cộng dồn `delta`: nó là đồng hồ đơn điệu neo lúc bắt đầu, giống nhau trên Web và bản cài. Nó không
+theo vị trí phát của âm thanh: mọi tiếng đàn đều do đồng hồ này gọi, không có bản thu sẵn nào phải khớp theo; còn trên Web, Godot 4.7.2 giữ vị trí phát
+của một mẫu ở điểm đầu trong 1 giây sau `play()` rồi báo thiếu 1 giây đến hết mẫu, nên đồng hồ kéo theo nó làm bài giật lùi
+1 giây. Nốt vẽ ở vị trí lẻ, không làm tròn về điểm ảnh gốc. Độ trễ hiệu chỉnh dịch cả việc chấm lẫn vị trí nốt rơi.
 
 **Tiếng.** `PianoVoices` cho tối đa 32 nốt kêu cùng lúc; nốt thứ 33 làm nốt gần hết nhất tắt nhanh (40 ms). Mẫu âm nạp (trên Web đăng ký) một lần
 mỗi phiên, dùng chung cho mọi `PianoVoices`; khi màn Chọn bài mở thì nạp dần phần còn lại, mỗi khung một mẫu. `PianoScreen` nạp mẫu nào
@@ -161,8 +162,9 @@ của bài còn thiếu trước khi đồng hồ chạy.
 tính lại từ các con số đó đạt `PianoParams.min_counted_accuracy` (30 %, `PianoRules.counts`; dưới đó trả `IMPOSSIBLE`) và mỗi nốt
 trúng (Perfect hoặc Good) là một nốt client đã gửi trong lượt, đúng phím và gần thời điểm của nốt đó trong bài (cửa sổ Good cộng
 độ trễ lớn nhất, `PianoRules.matched_notes`). Nốt chỉ được tính khi đi qua `ServerPiano` (đúng phòng, tối đa 16 nốt mỗi lô, giới
-hạn tần suất) và thời điểm của nốt trong bài không đi trước thời gian từ lúc mở lượt theo đồng hồ server quá khoảng 2,5 giây
-(`PianoScoreGame.notes_on_time`); lô cuối gửi sau khi bài kết thúc vẫn được tính. Lưu vào
+hạn tần suất; riêng phần ghi vào lượt nhận dồn tới 150 lô, `ROUND_BURST`, tức 15 giây mạng bị nghẽn, lâu hơn thì client tự nối lại) và thời điểm của nốt trong bài không đi trước thời gian từ lúc mở lượt theo đồng hồ server quá khoảng 2,5 giây
+(`PianoScoreGame.notes_on_time`); lô cuối gửi sau khi bài kết thúc vẫn được tính. Rớt mạng giữa bài thì bài tạm dừng, client giữ
+mọi nốt của lượt và gửi lại từ đầu khi đã vào lại phòng (nốt gửi hai lần chỉ tính một, người nghe không nghe lại). Lưu vào
 `scores` với `song_id = "<bài>:<độ khó>"`, nên mỗi bài và độ khó có BXH riêng (tuần này / mọi lúc). Server chỉ kiểm tra được
 con số hợp lý, không chứng minh được người chơi thật sự đàn. Câu trả lời BXH kèm `accuracies` (độ chính xác ở lượt điểm cao nhất của
 mọi bài và độ khó) để màn Chọn bài hiện đủ hạng cùng lúc.
@@ -173,16 +175,16 @@ mọi bài và độ khó) để màn Chọn bài hiện đủ hạng cùng lúc
 
 **Người nghe.** Client người đàn gửi phiên (bài, thời điểm, đang chơi hay dừng) và các nốt vừa đánh trúng, gộp 10 lô mỗi giây.
 `ServerPiano` chỉ chuyển cho thành viên cùng phòng **cùng level**, chỉ khi người gửi có lượt đang mở và đứng ở đàn, tối đa 16 nốt mỗi lô,
-có giới hạn tần suất. Người vào sau nhận phiên đang chạy kèm thời điểm hiện tại. `PianoListener` phát chậm hơn người đàn 150 ms
+có giới hạn tần suất (dồn tối đa 6 lô). Người vào sau nhận phiên đang chạy kèm thời điểm hiện tại. `PianoListener` phát chậm hơn người đàn 150 ms
 để giữ nhịp dù lô tới không đều; nốt game tự phát lấy từ beatmap trên máy người nghe. Người nghe đi sang level khác thì
 thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại phiên đang chạy.
 
 ## 5. Test
 
-- `piano_core_test`: mọi beatmap (đủ nguồn, quyền), máy đàn cả thư viện ở ba mức (toàn Perfect, server chấp nhận điểm), đoạn nghe thử, câu nhạc và hợp âm của Ode chỉnh tay, từ chối beatmap hỏng (cả câu chồng nhau), chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ (kể cả khi vị trí phát nhảy không đều), tìm không dấu, lọc và xếp bài.
-- `piano_test`: luồng trong shell: E ở đàn, chọn bài (tìm, yêu thích, xếp, nghe thử, nhớ lựa chọn), chơi, đếm 3-2-1 rồi nốt đầu mới rơi, phản hồi khi trúng và khi hụt, kết bài (hợp âm ngân, cúi chào, đếm điểm, bỏ qua bằng phím, chuột, chạm), Giảm chuyển động, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả, lượt để bài tự chạy không tính,
+- `piano_core_test`: mọi beatmap (đủ nguồn, quyền), máy đàn cả thư viện ở ba mức (toàn Perfect, server chấp nhận điểm), đoạn nghe thử, câu nhạc và hợp âm của Ode chỉnh tay, từ chối beatmap hỏng (cả câu chồng nhau), chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ, tìm không dấu, lọc và xếp bài.
+- `piano_test`: luồng trong shell: E ở đàn, chọn bài (tìm, yêu thích, xếp, nghe thử, nhớ lựa chọn), chơi, đếm 3-2-1 rồi nốt đầu mới rơi, phản hồi khi trúng và khi hụt, kết bài (hợp âm ngân, cúi chào, đếm điểm, bỏ qua bằng phím, chuột, chạm), Giảm chuyển động, tạm dừng và đếm lại, tự dừng khi mất focus hay mất kết nối, hết bài, kết quả, lượt để bài tự chạy không tính,
   giai điệu không đứt (nốt kêu nhỏ, vang to, bấm sớm, bấm hụt), 32 nốt cùng lúc, hiệu chỉnh và lưu, Đàn tự do (5 phím, vòng đệm quay vòng, không chấm, ra vào lại không chồng tiếng), Tập câu (đúng câu hụt nhiều nhất,
-  nghe mẫu rồi tự tập, không lưu điểm), mẫu âm nạp một lần mỗi phiên và màn Chọn bài chỉ dựng một lần.
+  nghe mẫu rồi tự tập, không lưu điểm), bài và hiệu chỉnh chỉ theo đồng hồ của mình, mẫu âm nạp một lần mỗi phiên và màn Chọn bài chỉ dựng một lần.
 - `piano_relay_test`: mở lượt, từ chối (cả lượt 0 nốt trúng và 29 %; 30 % thì lưu), lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau,
   người nghe ra khỏi level, rời phòng, vỗ tay (chỉ sau khi xong bài, một lần, đúng level, hết hạn, đàn lại, chặn).
 - `piano_duet_test`: Song tấu với ba client: mở, vào, từ chối, hủy, chia câu, báo lượt, nốt tới bạn đàn và người nghe, tạm dừng,

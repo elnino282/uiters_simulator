@@ -222,7 +222,14 @@ func _test_page() -> void:
 	check(not send.disabled, "A name lights the button up")
 	send.pressed.emit()
 	check_eq(requests, [["Thu Trang"]], "Gửi lời mời reports the trimmed name")
-	check(field.text.is_empty() and send.disabled, "and empties the field")
+	check(field.text == "  Thu Trang " and send.disabled, "The name stays until the server answers, and is not sent twice")
+	field.text_submitted.emit(field.text)
+	check_eq(requests.size(), 1, "not with Enter either")
+	page.request_answered(false)
+	check(field.text == "  Thu Trang " and not send.disabled, "Refused: the name is still there to correct and send again")
+	send.pressed.emit()
+	page.request_answered(true)
+	check(field.text.is_empty() and send.disabled, "Taken: the field empties")
 	field.text = "Lan Chi"
 	field.text_submitted.emit(field.text)
 	check_eq(requests[-1], ["Lan Chi"], "Enter sends too")
@@ -304,14 +311,37 @@ func _test_shell() -> void:
 	check(page.is_visible_in_tree() and game.gameplay.modes.current() == ModeController.Mode.MENU, "holding the controls")
 	check((page.get_node("%FriendName") as LineEdit).editable and _text(page, "%FriendsEmpty") == FriendsPage.EMPTY, "In a room the page is live and empty")
 
-	# A request by name: saved by the server, shown under Đã gửi, with a notice on both sides.
+	# A request the server refuses: only the refusal shows, and the name stays in the field.
+	var notices: Array[String] = []
+	game.toast.message_shown.connect(func() -> void: notices.append(game.toast.current()))
 	var field := page.get_node("%FriendName") as LineEdit
+	field.text = "Khong Co Ai"
+	field.text_changed.emit(field.text)
+	(page.get_node("%SendRequest") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return notices.has(FriendRules.refusal_text(FriendRules.Refusal.UNKNOWN_PLAYER))), "A name nobody has is refused")
+	check(not notices.has(FriendsWiring.SENT), "without a word that the request was sent")
+	check(field.text == "Khong Co Ai" and not (page.get_node("%SendRequest") as Button).disabled, "and the name waits to be corrected")
+	# The same from the player's card: it offers Kết bạn again.
+	game.menu.close()
+	server.friends.banned = func(_peer: int) -> bool: return true
+	await _show_card(game, other_net, "Minh Khoa")
+	var add := game.mini_card.find_child("AddFriend", true, false) as Button
+	add.pressed.emit()
+	check(not add.visible, "Kết bạn on the card waits for the answer")
+	check(await _wait(func() -> bool: return notices.has(FriendRules.refusal_text(FriendRules.Refusal.BLOCKED))), "The server refuses it")
+	check(add.visible, "and the card offers Kết bạn again")
+	check(not notices.has(PlayerCardWiring.REQUEST_SENT % "Minh Khoa"), "without a word that the request was sent")
+	server.friends.banned = func(_peer: int) -> bool: return false
+	game.menu.open(GameMenu.Tab.FRIENDS)
+
+	# A request by name: saved by the server, shown under Đã gửi, with a notice on both sides.
 	field.text = "Minh Khoa"
 	field.text_changed.emit(field.text)
 	(page.get_node("%SendRequest") as Button).pressed.emit()
 	check(await _wait(func() -> bool: return server.accounts.friendship(me, other_account).get("status") == AccountStore.FRIEND_PENDING), "Gửi lời mời reaches the server")
 	check(await _wait(func() -> bool: return _buttons(page.get_node("%Outgoing")).size() == 1), "The request shows under Đã gửi")
 	check(await _toast(game, FriendsWiring.SENT), "with a notice")
+	check(field.text.is_empty(), "and the field empties")
 	check(await _wait(func() -> bool: return other_events.size() == 1) and other_events[0] == ["asked", "Thanh Tam"], "The other player is told")
 	# The same name again: the server's refusal shows as a notice.
 	field.text = "Minh Khoa"
@@ -402,11 +432,32 @@ func _test_shell() -> void:
 	check(tabs.get_tab_icon(GameMenu.Tab.FRIENDS) == null, "and the dot goes")
 	await tap_action(&"pause")
 	check(not page.is_visible_in_tree() and game.gameplay.modes.is_exploring(), "Esc closes the tab")
+	# Kết bạn on that player's card, with the page's request still on its way: each gets its own answer, and the card's
+	# notice comes with the server's list.
+	await _show_card(game, third_net, "Gia Huy")
+	field.text = "Khong Co Ai"
+	field.text_changed.emit(field.text)
+	(page.get_node("%SendRequest") as Button).pressed.emit()
+	add.pressed.emit()
+	check(not notices.has(PlayerCardWiring.REQUEST_SENT % "Gia Huy"), "Kết bạn on a card says nothing before the server's answer")
+	check(await _toast(game, PlayerCardWiring.REQUEST_SENT % "Gia Huy"), "then that the request was sent")
+	check(not add.visible and not server.accounts.friendship(me, third_account).is_empty(), "with the request saved and the card showing it")
+	check(field.text == "Khong Co Ai" and not (page.get_node("%SendRequest") as Button).disabled, "The page's refused request leaves its button ready")
+	# The connection is lost with a request on its way: the page does not wait for its answer for ever.
+	(page.get_node("%SendRequest") as Button).pressed.emit()
+	game.net.disconnected.emit()
+	check(field.text == "Khong Co Ai" and game.menu_pages.friends._asked.is_empty() and page._sent_name.is_empty(), "A lost connection ends the wait and keeps the name")
 
 	game.net.disconnect_from_server()
 	game.queue_free()
 	NetTestSupport.cleanup(server, clients)
 	await ticks(2)
+
+
+## Opens the card of the room member `net` in the shell, as a click on it does.
+func _show_card(game: GameShell, net: NetClient, display_name: String) -> void:
+	game.player_card.show_member(net.api.get_unique_id(), display_name, Vector2(320, 180))
+	check(await _wait(func() -> bool: return game.mini_card.visible), "The card of %s opens" % display_name)
 
 
 func _wait(condition: Callable) -> bool:

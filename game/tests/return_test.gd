@@ -3,7 +3,8 @@ extends SceneTreeTest
 ## Coming back (PX-46). ReturnWiring's text: the last game, the challenges left, the event by name, never a word on the
 ## time away; every game the server saves has a way back. ReturnCard: six seconds, any key after the first one. With a
 ## real server: a player with a card passes gate A without a key, the guard greets by name and the day's check-in
-## counts once; the card shows once a day and Chơi tiếp opens the last game's menu, or points at its court on the campus;
+## counts once, also at a gate that is open already: with the letter on the first day, or in a tab kept since the day
+## before; the card shows once a day and Chơi tiếp opens the last game's menu, or points at its court on the campus;
 ## what is known already (the map) is not announced again.
 
 const TEST_SETTINGS := "user://test_return_settings.cfg"
@@ -31,6 +32,8 @@ func run_tests() -> void:
 	await _test_first_day()
 	await _test_same_day()
 	await _test_next_day()
+	await _test_open_gate()
+	await _test_last_spawn_place()
 	server.stop()
 	server.queue_free()
 	await ticks(2)
@@ -166,6 +169,47 @@ func _test_next_day() -> void:
 	await _leave(game)
 
 
+## The gate is open already when the card should count: on the first day (the letter opened it) and in a tab kept
+## overnight.
+func _test_open_gate() -> void:
+	var game := await _enter("Gia Han", false)
+	var account := server.login.account_of(game.net.api.get_unique_id())
+	var facade := game.level_host.facade()
+	var checkins := func() -> int: return server.accounts.drl_count(account, DrlRules.CHECKIN, 0, DailyRules.day_of(now[0]))
+	facade.gate.barrier.open()
+	await _stand_at_gate(game)
+	await ticks(20)
+	check_eq(checkins.call(), 0, "Without the card an open gate counts nothing")
+	await _leave_gate(game)
+	await _give_card(game)
+	var shown := record(facade.gate.card_shown)
+	await _stand_at_gate(game)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return checkins.call() == 1), "The new card at the gate the letter opened: the first day's check-in")
+	now[0] += 86400
+	await _leave_gate(game)
+	await _stand_at_gate(game)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return checkins.call() == 2), "The next day in the same tab: that day's check-in")
+	await _leave_gate(game)
+	await _stand_at_gate(game)
+	await ticks(20)
+	check(checkins.call() == 2 and shown.is_empty(), "Back again that day: nothing more, and no greeting at each pass")
+	await _leave(game)
+
+
+## Đi nhanh from the place furthest aside at the spawn (SpawnSpread) counts the check-in on the way.
+func _test_last_spawn_place() -> void:
+	var game := await _enter("Bao Chau", true)
+	var peer := game.net.api.get_unique_id()
+	var account := server.login.account_of(peer)
+	var place := NetServer.SPAWN + SpawnSpread.OFFSETS[6]
+	game.gameplay.player.global_position = place
+	check(await NetTestSupport.walk_on_server(self, server, peer, place), "A player stands furthest aside at the spawn")
+	check(game.travel(&"piano"), "Đi nhanh from there")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return server.accounts.drl_count(account, DrlRules.CHECKIN, 0, DailyRules.day_of(now[0])) == 1),
+			"swipes the card at the gate: the check-in counts")
+	await _leave(game)
+
+
 ## A shell logged in and in the room; `back`: the account has its card and has finished the first quest.
 func _enter(display_name: String, back: bool, before_join: Callable = Callable()) -> GameShell:
 	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
@@ -176,19 +220,29 @@ func _enter(display_name: String, back: bool, before_join: Callable = Callable()
 	var peer := game.net.api.get_unique_id()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.progress.state_of(peer) != null), "with their progress")
 	if back:
-		var state := server.progress.state_of(peer)
-		state.has_student_card = true
-		state.set_flag(&"map_unlocked")
-		state.quest_step[QUEST] = 4
-		state.quest_status[QUEST] = GameState.QuestStatus.COMPLETED
-		server.progress.send_progress(peer)
-		await NetTestSupport.wait_until(self, func() -> bool: return game.gameplay.state.has_student_card)
+		await _give_card(game)
 	if before_join.is_valid():
 		before_join.call(peer)
 	game.room_screen.join_requested.emit(display_name, RoomRules.PUBLIC_CODE)
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		return game._in_room and game.gameplay.modes.is_exploring() and game.daily.day > 0), "and walks in the room")
 	return game
+
+
+func _give_card(game: GameShell) -> void:
+	var peer := game.net.api.get_unique_id()
+	var state := server.progress.state_of(peer)
+	state.has_student_card = true
+	state.set_flag(&"map_unlocked")
+	state.quest_step[QUEST] = 4
+	state.quest_status[QUEST] = GameState.QuestStatus.COMPLETED
+	server.progress.send_progress(peer)
+	await NetTestSupport.wait_until(self, func() -> bool: return game.gameplay.state.has_student_card)
+
+
+func _leave_gate(game: GameShell) -> void:
+	game.gameplay.player.global_position = game.level_host.facade().gate.global_position + Vector2(0, 60)
+	await ticks(6)
 
 
 func _stand_at_gate(game: GameShell) -> void:

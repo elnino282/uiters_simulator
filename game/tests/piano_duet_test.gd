@@ -75,7 +75,6 @@ func _start() -> void:
 		root.add_child(wiring.host)
 		wiring.bind_net(nets[index])
 		wiring.now_usec = func() -> int: return now
-		wiring.use_audio_clock = false
 		wirings.append(wiring)
 	var hearing := PianoListener.new()
 	hearing.name = "PianoListener"
@@ -210,6 +209,9 @@ func _test_lobby() -> void:
 func _test_play() -> void:
 	var saved := record(server.scores.round_saved)
 	var hearing := nets[2].get_node("PianoListener") as PianoListener
+	# An earlier play of A's, still on its way as after a lost connection: B and C hear only the duet (counted below).
+	for i in NetRoom.PIANO_BATCH_NOTES * 60:
+		nets[0].send_piano_note(i, 50)
 	check(await _begin(), "A opens and B joins: both play")
 	if _screen(0) == null or _screen(1) == null:
 		return
