@@ -565,6 +565,7 @@ func disconnect_from_server() -> void:
 	# The branch keeps this API registered (SceneTree has no unregister); a closed peer makes it inert, and the next
 	# connect_to() replaces it.
 	if api.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
+		drop()  # tells the server that it is on purpose; close() alone looks like a lost connection there
 		api.multiplayer_peer.close()
 	api = null
 	room = null

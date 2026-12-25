@@ -26,7 +26,6 @@ func run_tests() -> void:
 	_test_migration()
 	_test_audit()
 	_test_search()
-	_test_activity()
 	_test_head()
 	_private = Crypto.new().generate_rsa(2048)
 	_public = CryptoKey.new()
@@ -37,6 +36,7 @@ func run_tests() -> void:
 	await _test_sessions()
 	await _test_reports_and_players()
 	await _test_online_players()
+	await _test_numbers()
 	await _test_stop()
 
 
@@ -139,31 +139,8 @@ func _test_search() -> void:
 	check(store.held_players(99).size() == 1 and store.held_players(100).is_empty(), "A ban counts as running until its last second")
 	store.set_progress(dat, JSON.stringify({"quest_status": {"quest_orientation_day": 1}, "quest_step": {"quest_orientation_day": 2}}))
 	store.set_progress(int(store.find_or_create("t:3", "Ba").id), "not json")
-	var steps := store.quest_progress("quest_orientation_day")
+	var steps: Array = store.quest_progress("quest_orientation_day")
 	check(steps.size() == 2 and steps.any(func(row: Dictionary) -> bool: return row.status == 1 and row.step == 2 and row.count == 1), "The first quest's steps are counted, broken progress as none")
-	store.close()
-
-
-## Who was active on a Vietnam day: a round, an online match or ĐRL, each person once.
-func _test_activity() -> void:
-	var store := AccountStore.new()
-	store.open(AccountStore.MEMORY)
-	var a := int(store.find_or_create("t:a", "An").id)
-	var b := int(store.find_or_create("t:b", "Ba").id)
-	var gone := int(store.find_or_create("t:c", "Chi").id)
-	var first := DailyRules.day_of(T0)
-	var midnight := DailyRules.day_start(first + 8)
-	store.add_score(a, "piano", 1, 1.0, "", midnight - 1, "song")
-	store.add_score(a, "piano", 1, 1.0, "", midnight, "song")
-	store.record_match({"game": "pool", "mode": "1v1", "room": "UIT", "court": 0, "score_a": 1, "score_b": 0, "winner": 0, "rated": false,
-			"started_at": midnight, "ended_at": midnight + 5}, [{"player_id": a, "team": 0, "seat": 0, "left": false, "rating_before": 0, "rating_after": 0}, {"player_id": b, "team": 1, "seat": 0, "left": false, "rating_before": 0, "rating_after": 0}])
-	store.add_drl_event(b, "checkin", "", 5, first + 6, midnight)
-	store.add_drl_event(gone, "checkin", "", 5, first + 6, midnight)
-	store.delete_account(gone, 1)
-	var activity := store.activity(DailyRules.day_start(first))
-	check_eq(activity.active_players, [{"day": first + 6, "count": 1}, {"day": first + 7, "count": 1}, {"day": first + 8, "count": 2}],
-			"23:59:59 and 00:00:00 are two days, a round and a match on one day are one person, a deleted account is left out")
-	check(activity.active_week == 2 and activity.active_week_before == 1, "The week counts each person once, apart from the week before")
 	store.close()
 
 
@@ -199,6 +176,9 @@ func _start() -> void:
 	root.add_child(server)
 	check(NetTestSupport.start_on_free_port(server) == OK and server.admin_http.is_listening(), "The server opens the admin port")
 	server.admin.clock = func() -> int: return _now
+	server.activity.clock = server.admin.clock
+	# The clock stands still here, so the limit of a session's requests would never fill up again.
+	server.admin._limit.burst = 100000.0
 
 
 func _test_http() -> void:
@@ -227,7 +207,7 @@ func _test_login() -> void:
 	for answer: Dictionary in answers:
 		token = str(answer.json.get("token", token))
 	check(token.length() == 64 and (await _call("session")).json.get("name") == "Chủ Game", "The session token opens the page")
-	check_eq((await _call("session")).json.get("waiting"), {"reports": 0.0, "draft": false}, "and tells what waits for the owner")
+	check_eq((await _call("session")).json.get("waiting"), {"reports": 0.0, "draft": false, "alerts": 0.0}, "and tells what waits for the owner")
 	check(not server.admin._sessions.has(token), "The server keeps only its hash")
 	check_eq((await _call("login", {"credential": good, "nonce": nonce}, "")).status, 401, "The nonce is used up")
 	check_eq((await _call("login", {"credential": good, "nonce": await _nonce()}, "")).status, 401, "A token with another nonce is refused")
@@ -365,9 +345,8 @@ func _test_online_players() -> void:
 	var binh_id := server.login.account_of(binh.api.get_unique_id())
 	var dung_id := server.login.account_of(dung.api.get_unique_id())
 	var overview: Dictionary = (await _call("overview")).json
-	check(overview.online.size() == 2 and overview.online[0].room == RoomRules.PUBLIC_CODE and overview.activity.players == server.accounts.count()
-			and overview.activity.days == ServerAdmin.ACTIVITY_DAYS and overview.activity.active_players is Array and overview.changes == null,
-			"The overview shows who is online, where, and the accounts")
+	check(overview.online.size() == 2 and overview.online[0].room == RoomRules.PUBLIC_CODE and overview.today == DailyRules.day_of(_now) and overview.changes == null,
+			"The overview shows who is online and where")
 	check((await _call("player", {"id": binh_id})).json.online == true, "The player's card says so too")
 	check_eq((await _call("ban", {"id": binh_id, "hours": 24, "reason": "quấy rối"})).status, 200, "Binh is banned")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.login.peer_of(binh_id) == 0, 3.0), "and out at once, not at the next minute's check")
@@ -375,6 +354,52 @@ func _test_online_players() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.login.peer_of(dung_id) == 0, 3.0), "and is logged out")
 	await ticks(30)
 	check_eq(str(server.accounts.player(dung_id).name), "Sinh viên %d" % dung_id, "so that the old name does not come back")
+
+
+## The numbers (PD-128): what the routes answer and refuse, and the request that does not keep a session alive.
+func _test_numbers() -> void:
+	var today := DailyRules.day_of(_now)
+	var range := {"first": today - 6, "last": today}
+	server.activity.flush()
+	var growth: Dictionary = (await _call("growth", range)).json
+	check(growth.days.size() == 1 and growth.days[0].active == 2.0 and growth.days[0].day == today and growth.week.size() == 35 and growth.week[-1] == 2.0
+			and growth.month[-1] == 2.0 and growth.born[-1].count == server.accounts.count(), "The two players who were online today are in the day, the week and the month")
+	check(growth.from == today - 34 and growth.today == today and growth.since > 0, "with the days before to compare with, 28 at least")
+	for path: String in ["retention", "journey", "games", "community"]:
+		var answer := await _call(path, range)
+		check(answer.status == 200 and answer.json.first == today - 6, "'%s' answers" % path)
+		check(not answer.text.contains("google") and not answer.text.contains("t:chi") and not answer.text.contains("Chi"), "without anybody's name or account")
+	check((await _call("game", range.merged({"game": "piano"}))).json.variants is Array, "One game answers too")
+	for bad: Dictionary in [{}, {"first": today, "last": today - 1}, {"first": today - 90, "last": today}, {"first": today, "last": today + 1},
+			{"first": "1", "last": today}, {"first": today - 1.5, "last": today}, {"first": -5, "last": 1}]:
+		check_eq((await _call("growth", bad)).status, 422, "The days %s are refused" % JSON.stringify(bad))
+	_now += 60
+	# A part that fails is null, and the next request asks again.
+	expect_error("SQL error: no such table: player_days")
+	server.accounts._exec("ALTER TABLE player_days RENAME TO hidden_days")
+	var broken: Dictionary = (await _call("growth", {"first": today - 2, "last": today})).json
+	check(broken.days == null and broken.week == null and broken.born is Array, "What the database cannot answer is null, the rest is there")
+	server.accounts._exec("ALTER TABLE hidden_days RENAME TO player_days")
+	check((await _call("growth", {"first": today - 2, "last": today})).json.days is Array, "and it is not kept")
+	# Two at once.
+	var both: Array = [await _send(_request("retention", {"first": today - 3, "last": today}, null)), await _send(_request("games", {"first": today - 3, "last": today}, null))]
+	check((await _read(both[0])).json.has("kept") and (await _read(both[1])).json.has("rounds"), "Two requests at once each get their own answer")
+	var health := await _call("health", {"days": 1})
+	check(health.status == 200 and health.json.recorded == false and health.json.lines == [] and health.json.names.has("lag") and health.json.online == 0.0, "The server's health answers without files too")
+	check_eq((await _call("health", {"days": 31})).status, 422, "for 30 days at most")
+	server.admin._limit = RateLimit.new(ServerAdmin.SESSION_RATE, ServerAdmin.SESSION_BURST)
+	var refused := 0
+	for i in 60:
+		refused += int((await _call("live")).status == 429)
+	check(refused > 0, "A session that asks without a pause is slowed down")
+	_now += 60
+	var live: Dictionary = (await _call("live")).json
+	check(live.has("online") and live.alerts == [] and not live.has("waiting"), "The live numbers answer from memory")
+	for i in 31:
+		_now += 60
+		await _call("live")
+	check_eq((await _call("session")).status, 401, "and do not keep a session alive that nobody uses")
+	await _log_in()
 
 
 func _test_stop() -> void:

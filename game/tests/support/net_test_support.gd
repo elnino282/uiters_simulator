@@ -45,6 +45,7 @@ static func allow_late_packets(tree: SceneTree) -> void:
 	if suite == null:
 		return
 	suite.allow_error("Condition \"ready_state != STATE_OPEN\" is true", "a send to a peer whose socket is closing, before the API reports the peer gone")
+	suite.allow_error("(scene_cache_interface.cpp:200, from net_room.gd:", "the same for a room's first position, whose path goes with it: the engine reports that send as well")
 	for untracked: String in ["Attempt to disconnect a nonexistent connection from 'Synchronizer:", "Condition \"!tracked_nodes.has(oid)\" is true"]:
 		suite.allow_error(untracked, "a client that connects again in the frame it disconnected: the old players are freed under the new API")
 	# A packet to any other node that is missing still fails the suite: its "Node not found" names no room.

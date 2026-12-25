@@ -144,30 +144,24 @@ func prune(now: int) -> void:
 	var today := DailyRules.day_of(now)
 	if _people_day != today:
 		_people.clear()
-	if dir.is_empty() or not DirAccess.dir_exists_absolute(dir):
-		return
-	for file in DirAccess.get_files_at(dir):
-		var date := file.trim_suffix(".jsonl")
-		if file.ends_with(".jsonl") and date < date_of(today - KEEP_DAYS + 1):
-			DirAccess.remove_absolute(dir.path_join(file))
+	DayFiles.drop_before(dir, today - KEEP_DAYS + 1)
 
 
-## Day `day` (DailyRules.day_of) as YYYY-MM-DD.
-static func date_of(day: int) -> String:
-	return Time.get_date_string_from_unix_time(day * DailyRules.DAY)
+## {ping, fps}: the medians of what the players' clients reported last, or {} for fewer than HealthRules.PEOPLE of them:
+## a handful would tell one player's from the list of who is online.
+func live() -> Dictionary:
+	var told := _visits.values().filter(func(visit: Dictionary) -> bool: return visit.line.has("ping") and visit.line.has("fps"))
+	if told.size() < HealthRules.PEOPLE:
+		return {}
+	return {"ping": roundi(HealthRules.median(told.map(func(visit: Dictionary) -> int: return visit.line.ping))),
+			"fps": roundi(HealthRules.median(told.map(func(visit: Dictionary) -> int: return visit.line.fps)))}
 
 
 func _write(day: int, line: Dictionary) -> void:
-	DirAccess.make_dir_recursive_absolute(dir)
-	var path := dir.path_join(date_of(day) + ".jsonl")
-	var file := FileAccess.open(path, FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
-	if file == null:
-		push_warning("ServerMeasure: cannot write %s (%s); measuring is off" % [path, error_string(FileAccess.get_open_error())])
+	if not DayFiles.append(dir, day, line):
+		push_warning("ServerMeasure: cannot write %s (%s); measuring is off" % [DayFiles.path_of(dir, day), error_string(FileAccess.get_open_error())])
 		dir = ""
 		_visits.clear()
-		return
-	file.seek_end()
-	file.store_line(JSON.stringify(line))
 
 
 func _person(account: int, day: int) -> String:

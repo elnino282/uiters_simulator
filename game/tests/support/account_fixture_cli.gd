@@ -3,7 +3,7 @@ extends SceneTree
 ## filled through that store's own functions with made-up players, and dumped as SQL text (CI clones without history, so
 ## the old stores cannot be read there).
 ##   godot --headless --path game --script res://tests/support/account_fixture_cli.gd -- --out=<abs>/game/tests/fixtures/db/vNN.sql
-## Without --store it uses the store of the checkout. When the schema moves on (SCHEMA_VERSION 13), run exactly that once
+## Without --store it uses the store of the checkout. When the schema moves on (SCHEMA_VERSION 14), run exactly that once
 ## the new version is final, keep the older files untouched, and extend _fill() with the new tables: the suite fails until
 ## vNN.sql of the current version is there. The files v01 to v11 come from the last commit of each version:
 ##   git show <commit>:game/scripts/net/account_store.gd | sed '/^class_name /d' > <store>.gd
@@ -107,5 +107,11 @@ func _fill(store: RefCounted) -> void:
 		store.call(&"audited", "cli", "ban", "player:%d" % ids[4], "Chửi bậy nhiều lần", {"until": START + 30 * DAY}, START, func() -> bool: return true)
 		store.call(&"add_revision", "questions", '{"rows":[{"id":"q_1","text":"1 + 1 = ?"}]}', "Sửa câu 1", "admin-1", START, START, 20779)
 		store.call(&"add_revision", "daily", '{"rows":[]}', "", "admin-1", START, 0)
+	if store.has_method(&"add_player_days"):
+		var online: Array = []
+		for i in 14:
+			online.append({"player_id": ids[i % 7], "day": 20778 + i, "visits": 1 + i % 3, "minutes": 5 * i, "last_at": START + i * DAY})
+		store.call(&"add_player_days", online)
+		store.call(&"meta_set", "activity_since", "20778")  # the store writes the clock's day
 	if store.has_method(&"delete_account"):
 		store.call(&"delete_account", ids[6], START + 15 * DAY)

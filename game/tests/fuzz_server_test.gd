@@ -35,7 +35,7 @@ const NUMBERS: Array[int] = [0, 1, -1, 2, 3, 5, 17, 255, 1000, -1000, 2147483647
 
 
 ## Collects the errors printed while it is added.
-class ErrorLog extends Logger:
+class PrintedErrors extends Logger:
 	var script_errors: Array[String] = []
 	var errors: int = 0
 
@@ -47,7 +47,7 @@ class ErrorLog extends Logger:
 			errors += 1
 
 
-var printed := ErrorLog.new()
+var printed := PrintedErrors.new()
 var rng := RandomNumberGenerator.new()
 var server: NetServer
 var clients: Array[Dictionary] = []

@@ -31,11 +31,20 @@ static func tables(db: Object) -> Array[String]:
 	return out
 
 
-## table → every row of it, in the order they were written.
+## What to order the rows of `table` by: as they were written, or by the key of a table WITHOUT ROWID.
+static func _order(db: Object, table: String) -> String:
+	if not str(rows(db, "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", [table])[0].sql).contains("WITHOUT ROWID"):
+		return "rowid"
+	var keys := rows(db, "PRAGMA table_info(%s)" % table).filter(func(row: Dictionary) -> bool: return row.pk > 0)
+	keys.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.pk < b.pk)
+	return ", ".join(PackedStringArray(keys.map(func(row: Dictionary) -> String: return str(row.name))))
+
+
+## table → every row of it, in the order of _order().
 static func dump(db: Object) -> Dictionary:
 	var out := {}
 	for table in tables(db):
-		out[table] = rows(db, "SELECT * FROM %s ORDER BY rowid" % table)
+		out[table] = rows(db, "SELECT * FROM %s ORDER BY %s" % [table, _order(db, table)])
 	return out
 
 
@@ -81,7 +90,7 @@ static func to_sql(db: Object) -> String:
 			columns = ["name", "seq"]
 			out += "DELETE FROM sqlite_sequence;\n"  # the inserts above filled it; the last IDs may be of deleted rows
 		var literals := columns.map(func(column: String) -> String: return "quote(\"%s\") AS \"%s\"" % [column, column])
-		for row: Dictionary in rows(db, "SELECT %s FROM %s ORDER BY rowid" % [", ".join(PackedStringArray(literals)), table]):
+		for row: Dictionary in rows(db, "SELECT %s FROM %s ORDER BY %s" % [", ".join(PackedStringArray(literals)), table, _order(db, table)]):
 			out += "INSERT INTO %s (%s) VALUES (%s);\n" % [table, ", ".join(PackedStringArray(columns)),
 					", ".join(PackedStringArray(columns.map(func(column: String) -> String: return str(row[column]))))]
 	for entry: Dictionary in schema.filter(func(row: Dictionary) -> bool: return row.type != "table"):

@@ -83,9 +83,13 @@ switch_to() {
 # player's tunnel connection and added its own reconnect to the outage. The last `up` only starts what is not running
 # (cloudflared on a first deploy, when COMPOSE_PROFILES has "public") or what changed. The outage, from stopping the old
 # server to a healthy new one, is logged.
+# Tells the next start of the server that it was meant (ServerMaintenance.take_restart): no alert in #admin-log.
+planned_restart() { date +%s > "$APP_DIR/data/restart.txt" && chmod 644 "$APP_DIR/data/restart.txt" || true; }
+
 bring_up() {
 	local started=$SECONDS
 	switch_to "$1"
+	planned_restart
 	compose up -d --force-recreate --no-deps server || { log "docker compose up failed for $1"; return 1; }
 	wait_healthy server || { log "server is $(container_health server)"; return 1; }
 	compose up -d --force-recreate --no-deps caddy || { log "docker compose up failed for $1"; return 1; }

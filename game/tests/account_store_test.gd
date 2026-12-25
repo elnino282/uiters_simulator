@@ -29,6 +29,7 @@ const AFTER_DELETION := {
 	"discord_role_sync": {"ids": []},
 	"admin_audit": {"ids": ["target"]},
 	"content_revisions": {"ids": []},
+	"player_days": {"ids": []},
 }
 
 var _dir: String
@@ -239,6 +240,7 @@ func _fill_everything(store: AccountStore) -> Dictionary:
 	store.audited("cli", "ban", AccountStore.audit_player(id), player.reason, {"until": NOW + DAY}, NOW, func() -> bool: return true)
 	store.add_revision("daily", "{}", "", "admin", NOW, NOW)
 	store.meta_set("discord_feed_week", "1")
+	store.add_player_days([{"player_id": id, "day": 20779, "visits": 1, "minutes": 5, "last_at": NOW}])
 	return player
 
 
@@ -308,11 +310,14 @@ func _version_of(file: Dictionary) -> int:
 
 
 ## The rows of `before` that `after` no longer has with the same values (the schema's version apart). A row may have more
-## columns than before.
+## columns than before. One change is meant: schema 13 empties the creation date of an account an older server deleted.
 func _lost(before: Dictionary, after: Dictionary) -> Array:
 	var out: Array = []
 	for table: String in before:
-		for row: Dictionary in before[table]:
+		for old: Dictionary in before[table]:
+			var row := old.duplicate()
+			if table == "players" and str(row.google_sub).begins_with(AccountStore.DELETED):
+				row.created_at = ""
 			if row.get("key") != "schema_version" and not (after.get(table, []) as Array).any(func(now: Dictionary) -> bool:
 					return row.keys().all(func(column: String) -> bool: return now.has(column) and now[column] == row[column])):
 				out.append([table, row])
