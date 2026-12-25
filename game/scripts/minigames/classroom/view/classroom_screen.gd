@@ -554,6 +554,16 @@ func _project_question(data: Dictionary, board: Rect2) -> void:
 		view.play(clip.clip, int(clip.beat))
 
 
+func _style_answer(tile: Button, ground: Variant, hidden: bool = false) -> void:
+	if ground != null:
+		_paint(tile, ground, INK if ground == GOLD else PAPER)
+	elif not hidden:
+		# A watcher reads the answers too: only an answer 50:50 removed looks locked.
+		tile.add_theme_stylebox_override("disabled", tile.get_theme_stylebox("normal"))
+		tile.add_theme_color_override("font_disabled_color", tile.get_theme_color("font_color"))
+	_tiles.append(tile)
+
+
 func _question(w: float, h: float, wide: bool) -> void:
 	var reveal: bool = state.phase == "reveal"
 	var choosing: bool = state.mine and state.phase == "question"
@@ -594,13 +604,7 @@ func _question(w: float, h: float, wide: bool) -> void:
 		var tile := _button("—" if hidden else mark + "ABCD"[i] + ".  " + str(state.choices[i]), rect, _pick.bind(i),
 				&"OnlineButton", "cl_answer_%d" % (i + 1))
 		tile.disabled = hidden or not answering
-		if ground != null:
-			_paint(tile, ground, INK if ground == GOLD else PAPER)
-		elif not hidden:
-			# A watcher reads the answers too: only an answer 50:50 removed looks locked.
-			tile.add_theme_stylebox_override("disabled", tile.get_theme_stylebox("normal"))
-			tile.add_theme_color_override("font_disabled_color", tile.get_theme_color("font_color"))
-		_tiles.append(tile)
+		_style_answer(tile, ground, hidden)
 		if votes.size() == 4 and not hidden:
 			var percent := int(votes[i])
 			_fill(Rect2(rect.position + Vector2(3, 40), Vector2(floorf((rect.size.x - 6) * percent / 100.0), 3)), RED if ground == null else PAPER)
