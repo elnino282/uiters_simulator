@@ -570,23 +570,30 @@ from `tools/build_uit_campus.py`. The layout workflow is in `docs/campus/LAYOUT_
 
 **Campus level.** `scenes/main/main.tscn` inherits `CampusPixelArt.tscn` (root script `campus_pixel_art.gd`) and adds
 only hand-owned level content: the building art sets `ToaA`, `ToaB`, `ToaE`, `ToaC`, `LinkCE`, `ToaD`, `NhaAn`, `CafeVoi`,
-`GateFrontage`, `GateBArtSet`, `ToaAForecourt`, `Boundary` and `Landscape`; ground overlays (`CampusGroundV02`,
-boundary, gate B apron, Tòa A forecourt, flag-yard and pitch grounds, court markings, `GateStreet`); `Locations`, `NPCs`, `GateA` (checkpoint and stone sign); `NetLobby`; the doors `ToaADoor`, `ToaABackDoor` (PD-092), `ToaCClassroomDoor`, `ToaCCafeDoor`, `ToaCBackDoor`, `ToaCTowerBDoor`, `ToaBFrontDoor` and `ToaBBackDoor` (both `O`/click, PD-091); `BasketballCourts`, `BadmintonCourts` and `FootballPitch` (minigame entries);
+`GateFrontage`, `GateBArtSet`, `ToaAForecourt`, `Boundary` and `Landscape`; ground overlays (`CampusGroundV02` with road/paver/verge/kerb/edging layers hidden while preserving `Lawn`, `PilotRoadRemasterGround`, `CampusRoadRemasterGround`, boundary, gate B apron, Tòa A forecourt, flag-yard and pitch grounds, court markings, `GateStreet`); `Locations`, `NPCs`, `GateA` (checkpoint and stone sign); `NetLobby`; the doors `ToaADoor`, `ToaABackDoor` (PD-092), `ToaCClassroomDoor`, `ToaCCafeDoor`, `ToaCBackDoor`, `ToaCTowerBDoor`, `ToaBFrontDoor` and `ToaBBackDoor` (both `O`/click, PD-091); `BasketballCourts`, `BadmintonCourts` and `FootballPitch` (minigame entries);
 `Spawns`; `LevelFacade`; and `BuildingOcclusion`. The campus map (`CampusPixelMap`, `HUD/CampusMap`) and the
 inspection `Camera2D` come from the generated scene. No gameplay HUD lives in the level: it is in the shell.
+
+`CampusGroundV02Builder` keeps the base `Lawn` polygons and coordinate reference. On top (`z_index = -48`), the
+display-only CAD remasters `scenes/world/pilot_road_remaster_ground.tscn` (`game/art_source/uit_pilot_road_v03/build_pilot_road_scene.py`, Phase 2B.3A) and
+`scenes/world/campus_road_remaster_ground.tscn` (`game/art_source/uit_campus_road_v03/build_campus_road_scene.py`, Phase 2B.3B, 4 spatial sectors) render world-locked `uit_asphalt_v03.png` carriageways, `uit_paver_v03.png` sidewalks/plazas, `uit_grass_v02.png` interior lawn cutouts, and 3/4-view shaded stone kerbs with `20 px` radial joints (`Textures` & zero collision).
+The road generator reads flat paving and lawn polygons from the checked-in CampusGroundV02 scene. The CafeVoi and Toa C aprons clip their props atlases to keep legacy paving off the campus paths. The road surface continues through the Gate B checkpoint to the external lane. Sidewalks end at the checkpoint plaza, at the Gate A jambs and on either side of the east sports spur. The two diagonal Toa A approaches are visual paving only. The west path joins the entrance branch with a grass gap along the road. Only the kerb wraps around the sports road endpoint.
+Hand-owned exterior ground overlays (`football_pitch.tscn`, `toa_b_stage_court.tscn`, `gate_b_apron.tscn`, `san_co_ground.tscn`, `parking_ground.tscn`, `toa_a_forecourt.tscn`, and the north and west paths under `NhaAn/Apron`) align to `uit_paver_v03.png` / `uit_asphalt_v03.png`.
 
 `World/Landscape/Lawns` also holds `PropRow` tree rows along the marked grass-plot boundaries. The lawns are open: the
 player walks across the grass, and only trunks, props and the map edge (`World/Boundary/Blocker`) stop them. The rows are open lines, not hedges: trees stand about 64 px apart, at least 48 px from a tree
 of another row and 40 px from a single lawn tree, so a row stops short of a join. Tree roots avoid
 paved surfaces and courts. The
-`World/Boundary/Trees` rows stand on the lawn, off the edge road and its verge (`campus_boundary_test.gd`). Over the whole campus, generated trees included, two trees
+`World/Boundary/Trees` rows stand on the lawn, off the edge road and its verge (`campus_boundary_test.gd`).
+The campus camera trims the lawn beyond the east row and follows the sloping west and northeast rows
+in whole pixels. The map and server retain the full `demo_area`. Over the whole campus, generated trees included, two trees
 stand at least 24 px apart and none stands on a road or its kerb (`landscape_test.gd`); a generated tree that breaks
 this is hidden by an override in `main.tscn`. The hand-owned level supplies these, not a generated scene.
 `landscape_test` and `campus_boundary_test` check their placement and accessibility.
 
 `World/Landscape/Parking` (y-sorted) is the motorbike parking: `Marks` (z -2 ground decals: lane dashes, arrows, bay
-lines), `Gate1`, `Gate2`, `Lane` (`L1`…`L4` and the shade net `Net`, z 1, no fade), `Hall`, `HallBikes`, `SouthStrip`
-and `RoadSide` (barrier lines and the two fee machines). Its prop scenes are in `scenes/campus/parking/`: sheds are a
+lines), `Gate1` (lit reader), `Gate2` (retired reader only), `Lane` (`L1`…`L4` and the shade net `Net`, z 1, no fade), `Hall`, `HallBikes`, `SouthStrip`
+and `RoadSide` (barrier lines and the two fee machines). Reader states are visual only. Its prop scenes are in `scenes/campus/parking/`: sheds are a
 `StaticBody2D` with 3×3 post footprints and a `CanopyFade/Roof` at z 1 (every parking `CanopyFade` is listed in
 `BuildingOcclusion.canopies`); the strip's long roof is five segments of one repeating sheet
 (`parking_strip_roof.tscn`, with `parking_strip_roof_west.tscn` and `_east.tscn` carrying the end outline), each
@@ -629,7 +636,7 @@ gameplay keys are `InputMap` actions (PD-014).
 Tests: `campus_pixel_art_test`, `campus_2d_prototype_test`, `gate_pixel_art_demo_test`, `campus_ground_v02_test`,
 `campus_debug_keys_test`, the area suites (`gate_frontage_test`, `toa_a_forecourt_test`, `toa_b_area_test`,
 `toa_c_area_test`, `toa_d_area_test`, `toa_e_area_test`, `c_e_link_test`, `canteen_area_test`, `cafe_voi_area_test`,
-`campus_boundary_test`, `landscape_test`, `sports_ground_test`, `gate_b_test`), `canopy_fade_test`,
+`campus_boundary_test`, `landscape_test`, `sports_ground_test`, `gate_b_test`, `pilot_road_remaster_test`, `campus_road_remaster_test`), `canopy_fade_test`,
 `building_occlusion_test`, `readable_sign_test`, `fence_row_test`, `player_day2_test`, plus the builder checks.
 
 ## 5. Characters and looks
