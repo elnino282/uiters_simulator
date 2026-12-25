@@ -1,0 +1,62 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/classroom_race_online_test.gd
+## Four WebSocket clients. Only the classroom clock is stepped, so all eighteen questions fit the suite.
+const A := ClassRules.Action
+const ROOM := RoomRules.PUBLIC_CODE
+const PLACES := ServerClassroom.PLACES
+const NAMES := ["Lan", "Minh", "Binh", "Huy"]
+var now: int = 100
+var server: NetServer
+var clients: Array[Dictionary] = []
+var channels: Array[NetClassroom] = []
+var states: Array[Dictionary] = [{}, {}, {}, {}]
+var session: ClassSession
+
+
+func run_tests() -> void:
+	server = NetTestSupport.start_server(self)
+	server.classroom.clock = func() -> int: return now
+	await _contest()
+	NetTestSupport.cleanup(server, clients)
+	await ticks(2)
+
+
+func _receive(kind: StringName, data: Dictionary, index: int) -> void:
+	if kind == &"state":
+		states[index] = data
+
+
+func _seat(index: int) -> bool:
+	var client := NetTestSupport.make_client(self, "Quiz%d" % index)
+	clients.append(client)
+	var net := client.net as NetClient
+	net.connect_to(NetTestSupport.url(server))
+	if not await NetTestSupport.wait_until(self, net.is_online) or not await NetTestSupport.login(self, client, NAMES[index]):
+		return false
+	net.join(NAMES[index], ROOM)
+	if not await NetTestSupport.wait_until(self, func() -> bool: return net.room != null):
+		return false
+	var channel := net.room.classroom
+	channels.append(channel)
+	channel.received.connect(_receive.bind(index))
+	var at := PLACES.seats[index] + PLACES.stand_offset
+	(client.player as Node2D).position = at
+	net.set_level(PLACES.level_id)
+	if not await NetTestSupport.walk_on_server(self, server, net.api.get_unique_id(), at, PLACES.level_id):
+		return false
+	channel.sit(index)
+	return await NetTestSupport.wait_until(self, func() -> bool: return states[index].has("race_run"))
+
+
+func _contest() -> void:
+	for i in 4:
+		if not await _seat(i):
+			check(false, "Client %d reaches a classroom seat" % i)
+			return
+		channels[i].act(int(states[i].race_run), 0, A.RACE_JOIN, -1)
+		if not await NetTestSupport.wait_until(self, func() -> bool: return states[i].has("race")):
+			check(false, "Client %d joins the group" % i)
+			return
+	session = server.classroom.session(ROOM)
+	check_eq(session.race.players, [0, 1, 2, 3], "All four clients seated in join order")
+	check_eq(states[3].race.rows.size(), 4, "Last joiner sees the full group")
