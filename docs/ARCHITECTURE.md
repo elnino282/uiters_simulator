@@ -1224,7 +1224,9 @@ Football and basketball show latency on the left. Pool places pause below the pl
 turn controls. Piano moves the score and spectators below pause when the inset changes.
 When a level exposes a `corner_exit` (Tòa C, T1 at stair B), `ShellHudWiring`
 uses the hint sensor to move the touch action buttons and desktop key strip left before the door gains focus.
-Leaving hint range or changing levels restores their anchors. The campus arrow drives `campus_jump` independently
+Leaving hint range or changing levels restores their anchors. Only the exploration HUD enables the floating stick. The home pad accepts presses directly. Elsewhere in the
+lower 45% of the safe area's left half, the stick takes unhandled presses after UI controls. The initial press
+sets a neutral origin in window pixels. Releasing returns the pad to its home anchor. The campus arrow drives `campus_jump` independently
 of the stick and hand. Only the hand sets `TouchActionButton.hold_action`. A short release taps the focused action,
 including `interact_alt`. A hold of 0.2 s engages `campus_sprint` until release. Focus changes cancel pending taps
 but preserve holds. Hiding the HUD, losing focus (`WM_WINDOW_FOCUS_OUT` is the only notice the Web build sends; `Player`
