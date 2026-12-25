@@ -6,6 +6,12 @@
 Bấm **Vào ghế nóng** để chơi hoặc xếp hàng theo thứ tự đăng ký. Mỗi phòng có một người chơi chính.
 Người đứng đầu có 10 giây nhận lượt. Các bạn còn lại được xem và trợ giúp khi có lời mời.
 
+### Đấu kiến thức
+
+Khi chơi trực tuyến, 2–4 người trong cùng phòng có thể ngồi ở các ghế khác nhau rồi chọn **Đấu kiến thức**.
+Người vào đầu tiên bấm **Bắt đầu** khi nhóm đã đủ người. Nếu người đó rời nhóm trước giờ chơi, quyền bắt đầu chuyển
+cho người vào kế tiếp. Mỗi phòng có một nhóm, khi trận đã bắt đầu thì người mới phải chờ trận sau.
+
 ## 2. Đề và xếp hạng
 
 Mỗi lượt rút một câu ở mỗi bậc khó từ 1 đến 15 và đảo vị trí đáp án. Đề trực tuyến đóng gói có 225 câu,
