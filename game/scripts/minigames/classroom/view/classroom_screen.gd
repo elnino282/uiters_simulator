@@ -221,6 +221,14 @@ func _act(command: int, value: int = -1) -> void:
 		_render()  # the card closes even when the server lets the action drop
 
 
+func _race_act(command: int, value: int = -1) -> void:
+	_menu = ""
+	if command == A.RACE_JOIN:
+		action.emit(int(state.race_run), 0, command, value)
+	elif state.has("race"):
+		action.emit(int(state.race.run), int(state.race.number), command, value)
+
+
 func _open(menu: String) -> void:
 	_menu = menu
 	_page = 0
