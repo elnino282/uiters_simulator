@@ -1,8 +1,8 @@
 class_name LoginScreen
 extends Control
 ## The login screen (G3; owner 2026-11-28): the shared UIT student card (StudentCard, G12c) over the Sân cờ key art,
-## the mascot Đậu Đậu as its photo and the card's fields empty until the player signs in. Beside it (PX-07) stand the
-## game's name, one line and three pictures that say what the game is. On the Web build Google's own sign-in button sits over the
+## the card of the mascot Đậu Đậu until the player signs in. Beside it (PX-07) stand the game's name, one line and three
+## framed pictures with a label that say what the game is. On the Web build Google's own sign-in button sits over the
 ## "Đăng nhập bằng Google" slot (GoogleSignInWeb); on Android the slot itself opens Google's account sheet
 ## (AndroidSignIn, PD-100). A desktop build cannot show Google's sign-in, so a development server offers a name field. Only a view: it
 ## emits what the player chose and shows the server's answer. Cài đặt (bottom right) asks for the settings page over this
@@ -16,6 +16,7 @@ signal settings_requested
 const WAITING := "Đang đăng nhập…"
 ## The photo of the card before signing in: Đậu Đậu, the UIT panda mascot (owner, 2026-11-28).
 const MASCOT := preload("res://assets/ui/login/ui_portrait_dau_dau_v01.png")
+const MASCOT_NAME := "Đậu Đậu"
 const WEB_ONLY := "Đăng nhập Google chỉ có trên bản Web"
 ## An Android build without the sign-in plugin (the "Android" debug preset).
 const ANDROID_NO_PLUGIN := "Bản Android này chưa có đăng nhập Google"
@@ -39,8 +40,6 @@ var _covered_by_settings: bool = false
 
 @onready var _panel: Control = $Panel
 @onready var _google: Button = %Google
-## True of the server's rule: any Google account may play (PD-100, GoogleIdToken).
-@onready var _any_account: Label = %AnyAccount
 @onready var _card: StudentCard = %Card
 @onready var _dev_row: Control = %DevRow
 @onready var _dev_name: LineEdit = %DevName
@@ -53,7 +52,7 @@ var _covered_by_settings: bool = false
 
 func _ready() -> void:
 	hide()
-	_card.show_card({})
+	_card.show_card({"name": MASCOT_NAME})
 	_card.show_picture(MASCOT)
 	for person: Array in [[%An, AN], [%Huy, HUY]]:
 		var doll := person[0] as Paperdoll
@@ -88,7 +87,6 @@ func open(dev_login: bool, client_id: String, nonce: String, saved_name: String 
 	_covered_by_settings = false
 	var native := android and _android_sign_in != null
 	_google.visible = web or native
-	_any_account.visible = _google.visible
 	_dev_row.visible = dev_login
 	_dev_name.text = saved_name
 	_offline.visible = android and not web and not dev_login
@@ -223,6 +221,9 @@ func _set_status(text: String) -> void:
 func _set_busy(busy: bool) -> void:
 	_dev_button.disabled = busy
 	_google.disabled = busy
+	# Google's own button (Web) has its own frame: without the slot's frame it is not a button inside a button. While the
+	# player waits Google's button is away, and the slot is a disabled button of the game.
+	_google.flat = _web and not _client_id.is_empty() and not busy
 	_offline.disabled = busy
 	if busy:
 		_set_status(WAITING)

@@ -422,7 +422,8 @@
       },
       "pivot": null,
       "godot_scenes": [
-        "game/scenes/minigames/basketball/versus.tscn"
+        "game/scenes/minigames/basketball/versus.tscn",
+        "game/scenes/ui/login_screen.tscn"
       ],
       "art_status": "approved",
       "review_status": "approved",
@@ -515,7 +516,8 @@
       },
       "pivot": null,
       "godot_scenes": [
-        "game/scenes/minigames/basketball/versus.tscn"
+        "game/scenes/minigames/basketball/versus.tscn",
+        "game/scenes/ui/login_screen.tscn"
       ],
       "art_status": "approved",
       "review_status": "approved",
@@ -546,7 +548,8 @@
       },
       "pivot": null,
       "godot_scenes": [
-        "game/scenes/minigames/basketball/versus.tscn"
+        "game/scenes/minigames/basketball/versus.tscn",
+        "game/scenes/ui/login_screen.tscn"
       ],
       "art_status": "approved",
       "review_status": "approved",
@@ -732,7 +735,8 @@
       },
       "pivot": null,
       "godot_scenes": [
-        "game/scenes/minigames/basketball/versus.tscn"
+        "game/scenes/minigames/basketball/versus.tscn",
+        "game/scenes/ui/login_screen.tscn"
       ],
       "art_status": "approved",
       "review_status": "approved",
@@ -763,7 +767,8 @@
       },
       "pivot": null,
       "godot_scenes": [
-        "game/scenes/minigames/basketball/versus.tscn"
+        "game/scenes/minigames/basketball/versus.tscn",
+        "game/scenes/ui/login_screen.tscn"
       ],
       "art_status": "approved",
       "review_status": "approved",
@@ -5741,7 +5746,8 @@
       },
       "pivot": null,
       "godot_scenes": [
-        "game/scenes/levels/toa_a/toa_a_f1.tscn"
+        "game/scenes/levels/toa_a/toa_a_f1.tscn",
+        "game/scenes/ui/login_screen.tscn"
       ],
       "art_status": "approved",
       "review_status": "approved",
@@ -6018,7 +6024,8 @@
         "game/data/locations/loc_toa_b_door.tres",
         "game/data/locations/loc_toa_c_door.tres",
         "game/data/locations/loc_nha_an_door.tres",
-        "game/data/locations/loc_cafe_voi.tres"
+        "game/data/locations/loc_cafe_voi.tres",
+        "game/scenes/ui/login_screen.tscn"
       ],
       "art_status": "review",
       "review_status": "in_review",

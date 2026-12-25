@@ -166,8 +166,7 @@ func tick() -> void:
 	for code: String in _sessions.keys():
 		var classroom := _sessions[code]
 		classroom.paused = paused
-		if not (paused and classroom.phase == ClassSession.Phase.LOBBY):
-			classroom.tick(now)
+		classroom.tick(now)  # Each mode guards new starts. Existing contests still need their clocks.
 		if classroom.members().is_empty() and classroom.phase == ClassSession.Phase.LOBBY and lobby.room(code) == null:
 			_sessions.erase(code)
 
@@ -175,7 +174,8 @@ func tick() -> void:
 ## How many lessons are under way (the deploy's status, OPS-03).
 func lessons() -> int:
 	return _sessions.values().filter(func(classroom: ClassSession) -> bool:
-		return classroom.phase != ClassSession.Phase.LOBBY).size()
+		return classroom.phase != ClassSession.Phase.LOBBY \
+				or (classroom.race != null and classroom.race.phase != ClassRace.Phase.WAITING)).size()
 
 
 func _open(code: String) -> ClassSession:
@@ -183,6 +183,7 @@ func _open(code: String) -> ClassSession:
 		return null
 	if not _sessions.has(code):
 		var classroom := ClassSession.new(params, _bank, _send.bind(code), members.bind(code), rng.randi())
+		classroom.race = ClassRace.new(params, classroom.run_id)
 		classroom.avatar_of = avatar_of
 		classroom.on_result = _save_lesson
 		classroom.friends = _friends

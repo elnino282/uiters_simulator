@@ -6,6 +6,7 @@ files that exist. (The shards and the workers are in test_ci_tools.py.)
 """
 from __future__ import annotations
 
+import atexit
 import contextlib
 import io
 import json
@@ -62,7 +63,7 @@ LEAKS = ("WARNING: 1271 ObjectDB instances were leaked at exit (run with `--verb
 
 
 STUB_FOLDER = tempfile.TemporaryDirectory()
-unittest.addModuleCleanup(STUB_FOLDER.cleanup)
+atexit.register(STUB_FOLDER.cleanup)  # not addModuleCleanup: at import it belongs to whichever module runs first
 ## One file for all tests: macOS checks a new executable for half a second when it first runs.
 GODOT = Path(STUB_FOLDER.name) / "godot"
 GODOT.write_text(STUB.format(python=sys.executable), encoding="utf-8")

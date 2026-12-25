@@ -42,7 +42,7 @@ in one place, and documents hold the current state only: history is in git. Lang
 | [POOL.md](POOL.md) | VI | UIT 8-Ball Pool: rules, controls, physics, computer levels, online 1v1 with a held seat, what is still open, sources and licences |
 | [PINGPONG.md](PINGPONG.md) | VI | Table tennis (3D court, PD-104): controls, rules, physics, computer levels, what is still to measure and to build, sources and licences |
 | [PIANO.md](PIANO.md) | VI | Piano: songs, beatmaps, difficulties, calibration, scores |
-| [CLASSROOM.md](CLASSROOM.md) | VI | CLC hot seat, practice, classroom assistance, personal bests and playtesting |
+| [CLASSROOM.md](CLASSROOM.md) | VI | CLC hot seat, 2–4 player quiz, practice, classroom assistance, personal bests and playtesting |
 | [PROGRESSION.md](PROGRESSION.md) | VI | G12: ĐRL, school years, student card, wardrobe, seasonal events |
 
 ## Campus

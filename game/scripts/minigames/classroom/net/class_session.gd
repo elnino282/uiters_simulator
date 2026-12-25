@@ -7,6 +7,8 @@ enum Refusal { NONE, BAD_SEAT, TAKEN, ALREADY_SEATED, NOT_THERE, UNAVAILABLE }
 const A := ClassRules.Action
 const MC: TeacherLines = preload("res://data/minigames/classroom/teacher_lines.tres")
 
+## Server only. The classroom's own run and queue continue independently.
+var race: ClassRace
 var phase := Phase.LOBBY
 var host: int = 0
 var number: int = 0
@@ -27,6 +29,7 @@ var _seats: Dictionary = {}
 var _queue: Array[int] = []
 var _held: Dictionary = {}
 var _seen: Dictionary = {}
+var _race_seen: Dictionary = {}
 var _questions: Array[ClassQuestion] = []
 var _used: Array[int] = []
 var _hidden: Array[int] = []
@@ -70,6 +73,10 @@ func seat_of(peer: int) -> int:
 	return int(_seats[peer][0]) if _seats.has(peer) else -1
 
 
+func _racing(peer: int) -> bool:
+	return race != null and race.players.has(seat_of(peer))
+
+
 func sit(peer: int, who: String, seat: int, now: int) -> Refusal:
 	if seat < 0 or seat >= 36:
 		return Refusal.BAD_SEAT
@@ -85,8 +92,11 @@ func sit(peer: int, who: String, seat: int, now: int) -> Refusal:
 
 
 func stand(peer: int, now: int) -> void:
+	var seat := seat_of(peer)
 	if not _seats.erase(peer):
 		return
+	if race != null:
+		race.leave(seat, now)
 	_now = now
 	_held.erase(peer)
 	var was_first: bool = not _queue.is_empty() and _queue.front() == peer
@@ -101,7 +111,8 @@ func stand(peer: int, now: int) -> void:
 
 
 func hold(peer: int) -> bool:
-	if not _seats.has(peer) or phase == Phase.LOBBY:
+	var playing := _racing(peer) and race.phase != ClassRace.Phase.WAITING
+	if not _seats.has(peer) or (phase == Phase.LOBBY and not playing):
 		return false
 	_held[peer] = true
 	return true
@@ -129,7 +140,12 @@ func take_back(old: int, peer: int, now: int) -> bool:
 
 func act(peer: int, run: int, question: int, action: int, value: int, now: int) -> void:
 	tick(now)
-	if not _seats.has(peer) or _held.has(peer) or run != run_id or number != question:
+	if not _seats.has(peer) or _held.has(peer):
+		return
+	if race != null and run == race.run:
+		_race_action(peer, question, action, value)
+		return
+	if _racing(peer) or run != run_id or number != question:
 		return
 	if action == A.JOIN and not paused:
 		if phase == Phase.RESULT and peer == host and _queue.is_empty():
@@ -189,7 +205,8 @@ func act(peer: int, run: int, question: int, action: int, value: int, now: int) 
 				_votes.clear()
 				_eligible.clear()
 				for other: int in _seats:
-					if other != host and not _held.has(other) and (action == A.POLL or other == value):
+					if other != host and not _held.has(other) and not _racing(other) \
+							and (action == A.POLL or other == value):
 						_eligible[identity.call(other)] = true
 				_enter(Phase.HELP, _params.help_ms, "Bạn nào có thể giúp em ấy?")
 				if _eligible.is_empty():
@@ -201,10 +218,38 @@ func act(peer: int, run: int, question: int, action: int, value: int, now: int) 
 	_publish()
 
 
+func _race_action(peer: int, question: int, action: int, value: int) -> void:
+	var seat := seat_of(peer)
+	if action == A.RACE_LEAVE:
+		# Withdrawal is for the whole run, even if the question changed in transit.
+		if race.leave(seat, _now):
+			_publish_race(true)
+		return
+	if question != race.number:
+		return
+	if action == A.RACE_ANSWER:
+		if race.answer(seat, value, _now):
+			if race.phase == ClassRace.Phase.REVEAL:
+				_publish_race(false)
+			else:
+				send_state_to(peer)
+		return
+	if paused:
+		return
+	if action == A.RACE_JOIN and peer != host and not _queue.has(peer) and phase != Phase.HELP:
+		if race.join(seat, _seats[peer][2], avatar_of.call(peer)):
+			_publish_race(true)
+	elif action == A.RACE_START and race.can_start(seat):
+		var deck := _bank.draw(_rng, _race_seen) if fixed_lesson.is_empty() else fixed_lesson.duplicate()
+		deck.append_array(_bank.playoffs(_rng, deck.back()))
+		if race.start(seat, deck, _now):
+			_publish_race(true)
+
+
 func _friend_ids() -> Array[int]:
 	var ids: Array[int] = []
 	for peer: int in _seats:
-		if peer != host and not _held.has(peer) and friends.call(host, peer):
+		if peer != host and not _held.has(peer) and not _racing(peer) and friends.call(host, peer):
 			ids.append(peer)
 	return ids
 
@@ -296,8 +341,16 @@ func _ask() -> void:
 	_enter(Phase.QUESTION, _params.times_ms[(number - 1) / 5], MC.final_question if number == 15 else "Câu %d · Em chọn đáp án nào?" % number)
 
 
+func _publish_race(include_lobby: bool) -> void:
+	for peer: int in _seats:
+		if not _held.has(peer) and (include_lobby or _racing(peer)):
+			send_state_to(peer)
+
+
 func tick(now: int) -> void:
 	_now = now
+	if race != null and race.tick(now, _rng):
+		_publish_race(race.phase == ClassRace.Phase.WAITING)
 	if now < deadline:
 		return
 	match phase:
@@ -405,4 +458,9 @@ func send_state_to(peer: int) -> void:
 			if peer != host:
 				for key in ["saved", "best", "week_rank", "week_total", "new_record", "drl", "row_id"]:
 					state.result.erase(key)
+		if _racing(peer):
+			state.race = race.snapshot(seat_of(peer), _now)
+		elif race != null and not paused and peer != host and not _queue.has(peer) and phase != Phase.HELP:
+			state.race_run = race.run
+			state.race_count = race.players.size() if race.phase == ClassRace.Phase.WAITING else -1
 	_send.call(peer, &"state", state)

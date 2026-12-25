@@ -29,13 +29,15 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 >   `#222034` alpha 0.50. Khung rộng 480, viền mực 2 px, nền giấy: thẻ sinh viên bên trái, phần giới thiệu bên
 >   phải. Trên thẻ, dải đầu **xanh UIT `#0954d3`** (viền dưới `#0f2c96`) với chữ "UITERS" Uiters Pixel Bold 32 màu
 >   trắng và "THẺ SINH VIÊN"; ô ảnh thẻ là chân dung linh vật **Đậu Đậu** 88×88 đúng từng pixel
->   (`ui_portrait_dau_dau_v01`, đang chờ duyệt); hai dòng "Họ tên", "MSSV" để trống. Dưới thẻ: nút "Đăng nhập bằng
->   Google" (296×30, căn giữa), dòng "Tài khoản Google nào cũng chơi được" (chỉ hiện cùng nút) và liên kết "Quyền
->   riêng tư" căn giữa.
->   Phần giới thiệu để người lạ biết ngay đây là gì: tên "UITERS SIMULATOR" (`OnlineHeading`, 20 px), câu "Đi học ở
->   UIT phiên bản pixel: chơi bóng, đánh đàn, gặp bạn trong trường" (tối đa hai dòng) và ba hình từ art đã có, đúng
->   từng pixel, đứng yên: quả bóng (`bb_side_v02_ball`), cây đàn (`prop_toa_a_piano_v01`), hai người
->   (`paperdoll.tscn`, mặc như An và Huy).
+>   (`ui_portrait_dau_dau_v01`, đang chờ duyệt), dòng tên là "ĐẬU ĐẬU"; Khoá, ngành và MSSV để trống. Dưới thẻ: nút
+>   "Đăng nhập bằng Google" (ô 296×30, căn giữa; trên Web nút của Google có khung riêng nên ô không vẽ khung, trừ lúc đang chờ đăng nhập) và liên
+>   kết "Quyền riêng tư" căn giữa.
+>   Phần giới thiệu để người lạ biết ngay đây là gì, căn trái (`UiVStackLoose`): tên "UITERS SIMULATOR"
+>   (`OnlineHeading`, 20 px) và câu "Đi học ở UIT, phiên bản pixel"; dưới là ba ô ảnh 64×48 bằng nhau, cách 4 px, viền
+>   mực 1 px (`UiOutline`), nhãn `OnlineTitle` căn giữa: "Chơi bóng", "Đánh đàn", "Gặp bạn". Ảnh cắt từ cảnh thật trong
+>   game, đúng từng pixel, đứng yên: rổ và bóng ở sân ngang (`bb_side_v02_*`, đúng vị trí trong layout), cây đàn ở sảnh
+>   Tòa A (`toa_a_f1_ground_v01`, `prop_toa_a_piano_v01`), hai người (`paperdoll.tscn`, mặc như An và Huy) trước cổng A
+>   (`ui_album_places_v01`).
 >   Không còn "v0.1" và "Chỉ nhận email @gm.uit.edu.vn". **Đây là ngoại lệ của mục 1** (không dùng xanh dương): xanh
 >   UIT chỉ dùng trên tấm thẻ này, đúng quy tắc "dải màu thương hiệu chỉ cho vật mang thương hiệu UIT" của STYLE_GUIDE.
 >   Thay cho khung Figma 56:42.

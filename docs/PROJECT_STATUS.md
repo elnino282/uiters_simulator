@@ -12,7 +12,7 @@ Chỉ ghi trạng thái hiện tại; lịch sử thay đổi nằm trong mô t�
 ## Trạng thái theo mảng
 
 **Online (phòng, chat, bạn bè).** Server Godot headless, client nối qua WebSocket. Trên Web, chạm ở màn logo để vào game,
-khẩu hiệu phát trọn ở lần mở đầu tiên. Màn đăng nhập nói rõ game là gì và tài khoản Google nào cũng chơi được. Tài khoản mới tạo nhân vật xong thì vào thẳng Phòng UIT chung. Các lần
+khẩu hiệu phát trọn ở lần mở đầu tiên. Màn đăng nhập nói rõ game là gì (ba ảnh cắt từ game: chơi bóng, đánh đàn, gặp bạn). Tài khoản mới tạo nhân vật xong thì vào thẳng Phòng UIT chung. Các lần
 đăng nhập khác, màn phòng hỏi tên
 hiển thị (server từ chối tên có từ cấm, giả "Hệ thống", trộn chữ Latin với chữ Kirin hay Hy Lạp giống Latin, hoặc trùng tên người trong phòng riêng) và phòng: phòng chung UIT, phòng riêng theo mã 6 ký tự, hoặc phòng mới (tối đa 20 người; phòng chung
 đầy, hoặc đã có người trùng tên, thì tự sang "Phòng UIT chung 2", 3…). Người cùng phòng
@@ -241,6 +241,7 @@ mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ;
 kết quả báo kỷ lục mới, Xem lại ghi từng câu đã chọn gì; các màn này chưa ai chơi thử với người thật. Thầy Đông vẽ theo ảnh thật
 (thầy đã đồng ý) và làm MC trên màn chơi. Điểm môn cũ còn trong cơ sở dữ liệu nhưng không hiển thị. Lượt chơi có
 nhạc riêng tự tổng hợp (bốn nền theo thang điểm, nền trợ giúp và chín đoạn nhạc ngắn, PD-112), chờ nghe duyệt.
+**Đấu kiến thức** cho 2–4 người cùng phòng thi 15 câu, có câu phụ và bốc thăm nếu vẫn hòa. Chưa thử trên nhiều thiết bị thật.
 
 **Tiến trình (G12).** Sổ ĐRL (nhận từ minigame, trận online, buổi học, thử thách hằng ngày, nhiệm vụ, điểm danh cổng,
 có trần theo ngày), con đường cột mốc theo năm học, huy hiệu năm trước tên, vật phẩm và danh hiệu do server cấp, tốt
@@ -322,8 +323,8 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 Một lệnh cho mọi loại test: `python tools/test.py` (chạy phần mà nhánh thay đổi; `all` là toàn bộ, `doctor` cho biết máy
 còn thiếu gì). Các lớp, báo cáo và luật nằm ở [TESTING_STRATEGY.md](TESTING_STRATEGY.md).
 
-`game/tests/suites.txt` có 206 check Godot (153.264 phép kiểm trong 197 suite). Lần chạy đủ gần nhất ở máy (macOS, Godot
-4.7.2, gồm check bản xuất Web) đạt cả 206; các check Python và test công cụ Discord đạt. Ngoài ra có lớp `net` (server và
+`game/tests/suites.txt` có 210 check Godot (153.939 phép kiểm trong 201 suite). Lần chạy đủ gần nhất ở máy (macOS, Godot
+4.7.2, gồm check bản xuất Web) đạt cả 210; các check Python và test công cụ Discord đạt. Ngoài ra có lớp `net` (server và
 người chơi là các tiến trình riêng: rớt mạng, `kill -9`, dữ liệu xấu), lớp `e2e` (bản Web thật trong Chromium) và phần chạy
 hằng đêm (fuzz với seed mới, chạy dài, tìm test chập chờn, cài bug giả để thử bộ test). CI chạy cả danh sách trên mỗi PR.
 
