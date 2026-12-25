@@ -322,15 +322,25 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
 - Cho ba người nghe hai bản theo thứ tự xen kẽ. Ghi riêng bản được chọn, độ dễ chịu, cảm giác chân thực
   và khả năng phân biệt sự kiện. Mục tiêu ít nhất hai người chọn bản mới.
 
+## Kiểm tra nút tạm dừng trên điện thoại
+
+Bật cảm ứng và mở lần lượt bóng đá đầu to, Sân 5, bóng rổ đối kháng, ném bóng, cầu lông, bóng bàn,
+bi-a và piano. Kiểm tra nút **II** ở góc trên bên phải. Trên máy có tai thỏ, thử cả hai chiều ngang.
+Nút phải nằm trong vùng chạm được, không che điểm, tên người chơi hay các nút điều khiển khác.
+Chạm để mở bảng tạm dừng rồi tiếp tục chơi. Nếu có sơ đồ điều khiển, so vị trí **II** với trong trận.
+
 ## Chơi thử Sân 5 đấu máy
 
 1. Tới sân bóng đá, nhấn E hoặc chạm nút tương tác. Kiểm tra có hai thẻ **Chơi đối kháng** và **Chơi sân 5**.
    Chạm hình hai cầu thủ, chọn Khó, nhấn Esc. Chọn **Chơi sân 5**, chọn Vừa rồi **Quay lại**.
    Mở lại từng thẻ và kiểm tra mức đã chọn. Từ màn hai thẻ, nhấn Esc để về campus.
-   Khi ngoại tuyến, **1 người đấu máy** vẫn sáng, **2 người đấu máy** và **2v2 · 4 người** bị khóa.
+   Hai nút đấu máy phải nằm cạnh nhau. Khi ngoại tuyến, **1 người đấu máy** vẫn sáng,
+   **2 người đấu máy** và **Đấu tại chỗ · 2v2** bị khóa. Mở **Cách rủ bạn** rồi quay lại.
+   Mở **Cách chơi** trên web với bàn phím rồi thử với cảm ứng. So bảng phím và sơ đồ với các nút trong trận.
 2. Trong **Chơi sân 5**, thử lần lượt Dễ, Vừa, Khó. Vào trận một người, kiểm tra tên mức ở bảng tỉ số.
    Thả phím hướng và nhấn J để chuyền. Khi đồng đội nhận bóng, tam giác vàng phải chuyển sang người nhận.
-   Dùng K để sút. Thử Esc, đồng hồ phải dừng. Bấm **Về chọn trận** và kiểm tra mức vừa chọn.
+   Dùng K để sút. Nhấn Esc, mở **Cách chơi** rồi quay lại, đồng hồ phải dừng. Mở và đóng **Cài đặt**,
+   chọn **Tiếp tục** và kiểm tra đồng hồ chạy lại. Mở bảng lần nữa, chọn **Rời trận** và kiểm tra mức vừa chọn.
 3. Dùng hai tài khoản trên hai máy cùng phiên bản với máy chủ. Cả hai vào cùng phòng, đến sân.
    A chọn Khó rồi **2 người đấu máy**. B chọn Dễ rồi **2 người đấu máy**. Cả hai phải thấy
    tên mình ở Đỏ, đội Trắng do máy điều khiển và tiêu đề ghi máy Khó.
@@ -344,7 +354,7 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
 Dùng bốn tài khoản có thẻ sinh viên, ít nhất một máy tính và một điện thoại. Cả máy chủ và các máy chơi
 đều cần bản có [Sân 5](HEAD_FOOTBALL.md#sân-5-giao-hữu-2v2).
 
-1. Cùng vào một phòng, đến sân bóng đá. A, B, C, D lần lượt chọn **Chơi sân 5** rồi **2v2 · 4 người**.
+1. Cùng vào một phòng, đến sân bóng đá. A, B, C, D lần lượt chọn **Chơi sân 5** rồi **Đấu tại chỗ · 2v2**.
    A và B thấy mình ở đội Đỏ, C và D ở đội Trắng. Ba người sẵn sàng vẫn phải chờ người thứ tư.
 2. D quay lại rồi vào lại. Cả bốn kiểm tra đội, bấm **Sẵn sàng**. Kiểm tra có mười cầu thủ,
    hai thủ môn khác màu áo, đủ tên trong phòng chờ và mỗi người thấy một tam giác vàng riêng.
@@ -352,7 +362,7 @@ Dùng bốn tài khoản có thẻ sinh viên, ít nhất một máy tính và m
    A hướng về hậu vệ rồi chuyền, kiểm tra A chuyển sang hậu vệ, B vẫn giữ cầu thủ cũ.
 4. C đổi người, áp sát và cướp bóng. Thử sút chính diện và sút chéo góc.
    Khi có bàn, so tỉ số ở bốn máy và kiểm tra đội thủng lưới được giao bóng.
-5. D mở bảng tạm dừng. Đồng hồ vẫn chạy. Ngắt mạng D vài giây, kiểm tra đồng hồ đứng lại,
+5. D mở bảng tạm dừng rồi vào **Cách chơi**. Đồng hồ vẫn chạy. Ngắt mạng D vài giây, kiểm tra đồng hồ đứng lại,
    nối lại đúng tài khoản và kiểm tra đội, tỉ số và thời gian. Đá hết trận và so kết quả cả bốn máy.
 6. Về sân và mở trận mới. A chủ động rời trận, ba máy kia phải thấy lý do kết thúc.
    Kiểm tra có thể mở **Đấu tại chỗ** 1v1 ngay sau đó.

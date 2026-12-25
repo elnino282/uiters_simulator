@@ -10,13 +10,16 @@ Khi chuyển giữa hai thẻ, mỗi kiểu chơi giữ mức máy đã chọn.
 
 ## Sân 5 giao hữu 2v2
 
-Chọn **Chơi sân 5**, rồi chọn cách vào trận.
+Chọn **Chơi sân 5**. Hàng **Đấu với máy** đặt hai nút một người và hai người cạnh nhau, dùng chung mức máy.
+Hàng **Chơi với người** có **Đấu tại chỗ · 2v2** và **Cách rủ bạn**. Mở hướng dẫn rủ bạn để xem cách vào
+cùng phòng campus, tới cùng một sân và chọn thứ tự vào đội. Nếu dùng phòng riêng, gửi mã hoặc liên kết
+của phòng campus cho bạn bè. Sân 5 không có mã trận hay bảng xếp hạng riêng.
 
 | Nút | Cách vào trận |
 |---|---|
 | **1 người đấu máy** | Đá ngay với đội Trắng, kể cả khi ngoại tuyến. Bạn điều khiển cầu thủ Đỏ nhận bóng, máy hỗ trợ chạy chỗ. |
 | **2 người đấu máy** | Hai bạn dùng hai thiết bị, vào cùng phòng campus và cùng tới sân. Cả hai đá cho đội Đỏ. Phòng chờ hiện mức máy người vào trước đã chọn. |
-| **2v2 · 4 người** | Bốn người cùng phòng tới sân. Hai người vào trước cùng đội Đỏ, hai người sau cùng đội Trắng. |
+| **Đấu tại chỗ · 2v2** | Bốn người cùng phòng tới sân. Hai người vào trước cùng đội Đỏ, hai người sau cùng đội Trắng. |
 
 Hai kiểu đấu máy dùng chung ba mức, chọn độc lập với 1v1. Máy **Dễ** áp sát chậm, thường sút gần.
 Máy **Vừa** tăng tốc khi đuổi bóng và nhắm góc xa thủ môn. Máy **Khó** áp sát nhanh hơn, có thể sút từ xa,
@@ -36,6 +39,9 @@ Mỗi người bắt đầu ở một tiền đạo. Tam giác vàng chỉ cầu
 Tên hai cầu thủ hiện dưới sân, cạnh sơ đồ thu nhỏ. Máy điều khiển các cầu thủ còn lại.
 Thủ môn tự khép góc, bắt bóng và chuyền lên. Cầu thủ máy còn lại chạy chỗ hoặc áp sát người cầm bóng.
 
+Chọn **Cách chơi** ở hàng **Hướng dẫn Sân 5** hoặc trong bảng tạm dừng. Khi dùng bàn phím, hướng dẫn
+hiện các phím bên dưới. Khi bật cảm ứng, hướng dẫn hiện sơ đồ nút, cách kéo cần gạt và phối hợp nhiều ngón.
+
 | Thao tác | Bàn phím | Cảm ứng |
 |---|---|---|
 | Di chuyển và tăng tốc | WASD hoặc phím mũi tên, giữ Shift để tăng tốc | Cần gạt và nút Chạy |
@@ -51,7 +57,9 @@ Khi cầu thủ máy ngoài sân nhận đường chuyền của bạn, bạn ch
 khung thành. Đội thủng lưới giao bóng. Trận có 90 giây bóng sống, hòa thì giữ nguyên tỉ số.
 Đây là giao hữu tại sân, không lưu lịch sử, không tính Elo hay ĐRL.
 
-Khi đá một mình, tạm dừng sẽ dừng đồng hồ. Bấm **Về chọn trận** để đổi mức máy hoặc kiểu đấu.
+Nhấn Esc hoặc chạm **II** ở góc trên bên phải để mở **Tiếp tục**, **Cách chơi**, **Cài đặt** và **Rời trận**.
+Từ **Cách chơi**, nhấn Esc hoặc **Quay lại** để về bảng tạm dừng. Khi đá một mình, đồng hồ dừng cả lúc
+đọc hướng dẫn. Chọn **Rời trận** để đổi mức máy hoặc kiểu đấu. Khi đá hết giờ, chọn **Về chọn trận**.
 Khi chơi qua mạng, mở bảng tạm dừng chỉ ngắt điều khiển của mình. Chủ động rời trận thì mọi người dừng chơi.
 Khi mất kết nối, trận đứng lại và máy chủ giữ ghế tối đa 30 giây cộng dồn mỗi người.
 Vào lại cùng tài khoản và cùng phòng để đá tiếp. Hết thời gian chờ, trận bị hủy.

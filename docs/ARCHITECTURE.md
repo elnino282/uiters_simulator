@@ -893,6 +893,10 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   shootout round starts, and by the classroom. Focus loss (`NOTIFICATION_WM_WINDOW_FOCUS_OUT` on the Web)
   pauses a local game. Online it releases the controls while the server keeps playing. The rules against mashing (recovery after a kick, tired hops, the
   varied serve) and against jams live in the core, so a scripted, a computer and a remote seat meet the same ones.
+  The team form pairs the two CPU actions and has separate pages for campus room instructions and controls.
+  Both the form and `FivesScreen` use `fives_how_to.tscn` with the keyboard and touch layouts in `VersusHowTo`.
+  During play the guide returns to `VersusPause`. Both panels suspend solo simulation and send neutral
+  input online while the server clock runs.
   For co-op and 2v2, `FootballWiring` opens `FivesLobby` then `FivesScreen`. Solo opens the pitch directly.
   Its local `FivesClient` reads live positions, stops on pause and follows possession on red.
   `FivesMatch` runs ten players at 60 Hz. `FivesRules` holds the lineups and geometry. `FivesAI` positions
@@ -1162,7 +1166,10 @@ guard). On Android `LoginScreen` shows
 the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN`) and, without `--dev-login`, an
 `%Offline` fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
 while `transition_locked`), `VersusTouchHud`, `FootballTouchHud` (synced on `FootballTutorial` pause/done),
-`BadmintonTouchHud`, `PianoTouchHud`. When a level exposes a `corner_exit` (Tòa C, T1 at stair B), `ShellHudWiring`
+`BadmintonTouchHud`, `PianoTouchHud`. Minigame touch pause controls use the upper right inside the safe area.
+Football and basketball show latency on the left. Pool places pause below the player strip, above spin and
+turn controls. Piano moves the score and spectators below pause when the inset changes.
+When a level exposes a `corner_exit` (Tòa C, T1 at stair B), `ShellHudWiring`
 uses the hint sensor to move the touch action buttons and desktop key strip left before the door gains focus.
 Leaving hint range or changing levels restores their anchors. The campus arrow drives `campus_jump` independently
 of the stick and hand. Only the hand sets `TouchActionButton.hold_action`. A short release taps the focused action,

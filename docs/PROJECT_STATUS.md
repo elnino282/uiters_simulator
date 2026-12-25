@@ -171,8 +171,9 @@ Trong phòng, sao tính từ các trận server đã lưu nên đổi máy vẫn
 Bấm loạn phím bị chậm lại (hồi sau cú sút, nhảy mệt), bóng giằng co tự được gỡ. Online 1v1 có phòng chờ hai ghế khi
 giao hữu tại sân, mời bạn xuyên phòng,
 xếp hạng, đấu lại và giữ chỗ khi mất mạng. Máy chủ lưu trận `football` và tính Elo riêng, kể cả khi hòa.
-Sân 5 có đấu máy Dễ, Vừa, Khó cho một người ngoại tuyến hoặc hai người cùng phòng, cùng đội. Bốn người
-cùng phòng có thể đá giao hữu 2v2. Sân 5 không tính Elo hay ĐRL. Các mức máy còn cần thử với người thật.
+Sân 5 có đấu máy Dễ, Vừa, Khó cho một người ngoại tuyến hoặc hai người cùng phòng, cùng đội. Hàng **Chơi với người**
+có 2v2 tại chỗ và hướng dẫn rủ bạn. **Cách chơi** hiện phím hoặc thao tác cảm ứng từ màn chọn trận và bảng tạm dừng.
+Sân 5 không tính Elo hay ĐRL. Các mức máy còn cần thử với người thật.
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
 
 **Cầu lông.** Hai khu sân trên campus (PD-074 a, b `Accepted`): menu đối kháng dùng chung, trận 1v1 với máy 3 mức, chạm
