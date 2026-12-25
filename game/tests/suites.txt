@@ -191,3 +191,5 @@ check | 2 | --script res://scripts/campus/campus_pixel_cli.gd -- --check | Full 
 suite | 2 | --fixed-fps 60 --script res://tests/campus_ground_v02_test.gd | Ground v02 overlay (main scene)
 check | 1 | --script res://scripts/campus/campus_ground_v02_cli.gd -- --check | Ground v02 overlay is up to date
 check | 1 | --script res://scripts/campus/campus_map_cli.gd -- --check | Campus map shapes are up to date (PERF-06)
+suite | 3 | --fixed-fps 60 --script res://tests/pilot_road_remaster_test.gd | Pilot route visual remaster (Phase 2B.3A)
+suite | 8 | --fixed-fps 60 --script res://tests/campus_road_remaster_test.gd | Full campus road and sidewalk remaster (Phase 2B.3B)
