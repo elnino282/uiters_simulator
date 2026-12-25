@@ -9,6 +9,8 @@ var shells: Array[GameShell] = []
 
 func run_tests() -> void:
 	server = NetTestSupport.start_server(self)
+	# The test runs faster than the clock: its presses would run into the limit on requests (match_lobbies_test checks it).
+	server.match_hub.lobbies._limit = RateLimit.new(100.0, 100.0)
 	for name in NAMES:
 		var game := await _join(name)
 		shells.append(game)
@@ -28,6 +30,7 @@ func run_tests() -> void:
 	await _start()
 	if _flow(0).screen is FivesScreen:
 		await _play()
+		await _silence()
 		await _reconnect()
 		await _finish()
 		await _coop(0, &"hard")
@@ -138,6 +141,27 @@ func _play() -> void:
 	event.pressed = false
 	Input.parse_input_event(event)
 	check(await _wait(func() -> bool: return game.owner == 3), "Touch return")
+
+
+## A dead link or a hidden tab (NET-04): the connection stays open but no keys come.
+func _silence() -> void:
+	var table := server.match_hub.lobbies.match_of(shells[0].net.api.get_unique_id())
+	var guest := shells[2]
+	guest.process_mode = Node.PROCESS_MODE_DISABLED
+	await ticks(ServerMatchHub.SILENT_TICKS - 60)
+	check(not table.peers.has(0), "A stall of four seconds costs nobody the seat")
+	await ticks(90)
+	check(table.peers[2] == 0 and table.peers.count(0) == 1, "After five seconds of silence only that seat is held")
+	check(await _wait(func() -> bool: return _flow(0).screen.client.away > 0), "and the others are told")
+	var left := table.fives.game.ticks_left
+	var others: Array[int] = [table.peers[0], table.peers[1], table.peers[3]]
+	await ticks(60)  # its game may have picked the session up already: then the kick-off counts down
+	check_eq(table.fives.game.ticks_left, left, "The clock stands still")
+	check_eq([table.peers[0], table.peers[1], table.peers[3]], others, "Nobody else is held for it")
+	guest.process_mode = Node.PROCESS_MODE_INHERIT
+	check(await _wait(func() -> bool: return table.peers[2] != 0 and _flow(2).screen is FivesScreen and table.fives.game.ticks_left < left),
+			"The game picks its session up and the match goes on")
+	await ticks(310)  # past the guest's look, 5 s after it is back in the room, at whether its match still runs
 
 
 func _reconnect() -> void:

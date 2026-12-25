@@ -6,6 +6,11 @@ var basketball: ServerMatches
 var badminton: ServerBadmintonMatches
 var pool: ServerPoolMatches
 var lobbies: ServerMatchLobbies
+## Ticks a player may send no keys in a match that runs (5 s) before its seat is held as after a lost connection: a dead
+## link closes nothing, and the heartbeat hears it only after 30-60 s, while the other one plays a player who stands
+## still. Clients send every tick, pause open or not, and a browser window running once a second still sends every
+## second; a stall of the link is shorter. A tab hidden for longer sends nothing and is held too.
+const SILENT_TICKS := 300
 ## While a deploy's notice runs (ServerMaintenance, OPS-03) no match starts; lobbies stay open and matches being
 ## played go on.
 var paused: bool = false:
@@ -15,6 +20,11 @@ var paused: bool = false:
 ## Whether the peer may make one more database request now (NetServer's shared limit, SEC-M6): a rating request reads
 ## the database. NetServer sets it.
 var may_query: Callable = func(_peer: int) -> bool: return true
+## (peer): ends the connection of a player who fell silent (SILENT_TICKS). NetServer sets it.
+var silent: Callable
+## Peer → ticks since its last keys. Counted from its first ones in a match (its game may still be loading), and in the
+## server's own ticks: a server that stood still hears nobody meanwhile.
+var _quiet: Dictionary[int, int] = {}
 
 
 ## `room_of`: peer → room code; `members`: room code → its peers; `name_of`: peer → display name (NetServer).
@@ -37,6 +47,7 @@ func _init(lobby: NetLobby, login: ServerLogin, accounts: AccountStore, scores: 
 	lobbies.occupied = _occupied
 	lobbies.court_busy = _court_busy
 	lobbies.may_query = func(peer: int) -> bool: return may_query.call(peer)
+	lobbies.channel.moved.connect(_heard.unbind(4))
 
 
 func _court_busy(game: String, room: String, court: String) -> bool:
@@ -68,6 +79,52 @@ func tick() -> void:
 	badminton.tick()
 	pool.tick()
 	lobbies.tick()
+	_count_silence()
+
+
+func _heard(peer: int) -> void:
+	_quiet[peer] = 0
+
+
+func _count_silence() -> void:
+	for peer: int in _quiet.keys():
+		var found := _running(peer)
+		if found == null:
+			_quiet.erase(peer)
+		elif _is_still(found):
+			_quiet[peer] = 0  # no keys are expected now
+		else:
+			_quiet[peer] += 1
+			if _quiet[peer] > SILENT_TICKS:
+				_quiet.erase(peer)
+				silent.call(peer)
+
+
+## The match `peer` plays now in which its keys come every tick, or null (pool waits for a shot, on its own clock).
+func _running(peer: int) -> RefCounted:
+	var table := lobbies.match_of(peer)
+	if table != null:
+		if table.round_id == 0 or table.ended or table.game == NetMatchLobby.POOL:
+			return null
+		if table.fives != null:
+			return table.fives
+		return table.play if table.play != null else table.pair.simulation
+	var basket := basketball.match_of(peer)
+	if basket != null:
+		return basket if basket.phase == ServerMatch.Phase.PLAYING and basket.seat_of(peer) >= 0 else null
+	var birdie := badminton.match_of(peer)
+	return birdie if birdie != null and birdie.phase == BadmintonServerMatch.Phase.PLAYING else null
+
+
+## The match waits for a held seat or counts down. Basketball never does: the computer plays the seat meanwhile.
+static func _is_still(found: RefCounted) -> bool:
+	if found is PingpongServerMatch:
+		return (found as PingpongServerMatch).holding()
+	if found is FootballServerMatch:
+		return (found as FootballServerMatch).is_still()
+	if found is FivesServerMatch:
+		return (found as FivesServerMatch).is_still()
+	return found is BadmintonServerMatch and (found as BadmintonServerMatch).is_still()
 
 
 ## How many matches are being played, in all games.
@@ -90,6 +147,8 @@ func bind_room(room: NetRoom, code: String) -> void:
 		if may_query.call(peer_id):
 			basketball.send_rating(peer_id, code))
 	room.match.input_received.connect(basketball.input)
+	for wire: NetMatch in [room.match, room.badminton, room.football]:
+		wire.input_received.connect(_heard.unbind(3))
 	_bind_court(room.badminton, code, ServerBadmintonMatches.GAME, badminton.open)
 	room.badminton.ready_requested.connect(badminton.set_ready)
 	room.badminton.start_requested.connect(_start.bind(badminton.start))
@@ -139,6 +198,7 @@ func member_ready(peer_id: int, account_id: int, code: String) -> void:
 
 ## A member is out of its room. `dropped`: its connection ended (it did not choose to go).
 func peer_left(peer_id: int, dropped: bool) -> void:
+	_quiet.erase(peer_id)
 	lobbies.peer_left(peer_id, dropped)
 	basketball.peer_left(peer_id)
 	badminton.peer_left(peer_id, dropped)

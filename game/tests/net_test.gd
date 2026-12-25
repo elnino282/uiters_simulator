@@ -22,6 +22,7 @@ func run_tests() -> void:
 	_test_sparse_level_change()
 	await _test_hidden_tab()
 	await _test_keepalive()
+	await _test_silent_opening()
 	await _test_ping()
 	await _test_second_address()
 	await _test_main_wiring()
@@ -78,6 +79,8 @@ func _test_rules() -> void:
 	check_eq(NetMovementRules.clamp_to_campus(Vector2(-1e9, 0)), Vector2(area.position.x, 0), "on the side it left by")
 	check_eq(NetMovementRules.clamp_to_campus(NetServer.SPAWN), NetServer.SPAWN, "A campus position is kept as it is")
 	check(NetMovementRules.is_at_gate(NetServer.SPAWN) and NetMovementRules.is_at_gate(NetMovementRules.GATE), "The spawn point is at the gate")
+	check(SpawnSpread.OFFSETS.all(func(offset: Vector2) -> bool: return NetMovementRules.is_at_gate(NetServer.SPAWN + offset)),
+			"and so is every place a member steps aside to")
 	check(not NetMovementRules.is_at_gate(NetMovementRules.GATE + Vector2(0, -NetMovementRules.GATE_REACH - 1.0)), "A step past its reach is not")
 
 
@@ -216,7 +219,8 @@ func _test_hidden_tab() -> void:
 
 
 ## NET-13: the server sends a keepalive to each logged-in player every KEEPALIVE_SECONDS; a client that hears none for
-## more than SILENCE_SECONDS closes its connection, which it hears as lost. Both clocks are fake.
+## more than SILENCE_SECONDS closes its connection, which it hears as lost, also when none came since its login. Both
+## clocks are fake.
 func _test_keepalive() -> void:
 	check(not NetServer.keepalive_due(4.9) and NetServer.keepalive_due(5.0), "A keepalive is due every 5 s")
 	check(not NetClient.silent_too_long(14.0) and NetClient.silent_too_long(16.0), "14 s of silence is fine, 16 s is not")
@@ -250,7 +254,60 @@ func _test_keepalive() -> void:
 	check(await _wait(func() -> bool: return lost.size() == 1), "16 s: the client closes it and hears it as lost")
 	check(not net_a.is_online() and await _wait(func() -> bool: return left.size() == 1), "and the server sees it leave")
 	check((b.net as NetClient).is_online(), "The player on the login screen keeps its connection")
+	# A link that dies between the login and the first keepalive.
+	check(net_a.connect_to(NetTestSupport.url(server)) == OK and await _wait(net_a.is_online), "The first one connects again")
+	client_s[0] = 200.0
+	await ticks(20)
+	check(net_a.is_online(), "and may stay on the login screen")
+	check(await NetTestSupport.login(self, a, "Lan"), "It logs in")
+	client_s[0] = 216.0
+	check(await _wait(func() -> bool: return lost.size() == 2), "No keepalive for 16 s after the login: it closes this one too")
 	NetTestSupport.cleanup(server, [a, b])
+	await ticks(2)
+
+
+## A link that dies before both sides agreed on the protocol version: the attempt still ends.
+func _test_silent_opening() -> void:
+	var listener := TCPServer.new()
+	check_eq(listener.listen(0, "127.0.0.1"), OK, "Something listens that opens a WebSocket and then says nothing")
+	var a := _client("OpenA")
+	var net := a.net as NetClient
+	var now := [100.0]
+	net.clock = func() -> float: return now[0]
+	var failed := record(net.connect_failed)
+	net.connect_to("ws://127.0.0.1:%d" % listener.get_local_port())
+	check(await _wait(listener.is_connection_available), "The client comes")
+	var mute := WebSocketPeer.new()
+	mute.accept_stream(listener.take_connection())
+	check(await _wait(func() -> bool:
+		mute.poll()
+		return mute.get_ready_state() == WebSocketPeer.STATE_OPEN), "The WebSocket opens")
+	now[0] += NetClient.CONNECT_TIMEOUT
+	await ticks(20)
+	check(failed.is_empty() and net.api != null, "For CONNECT_TIMEOUT it waits")
+	now[0] += 2.0
+	check(await _wait(func() -> bool: return failed.size() == 1), "then the attempt has failed")
+	await ticks(5)
+	check(failed.size() == 1 and net.api == null, "once")
+	(a.holder as Node).free()
+	listener.stop()
+	# The same after the server's first message: no hello comes, nor an answer to the goodbye.
+	var server := NetTestSupport.start_server(self)
+	var b := _client("OpenB")
+	net = b.net as NetClient
+	net.clock = func() -> float: return now[0]
+	server.api.peer_authenticating.disconnect(server.api.peer_authenticating.get_connections()[0].callable)
+	server.api.auth_timeout = 0.0
+	var lost := record(net.connection_lost)
+	net.connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return net.api.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED),
+			"Another one is open")
+	now[0] += 2.0 * NetClient.CONNECT_TIMEOUT
+	await ticks(20)
+	check(not net.is_online() and lost.is_empty(), "It waits for the server's hello")
+	now[0] += 2.0
+	check(await _wait(func() -> bool: return lost.size() == 1), "but not for ever")
+	NetTestSupport.cleanup(server, [b])
 	await ticks(2)
 
 

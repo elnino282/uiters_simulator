@@ -77,6 +77,11 @@ func _begin(seat: int, resumed: bool) -> void:
 			"names": _names, "looks": _looks, "resumed": resumed, "tick": _clock}, _snapshot()])
 
 
+## The match stands still: a seat is held, or somebody has just come back to one.
+func is_still() -> bool:
+	return _peers.has(0) or resume_left > 0
+
+
 ## Sequence numbers order a player's masks, never advance the clock. One already taken in is ignored.
 func input(peer: int, seq: int, view_tick: int, packed: PackedInt32Array) -> void:
 	var seat := _peers.find(peer)
@@ -85,7 +90,7 @@ func input(peer: int, seq: int, view_tick: int, packed: PackedInt32Array) -> voi
 			or seq <= _queued[seat] or seq > _clock + 600:
 		return
 	_queued[seat] = seq
-	if _peers.has(0) or resume_left > 0:
+	if is_still():
 		_ack[seat] = seq  # the match stands still: nothing to play it on
 		return
 	var queue := _queues[seat]

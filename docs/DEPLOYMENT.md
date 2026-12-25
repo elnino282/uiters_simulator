@@ -11,8 +11,9 @@ MacBook (build)                         VPS computerscience (Ubuntu 24.04, 4 GB,
    "Web Hosted"   -> web/                   current -> releases/<ver>/{web,admin,server,deploy,VERSION}
    "Linux Server" -> server/                data/uiters.db          (SQLite accounts, uid 1000; data/ chmod 700)
   brotli + gzip precompress                 backups/*.db.zst        (daily 03:00 + before every deploy; chmod 700/600)
-  rsync over ssh (host "vps") ───────────►  .env                    (chmod 600: COMPOSE_PROFILES, TUNNEL_TOKEN, DISCORD_*, ADMIN_*)
+  rsync over ssh (host "vps") ───────────►  .env                    (chmod 600: COMPOSE_PROFILES, TUNNEL_TOKEN, CF_*, DISCORD_*, ADMIN_*)
                                             data/status.json, data/maintenance.json  (the deploy's notice, §3)
+                                            data/open_rooms.json  (open private rooms, opened again after a restart)
                                             data/measure/<day>.jsonl  (anonymous visits, PD-122; deleted after 90 days, not backed up)
 
 stack "uiters" (deploy/compose.yaml)
@@ -163,6 +164,10 @@ saved, and goes on. The file is removed when `activate.sh` ends; a server starte
 recent status (the server is down, or the live release is older than the notice) or with nobody online there is no wait.
 `rollback.sh` gives no notice.
 
+**Planned restarts (PD-128).** `common.sh` writes the time to `data/restart.txt` before a deploy, a rollback or a restore restarts the
+server; the server reads and removes it at its start. Without it the start counts as unplanned and is posted to `#admin-log`: also after a
+reboot of the VPS or a `docker compose restart` by hand.
+
 **After a deploy a reload is enough (OPS-01).** `index.html` is revalidated on every load and names this release's files,
 so a reloaded tab gets the new client whatever the browser or Cloudflare cached, even when the purge failed (logged as a
 `WARNING` with Cloudflare's answer; the deploy still goes on).
@@ -173,18 +178,18 @@ unlink and link Discord again to get their badges back: Discord replaced their s
 
 ## 4. Portainer and Cockpit
 
-- Portainer (tailnet: `https://computerscience.tail4d737c.ts.net`) shows the stack `uiters` as a *limited* stack
+- Portainer (HTTPS on the tailnet name of the SSH host `vps`) shows the stack `uiters` as a *limited* stack
   (created outside Portainer): containers, logs, stats, restart and console work; edit and redeploy go through
   `deploy/deploy.sh` so that releases, backups and rollback stay consistent.
-- Cockpit (`https://computerscience.tail4d737c.ts.net:8443`) shows host CPU, memory, disk and the Docker service.
+- Cockpit (the same name, port 8443) shows host CPU, memory, disk and the Docker service.
 
 ## 5. Go public (Cloudflare Tunnel)
 
 **Current setup.** Domain `vinci-048.tech` (registrar Namify/get.tech) uses Cloudflare nameservers
 `brian.ns.cloudflare.com` / `tori.ns.cloudflare.com`; the two `google-site-verification` TXT records were
-copied into the Cloudflare zone; the dead root A record (`35.197.138.227`) and `www` were removed on request. Remotely managed tunnel `uiters-vps`
-routes `uiters.vinci-048.tech` → `http://caddy:80` (anything else → 404); DNS `uiters` is a proxied CNAME to
-the tunnel. The token is only in `~/apps/uiters/.env` on the VPS.
+copied into the Cloudflare zone; the root name and `www` have no record. Remotely managed tunnel `uiters-vps`
+routes `uiters.vinci-048.tech` → `http://caddy:80` and `admin.vinci-048.tech` → `http://caddy:8081` (§11; anything
+else → 404); DNS `uiters` is a proxied CNAME to the tunnel. The token is only in `~/apps/uiters/.env` on the VPS.
 
 **Edge cache.** Cache rule "uiters: cache Godot web build files at the edge" caches `.wasm/.pck/.js/.png` of
 `uiters.vinci-048.tech` for 30 days at Cloudflare (browsers revalidate `index.html` and the unversioned files: origin
@@ -442,7 +447,7 @@ put the new value in `.env` on the VPS; re-activate. Links already made and thei
 badge updates: the server keeps every badge row, logs `ServerDiscordRoles: Discord refused the app's credentials` and tries
 again after 60 minutes or a restart. Only a grant Discord calls revoked (`invalid_grant`: the player removed the app) ends a
 player's badges. Do it quickly all the same: a player who unlinks meanwhile leaves the values on Discord. The other
-secrets: §10 "Discord secrets".
+secrets: §10 "Secrets".
 
 **Health.** `curl https://uiters.vinci-048.tech/healthz/game` (Caddy passes it to `/internal/health` on 9081) answers
 `{"discord":"on","http":"ok"}`: the game server is running, and linking is on. It is a 502 when the server or its HTTP
@@ -498,17 +503,21 @@ A week in which nobody played posts nothing. The notice of reports says how many
 webhook was deleted) that feed stops until a restart, and the log says which variable needs a new URL. `deploy/ctl.sh
 mod discord-status` shows the last week done and the open reports, not whether a feed stopped.
 
-**Discord secrets.** No value belongs in git, chat or a log. "Re-activate" is section 5, step 2.
+**Secrets** (all of them, not only Discord's). No value belongs in git, chat or a log. "Re-activate" is section 5, step 2.
 
 | Secret | Where it lives | How to rotate | What breaks meanwhile |
 |---|---|---|---|
 | `DISCORD_CLIENT_SECRET` (UITERS SIMULATOR) | VPS `~/apps/uiters/.env` | §9 "Rotate the secret" | New links fail and badge updates pause; links and badge rows stay |
 | `DISCORD_TOKEN_KEY` | VPS `.env` only, never copied anywhere else | New `openssl rand -base64 32`, re-activate; only if it leaked | Every stored badge token: those players unlink and link again. Losing the VPS disk loses it too |
 | `DISCORD_FEED_WEBHOOK_URL` (#leaderboard) | VPS `.env` | Delete the webhook in the channel's Integrations, make a new one, paste its URL, re-activate | The weekly leaderboard |
-| `DISCORD_MOD_WEBHOOK_URL` (#admin-log) | VPS `.env` | The same | Report notices and reminders; the reports stay in the database |
+| `DISCORD_MOD_WEBHOOK_URL` (#admin-log) | VPS `.env` | The same | Report notices and reminders, server alerts; the reports stay in the database, the alerts on the admin page |
 | `DISCORD_PATCH_WEBHOOK_URL` (#changelog) | Mac `tools/discord/.env` | The same, without re-activating | Patch notes: a deploy with notes stops at the check while the variable is empty. With the old URL still there the check passes (it tests the URL's form only), the release goes live and the note fails: send it by hand |
 | `DISCORD_BOT_TOKEN` (Đậu Đậu) | Mac `tools/discord/.env` | Developer Portal → Đậu Đậu → Bot → Reset Token | `setup.mjs` and publishing patch notes; the game server does not use it |
 | `DISCORD_LINK_BOT_TOKEN` (UITERS SIMULATOR) | Mac `tools/discord/.env` | Developer Portal → UITERS SIMULATOR → Bot → Reset Token | `role_metadata.mjs` only |
+| `TUNNEL_TOKEN` (tunnel `uiters-vps`) | VPS `.env` | Rotation: not documented, ask the owner | All public access, to the game and the admin page: the tunnel is the only way in |
+| `CF_PURGE_TOKEN` (`uiters-vps-cache-purge`, used with `CF_ZONE_ID`) | VPS `.env` | Rotation: not documented, ask the owner | The cache purge after a deploy or rollback, with a `WARNING` in the log; players still get the new release (§5) |
+| Android release keystore and `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` | The owner's machine (§8) | Not to be replaced: an app signed with another key cannot be installed over the old one (§8) | Android releases |
+| `admin.key` and its `.p12` (admin page certificate) | The admin's own devices (§11) | §11 "Renewal" and "Lost device" | The admin page on that device |
 
 When someone with Administrator or Manage Webhooks leaves: remove the role first, then replace the three webhooks, and
 reset whatever else that person could read (a portal Team member the client secret and both tokens; a user of the VPS
@@ -597,6 +606,10 @@ also ends every session.
 challenges of that day. After the first publication an edit of `data/minigames/classroom/questions/*.json` or
 `data/daily/daily_challenges.tres` no longer reaches the players until the page goes back to the packaged version. A
 rollback to a release before schema 12 uses the packaged files; the revisions stay for the next newer release.
+
+**Numbers and health (PD-128).** `data/health/` holds 30 days of the server's own samples and its grouped errors, `data/measure/` the anonymous visits; neither is in
+the backups. A rollback to a release before schema 13 leaves `player_days` as it is; the days until the next newer release are missing. Alerts need
+`DISCORD_MOD_WEBHOOK_URL` (§10); without it they are on the page only.
 
 **Logs.** The `:8081` site has no access log, because its requests carry the page's session token: do not add `log` to that
 site. After a deploy `check_admin` asks the API for a nonce from inside the caddy container; a wrong answer is a `WARNING`.

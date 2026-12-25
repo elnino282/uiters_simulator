@@ -205,7 +205,7 @@ func tells_gains() -> bool:
 ## held keys are let go, a live round or match against the clock or the computer pauses). An online match is the
 ## server's and plays on (VersusScreen leaves its own alone).
 func pause_for_lost_connection() -> void:
-	for flow: Variant in [basketball, football, badminton, pool, pingpong]:
+	for flow: Variant in [basketball, piano, football, badminton, pool, pingpong]:
 		var screen: Control = flow.screen
 		if screen != null and is_instance_valid(screen) and not (flow in [football, badminton, pool, pingpong] and flow.is_online_match()):
 			screen.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)

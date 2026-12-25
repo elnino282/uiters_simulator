@@ -71,6 +71,21 @@ Mở server thử nghiệm với `--class-demo` để đi lại cùng một đ�
 - [ ] P8. So kỷ lục tuần, mọi thời gian, điểm môn cũ, thử thách và ĐRL sau ba lượt có thưởng tiềm năng. Bản demo không được ghi điểm.
 - [ ] P9. Thử 20 người trên Web và Desktop, ghi FPS, trễ khi bình chọn, lỗi âm thanh và thời gian chờ. Ghi số người tự chơi được không cần hướng dẫn.
 
+### Đấu kiến thức trong lớp
+
+- [ ] Dùng 4 tài khoản vào cùng phòng, đến CLC Tòa C, ngồi 4 ghế và chọn **Đấu kiến thức**. Khi chỉ có một người,
+  nút **Bắt đầu** bị khóa. Khi đủ 4 người, thử vào bằng tài khoản thứ 5. Chỉ trưởng nhóm được bắt đầu.
+- [ ] Thử **Xin dừng**, chọn **Quay lại**, rồi xin dừng lần nữa và xác nhận. Người rút vẫn ngồi trong lớp.
+  Ba người còn lại tiếp tục cùng câu. Thử A–D, 1–4 và chạm. Một người bấm sai rồi bấm lại, hai người khác
+  chọn đúng. Chỉ người đúng đầu tiên được 1 điểm. Thử F, P, H để kiểm tra không có trợ giúp.
+- [ ] Để thử hòa với ba người, dùng đề cố định `--class-demo`. Cho hai người lần lượt trả lời đúng 12 câu đầu,
+  người thứ ba trả lời đúng 3 câu cuối. Ở tỉ số 6–6–3, kiểm tra người thứ ba chỉ xem. Cho cả hai người dẫn đầu
+  bỏ qua 2 câu phụ rồi một người trả lời đúng câu phụ thứ 3. Cả ba máy phải thấy cùng người thắng với 7 điểm.
+- [ ] Thử lại, lần này để cả 3 câu phụ hết giờ. Kiểm tra kết quả ghi bốc thăm, người thắng thuộc nhóm 6 điểm
+  và không ai được cộng điểm. Thử **Về sảnh lớp** rồi chơi Ghế nóng, kiểm tra kỷ lục không đổi vì trận vừa rồi.
+- [ ] Thử rút khi chỉ còn hai người tranh thắng. Người còn lại thắng. Thử mất mạng rồi kết nối lại trong 30 giây
+  sau khi đã gửi đáp án sai. Kiểm tra đúng điểm, đồng hồ và không được gửi lại đáp án ở câu đó.
+
 ## Lấy số liệu
 
 ```bash
@@ -118,7 +133,7 @@ Làm bằng một tài khoản mới, online, trên máy tính rồi lặp lại
 
 1. Tạo nhân vật rồi vào trường. Thẻ nhiệm vụ mở tới khi đi được vài bước, rồi thu thành một dòng ghi đúng bước đang làm.
 2. Trình giấy báo, theo mũi tên tới Tòa A, nói chuyện với An. An và Huy nói liền một mạch; chọn **Mặc ngay**, rồi chọn một trò.
-3. Trận đầu có câu nhắc ngắn trên sân, làm theo thì câu đó mất. Chơi xong: màn kết quả ghi trận mang về gì, nhiệm vụ hoàn thành, và khi
+3. Trận đầu có câu nhắc ngắn dưới chân cầu thủ, làm theo hoặc sau 8 giây thì câu đó mất. Chơi xong: màn kết quả ghi trận mang về gì, nhiệm vụ hoàn thành, và khi
    về lại trường thì thẻ sinh viên lật ra dưới băng "TRỞ THÀNH UITER". Cửa sổ khác trong phòng thấy "… vừa trở thành Uiter".
 4. Mở lại trò đó: mức vừa chơi được chọn sẵn, một lần bấm là vào trận.
 5. Tắt mạng ngay trước khi hết trận, rồi bật lại: màn kết quả nói chưa lưu được kèm **Thử lại**, và bấm nhiều lần chỉ lưu một lần.
@@ -545,6 +560,9 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt cho từng lượt; 
 - [ ] **Toàn màn hình trong Cài đặt:** mở Cài đặt: hàng **Toàn màn hình** đang ở **Bật** khi trang đang toàn màn hình.
   Chọn **Tắt**: trang thoát toàn màn hình; tải lại trang rồi chạm màn logo: không tự vào toàn màn hình nữa. Chọn
   **Bật**: vào lại, và lần mở sau lại tự vào. Trên iPhone không có hàng này.
+- [ ] **Esc khi toàn màn hình (máy tính, Chrome hoặc Edge):** bật **Toàn màn hình** trong Cài đặt, nhấn Esc nhanh trên
+  campus: Menu mở, trang vẫn toàn màn hình; Esc lần nữa: Menu đóng. Giữ Esc khoảng hai giây: trang thoát toàn màn hình.
+  Firefox và Safari vẫn thoát ngay khi nhấn Esc.
 - [ ] **Nút Back của trình duyệt (Android, khi không toàn màn hình):** đang đi trên campus, nhấn Back: Menu mở; Back
   lần nữa: Menu đóng. Mở Cài đặt, bản đồ, thẻ người chơi, thanh nhập chat, tạm dừng minigame rồi nhấn Back: thứ đang mở
   đóng lại, không rời trang. Ở màn đăng nhập, Back đưa về màn tiêu đề; ở màn tiêu đề, Back lần nữa mới rời trang.

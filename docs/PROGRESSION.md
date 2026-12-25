@@ -109,7 +109,8 @@ Nhịp theo số hiện tại (`DrlRules`), khi chơi đủ mọi trần:
 
 ### 2.6 Điểm danh
 - Ghi bằng sự kiện ĐRL `checkin:<ngày>` khi quẹt thẻ ở `GateCheckpoint` lần đầu trong ngày (đang online trong phòng). Có thẻ thì
-  tới gần cổng là tự quẹt, cổng mở, bảo vệ chào tên; không phải bấm E (PX-46).
+  tới gần cổng là tự quẹt, cổng mở, bảo vệ chào tên; không phải bấm E (PX-46). Cổng đang mở sẵn (vào bằng giấy báo, hoặc để tab
+  qua ngày) thì tới gần vẫn tính điểm danh, bảo vệ không chào lại.
 - **Thẻ 5 dấu, không gắn với tuần:** mỗi ngày điểm danh thêm một dấu; đủ 5 dấu thì +15 (`checkin_week:card:<số thứ tự>`; mã nguồn giữ
   tên cũ) và lần điểm danh sau bắt đầu thẻ mới. Dấu không hết hạn, nghỉ bao lâu cũng còn.
 - Số dấu suy ra từ sổ `drl_events`, không có cột riêng: số lần điểm danh từ `DrlRules.CARDS_SINCE` trừ 5 × số thẻ đã đủ.
@@ -122,7 +123,7 @@ Nhịp theo số hiện tại (`DrlRules`), khi chơi đủ mọi trần:
 
 ### 2.7 Sự kiện theo mùa
 - File dữ liệu `data/events/events.tres` (`SeasonalEvent`): `event_id`, tên, ngày đầu/cuối (giờ VN), có lặp lại mỗi năm không (`yearly`), thử thách sự kiện, vật phẩm giới hạn, hệ số ĐRL và các minigame được nhân. Trang trí (cây thông, đèn) là node đặt sẵn trong scene campus và nội thất Tòa A, chỉ hiện trong thời gian sự kiện; dữ liệu sự kiện không chứa trang trí.
-- Trong thời gian sự kiện: 1 thử thách sự kiện **thay** 1 trong 3 thử thách ngày; món giới hạn nhận được thì **giữ vĩnh viễn**.
+- Trong thời gian sự kiện: 1 thử thách sự kiện **thay** 1 trong 3 thử thách ngày; món giới hạn nhận được thì có thông báo "Nhận: <tên món>" và **giữ vĩnh viễn**.
 - **Ai lỡ thì năm sau có lại:** sự kiện `yearly` tự chạy lại đúng ngày đó mỗi năm; chi tiết món giới hạn trong Tủ đồ ghi "Quay lại mỗi
   tháng 12" (tháng lấy từ ngày đầu của sự kiện). Không đếm ngược.
 - **Giáng sinh** (`xmas_2026`, 15/12–31/12 mỗi năm, từ 2026, trong `events.tres`): thử thách "vào 10 quả trong một lượt Ném bóng", mũ Noel; cây thông + đèn ở Sân cờ và sảnh tòa A; ×1,5 ĐRL chỉ cho Ném bóng và vẫn nằm trong trần minigame 20/ngày.
@@ -146,7 +147,7 @@ Mẫu: thẻ SV mới của UIT (không dùng mẫu cũ "Khóa 8 - 2013").
 | Hoa văn chìm | Vòng tròn mờ đơn giản |
 
 - **Thẻ thật không có năm học/danh hiệu**: các thông tin game nằm ở dải **"Hồ sơ Uiter"** dưới thẻ (huy hiệu năm, danh hiệu + nút Đổi, các huy hiệu 1·2·3·4·TN).
-- **Màn đăng nhập** đang là thẻ SV (Đậu Đậu làm ảnh) → dùng **chung một scene thẻ** (`StudentCard`) cho đăng nhập, tab Thẻ SV, thẻ thu nhỏ.
+- **Màn đăng nhập** đang là thẻ SV của Đậu Đậu (ảnh và tên) → dùng **chung một scene thẻ** (`StudentCard`) cho đăng nhập, tab Thẻ SV, thẻ thu nhỏ.
 - **Thẻ thực tập (Năm 4):** cùng bố cục; dải đầu đổi thành tên công ty giả lập, tiêu đề "THẺ THỰC TẬP SINH".
 - **Thẻ trên dây (sprite):** vài pixel: nền trắng, vạch xanh trên, chấm ảnh.
 - MSSV là dữ liệu tài khoản: server lấy từ ID token lúc đăng nhập, lưu cột `players.mssv`. **Chỉ chủ thẻ thấy MSSV của mình**; server không gửi MSSV cho người khác (chủ dự án chốt 08/12/2026).

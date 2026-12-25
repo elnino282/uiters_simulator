@@ -43,6 +43,11 @@ func _info(seat: int) -> Dictionary:
 	return info
 
 
+## A seat is held, or the kick-off counts down: no keys are played now.
+func is_still() -> bool:
+	return peers.has(0) or game.countdown > 0
+
+
 func input(peer: int, seq: int, tick_no: int, packed: PackedInt32Array) -> void:
 	var seat := peers.find(peer)
 	if round_id == 0 or seat < 0 or peer == 0 or packed.size() != 2 or packed[0] != round_id \

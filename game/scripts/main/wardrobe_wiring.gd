@@ -76,6 +76,7 @@ func bind_progression(drl_wiring: DrlWiring, daily_wiring: DailyWiring) -> void:
 			_just_graduated = _just_graduated or bool(reward.graduated)
 			_pending_rewards.append(reward)
 			show_rewards())
+		drl.event_items_received.connect(notify_items)
 	if daily != null:
 		daily.changed.connect(refresh)
 
@@ -103,7 +104,7 @@ func celebrate_announcement(text: String, here: bool) -> void:
 		_just_graduated = false
 
 
-## A minigame gave items (the headband, the headphones): one toast each.
+## A minigame or a seasonal event gave items (the headband, the headphones, the Santa hat): one toast each.
 func notify_items(ids: Array[StringName]) -> void:
 	for id in ids:
 		toast.show_message(Toast.ITEM_FORMAT % gameplay.inventory.definition(id).display_name)

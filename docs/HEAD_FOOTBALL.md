@@ -104,7 +104,7 @@ Chọn **Chơi đối kháng**, rồi chọn cách vào trận.
 
 Cả hai nhìn sân cùng chiều. Nhãn **BẠN** đánh dấu bên mình. Dùng A/D để chạy, W để nhảy, J để sút và I để
 Siêu sút hoặc dùng các nút cảm ứng tương ứng. Mỗi người có một Siêu sút trong 60 giây thi đấu.
-Mở bảng tạm dừng chỉ ngưng điều khiển của mình. **Rời trận** tính thua ngay. Khi mất mạng, trận dừng tối đa
+Mở bảng tạm dừng chỉ ngưng điều khiển của mình. **Rời trận** tính thua ngay. Khi mất mạng, hoặc ẩn tab quá 5 giây, trận dừng tối đa
 30 giây mỗi lần, tổng cộng 60 giây mỗi người. Đăng nhập lại đúng tài khoản để giữ bên sân, tỉ số và lượt
 Siêu sút còn lại. Hai bên đếm ngược 2 giây trước khi đá tiếp. Hết hạn mà đối thủ còn ở sân thì người mất mạng thua.
 Nếu cả hai đều quá hạn, trận bị hủy.
@@ -122,7 +122,7 @@ Xem [cách thử với hai thiết bị](PLAYTEST.md#chơi-thử-giao-hữu-và-
 
 1. Vào game như bình thường. Đi tới sân bóng đá ở bãi cỏ giữa đường dọc Tòa C và quảng trường Tòa D, phía tây bắc hai sân bóng rổ.
 2. Tới biển **Sân bóng đá** ở mép sân, phía con đường dọc Tòa C. Khi hiện chữ **Chơi bóng đá**, bấm E.
-3. Chọn **Chơi đối kháng**. Trận đầu tiên có từng câu nhắc ngắn (chạy, sút, nhảy) trên sân; làm theo thì câu đó biến mất. Muốn tập trước thì chọn **Thử một cú sút** (xem dưới).
+3. Chọn **Chơi đối kháng**. Trận đầu tiên có từng câu nhắc ngắn (chạy, sút, nhảy) ở mép dưới, thay chỗ dải phím; làm theo, hoặc sau 8 giây, thì câu đó biến mất. Muốn tập trước thì chọn **Thử một cú sút** (xem dưới).
 4. Trên màn **Bóng đá đối kháng**, chọn **Dễ / Vừa / Khó** (nhớ mức chơi lần trước) rồi **Đá ngay**. **Thử một cú sút** và **Học chơi** ở hàng cuối. Esc lùi lại một màn.
 5. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. HUD giống bóng rổ: bảng điểm gỗ có mặt hai cầu thủ, đồng hồ nháy đỏ 10 giây cuối, ô **Siêu sút** hai bên, thanh phím ở dưới. Phím: A/D chạy, W nhảy, J sút, I siêu sút (một lần mỗi trận). Esc mở màn tạm dừng (Tiếp tục, Cách chơi, Rời trận). Chuyển tab hoặc rời cửa sổ thì trận tự tạm dừng và nhả mọi phím.
 6. Hết giờ thì hiện **Thắng! / Thua / Hòa!** kèm bảng thống kê hai bên: Bàn thắng, Phản lưới (bóng mình đưa vào lưới nhà), Sút trúng / sút, Đánh đầu, Vô-lê · móc bóng, Siêu sút, Cứu thua, Đệm bóng. Dưới bảng có một câu khen từ số liệu trận và, khi không thắng, một gợi ý. Chọn **Đấu lại** để chơi tiếp cùng mức, nút giữa để lên mức (khi thắng), thử mức dễ hơn hoặc **Thử một cú sút** (khi thua), hoặc rời sân để về campus.

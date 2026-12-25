@@ -248,7 +248,6 @@ func _connect(key: String, display_name: String) -> bool:
 	wiring.host.size = Vector2(640, 360)
 	root.add_child(wiring.host)
 	wiring.now_usec = func() -> int: return now
-	wiring.use_audio_clock = false
 	wiring.settings = LocalSettings.new("user://piano_mail_test.cfg")
 	wiring.settings.set_piano_offset_ms(0)
 	wiring.bind_net(net)

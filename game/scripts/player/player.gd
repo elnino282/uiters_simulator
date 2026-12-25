@@ -60,8 +60,9 @@ func release_move_keys() -> void:
     Input.action_release(&"campus_sprint")
 
 
+## The Web build reports a lost focus as WM_WINDOW_FOCUS_OUT only.
 func _notification(what: int) -> void:
-    if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+    if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
         release_move_keys()
 
 

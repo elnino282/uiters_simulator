@@ -14,5 +14,6 @@ board_y = -18.0
 board_half_width = 40.0
 board_z_min = 144.0
 board_z_max = 200.0
+board_restitution = 0.8
 arc_height = 70.0
 metadata/note = "Ball and hoop of the side-view versus match (G8R, PD-059): world px = screen px, rims 150 px above the floor, half width 15. Only gravity, ball, hoop and arc_height are read; Ném bóng keeps shootout.tres. Gravity from Hoop Rivals (1150 at 1200 px wide, x 0.533)."

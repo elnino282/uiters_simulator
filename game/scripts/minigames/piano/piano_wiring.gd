@@ -53,9 +53,8 @@ var settings := LocalSettings.new()
 var has_item: Callable = func(_item_id: StringName) -> bool: return false
 ## Board key → the best score known: the server's online, the session's offline.
 var best_scores: Dictionary[String, int] = {}
-## The play's monotonic clock and whether the audio clock steers it (tests give their own clock and turn it off).
+## The play's monotonic clock; tests give their own.
 var now_usec: Callable = Time.get_ticks_usec
-var use_audio_clock: bool = true
 ## What the song list keeps from one visit to the next.
 var library := PianoLibrary.new()
 var _charts: Array[PianoChart] = []
@@ -279,9 +278,9 @@ func _play(run: PianoRun) -> void:
 	game.leave_requested.connect(close)
 	game.offset_changed.connect(settings.set_piano_offset_ms)
 	game.now_usec = now_usec
-	game.use_audio_clock = use_audio_clock
 	if run.kind == PianoRun.Kind.DUET:
 		game.partner_name = duet.partner_name
+		_net.forget_piano_notes()
 		game.note_played.connect(_net.send_piano_note)
 	if run.is_ranked():
 		_key = PianoChart.board_key(run.chart.song_id, run.difficulty)

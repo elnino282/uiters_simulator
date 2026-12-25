@@ -34,9 +34,10 @@ const CAMPUS_ARRIVALS: Dictionary[StringName, Vector2] = {
 	&"badminton": Vector2(-1984, -1900),
 }
 ## Gate A's check (main.tscn World/GateA/Checkpoint), where the student card is shown: a check-in counts only this
-## close to it (the speed limit can leave the server's position a few steps behind the player's).
+## close to it (the speed limit can leave the server's position a few steps behind the player's). Every place a new
+## member steps aside to at the spawn (SpawnSpread) is within it: Đi nhanh swipes the card from there.
 const GATE := Vector2(-4, 6)
-const GATE_REACH := 96.0
+const GATE_REACH := 112.0
 
 
 ## The distance budget `budget` after `elapsed` more seconds: refilled at the walking speed, at most MAX_BUDGET.

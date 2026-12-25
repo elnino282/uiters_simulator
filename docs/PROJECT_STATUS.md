@@ -12,12 +12,12 @@ Chỉ ghi trạng thái hiện tại; lịch sử thay đổi nằm trong mô t�
 ## Trạng thái theo mảng
 
 **Online (phòng, chat, bạn bè).** Server Godot headless, client nối qua WebSocket. Trên Web, chạm ở màn logo để vào game,
-khẩu hiệu phát trọn ở lần mở đầu tiên. Màn đăng nhập nói rõ game là gì và tài khoản Google nào cũng chơi được. Tài khoản mới tạo nhân vật xong thì vào thẳng Phòng UIT chung. Các lần
+khẩu hiệu phát trọn ở lần mở đầu tiên. Màn đăng nhập nói rõ game là gì (ba ảnh cắt từ game: chơi bóng, đánh đàn, gặp bạn). Tài khoản mới tạo nhân vật xong thì vào thẳng Phòng UIT chung. Các lần
 đăng nhập khác, màn phòng hỏi tên
 hiển thị (server từ chối tên có từ cấm, giả "Hệ thống", trộn chữ Latin với chữ Kirin hay Hy Lạp giống Latin, hoặc trùng tên người trong phòng riêng) và phòng: phòng chung UIT, phòng riêng theo mã 6 ký tự, hoặc phòng mới (tối đa 20 người; phòng chung
 đầy, hoặc đã có người trùng tên, thì tự sang "Phòng UIT chung 2", 3…). Người cùng phòng
 thấy nhau đi trên campus với tên trên đầu và chat (T hoặc Enter; 120 ký tự, gửi liền được 3 tin rồi trung bình 1
-tin/giây, lọc từ không lách được bằng ký tự ẩn, dấu tổ hợp, chữ Kirin hay dấu chấm chen giữa, có bong bóng). Khung chat mở cuộn được 50 tin; khi đóng thì đếm tin chưa đọc (trên cảm ứng số
+tin/giây, lọc từ không lách được bằng ký tự ẩn, dấu tổ hợp, chữ Kirin hay dấu chấm chen giữa, có bong bóng). Khung chat mở cuộn được 80 tin; khi đóng thì đếm tin chưa đọc (trên cảm ứng số
 này nằm ở nút Chat). Người nói ở tòa khác được ghi kèm nơi ("Lan · Tòa A"); kết nối lại vào đúng phòng cũ thì giữ
 lịch sử chat. Cài đặt có cỡ chữ (Thường/Lớn, cho chat, thẻ nhiệm vụ, hội thoại và kết quả) và nút tắt bong bóng hoặc dòng vào/rời phòng.
 Người mới vào phòng đứng lệch ra quanh điểm xuất hiện thay vì chồng lên nhau. Mỗi người có tối đa hai bong bóng (tin
@@ -52,10 +52,10 @@ Trong trận đối kháng (bóng rổ, bóng đá, cầu lông, bida, bóng bà
 (không có Đổi phòng, Đăng xuất, Xóa tài khoản; phím 1–6 không đổi tab); Esc hoặc Đóng thì về bảng tạm dừng.
 Sổ tay hiện năm học, ĐRL (cả ĐRL hôm nay) và, khi xong nhiệm vụ, thử thách hôm nay (8 trò thay phiên, mỗi dòng có **Tới đó**). Bạn bè: tối đa 50, 10 lời mời
 chờ mỗi chiều, thấy online/offline và phòng, rủ gặp. Cài đặt có Đổi phòng: mở màn Chọn phòng ngay trong game (Quay lại
-để ở lại phòng cũ); vào phòng khác thì rời phòng cũ, phòng riêng không còn ai thì đóng ngay.
+để ở lại phòng cũ); vào phòng khác thì rời phòng cũ, phòng riêng không còn ai thì đóng ngay. Server khởi động lại thì các phòng riêng đang mở vẫn còn, chờ người quay lại 10 phút.
 Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đăng nhập (bằng phiên, nên vẫn được sau khi token Google hết
-hạn) và tự vào lại phòng (thử trong khoảng 2 phút, đếm ngược tới lần thử kế; hết lượt thì Thử lại vẫn về đúng chỗ); đang ở trong tòa thì vẫn ở đúng tầng, đúng chỗ đang đứng; không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
-ngoại tuyến). Trên Web, tab bị ẩn quá 60 giây thì tự ngắt kết nối (đang chờ bạn ở phòng 1v1 thì giữ tới 10 phút, tên tab báo khi bạn vào); mở lại tab thì game nối lại như trên. Mất kết nối giữa một lượt minigame thì lượt tạm dừng; nối lại trong 60 giây thì chơi tiếp và điểm vẫn được lưu. Rớt mạng ngắn giữa trận cầu lông online hay giữa buổi học thì máy chủ giữ ghế 30 giây; người vừa rớt ở phòng chung UIT2… vào lại đúng phòng đó trong 30 giây nếu còn chỗ. Máy chủ gửi gói giữ kết nối mỗi 5 giây; quá 15 giây không nhận được gói nào thì game coi là mất kết nối và nối lại như trên. Một tài khoản chỉ ở một nơi: đăng nhập ở tab hay máy khác thì phiên mới thay phiên cũ (trận, ghế, phòng được giữ như khi rớt mạng rồi trả cho phiên mới); nơi cũ hiện "Tài khoản vừa vào ở nơi khác" và không tự nối lại, chỉ Thử lại mới giành lại. Vị trí người chơi chỉ được gửi khi đổi (và một lần mỗi giây khi đứng yên), nên người đứng yên gần như không tốn băng thông. Màn đăng nhập, tạo nhân vật và chọn phòng không chờ mãi: máy chủ không trả lời sau 15 giây thì nút bấm lại
+hạn) và tự vào lại phòng (thử trong khoảng 2 phút, đếm ngược tới lần thử kế; hết lượt thì Thử lại vẫn về đúng chỗ); đang ở trong tòa thì vẫn ở đúng tầng, đúng chỗ đang đứng (đổi phòng cũng vậy); mỗi bước nối lại không có trả lời sau 15 giây thì thử lại; không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
+ngoại tuyến). Trên Web, tab bị ẩn quá 60 giây thì tự ngắt kết nối (đang chờ bạn ở phòng 1v1 thì giữ tới 10 phút, tên tab báo khi bạn vào); mở lại tab thì game nối lại như trên. Mất kết nối giữa một lượt minigame thì lượt tạm dừng; nối lại trong 60 giây thì chơi tiếp và điểm vẫn được lưu. Rớt mạng ngắn giữa trận cầu lông online hay giữa buổi học thì máy chủ giữ ghế 30 giây; trong trận bóng rổ, bóng đá, cầu lông, bóng bàn, 5 giây không gửi phím nào đã tính là rớt mạng; người vừa rớt ở phòng chung UIT2… vào lại đúng phòng đó trong 30 giây nếu còn chỗ. Máy chủ gửi gói giữ kết nối mỗi 5 giây; quá 15 giây không nhận được gói nào thì game coi là mất kết nối và nối lại như trên. Một tài khoản chỉ ở một nơi: đăng nhập ở tab hay máy khác thì phiên mới thay phiên cũ (trận, ghế, phòng được giữ như khi rớt mạng rồi trả cho phiên mới); nơi cũ hiện "Tài khoản vừa vào ở nơi khác" và không tự nối lại, chỉ Thử lại mới giành lại. Vị trí người chơi chỉ được gửi khi đổi (và một lần mỗi giây khi đứng yên), nên người đứng yên gần như không tốn băng thông. Màn đăng nhập, tạo nhân vật và chọn phòng không chờ mãi: máy chủ không trả lời sau 15 giây thì nút bấm lại
 được và có dòng "Máy chủ chưa trả lời. Thử lại?"; lúc đăng nhập bằng phiên đã lưu thì màn kết nối hiện "Đang đăng nhập…".
 Màn đăng nhập và chọn phòng có nút Cài đặt (mở trang Cài đặt phía trên, không có Đăng xuất, Đổi phòng, Xóa tài khoản;
 đóng là về đúng màn đó). Chi tiết:
@@ -65,6 +65,10 @@ Màn đăng nhập và chọn phòng có nút Cài đặt (mở trang Cài đặ
 mỗi ngày, số người ở từng bước nhiệm vụ đầu), báo cáo gộp theo người, người chơi (khóa chat, khóa tài khoản ngắt ngay và đóng luôn báo cáo,
 đăng xuất, đặt lại tên, xóa điểm), câu hỏi Ghế nóng (nháp, xem câu cũ và mới, xuất bản có hiệu lực từ lượt kế tiếp, quay lại bản cũ),
 thử thách ngày (bật tắt, mục tiêu, điểm thưởng, áp dụng từ 0 giờ hôm sau), nhật ký 180 ngày. Đang bật trên site thật: Cloudflare chỉ cho thiết bị có chứng chỉ, rồi mới tới đăng nhập Google theo danh sách.
+
+**Số liệu và sức khỏe máy chủ (PD-128).** Trang quản trị có thêm năm trang số liệu (tăng trưởng, giữ chân, hành trình người mới, trò chơi, cộng đồng) với khoảng ngày
+tùy chọn, so với kỳ trước, bảng số và tệp CSV, và trang Sức khỏe (online lúc này, nhịp server, rớt mạng, bộ nhớ, lỗi, cảnh báo gửi vào `#admin-log`). Server ghi mỗi tài khoản online ngày
+nào, bao nhiêu phút. Công thức và cách ghi: [ANALYTICS.md](ANALYTICS.md). Chưa deploy.
 
 **App Android.** Khẩu hiệu phát mỗi khi khởi động app từ đầu. App Android thuần dùng `MobilePlatform` (PD-009). Nút và cử chỉ Back đi
 đúng từng màn mà không thoát nhầm, giao diện chừa lề khoét màn hình và bàn phím ảo, vùng chạm tối thiểu 44×44 trên các
@@ -82,8 +86,8 @@ Hosted release và tài khoản UIT trên máy thật, trận 1v1 online hai má
 
 **Tài khoản và lưu trữ.** Bản Web nhận mọi tài khoản Google (server kiểm token, PD-100); người ngoài UIT có MSSV ngẫu nhiên
 `YY99xxxx`, và MSSV chỉ chủ thẻ thấy. Cài đặt có Quyền riêng tư (`privacy.html`), Ghi công (`credits.html`) và Xóa tài khoản. Bản desktop dùng `--dev-login`
-với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 12 (`AccountStore.SCHEMA_VERSION`): ngoại
-hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL, phiên đăng nhập, thư giai điệu, liên kết Discord, huy hiệu Discord, nhật ký quản trị, bộ câu hỏi và thử thách đã xuất bản.
+với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 13 (`AccountStore.SCHEMA_VERSION`): ngoại
+hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL, phiên đăng nhập, thư giai điệu, liên kết Discord, huy hiệu Discord, nhật ký quản trị, bộ câu hỏi và thử thách đã xuất bản, ngày online.
 Cài đặt → Liên kết cho liên kết một tài khoản Discord (PD-105): server giữ secret, tự nhận callback của Discord
 ở cổng 9081 sau Caddy, chỉ lưu mã, tên và thời điểm, Ngắt kết nối hoặc xóa tài khoản là xóa. Liên kết mặc định ẩn;
 công tắc "Bạn bè thấy" Bật/Tắt ở Thẻ SV cho **bạn bè** thấy `@tên` trên thẻ khi bấm vào nhân vật (có nút Chép),
@@ -158,7 +162,8 @@ server kiểm và lưu, có kỷ lục và bảng xếp hạng (Tuần này / M�
 lượt trước ("Lượt trước 5/12"), hiện tiến độ thử thách ngày của Ném bóng và góc cần tập (**Tập góc này**). Đối kháng nhìn ngang 1v1
 (PD-059, PD-061…065): đấu máy 3 mức (lưu `versus_npc`) và đấu online do server chạy, có Elo, người xem, chip độ trễ
 thật và Đấu lại vào thẳng phòng chờ; Học chơi 3 chương, 12 bài, và Thử 30 giây cho người mới. Âm thanh (S1) xong; S2–S4
-(kiểu cầu thủ, Đang nóng, vật phẩm, cân bằng) chưa làm.
+(kiểu cầu thủ, Đang nóng, vật phẩm, cân bằng) chưa làm. Trong đối kháng, cú ném đúng nhịp từ xa tới được rổ, ném bừa vào nhiều nhất khoảng 24 %
+ở mọi khoảng cách; câu nhắc trận đầu nằm dưới chân cầu thủ. Máy giữ nguyên độ khó, nên người canh nhịp chuẩn thắng máy dễ hơn trước.
 Chi tiết: [BASKETBALL.md](BASKETBALL.md).
 
 Kết quả đấu máy của cả năm môn có một câu khen, một gợi ý khi không thắng và nút đổi mức ngay tại chỗ.
@@ -218,7 +223,7 @@ câu nhắc ngắn thay cho trang hướng dẫn. Mọi màn kết quả có chu
 gần nhất); chưa lưu được thì nói lý do kèm Thử lại, server chỉ lưu một lần. Chưa ai chơi thử bằng tay với người mới.
 
 **Đo ẩn danh (PD-122).** Server ghi một dòng cho mỗi lượt vào (thời gian tới từng bước, lượt chơi, thời gian tải, FPS, ping), không
-tên, không tài khoản, mã người chỉ sống một ngày, tự xóa sau 90 ngày; `tools/playtest_report.py` đọc và chỉ in tỉ lệ từ 20
+tên, không tài khoản, mã người chỉ sống một ngày, tự xóa sau 90 ngày; trang quản trị và `tools/playtest_report.py` đọc, chỉ tính tỉ lệ từ 20
 người. Luôn bật, không có nút trong game; trang Quyền riêng tư trên web ghi rõ. Đang chạy trên server thật.
 
 **Phản hồi chung của minigame.** Bảy màn minigame kết thúc trận cùng một kiểu trong 1,7 giây (khựng hình, chữ, nhạc, màn kết quả trượt lên), bấm
@@ -240,6 +245,7 @@ mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ;
 kết quả báo kỷ lục mới, Xem lại ghi từng câu đã chọn gì; các màn này chưa ai chơi thử với người thật. Thầy Đông vẽ theo ảnh thật
 (thầy đã đồng ý) và làm MC trên màn chơi. Điểm môn cũ còn trong cơ sở dữ liệu nhưng không hiển thị. Lượt chơi có
 nhạc riêng tự tổng hợp (bốn nền theo thang điểm, nền trợ giúp và chín đoạn nhạc ngắn, PD-112), chờ nghe duyệt.
+**Đấu kiến thức** cho 2–4 người cùng phòng thi 15 câu, có câu phụ và bốc thăm nếu vẫn hòa. Chưa thử trên nhiều thiết bị thật.
 
 **Tiến trình (G12).** Sổ ĐRL (nhận từ minigame, trận online, buổi học, thử thách hằng ngày, nhiệm vụ, điểm danh cổng,
 có trần theo ngày), con đường cột mốc theo năm học, huy hiệu năm trước tên, vật phẩm và danh hiệu do server cấp, tốt
@@ -260,6 +266,8 @@ nhóm và `web-export` (dựng bản phát hành giữ 3 ngày) chạy song song
 `tools/ci_local.sh`). `tools/ci_local.sh` chạy các check đó trên Mac của owner; `ci.yml` cũng chạy tay được (job tổng hợp khi đó tên `ci (manual)`, không tính là đạt). `build.yml` dựng bản phát hành khi có tag `v*` (giữ artifact 3 ngày, không deploy).
 
 **Tải bản Web.** Lần tải đầu là 14,8 MB (brotli), có ngưỡng chặn trong `deploy/web_size.py`; trang tải hiện đúng phần trăm và số MB.
+Mạng đứt giữa chừng thì trang tự tải tiếp (5 lần) rồi mới báo lỗi. Trình duyệt tắt phần đồ họa hoặc game sập thì hiện thẻ "Game gặp sự cố" có nút Tải lại.
+Trang đặt khung game theo điểm ảnh thật của máy, nên điện thoại có tỉ lệ lẻ (2,625; 2,75) được phóng 3 lần thay vì 2.
 Nhạc, âm nền và tiếng bước chân trong trường (7,4 MB) tải sau, lúc game đã mở, nên vài giây đầu có thể im tiếng (PD-121). Mục tiêu
 12 MB chưa đạt: còn nhạc màn mở đầu và âm thanh minigame có thể tách tiếp.
 
@@ -316,8 +324,8 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 197 check Godot, gồm hai suite fuzz (`fuzz_rules_test`, `fuzz_server_test`). Lần chạy đủ gần
-nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web) đạt cả 194; các check Python và test công cụ Discord đạt. Cả
+`game/tests/suites.txt` có 203 check Godot, gồm hai suite fuzz (`fuzz_rules_test`, `fuzz_server_test`). Lần chạy đủ gần
+nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web) đạt cả 194 check lúc đó (chưa có `boot_order_test`); các check Python và test công cụ Discord đạt. Cả
 danh sách chạy trên CI của mỗi PR. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
@@ -340,7 +348,17 @@ danh sách chạy trên CI của mỗi PR. Chạy ở máy:
   lại (`readable_sign_test.gd` và `gate_frontage_test.gd` kiểm việc này).
 - Phím debug của campus (`CampusDebugKeys`) vẫn là physical keycode; chuyển sang action InputMap là việc dọn dẹp tùy
   chọn, chỉ làm khi được yêu cầu.
+- Chữ gợi ý (placeholder) của mọi ô nhập `LineEdit` dùng `#987051` trên nền giấy, tương phản 3,51:1, dưới mức 4,5:1 của
+  [UI_STYLE.md](art/UI_STYLE.md) mục 8; chưa test nào đo màu này. Sửa ở `font_placeholder_color` trong `ui_theme.tres`.
+- RPC `_discord_roles` (nút Bật/Tắt huy hiệu của app cũ) đã quá hạn gỡ: PD-107 hẹn gỡ ở lần tăng `NetProtocol.VERSION` kế
+  tiếp, nay giao thức là 33 mà RPC vẫn còn. App cần nó chỉ nói tới giao thức 29 nên không vào được nữa, chỉ còn test gọi.
+  Gỡ RPC làm đổi fingerprint nên phải tăng `VERSION` cùng lúc.
 - Các frame Figma 56:42, 57:76, 57:115, 57:145, 57:184 không còn khớp với code.
+
+- Server khởi động lại thì quên chỗ đứng của người chơi (chỉ giữ trong bộ nhớ); người đang ở trong tòa hay giữa trường
+  có thể thấy mình ở chỗ khác sau khi nối lại.
+- Sau khi server khởi động lại, hai người cùng nối lại ở sân bóng rổ có lúc chưa thấy nhau trong vài giây dù phòng báo đủ người.
+- Ở cỡ phóng từ 2 lần, khung hình đầu tiên khi trường hiện lại (đóng minigame, ra khỏi tòa) là một màu xám.
 
 ## Rủi ro
 
@@ -356,7 +374,7 @@ danh sách chạy trên CI của mỗi PR. Chạy ở máy:
 | `GameShell` đã tách `OnlineScreensWiring`, `WardrobeWiring`, `ShellHudWiring` và `MinigamesWiring` | Tiếp tục tách phần vòng đời phòng / đổi level nếu shell phình thêm khi bổ sung tính năng |
 | `GameplayRoot` dài khoảng 350 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
 | Server chỉ kiểm sự kiện nhiệm vụ xảy ra gần mục tiêu (`ServerProgress.SPOTS`), không kiểm được cuộc trò chuyện có thật | Chấp nhận cho nhiệm vụ đầu. Điểm minigame vẫn do client báo; server chỉ kiểm giới hạn (PD-047): Ném bóng do server tự tính lại từ từng cú ném (PD-108; bot ngắm chuẩn đúng nhịp vẫn có thể); piano theo các nốt client đã gửi qua relay, đúng nhịp đồng hồ server |
-| Hiệu năng Web trên máy yếu và điện thoại: khởi động chặn luồng chính khoảng 1,2 s trên máy bàn và 4,8 s trên điện thoại giả lập; khoảng 12.000 node campus, 4.349 node ẩn | Đã làm (PERF-06): index SQLite theo người chơi, cache dài cho file phát hành, Paperdoll không ghi lại frame khi đứng yên, bản đồ M dựng sẵn (gói client bỏ JSON 4,7 MB), campus ẩn dưới màn đăng nhập. Các hướng còn lại chờ chủ dự án chọn (mục 12 bên dưới) |
+| Hiệu năng Web trên máy yếu và điện thoại: khởi động chặn luồng chính hai đoạn, dài nhất khoảng 1,4 s trên máy bàn, đoạn sau khi màn logo đã hiện; khoảng 10.000 node campus | Đã làm (PERF-06): index SQLite theo người chơi, cache dài cho file phát hành, Paperdoll không ghi lại frame khi đứng yên, bản đồ M dựng sẵn (gói client bỏ JSON 4,7 MB), campus ẩn dưới màn đăng nhập. Mặt đất campus gộp còn 34 đa giác, trường hiện lại không phải vẽ lại từ đầu, mỗi khung hình bớt một lần hỏi card đồ họa. Các hướng còn lại chờ chủ dự án chọn (mục 12 bên dưới) |
 | Vị trí đặt trên bản đồ bị hiểu là thông tin thật về campus | Cờ provisional trong dữ liệu và `CAMPUS_REFERENCE.md` |
 
 ## Việc chờ chủ dự án
@@ -392,7 +410,7 @@ danh sách chạy trên CI của mỗi PR. Chạy ở máy:
 10. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
     tiếng Việt trong ô chat".
 11. Chạy 3 lượt demo hai người theo [PLAYTEST.md](PLAYTEST.md) mục "Demo hai người: hẹn nhau nghe đàn" và gửi lại phiếu ghi.
-12. Hiệu năng (kiểm toán Phase 1), chưa làm: chia nhỏ bước nạp campus lúc khởi động (nên đo trên điện thoại thật
+12. Hiệu năng (kiểm toán Phase 1), chưa làm: chia nhỏ tiếp bước nạp game sau màn logo (nên đo trên điện thoại thật
     trước); SQLite chế độ WAL + `synchronous=NORMAL` (chỉ khi tick server giật lúc ghi; mất tối đa vài giao dịch cuối
     nếu VPS mất điện; cần kiểm `backup.sh` với file `-wal`); giới hạn độ nét canvas trên điện thoại DPR 3 xuống 2; gộp
     sheet Paperdoll (khi buổi chơi thử đông người cho thấy FPS tụt).
@@ -400,3 +418,5 @@ danh sách chạy trên CI của mỗi PR. Chạy ở máy:
     (Chrome), iPhone (Safari) và iPad, kèm bảng "Đo hiệu năng trên điện thoại". Cần kết quả riêng cho ba việc: đăng nhập
     Google khi mở game từ màn hình chính của iPhone, lề tai thỏ trên iPhone, và gõ tiếng Việt với bàn phím ảo.
 14. Trang quản trị (PD-125): gia hạn chứng chỉ thiết bị trước ngày 24/12/2027 ([DEPLOYMENT.md](DEPLOYMENT.md) mục 11).
+15. Số liệu và cảnh báo (PD-128): sau khi deploy, xem lại ngưỡng cảnh báo sau một tuần chạy thật và đo thời gian truy vấn trên VPS. Server sập hẳn thì
+    không tự báo được: cần một nơi bên ngoài gọi `/healthz/game` (chủ dự án chọn dịch vụ).

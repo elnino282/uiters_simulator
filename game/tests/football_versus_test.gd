@@ -151,6 +151,10 @@ func _test_match() -> void:
 	var hud := screen.hud
 	var clock := sim.ticks_left
 	check(sim.phase == FootballMatch.Phase.KICKOFF and hud.countdown() in ["3", "2"], "The match opens on the 3-2-1")
+	var coach := screen.get_node_or_null("Coach") as MatchCoach
+	check(coach != null and coach.visible and coach.get_global_rect().position.y > FootballMatch.FLOOR + 2.0,
+			"The first match's hints lie under the players' feet and the ball")
+	check(not (hud.get_node("%Hints") as Control).visible, "in the place of the key strip")
 	var board := (hud.get_node("%Scoreboard") as Control).get_rect()
 	check(board.position.y == 4.0 and board.end.y <= 44.0, "The wood scoreboard sits at the top like the basketball one")
 	check((hud.get_node("%RedChip") as Label).text == "XANH" and (hud.get_node("%GreenChip") as Label).text == "TRẮNG"
@@ -221,6 +225,7 @@ func _test_pause() -> void:
 	var pause := screen.get_node("VersusPause") as Control
 	check(screen.paused and pause.visible and screen.sim.ticks_left == clock and not paused,
 			"Esc opens the shared pause and stops the match, not the game")
+	check(screen.coach != null and not screen.coach.is_physics_processing(), "and the clock of the first match's hints")
 	await PauseSettingsCheck.check_over_match(self, game, pause, "Head football")
 	check(screen.paused and screen.sim.ticks_left == clock, "Head football: the match is still paused after Cài đặt")
 	await _press(pause.get_node("%HowTo"))
@@ -231,7 +236,7 @@ func _test_pause() -> void:
 	check(not page.visible and pause.visible, "Esc on the controls goes back to the pause")
 	await _press(pause.get_node("%Resume"))
 	await ticks(5)
-	check(not screen.paused and screen.sim.ticks_left < clock, "Tiếp tục resumes it")
+	check(not screen.paused and screen.sim.ticks_left < clock and screen.coach.is_physics_processing(), "Tiếp tục resumes it")
 
 
 func _test_show() -> void:

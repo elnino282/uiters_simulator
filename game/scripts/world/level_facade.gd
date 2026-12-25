@@ -52,6 +52,12 @@ func spawn_point(spawn_id: StringName) -> Marker2D:
 	return spawns.get_node_or_null(NodePath(spawn_id)) as Marker2D if spawns != null else null
 
 
+## The nodes that hold every character with a name tag: the player, the NPCs, the other players and the classmates.
+func people() -> Array[Node]:
+	var nodes: Array[Node] = [player, npcs, net_lobby, presence, classroom_crowd]
+	return nodes.filter(func(node: Node) -> bool: return node != null)
+
+
 ## Puts the player on spawn `spawn_id`, standing still and drawn there at once (no interpolated slide, GF-02). False if
 ## the level has no such spawn.
 func place_player(spawn_id: StringName) -> bool:

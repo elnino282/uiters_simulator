@@ -49,7 +49,7 @@ class WebSizeTests(unittest.TestCase):
     def test_the_page_learns_what_the_server_sends(self) -> None:
         self.assertEqual(self._run({"br": self.br, "gzip": self.gzip})[0], 0)
         html = (self.web / "index.html").read_text(encoding="utf-8")
-        call = html.split("window.uitersDownload.watch(GODOT_CONFIG.fileSizes, ")[1].split(");\n")[0]
+        call = html.split("window.uitersDownload.watch(GODOT_CONFIG.fileSizes, ")[1].split(", showLoadFailure);\n")[0]
         files = json.loads(call)
         self.assertEqual(set(files), {"index.v1.wasm", "index.v1.pck"})
         pack = files["index.v1.pck"]

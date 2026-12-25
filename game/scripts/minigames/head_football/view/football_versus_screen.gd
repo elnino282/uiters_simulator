@@ -64,6 +64,8 @@ var _online_result: Dictionary = {}
 var _waiting := false
 var _gone := false
 var settings: LocalSettings
+## The hints of a first match (MatchEntry.coach), null without; they lie where the key strip is.
+var coach: MatchCoach
 ## Set false by FootballTutorial during the demo: the playing buttons hide, Pause stays.
 var touch_allowed: bool = true
 ## The computer on seat 1, or null (a lesson's still defender).
@@ -383,7 +385,9 @@ func _refresh_touch_hud() -> void:
 	_touch_hud.set_play_controls(touch_allowed and not _waiting)
 	if active:
 		_touch_hud.set_super_ready(sim.players[my_seat].super_available)
-	(hud.get_node("%Hints") as Control).visible = not touch
+	(hud.get_node("%Hints") as Control).visible = not touch and (coach == null or not coach.visible)
+	if coach != null:
+		coach.set_physics_process(not paused)
 	var pause_hint := hud.get_node_or_null("PauseHint") as Control
 	if pause_hint != null:
 		pause_hint.visible = not touch

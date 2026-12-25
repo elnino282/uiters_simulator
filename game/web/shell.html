@@ -38,6 +38,9 @@ body {
 /* A finger held on the game (the stick, a held button) is not a long press on a picture: no callout, no selection,
    no grey flash. The page's own layers (Google's button, the rotate card, the outage screen) keep the defaults. */
 #canvas {
+	position: absolute;
+	top: 0;
+	left: 0;
 	display: block;
 	-webkit-touch-callout: none;
 	-webkit-user-select: none;
@@ -124,6 +127,7 @@ body {
 }
 
 #uiters-small,
+#uiters-broken,
 #uiters-rotate {
 	display: none;
 	position: fixed;
@@ -138,7 +142,13 @@ body {
 	font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-#uiters-rotate .card {
+/* Over the rotate card: it stands in for a game that no longer runs. */
+#uiters-broken {
+	z-index: 11;
+}
+
+#uiters-rotate .card,
+#uiters-broken .card {
 	background: #eee5cf;
 	border: 4px solid #674c3b;
 	outline: 2px solid #222034;
@@ -154,23 +164,23 @@ body {
 	display: block;
 }
 
-#uiters-rotate h2 {
+#uiters-rotate h2,
+#uiters-broken h2 {
 	margin: 0 0 8px;
 	font-size: 20px;
 	color: #222034;
 }
 
-#uiters-rotate p {
+#uiters-rotate p,
+#uiters-broken p {
 	margin: 0;
 	font-size: 14px;
 	line-height: 1.45;
 	color: #3f3f55;
 }
 
-/* Shown by window.uitersScreen where the browser can go fullscreen: it also turns the page, so a phone with its
-   rotation locked is not stuck on this card. */
-#uiters-rotate-fullscreen {
-	display: none;
+#uiters-rotate-fullscreen,
+#uiters-broken-reload {
 	margin-top: 14px;
 	min-height: 44px;
 	padding: 0 18px;
@@ -181,6 +191,12 @@ body {
 	font-size: 15px;
 	font-weight: bold;
 	cursor: pointer;
+}
+
+/* Shown by window.uitersScreen where the browser can go fullscreen: it also turns the page, so a phone with its
+   rotation locked is not stuck on this card. */
+#uiters-rotate-fullscreen {
+	display: none;
 }
 
 #uiters-rotate-locked {
@@ -243,16 +259,126 @@ body {
 				<p id="uiters-rotate-locked">Máy không xoay? Tắt khóa xoay màn hình trong Trung tâm điều khiển.</p>
 			</div>
 		</div>
+		<div id="uiters-broken" role="alertdialog" aria-labelledby="uiters-broken-title" aria-describedby="uiters-broken-text">
+			<div class="card">
+				<h2 id="uiters-broken-title">Game gặp sự cố</h2>
+				<p id="uiters-broken-text"></p>
+				<button id="uiters-broken-reload" type="button">Tải lại</button>
+			</div>
+		</div>
 		<script src="https://accounts.google.com/gsi/client" async></script>
 		<script>
+// The page in device pixels. innerWidth and innerHeight are whole CSS pixels: with 2.625 device pixels to one, a phone's
+// 2400x1080 comes out as 2399x1078, and the game drops from 3x to 2x. The body's box keeps the fraction.
+window.uitersPageSize = function () {
+	const rect = document.body.getBoundingClientRect();
+	const ratio = window.devicePixelRatio || 1;
+	return { width: Math.round(rect.width * ratio), height: Math.round(rect.height * ratio), ratio };
+};
+
+// The canvas fills the page (html/canvas_resize_policy is 0: the engine takes the size it finds). Looked at before each
+// of the engine's frames, as the engine itself does: a canvas resized after a frame would show empty until the next one.
+(function () {
+	const canvas = document.getElementById('canvas');
+	let ratio = 0;
+	function fit() {
+		const page = window.uitersPageSize();
+		if (canvas.width !== page.width || canvas.height !== page.height || ratio !== page.ratio) {
+			ratio = page.ratio;
+			canvas.width = page.width;
+			canvas.height = page.height;
+			canvas.style.width = page.width / ratio + 'px';
+			canvas.style.height = page.height / ratio + 'px';
+		}
+		window.requestAnimationFrame(fit);
+	}
+	fit();
+}());
+
 // A fixed court smaller than 1x would either lose a side or require uneven pixels.
 function checkStageSize() {
-	const dpr = window.devicePixelRatio || 1;
-	document.getElementById('uiters-small').toggleAttribute('data-small',
-		Math.round(window.innerWidth * dpr) < 640 || Math.round(window.innerHeight * dpr) < 360);
+	const page = window.uitersPageSize();
+	document.getElementById('uiters-small').toggleAttribute('data-small', page.width < 640 || page.height < 360);
 }
 window.addEventListener('resize', checkStageSize);
 checkStageSize();
+
+// The game stopped and only a reload brings it back: the browser took the graphics away, or the engine crashed. Godot
+// recovers from neither.
+window.uitersBroken = (function () {
+	const card = document.getElementById('uiters-broken');
+	const reload = document.getElementById('uiters-broken-reload');
+	reload.addEventListener('click', () => window.location.reload());
+
+	function show(message) {
+		document.getElementById('uiters-broken-text').textContent = message;
+		card.style.display = 'flex';
+		reload.focus();
+	}
+
+	// The engine's own listener only shows an English alert. This one is registered before it.
+	document.getElementById('canvas').addEventListener('webglcontextlost', (event) => {
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		show('Trình duyệt vừa tắt phần đồ họa của game. Tải lại trang để chơi tiếp.');
+	}, true);
+
+	// A crash comes out of a frame or a callback as an error nobody catches. The loader also lets the failure to compile
+	// the engine, or to give it memory (a RangeError), go by this way instead of failing the start.
+	function check(error) {
+		const kinds = window.uitersOpeningDone ? [WebAssembly.RuntimeError]
+			: [WebAssembly.RuntimeError, WebAssembly.CompileError, WebAssembly.LinkError, RangeError];
+		// The engine running out of stack is a RangeError in Chrome and Safari.
+		if (!kinds.some((kind) => error instanceof kind) && !(error instanceof RangeError && /call stack/.test(error.message))) {
+			return;
+		}
+		if (window.uitersOpeningDone) {
+			show('Game vừa gặp lỗi và phải dừng. Tải lại trang để chơi tiếp.');
+		} else {
+			window.uitersBroken.start();
+		}
+	}
+	if (window.WebAssembly) {
+		window.addEventListener('error', (event) => check(event.error));
+		window.addEventListener('unhandledrejection', (event) => check(event.reason));
+	}
+
+	return {
+		// Everything has arrived and the engine does not start: the server is fine, so waiting for it would not help.
+		start() {
+			show('Không mở được game: có thể máy thiếu bộ nhớ hoặc trình duyệt quá cũ. Đóng bớt tab rồi tải lại, hoặc dùng bản mới của Chrome, Edge, Firefox hay Safari.');
+		},
+	};
+}());
+
+// The engine asks WebGL for the scissor test once in every frame, and the browser answers only after its graphics process
+// has caught up (over a millisecond). enable() and disable() are the only calls that change it, so the page keeps the
+// answer. It starts false, and is false again in a context the browser gives back.
+(function () {
+	const SCISSOR_TEST = 0x0C11;
+	const proto = window.WebGL2RenderingContext && window.WebGL2RenderingContext.prototype;
+	if (!proto) {
+		return;
+	}
+	const { enable, disable, getParameter } = proto;
+	let on = new WeakSet();
+	proto.enable = function (capability) {
+		if (capability === SCISSOR_TEST) {
+			on.add(this);
+		}
+		enable.call(this, capability);
+	};
+	proto.disable = function (capability) {
+		if (capability === SCISSOR_TEST) {
+			on.delete(this);
+		}
+		disable.call(this, capability);
+	};
+	proto.getParameter = function (name) {
+		return name === SCISSOR_TEST ? on.has(this) : getParameter.call(this, name);
+	};
+	document.getElementById('canvas').addEventListener('webglcontextrestored', () => { on = new WeakSet(); }, true);
+}());
 
 // The loading screen (PD-071). It is the first half of the boot splash (game/scenes/boot/splash.tscn): the same
 // white ground and the same UIT logo at the same place. While the engine downloads, the logo is drawn in blocks that
@@ -299,8 +425,8 @@ window.uitersOpening = (function () {
 
 	// The rectangle the game fills, centred.
 	function place() {
-		const ratio = window.devicePixelRatio || 1;
-		const fit = window.uitersFit(Math.round(window.innerWidth * ratio), Math.round(window.innerHeight * ratio), BASE_W, BASE_H);
+		const { width, height, ratio } = window.uitersPageSize();
+		const fit = window.uitersFit(width, height, BASE_W, BASE_H);
 		view.width = BASE_W * fit.scaleX;
 		view.height = BASE_H * fit.scaleY;
 		stage.style.left = fit.left / ratio + 'px';
@@ -397,26 +523,76 @@ window.uitersOpening = (function () {
 window.uitersDownload = (function () {
 	// File name -> { raw: its unpacked bytes, sent: { br, gzip, curve }, loaded: bytes unpacked so far, encoding: undefined before the answer }.
 	const files = new Map();
+	const TRIES = 5;
+	const SILENT_MS = 20000;
+	let failed = () => {};
 
-	function counted(file, response) {
+	// The network's answer, or a failure when nothing comes for a while. drop() then ends that request: the browser would
+	// keep the next one for the same file waiting behind it.
+	function heard(answer, drop) {
+		let timer = 0;
+		const silence = new Promise((resolve, reject) => {
+			timer = setTimeout(() => {
+				reject(new Error('The download went silent'));
+				drop();
+			}, SILENT_MS);
+		});
+		return Promise.race([answer, silence]).finally(() => clearTimeout(timer));
+	}
+
+	// The engine's loader never hears of a body that breaks or goes silent (it waits for ever), so the download goes on
+	// here: ask() fetches the file again and the bytes the engine already has are left out.
+	function counted(file, response, ask) {
 		if (!response.ok || !response.body) {
 			return response;
 		}
 		file.encoding = response.headers.get('content-encoding') || '';
-		const reader = response.body.getReader();
-		return new Response(new ReadableStream({
-			pull(controller) {
-				return reader.read().then(({ done, value }) => {
-					if (done) {
-						controller.close();
-						return;
+		let reader = response.body.getReader();
+		let tries = 1;
+		let skip = 0;
+
+		async function again(err) {
+			while (tries < TRIES) {
+				await new Promise((resolve) => setTimeout(resolve, 1000 * tries));
+				tries += 1;
+				const answer = await ask().catch(() => null);
+				if (answer && answer.ok && answer.body) {
+					reader = answer.body.getReader();
+					skip = file.loaded;
+					return;
+				}
+			}
+			failed(err);
+			throw err;
+		}
+
+		async function pull(controller) {
+			for (;;) {
+				let part;
+				try {
+					part = await heard(reader.read(), () => reader.cancel().catch(() => {}));
+					if (part.done && file.loaded < file.raw) {
+						throw new Error('The download ended early');
 					}
-					file.loaded += value.length;
-					controller.enqueue(value);
-				});
-			},
-			cancel(reason) { return reader.cancel(reason); },
-		}), { status: response.status, statusText: response.statusText, headers: response.headers });
+				} catch (err) {
+					await again(err);
+					continue;
+				}
+				if (part.done) {
+					controller.close();
+					return;
+				}
+				const known = Math.min(skip, part.value.length);
+				skip -= known;
+				if (known < part.value.length) {
+					file.loaded += part.value.length - known;
+					controller.enqueue(part.value.subarray(known));
+					return;
+				}
+			}
+		}
+		return new Response(new ReadableStream({ pull, cancel(reason) { return reader.cancel(reason); } }),
+			{ status: response.status, statusText: response.statusText, headers: response.headers });
 	}
 
 	// The size of a file on the network; 0 when it is not known.
@@ -443,20 +619,24 @@ window.uitersDownload = (function () {
 
 	return {
 		// Counts the engine's downloads of `sizes` (GODOT_CONFIG.fileSizes: name -> unpacked bytes) from now on.
-		watch(sizes, sent) {
+		// `onFailed(error)` runs when one of them broke off and could not be finished.
+		watch(sizes, sent, onFailed) {
+			failed = onFailed;
 			for (const name of Object.keys(sizes)) {
 				files.set(name, { raw: sizes[name], sent: sent[name] || {}, loaded: 0, encoding: undefined });
 			}
 			const plain = window.fetch;
 			window.fetch = function (resource, options) {
-				const answer = plain.call(window, resource, options);
 				const file = files.get(resource);
 				if (!file) {
-					return answer;
+					return plain.call(window, resource, options);
 				}
-				// The engine asks again after a failure: that file starts over.
-				file.loaded = 0;
-				return answer.then((response) => counted(file, response));
+				const ask = () => {
+					const stop = new AbortController();
+					return heard(plain.call(window, resource, { ...options, signal: stop.signal }), () => stop.abort());
+				};
+				// The engine itself asks again when there was no answer.
+				return ask().then((response) => counted(file, response, ask));
 			};
 		},
 		// { share: 0 to 1, line: what to say }.
@@ -489,6 +669,20 @@ window.uitersGoogle = (function () {
 	let initialisedFor = '';
 	let onToken = null;
 	let resizeObs = null;
+	// show()'s arguments while the button is on the page. A page zoom changes the CSS place of the slot but not the
+	// canvas's pixels, so the game does not ask again: the page does, once the canvas has its new CSS size.
+	let shown = null;
+	let ratio = window.devicePixelRatio;
+	window.addEventListener('resize', () => {
+		if (ratio !== window.devicePixelRatio) {
+			ratio = window.devicePixelRatio;
+			window.requestAnimationFrame(() => {
+				if (shown) {
+					window.uitersGoogle.show(...shown);
+				}
+			});
+		}
+	});
 	function whenReady(run, missing, tries) {
 		if (window.google && google.accounts && google.accounts.id) {
 			run();
@@ -509,6 +703,7 @@ window.uitersGoogle = (function () {
 	return {
 		show(clientId, nonce, x, y, w, h, baseW, baseH, callback) {
 			onToken = callback;
+			shown = [clientId, nonce, x, y, w, h, baseW, baseH, callback];
 			const canvas = document.getElementById('canvas');
 			const rect = canvas.getBoundingClientRect();
 			const fit = window.uitersFit(canvas.width, canvas.height, baseW, baseH);
@@ -547,8 +742,11 @@ window.uitersGoogle = (function () {
 					const sw = slot.scrollWidth || slot.offsetWidth;
 					const sh = slot.scrollHeight || slot.offsetHeight;
 					if (!sw || !sh) return;
-					const s = Math.min(1, boxW / sw, boxH / sh);
-					slot.style.transform = s < 0.999 ? 'scale(' + s.toFixed(4) + ')' : 'none';
+					// Google draws at most 400 px: on a large canvas the button grows with the game, in half steps from two
+					// CSS px a game px, so it keeps its place in the screen and covers the slot's text.
+					const grown = Math.max(1, Math.floor(boxW / w) / 2);
+					const s = Math.min(grown, boxW / sw, boxH / sh);
+					slot.style.transform = Math.abs(s - 1) > 0.001 ? 'scale(' + s.toFixed(4) + ')' : 'none';
 				};
 				google.accounts.id.renderButton(slot, {
 					type: 'standard', theme: 'outline', size: boxH >= 38 ? 'large' : 'medium', text: 'signin_with',
@@ -593,6 +791,7 @@ window.uitersGoogle = (function () {
 			}
 		},
 		hide() {
+			shown = null;
 			if (resizeObs) {
 				resizeObs.disconnect();
 				resizeObs = null;
@@ -751,7 +950,14 @@ window.uitersScreen = (function () {
 			if (screen.orientation && screen.orientation.lock) {
 				screen.orientation.lock('landscape').catch(() => {});
 			}
+			// Esc is the game's Menu and Đóng; Chrome and Edge then leave fullscreen on a long press.
+			if (navigator.keyboard && navigator.keyboard.lock) {
+				navigator.keyboard.lock(['Escape']).catch(() => {});
+			}
 		} else {
+			if (navigator.keyboard && navigator.keyboard.unlock) {
+				navigator.keyboard.unlock();
+			}
 			// Taken by another window (Google's sign-in popup: the page loses the focus first): the next touch on the
 			// game takes it back. Left by the player (Back, a swipe, Cài đặt): theirs until the page is opened again.
 			resume = document.visibilityState === 'hidden' || !document.hasFocus() || performance.now() - lastBlur < 1000;
@@ -841,8 +1047,21 @@ const GODOT_CONFIG = $GODOT_CONFIG;
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 
 (function () {
+	// The smallest module that uses SIMD, as the engine does everywhere (i8x16.popcnt).
+	const SIMD = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0,
+		65, 0, 253, 15, 253, 98, 11]);
+	let stopped = false;
+
 	function showLoadFailure(err) {
 		console.error(err);
+		if (stopped) {
+			return;
+		}
+		stopped = true;
+		if (window.uitersDownload.now().share === 1) {
+			window.uitersBroken.start();
+			return;
+		}
 		// deploy/build.sh fills this template. Plain Web exports keep the simple reload notice.
 		window.uitersOpening.fail('Không tải được trò chơi.', document.getElementById('uiters-outage').content);
 	}
@@ -855,6 +1074,9 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	const missing = Engine.getMissingFeatures({
 		threads: GODOT_THREADS_ENABLED,
 	});
+	if (!window.WebAssembly || !WebAssembly.validate(SIMD)) {
+		missing.push('WebAssembly SIMD');
+	}
 
 	if (missing.length !== 0) {
 		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
@@ -890,7 +1112,7 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		// Godot 4.7.2's init() doesn't forward a failed WASM fetch to startGame().
 		// Wait for the headers here. startGame() reuses that same streaming response.
 		const base = GODOT_CONFIG.executable;
-		window.uitersDownload.watch(GODOT_CONFIG.fileSizes, /* UITERS_SENT_SIZES */ {});
+		window.uitersDownload.watch(GODOT_CONFIG.fileSizes, /* UITERS_SENT_SIZES */ {}, showLoadFailure);
 		Engine.load(base, GODOT_CONFIG.fileSizes[base + '.wasm']).then(() => {
 			return engine.startGame({
 				onProgress() {

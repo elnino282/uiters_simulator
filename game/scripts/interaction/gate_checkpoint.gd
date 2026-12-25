@@ -6,7 +6,9 @@ extends Interactable
 ## the checkpoint reads whether it is open to decide whether to show its hint from a distance.
 ## A player with a card does not stop: it is swiped as soon as they come within reach (swipe, PX-46).
 
-## A student card was shown: the day's check-in (the shell), and the guard's greeting (ReturnWiring).
+## A student card came within reach of the gate, open or closed: the day's check-in (the shell).
+signal card_presented
+## A student card opened the closed gate: the guard's greeting (ReturnWiring).
 signal card_shown
 ## The player may pass: at once with a card, after the guard's dialogue with only the letter.
 signal passage_granted
@@ -80,9 +82,13 @@ func current_dialogue() -> DialogueData:
 	return null
 
 
-## Shows the card at the closed gate, which opens. False without a card, or when the gate is open.
+## Presents the card, which counts at an open gate too (the letter or an earlier day opened it), and opens a closed
+## gate. False when it opened nothing: no card, or the gate is open.
 func swipe() -> bool:
-	if _gate_is_open() or outcome() != Outcome.PASS:
+	if outcome() != Outcome.PASS:
+		return false
+	card_presented.emit()
+	if _gate_is_open():
 		return false
 	card_shown.emit()
 	passage_granted.emit()

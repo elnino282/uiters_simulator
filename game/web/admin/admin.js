@@ -1,7 +1,7 @@
 // The admin page (PD-125). Its API is game/scripts/net/server_admin.gd: every request is a POST with a JSON body, the
 // session token in Authorization. Whatever a player wrote reaches the page through textContent only (el()).
 // Loaded as a module, so that none of its names becomes a global: open() would replace window.open, which Google's button
-// needs for its popup. What needs no page is in lib.js.
+// needs for its popup. What needs no page is in lib.js, the elements in dom.js, the pages of numbers in numbers.js.
 //
 // Three rules keep what the owner typed. Every way out of an editor asks mayLeave() first. A page is drawn from a fresh
 // answer, never from rows loaded earlier: the server does not check what a question looked like when it was opened. While
@@ -11,18 +11,15 @@ import {
 	ago, challengeChanges, changesText, filterQuestions, groupReports, missesTarget, oneLine, questionChanges, reasonsOf,
 	sameChallenges, usualCategories,
 } from './lib.js';
+import { bars } from './charts.js';
+import {
+	GAMES, dayText, el, errorBox, field, game, heading, icon, list, number, panel, select, soft, split, table, tableRow, tag, time, warning, hourMinute,
+} from './dom.js';
+import { numberPages } from './numbers.js';
 
 const API = '/api/admin/';
 const TOKEN_KEY = 'uiters_admin';
-const DAY = 86400;
-const ZONE = 7 * 3600;
 
-const GAMES = {
-	basketball_shootout: 'Ném bóng', piano: 'Piano', classroom: 'Ghế nóng lớp học',
-	versus_npc: 'Bóng rổ với máy', football_npc: 'Bóng đá với máy', pool_npc: 'Bida với máy',
-	pingpong_npc: 'Bóng bàn với máy', badminton_npc: 'Cầu lông với máy',
-	basketball_versus: 'Bóng rổ', football: 'Bóng đá', pool: 'Bida', pingpong: 'Bóng bàn', badminton: 'Cầu lông',
-};
 const METRICS = {
 	rounds: 'số lượt chơi', makes: 'số quả vào', best_streak: 'chuỗi vào liên tiếp', accuracy: 'độ chính xác (%)',
 	score: 'điểm ghi được', completed: 'chơi hết bài', correct: 'số câu đúng',
@@ -38,17 +35,24 @@ const ACTIONS = {
 	question_hide: 'Ẩn câu hỏi', question_show: 'Hiện câu hỏi', question_revert: 'Bỏ sửa một câu hỏi', questions_publish: 'Xuất bản câu hỏi',
 	questions_discard: 'Bỏ bản nháp câu hỏi', questions_restore: 'Quay lại bộ câu hỏi cũ', daily_save: 'Lưu thử thách ngày',
 };
+const numbers = numberPages({ api: (...of) => api(...of), button: (...of) => button(...of), go: (hash) => go(hash), open: () => open(), badge: (count) => showAlerts(count) });
 const PAGES = [
 	['overview', 'Tổng quan', overviewPage, 'M4 4h7v7H4zM14 4h6v4h-6zM14 11h6v9h-6zM4 14h7v6H4z'],
+	['growth', 'Tăng trưởng', numbers.growth, 'M4 19h16M5 15l5-5 4 3 6-7M16 6h4v4'],
+	['retention', 'Giữ chân', numbers.retention, 'M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2'],
+	['journey', 'Hành trình', numbers.journey, 'M4 5h16l-6 7v6l-4 2v-8z'],
+	['games', 'Trò chơi', numbers.games, 'M7 8h10a4 4 0 0 1 4 4.5C20.8 17 18.5 18 17 16l-1.5-2h-7L7 16c-1.5 2-3.8 1-4-3.5A4 4 0 0 1 7 8zM8 10v3M6.5 11.5h3M16 11.5v.1'],
+	['community', 'Cộng đồng', numbers.community, 'M9 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM3 19c0-3 2.5-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M17.5 14.5c2 .6 3.5 2 3.5 4.5'],
+	['health', 'Sức khỏe', numbers.health, 'M3 12h4l3-7 4 14 3-7h4'],
 	['reports', 'Báo cáo', reportsPage, 'M6 21V4h12l-3 4 3 4H6'],
 	['players', 'Người chơi', playersPage, 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 21c0-4 3.5-6 8-6s8 2 8 6'],
 	['questions', 'Câu hỏi', questionsPage, 'M4 4h16v13H11l-5 4v-4H4zM9.8 8.6a2.3 2.3 0 1 1 3.3 2c-.7.4-1.1.7-1.1 1.3M12 14v.1'],
 	['quests', 'Thử thách', questsPage, 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z'],
 	['audit', 'Nhật ký', auditPage, 'M4 6h1M9 6h11M4 12h1M9 12h11M4 18h1M9 18h11'],
 ];
-const GROUPS = [['Vận hành', ['overview', 'reports', 'players']], ['Nội dung', ['questions', 'quests', 'audit']]];
+const GROUPS = [['Vận hành', ['overview', 'reports', 'players', 'health']], ['Số liệu', ['growth', 'retention', 'journey', 'games', 'community']], ['Nội dung', ['questions', 'quests', 'audit']]];
 /** Requests that only read: when their answer is lost, nothing is in doubt. */
-const READS = ['overview', 'audit', 'reports', 'players', 'player', 'questions', 'questions_check', 'daily', 'daily_revision', 'daily_check', 'quests', 'session', 'nonce', 'login', 'logout'];
+const READS = ['overview', 'live', 'growth', 'retention', 'journey', 'games', 'game', 'community', 'health', 'audit', 'reports', 'players', 'player', 'questions', 'questions_check', 'daily', 'daily_revision', 'daily_check', 'quests', 'session', 'nonce', 'login', 'logout'];
 
 const $ = (id) => document.getElementById(id);
 let token = '';
@@ -67,31 +71,6 @@ let focusKey = '';
 
 // --- elements ---
 
-function fill(node, props, children) {
-	for (const [key, value] of Object.entries(props)) {
-		if (value === undefined || value === null) continue;
-		if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
-		else if (key === 'class' || key.startsWith('aria-') || key.startsWith('data-') || key === 'for' || key === 'role') node.setAttribute(key, value);
-		else node[key] = value;
-	}
-	for (const child of children.flat(Infinity)) {
-		if (child !== null && child !== undefined && child !== false) node.append(child);
-	}
-	return node;
-}
-
-const el = (tag, props = {}, ...children) => fill(document.createElement(tag), props, children);
-
-function icon(path) {
-	const node = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-	node.setAttribute('viewBox', '0 0 24 24');
-	node.setAttribute('aria-hidden', 'true');
-	const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-	line.setAttribute('d', path);
-	node.append(line);
-	return node;
-}
-
 const button = (text, onclick, kind = '', props = {}) => {
 	const node = el('button', { type: 'button', class: kind, ...props }, text);
 	node.addEventListener('click', async () => {
@@ -109,35 +88,6 @@ const button = (text, onclick, kind = '', props = {}) => {
 	});
 	return node;
 };
-
-const list = (items) => el('ul', {}, items.map((text) => el('li', {}, text)));
-const errorBox = (text, items = []) => el('div', { class: 'error', role: 'alert' }, text, items.length ? list(items) : null);
-const warning = (...children) => el('div', { class: 'warning' }, children);
-const tag = (text, kind = '') => el('span', { class: `tag ${kind}` }, text);
-const soft = (...children) => el('p', { class: 'soft' }, children);
-const panel = (title, ...children) => el('section', { class: 'panel' }, title ? el('h2', {}, title) : null, children);
-const field = (name, node, extra) => el('label', { class: 'field' }, el('span', {}, name, extra ? [' ', extra] : null), node);
-/** A page's first line: its name and what can be done with the whole page. */
-const heading = (title, ...actions) => el('div', { class: 'heading' }, el('h1', {}, title), actions);
-/** A list beside what is chosen in it. In a narrow window only one shows: the list, or with `chosen` the other. */
-const split = (chosen, side, pane) => el('div', { class: chosen ? 'split chosen' : 'split' }, el('div', { class: 'side' }, side), el('div', { class: 'pane' }, pane));
-
-const tableRow = (names, cells) => el('tr', {}, cells.map((cell, i) =>
-	el('td', { class: names[i].startsWith('#') ? 'number' : '', 'data-name': names[i].replace('#', '') }, cell)));
-
-/** `names`: the columns, "#" before those with numbers. `kind`: "stack" for rows that become blocks on a phone. */
-function table(names, rows, kind = '') {
-	return el('div', { class: 'scroll' }, el('table', { class: kind },
-		el('thead', {}, el('tr', {}, names.map((name) => el('th', { scope: 'col', class: name.startsWith('#') ? 'number' : '' }, name.replace('#', ''))))),
-		el('tbody', {}, rows.map((row) => tableRow(names, row)))));
-}
-
-function select(options, value, onchange, name) {
-	const node = el('select', { onchange: () => onchange && onchange(node.value), 'aria-label': name },
-		options.map(([key, text]) => el('option', { value: key }, text)));
-	node.value = value;
-	return node;
-}
 
 let toastTimer = 0;
 function toast(text) {
@@ -239,13 +189,6 @@ const line = (props) => el('input', { type: 'text', ...props });
 
 // --- words ---
 
-const dateTime = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const hourMinute = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
-const dayName = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'short', day: '2-digit', month: '2-digit' });
-const time = (seconds) => (seconds ? dateTime.format(new Date(seconds * 1000)) : 'chưa có');
-const dayText = (day) => dayName.format(new Date((day * DAY - ZONE) * 1000));
-const game = (id) => GAMES[id] || id;
-const number = (value) => Number(value || 0).toLocaleString('vi-VN');
 const bankName = (id) => (id ? `bản xuất bản số ${id}` : 'bộ đóng gói theo game');
 const mutedUntil = (row) => row.muted_until || row.chat_muted_until || 0;
 const playerLink = (id, name) => el('a', { href: `#players/${id}` }, name || `Tài khoản ${id}`);
@@ -301,6 +244,14 @@ function showWaiting(waiting) {
 	};
 	show('reports', waiting.reports === null ? '?' : waiting.reports ? String(waiting.reports) : '', ' báo cáo đang chờ');
 	show('questions', waiting.draft === null ? '?' : waiting.draft ? 'nháp' : '', ' chưa xuất bản');
+	showAlerts(waiting.alerts);
+}
+
+/** The server's alerts in the menu: with a page's answer, and with the live numbers. */
+function showAlerts(count) {
+	const node = document.querySelector('nav a[data-page=health] .badge');
+	node.hidden = !count;
+	node.replaceChildren(count ? String(count) : '', el('span', { class: 'unseen' }, ' cảnh báo'));
 }
 
 function setToken(value) {
@@ -514,72 +465,25 @@ document.addEventListener('keydown', (event) => {
 
 // --- overview ---
 
-/** `days` columns, one a day: [{day, count}] of the days that have any. The same numbers are in a table below. */
-function dayChart(name, rows, first, days) {
-	const counts = Array.from({ length: days }, (_, i) => ({ day: first + i, count: (rows.find((row) => row.day === first + i) || {}).count || 0 }));
-	const most = Math.max(1, ...counts.map((one) => one.count));
-	const peak = counts.findLastIndex((one) => one.count === most);
-	return [
-		el('div', { class: 'days', role: 'img', 'aria-label': `${name}, ${days} ngày: nhiều nhất ${most === 1 && peak < 0 ? 0 : most} (${dayText(counts[Math.max(0, peak)].day)}), hôm nay ${counts.at(-1).count}` },
-			counts.map((one, i) => {
-				const bar = el('span', { class: 'bar' }, (i === peak || i === days - 1) && one.count ? el('span', { class: 'cap' }, number(one.count)) : null);
-				bar.style.height = `${(one.count / most) * 100}%`;
-				return el('span', { class: 'day' }, el('span', { class: 'plot' }, bar), el('span', { class: 'tip' }, el('b', {}, number(one.count)), ` ${dayText(one.day)}`));
-			})),
-		el('div', { class: 'ends' }, el('span', {}, dayText(first)), el('span', {}, 'Hôm nay')),
-		el('details', {}, el('summary', {}, 'Bảng số'), table(['Ngày', '#Số'], counts.toReversed().map((one) => [dayText(one.day), number(one.count)]), 'tight')),
-	];
-}
-
-/** One bar a row: [{name, count, note}]. */
-function bars(rows) {
-	const most = Math.max(1, ...rows.map((row) => row.count));
-	return el('ul', { class: 'bars' }, rows.map((row) => {
-		const bar = el('span', { class: 'bar' });
-		bar.style.width = `${(row.count / most) * 100}%`;
-		return el('li', {}, el('span', {}, row.name), el('span', { class: 'line' }, bar, el('b', {}, number(row.count)), row.note ? el('span', { class: 'soft' }, row.note) : null));
-	}));
-}
-
 async function overviewPage() {
-	const [data, quest] = await Promise.all([api('overview'), api('quests')]);
-	const activity = data.activity;
-	const days = activity.days;
-	const sum = (rows) => (rows || []).reduce((total, row) => total + row.count, 0);
-	const stat = (value, name, note, href) => el(href ? 'a' : 'div', { href }, el('b', {}, value), name, note ? el('span', { class: 'soft small' }, note) : null);
+	const [data, [growth, kept, played, live]] = await Promise.all([api('overview'), numbers.summaryData()]);
 	const todo = [
 		data.reports.count === undefined ? el('li', {}, 'Chưa đọc được số báo cáo. Bấm Làm mới.') : null,
 		data.reports.count ? el('li', {}, el('a', { href: '#reports' }, `${data.reports.count} báo cáo đang chờ`), ` · cũ nhất ${ago(data.reports.oldest, data.now)} trước`) : null,
 		data.changes ? el('li', {}, el('a', { href: '#questions' }, 'Bản nháp câu hỏi chưa xuất bản'), ` · ${changesText(data.changes)}`) : null,
-	].filter(Boolean);
-	const games = (rows) => (rows && rows.length ? bars(rows.map((row) => ({ name: game(row.game), count: row.count }))) : soft('Chưa có.'));
+		(data.alerts || []).map((alert) => el('li', {}, el('a', { href: '#health' }, alert.name), ` · từ ${ago(alert.since, data.now)} trước. ${alert.text}`)),
+	].flat().filter(Boolean);
 	return [
 		heading('Tổng quan', el('span', { class: 'soft small' }, `Cập nhật lúc ${hourMinute.format(new Date(data.now * 1000))}`), button('Làm mới', open, '', { 'data-focus': 'refresh' })),
 		el('section', { class: todo.length ? 'panel todo' : 'panel' }, el('h2', {}, 'Cần xử lý'), todo.length ? el('ul', {}, todo) : el('p', {}, 'Không có việc nào đang chờ.')),
-		el('div', { class: 'stats' },
-			stat(number(data.online.length), 'đang online'), stat(number(data.playing.matches), 'trận đang đấu'), stat(number(data.playing.lessons), 'lớp đang chơi'),
-			activity.players === undefined ? stat('?', 'tài khoản') : [
-				stat(number(activity.active_week), 'người chơi 7 ngày qua', `7 ngày trước đó: ${number(activity.active_week_before)}`),
-				stat(number(activity.players), 'tài khoản', `${number(sum(activity.new_players))} mới trong ${days} ngày`, '#players')]),
-		activity.players === undefined ? errorBox('Cơ sở dữ liệu đang bận nên chưa có số liệu. Bấm Làm mới.') : el('div', { class: 'columns' },
-			panel(`Người chơi mỗi ngày, ${days} ngày`, dayChart('Người chơi mỗi ngày', activity.active_players, activity.first_day, days),
-				el('p', { class: 'soft small' }, 'Tính người có chơi, đấu, điểm danh hoặc nhận ĐRL. Người chỉ đi dạo và chat không được lưu lại nên không tính.')),
-			panel(`Tài khoản mới, ${days} ngày`, dayChart('Tài khoản mới', activity.new_players, activity.first_day, days)),
-			panel(`Lượt chơi, ${days} ngày: ${number(sum(activity.rounds))}`, games(activity.rounds)),
-			panel(`Trận đấu online, ${days} ngày: ${number(sum(activity.matches))}`, games(activity.matches))),
-		el('div', { class: 'columns' },
-			panel('Đang online', data.online.length ? table(['Người chơi', 'Phòng'], data.online.map((row) => [playerLink(row.id, row.name), row.room || 'chưa vào phòng'])) : soft('Không có ai.')),
-			funnel(quest)),
+		el('h2', { class: 'part' }, 'Ngay lúc này'),
+		live.failed ? errorBox('Chưa tải được số liệu trực tiếp. Bấm Làm mới.') : numbers.live(live),
+		el('h2', { class: 'part' }, '7 ngày đã hết'),
+		numbers.summary(growth, kept, played),
+		panel(`Đang online (${number(data.online.length)})`, data.online.length ? table(['Người chơi', 'Phòng'], data.online.map((row) => [playerLink(row.id, row.name), row.room || 'chưa vào phòng'])) : soft('Không có ai.')),
 		soft('Câu hỏi đang dùng: ', el('a', { href: '#questions/bank' }, bankName(data.questions)), '. Thử thách ngày: ',
 			el('a', { href: '#quests' }, data.daily ? `bản lưu số ${data.daily}` : 'bộ đóng gói theo game'), '.'),
 	];
-}
-
-function funnel(quest) {
-	const everyone = quest.not_started + quest.done + quest.steps.reduce((sum, step) => sum + step.count, 0);
-	const row = (name, count) => ({ name, count, note: everyone ? `${Math.round((count / everyone) * 100)}%` : '' });
-	return panel(`Nhiệm vụ đầu: ${quest.title}`, el('p', { class: 'soft small' }, 'Mỗi người chơi đang dừng ở đâu.'),
-		bars([row('Chưa bắt đầu', quest.not_started), ...quest.steps.map((step, i) => row(`Bước ${i + 1}: ${step.text}`, step.count)), row('Đã xong', quest.done)]));
 }
 
 // --- reports ---
@@ -1302,15 +1206,27 @@ function newChallenge(data, add) {
 
 // --- start ---
 
-document.querySelector('header nav').append(...GROUPS.flatMap(([title, ids]) => [el('span', { class: 'group' }, title), ...ids.map((id) => {
+$('nav').append(...GROUPS.flatMap(([title, ids]) => [el('span', { class: 'group' }, title), ...ids.map((id) => {
 	const [, name, , path] = PAGES.find((page) => page[0] === id);
 	return el('a', { href: `#${id}`, 'data-page': id }, icon(path), el('span', {}, name), el('span', { class: 'badge', hidden: true }));
 })]));
+// On a phone the menu is closed until it is wanted.
+const showMenu = (on) => {
+	$('nav').classList.toggle('shown', on);
+	$('menu').setAttribute('aria-expanded', String(on));
+};
+$('menu').addEventListener('click', () => showMenu($('menu').getAttribute('aria-expanded') !== 'true'));
+$('nav').addEventListener('keydown', (event) => {
+	if (event.key !== 'Escape') return;
+	showMenu(false);
+	$('menu').focus();
+});
 // Links go through go(): it asks before the address changes, and a link to the address on screen loads it again.
 document.addEventListener('click', (event) => {
 	const link = event.target instanceof Element && event.target.closest('#app a[href^="#"]');
 	if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
 	event.preventDefault();
+	showMenu(false);
 	go(link.getAttribute('href'));
 });
 $('logout').addEventListener('click', async () => {

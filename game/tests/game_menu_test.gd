@@ -241,6 +241,10 @@ func _test_tab_keys() -> void:
 	check_eq(gameplay.modes.current(), ModeController.Mode.MENU, "which holds the controls")
 	await _tap_key(KEY_4)
 	check((menu.page(GameMenu.Tab.FRIENDS) as Control).visible and not (menu.page(GameMenu.Tab.SETTINGS) as Control).visible, "4 shows Bạn bè")
+	await _tap_key(KEY_5)
+	check((menu.page(GameMenu.Tab.NOTEBOOK) as Control).visible and not (menu.page(GameMenu.Tab.FRIENDS) as Control).visible,
+			"and 5 goes on from there: Bạn bè does not open with the focus in its name field")
+	await _tap_key(KEY_4)
 	var friend_name := menu.page(GameMenu.Tab.FRIENDS).find_child("FriendName", true, false) as LineEdit
 	friend_name.grab_focus()
 	await tap_action(&"menu_tab_6")

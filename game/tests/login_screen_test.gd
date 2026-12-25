@@ -12,11 +12,13 @@ const TEST_SETTINGS := "user://test_login_settings.cfg"
 const SAFE := Rect2(8, 8, 624, 344)
 const CARD := "Panel/Rows/Body/Rows/"
 ## The copy around the student card (owner, 2026-11-28; the card itself is StudentCard, G12c; the game's name, line and
-## the note on accounts: PX-07); it replaces Figma 56:42.
+## pictures: PX-07); it replaces Figma 56:42.
 const FIGMA_TEXT := {
-	CARD + "Top/About/GameName": "UITERS SIMULATOR",
-	CARD + "Top/About/Tagline": "Đi học ở UIT phiên bản pixel: chơi bóng, đánh đàn, gặp bạn trong trường",
-	CARD + "Google": "Đăng nhập bằng Google", CARD + "AnyAccount": "Tài khoản Google nào cũng chơi được", CARD + "FooterRow/Privacy": "Quyền riêng tư",
+	CARD + "Top/About/Title/GameName": "UITERS SIMULATOR",
+	CARD + "Top/About/Title/Tagline": "Đi học ở UIT, phiên bản pixel",
+	CARD + "Top/About/Features/Ball/Name": "Chơi bóng", CARD + "Top/About/Features/Piano/Name": "Đánh đàn",
+	CARD + "Top/About/Features/Friends/Name": "Gặp bạn",
+	CARD + "Google": "Đăng nhập bằng Google", CARD + "FooterRow/Privacy": "Quyền riêng tư",
 }
 const UIT_BLUE := "0954d3"
 
@@ -40,18 +42,24 @@ func _fits(control: Control) -> bool:
 	return width <= room + 0.5
 
 
-## PX-07: the first screen says what the game is: its name, one line and three pictures beside the student card.
+## PX-07: the first screen says what the game is: its name, one line and three framed pictures of one size, each
+## with its label, beside the student card.
 func _check_about(screen: LoginScreen, panel: Rect2) -> void:
 	var about := screen.get_node(CARD + "Top/About") as Control
 	var card := screen.get_node("%Card") as Control
 	check(about.is_visible_in_tree() and panel.encloses(about.get_global_rect())
 			and not about.get_global_rect().intersects(card.get_global_rect()), "The game's name stands beside the student card")
-	var tagline := about.get_node("Tagline") as Label
-	check(tagline.get_line_count() == tagline.get_visible_line_count() and tagline.get_line_count() <= 2, "The line about the game shows whole in two lines")
-	for path: String in ["Ball", "Piano"]:
-		var picture := about.get_node("Pictures/" + path) as TextureRect
-		check(picture.texture != null and picture.size == picture.texture.get_size() and panel.encloses(picture.get_global_rect()),
-				"%s shows at its own pixels" % path)
+	check(about.size.y <= card.size.y, "and is no taller than it")
+	var left := about.get_global_rect().position.x
+	for feature: Node in about.get_node("Features").get_children():
+		var picture := feature.get_node("Picture") as Control
+		check(picture.size == Vector2(64, 48) and picture.clip_contents and panel.encloses(picture.get_global_rect()),
+				"%s: a picture of 64x48 inside the panel" % feature.name)
+		check_eq(picture.get_global_rect().position.x, left, "%s: the three stand in even steps from the title's left edge" % feature.name)
+		left += 68.0
+		for layer: TextureRect in picture.find_children("*", "TextureRect", false, false):
+			check(layer.texture != null and layer.size == layer.texture.get_size() and layer.position == layer.position.round(),
+					"%s/%s shows at its own pixels" % [feature.name, layer.name])
 	var people: Array[Paperdoll] = [screen.get_node("%An") as Paperdoll, screen.get_node("%Huy") as Paperdoll]
 	check(people[0].look.equals(AvatarLook.from_json(LoginScreen.AN.avatar_json, people[0].catalog))
 			and not people[0].look.equals(people[1].look), "and two people of the campus stand there")
@@ -91,7 +99,9 @@ func _test_screen() -> void:
 	var card := screen.get_node("%Card") as StudentCard
 	check(card != null and card.text_of(&"title") == StudentCard.TITLE, "The card is the shared student card (G12c)")
 	check_eq(StudentCard.UIT_BLUE.to_html(false), UIT_BLUE, "its band is the UIT blue")
-	check(card.text_of(&"name").is_empty() and card.text_of(&"mssv") == StudentCard.NO_MSSV, "with its fields empty before signing in")
+	check_eq(card.text_of(&"name"), "ĐẬU ĐẬU", "It is the mascot's card before signing in (owner, 2026-12-25)")
+	check(card.text_of(&"mssv") == StudentCard.NO_MSSV and card.text_of(&"cohort").is_empty() and card.text_of(&"major").is_empty(),
+			"with the student's own fields empty")
 	var photo := card.photo().get_node("Picture") as TextureRect
 	check(photo.texture.resource_path.ends_with("ui_portrait_dau_dau_v01.png"), "The card's photo is Đậu Đậu, the UIT mascot (owner, 2026-11-28)")
 	check(photo.visible and photo.size == card.photo().size, "filling the card's photo slot")
@@ -101,7 +111,6 @@ func _test_screen() -> void:
 		if control.is_visible_in_tree() and (control is Button or (control is Label and (control as Label).autowrap_mode == TextServer.AUTOWRAP_OFF)):
 			check(_fits(control), "Text fits: %s '%s'" % [control.name, control.get("text")])
 	_check_about(screen, panel)
-	check(not (screen.get_node("%AnyAccount") as Control).visible, "Without Google's button nothing is said of Google accounts")
 	check(settings_button.is_visible_in_tree() and SAFE.encloses(settings_button.get_global_rect())
 			and not settings_button.get_global_rect().intersects(panel), "Cài đặt shows beside the card (MENU-03)")
 	settings_button.pressed.emit()
@@ -126,14 +135,12 @@ func _test_screen() -> void:
 	screen.open(false, "", "", "", true)
 	await ticks(1)
 	check((screen.get_node("%Google") as Control).visible and screen.status_text() == LoginScreen.NO_CLIENT_ID, "Web without a client ID says so")
+	check(not (screen.get_node("%Google") as Button).flat, "and the slot, which Google's button does not cover, is a button of the game")
 	screen.open(false, "abc.apps.googleusercontent.com", "nonce-1", "", true)
 	await ticks(1)
 	check((screen.get_node("%Google") as Control).visible and screen.status_text().is_empty(), "Web with a client ID shows the Google slot")
 	check(not (screen.get_node("%Status") as Control).visible, "An empty status takes no room")
-	var any_account := screen.get_node("%AnyAccount") as Label
-	check(any_account.is_visible_in_tree() and _fits(any_account)
-			and any_account.get_global_rect().position.y >= (screen.get_node("%Google") as Control).get_global_rect().end.y,
-			"Under the Google slot: any Google account may play (the server's rule, PD-100: auth_test)")
+	check((screen.get_node("%Google") as Button).flat, "without a frame of its own around Google's button")
 	# The centred card grows with the status line and moves the Google slot: Google's own button follows the card.
 	var slot := screen.get_node("%Google") as Control
 	var slot_y := slot.get_global_rect().position.y
@@ -170,6 +177,11 @@ func _test_screen() -> void:
 	check_eq(fake.shown.size(), 2, "Closing the settings draws it again")
 	root.size_changed.emit()
 	check_eq(fake.shown.size(), 3, "and a resize then places it as before")
+	screen._on_token("token")
+	check((screen.get_node("%Google") as Button).disabled and not (screen.get_node("%Google") as Button).flat,
+			"While the login waits, Google's button is away and the slot is a disabled button")
+	screen.show_refusal(LoginRules.Refusal.ALREADY_ONLINE)
+	check((screen.get_node("%Google") as Button).flat, "A refusal brings Google's button back, without the frame")
 	screen._sign_in = page_sign_in
 	fake.free()
 	screen.close()

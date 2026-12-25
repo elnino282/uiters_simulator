@@ -204,9 +204,6 @@ metadata/note = "Once a day for a returning player: the last game, today's chall
 visible = false
 metadata/note = "Vỗ tay for someone who just finished a song at the piano (PD-094)."
 
-[node name="MiniCard" parent="HUD" instance=ExtResource("g12_mini_card")]
-metadata/note = "The mini student card over another player (G12c, Figma 27): PlayerCardWiring shows it when the PlayerPicker picks a member."
-
 [node name="KeyHints" parent="HUD" instance=ExtResource("24_key_hints")]
 
 [node name="NetStats" parent="HUD" instance=ExtResource("p33_net_stats")]
@@ -234,6 +231,9 @@ grow_vertical = 2
 [node name="WardrobeScreen" parent="HUD" instance=ExtResource("31_wardrobe")]
 
 [node name="ClockPanel" parent="HUD" instance=ExtResource("35_clock")]
+
+[node name="MiniCard" parent="HUD" instance=ExtResource("g12_mini_card")]
+metadata/note = "The mini student card over another player (G12c, Figma 27): PlayerCardWiring shows it when the PlayerPicker picks a member. After the play HUD's panels, so it draws over them and gets the mouse first."
 
 [node name="RewardDialog" parent="HUD" instance=ExtResource("g12_reward")]
 metadata/note = "Items received at a ĐRL milestone, and a new school year (G12b, Figma 28)."

@@ -1,12 +1,6 @@
-# Claude Code instructions
-
-The project rules are in `AGENTS.md` and apply to Claude Code unchanged:
-
 @AGENTS.md
 
-## Claude Code specifics
+## Claude Code
 
-- **Skills:** use the project skills in `.claude/skills/` (listed in `AGENTS.md`) when their trigger matches.
-- **Task list:** track the steps of every multi-step task in the task list.
-- **Tests:** follow the scope rules in `AGENTS.md` (Testing requirements). Run a long check in the background and
-  report its summary line.
+- Track the steps of a multi-step task in the task list.
+- Run a long check in the background and report its summary line.
