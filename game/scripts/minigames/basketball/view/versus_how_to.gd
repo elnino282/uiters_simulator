@@ -9,7 +9,7 @@ extends Control
 
 signal back_requested
 
-enum LayoutKind { BASKETBALL, FOOTBALL, BADMINTON, POOL }
+enum LayoutKind { BASKETBALL, FOOTBALL, BADMINTON, POOL, FIVES }
 
 const INK := Color("222034")
 const COURT_GREEN := Color("527a49")
@@ -88,6 +88,19 @@ func _draw_mini_layout() -> void:
 		_mini_box(_mini_layout, Rect2(r.size.x - 18, 22, 14, 14), SUPER_RED)
 		_mini_box(_mini_layout, Rect2(r.size.x - 18, 40, 14, 14), BTN_FACE)
 		_mini_box(_mini_layout, Rect2(r.size.x - 18, 58, 14, 14), BTN_FACE)
+		return
+	if layout_kind == LayoutKind.FIVES:
+		var stick := Vector2(19, r.size.y - 21)
+		_mini_layout.draw_circle(stick, 16, INK)
+		_mini_layout.draw_circle(stick, 15, BTN_FACE)
+		_mini_layout.draw_circle(stick, 7, INK)
+		var x := r.size.x - 129.0
+		for title: String in ["Đổi", "Chạy", "Chuyền", "Sút"]:
+			var width := 42.0 if title == "Chuyền" else 29.0 if title == "Chạy" else 24.0
+			var box := Rect2(x, r.size.y - 26, width, 21)
+			_mini_box(_mini_layout, box, SUPER_RED if title == "Sút" else BTN_FACE)
+			_mini_layout.draw_string(font, box.position + Vector2(0, 14), title, HORIZONTAL_ALIGNMENT_CENTER, width, 10, INK)
+			x += width + 2.0
 		return
 	# Jump above the left and right direction buttons.
 	_mini_box(_mini_layout, Rect2(4, r.size.y - 20, 14, 14), BTN_FACE)
