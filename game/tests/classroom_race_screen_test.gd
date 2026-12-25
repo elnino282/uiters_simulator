@@ -19,6 +19,7 @@ func run_tests() -> void:
 	await _waiting()
 	await _immediate()
 	await _touch()
+	await _withdraw()
 	ui.queue_free()
 	await ticks(2)
 
@@ -102,3 +103,20 @@ func _touch() -> void:
 	check(ui._tiles[wrong].text.begins_with("Sai"), "Reveal shows wrong choice")
 	check((ui._body.get_node("RaceInfo") as Label).text.contains("Bảo +1"), "Scorer visible")
 	TouchSettings.reset_session_touch()
+
+
+func _withdraw() -> void:
+	_play()
+	_show()
+	await tap_action(&"pause")
+	check_eq(ui._menu, "withdraw", "Back offers withdrawal")
+	await tap_action(&"cl_answer_1")
+	check(sent.is_empty(), "No input behind the confirmation")
+	await tap_action(&"pause")
+	check_eq(ui._menu, "", "Back cancels")
+	await tap_gui((_buttons("Xin dừng")[0] as Button).get_global_rect().get_center())
+	race.tick(race.deadline, rng)
+	_show()
+	check_eq(ui._menu, "withdraw", "Still open through reveal")
+	await tap_gui((_buttons("Xác nhận dừng")[0] as Button).get_global_rect().get_center())
+	check_eq(sent.back(), [-17, 1, A.RACE_LEAVE, -1], "Quit the race and keep the seat")
