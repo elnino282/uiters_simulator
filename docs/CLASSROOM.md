@@ -120,6 +120,10 @@ Sau khi chốt có 1 giây hồi hộp, 3,5 giây công bố kèm lời giải t
 lượt mới ngay, có người chờ thì nút là **Đăng ký ghế nóng** và xếp sau họ.
 Khi mất kết nối giữa lượt, máy chủ giữ ghế tối đa 30 giây. Đồng hồ vẫn chạy.
 
+Đấu kiến thức dùng cùng thời gian suy nghĩ theo bậc, mỗi câu phụ có 30 giây. Máy chủ công bố đáp án ngay khi
+câu hỏi đóng. Tên, nhân vật và điểm của từng người nằm phía trên bảng. Màn kết quả ghi rõ nếu người thắng được
+chọn bằng bốc thăm. Bấm **Về sảnh lớp** để trở về màn lớp học mà vẫn ngồi tại ghế.
+
 ## 6. Thang điểm
 
 | Câu | Điểm theo thứ tự |
