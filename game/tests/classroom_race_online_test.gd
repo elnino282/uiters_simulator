@@ -83,10 +83,17 @@ func _contest() -> void:
 	check_eq(server.classroom.lessons(), 1, "Draining sees the match")
 	now = session.race.deadline
 	check(await _reached("question", 1, 4), "All clients see the first question")
-	_act(3, A.RACE_LEAVE)
+	var wrong := (session.race.current_question().answer + 1) % 4
+	await tap_action(StringName("cl_answer_%d" % (wrong + 1)))
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return states[3].race.choice == wrong), "Answer travelled from keypress to server and back")
+	check_eq(states[0].race.choice, -1, "Private choice stays private")
+	await _tap_button("Xin dừng")
+	await _tap_button("Xác nhận dừng")
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		return not states[3].has("race") and states[0].race.rows.size() == 3), "Fourth player withdraws")
 	check_eq(states[3].race_count, -1, "Cannot re-enter midmatch")
+	check(wiring.seat == 3 and wiring.is_open() and not wiring.screen.state.has("race"), "Back at the same classroom seat")
 	for i in 15:
 		if not await _reached("question", i + 1):
 			check(false, "Question %d reached by all remaining clients" % (i + 1))
