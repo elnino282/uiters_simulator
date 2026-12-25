@@ -14,6 +14,7 @@ func run_tests() -> void:
 	_minimum()
 	_captain()
 	_incomplete()
+	_first()
 
 
 func _reserve() -> void:
@@ -83,3 +84,30 @@ func _incomplete() -> void:
 	var game := _group(2)
 	check(not game.start(0, bank.draw(rng, {}), 0), "All three playoff questions must be ready")
 	check(game.can_start(0), "The host can retry")
+
+
+func _playing(size: int = 3) -> ClassRace:
+	var game := _group(size)
+	game.start(0, _deck(), 100)
+	game.tick(game.deadline, rng)
+	return game
+
+
+func _score(game: ClassRace, seat: int) -> void:
+	game.answer(seat, game.current_question().answer, game.deadline - 1)
+	game.tick(game.deadline, rng)
+
+
+func _skip(game: ClassRace) -> void:
+	game.tick(game.deadline, rng)
+	game.tick(game.deadline, rng)
+
+
+func _first() -> void:
+	var game := _playing(4)
+	var at := game.deadline - 500
+	var correct := game.current_question().answer
+	check(game.answer(2, correct, at), "First correct accepted")
+	check(not game.answer(0, correct, at), "Same millisecond cannot split the point")
+	check_eq(game.scorer, 2, "First processed wins")
+	check_eq(game.snapshot(1, at).rows[2].score, 1, "Exactly one point")
