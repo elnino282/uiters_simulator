@@ -10,9 +10,8 @@ const PLAYER_BOX := Vector2(13, 14)
 const AREAS: Array[String] = ["GateA", "ToaA", "SanCo", "ToaC", "North", "Parking", "Lawns"]
 ## The motorbike parking's parts (docs/CAMPUS_REFERENCE.md, Motorbike parking).
 const PARKING_PARTS: Array[String] = ["Marks", "Gate1", "Gate2", "Lane", "Hall", "HallBikes", "SouthStrip", "RoadSide"]
-## Parking props that stand on the lane's asphalt by design, as in the owner's video: the movable barriers on its west
-## edge and the bikes parked along the tall west wall.
-const ON_ROAD_BY_DESIGN: Array[String] = ["Parking/Gate2/Rail", "Parking/Lane/L2/Rail", "Parking/Lane/L4/BikesW"]
+## Both readers, the west-side barriers and wall bikes stand on the lane by design.
+const ON_ROAD_BY_DESIGN: Array[String] = ["Parking/Gate1/Reader", "Parking/Gate2/Reader", "Parking/Lane/L2/Rail", "Parking/Lane/L4/BikesW"]
 ## The paved verge east of the entrance road, from the gate to the Tòa E forecourt.
 const FOOTPATH_FROM := Vector2(72, -40)
 const FOOTPATH_TO := Vector2(72, -700)
@@ -79,10 +78,10 @@ func _test_props() -> void:
 		var court := node as Polygon2D
 		if court.visible and court.texture != null and court.texture.resource_path.contains("parking"):
 			paved.append(court.polygon)
-	# So are the parking pads of the hand-owned overlay (the strip pad, the hall's apron; it sits at the origin).
+	# So are the parking pads of the hand-owned overlay (the strip, the hall and the L3 parking apron).
 	for node in main.get_node("ParkingGround").find_children("*", "Polygon2D", true, false):
 		var pad := node as Polygon2D
-		if pad.texture != null and pad.texture.resource_path.contains("parking"):
+		if pad.name == &"TriangleAsphalt" or (pad.texture != null and pad.texture.resource_path.contains("parking")):
 			paved.append(pad.polygon)
 	var fractional := PackedStringArray()
 	var on_road := PackedStringArray()
@@ -174,6 +173,7 @@ func _test_grass_plot_tree_placement(trees: Node2D) -> void:
 	var off_grass := PackedStringArray()
 	var too_close := PackedStringArray()
 	var forecourt := main.get_node("ToaAForecourtGround")
+	var verge := main.get_node("ParkingGround/TriangleVerge") as Polygon2D
 	for i in points.size():
 		var point := points[i]
 		for offset in [Vector2.ZERO, Vector2(-4, 0), Vector2(4, 0), Vector2(0, -3), Vector2(0, 3)]:
@@ -190,6 +190,8 @@ func _test_grass_plot_tree_placement(trees: Node2D) -> void:
 				var overlay := forecourt.get_node(path) as Polygon2D
 				if Geometry2D.is_point_in_polygon(overlay.to_local(at), overlay.polygon):
 					on_grass = false
+			if Geometry2D.is_point_in_polygon(verge.to_local(at), verge.polygon):
+				on_grass = false
 			if not on_grass:
 				off_grass.append(str(at))
 				break
@@ -208,6 +210,7 @@ func _test_san_co() -> void:
 		return
 	_test_san_co_flags(san_co)
 	_test_san_co_front(san_co)
+	_test_san_co_oval_planter(san_co)
 	var ground := main.get_node_or_null("SanCoGround") as Node2D
 	check(ground != null, "SanCoGround is in the main scene")
 	if ground != null:
@@ -215,6 +218,10 @@ func _test_san_co() -> void:
 		check(ground.find_children("*", "CollisionObject2D", true, false).is_empty(), "SanCoGround is display only")
 		check(is_equal_approx(fposmod(ground.global_position.x, 16.0), 0.0) and is_equal_approx(fposmod(ground.global_position.y, 16.0), 0.0),
 			"SanCoGround aligns to the 16 px paver grid (%s)" % ground.global_position)
+		var patch := ground.get_node_or_null("PlanterPaverPatch") as Polygon2D
+		check(patch != null and patch.texture != null and patch.texture.resource_path.ends_with("uit_paver_v03.png")
+			and patch.texture_repeat == CanvasItem.TEXTURE_REPEAT_ENABLED,
+			"SanCoGround/PlanterPaverPatch tiles uit_paver_v03 cleanly over the old west grass strip")
 	for stray_path in [
 		"CampusGroundV02/Lawn/lawn_7c516110_0",
 		"CampusGroundV02/Pavement/pavement_95957e27_0_hole4",
@@ -343,6 +350,30 @@ func _test_san_co_front(san_co: Node2D) -> void:
 			even = even and is_equal_approx(xs[i] - xs[i - 1], step)
 		check(even and step > 16.0, "The six planters form an even row (%s)" % [xs])
 		check(is_equal_approx((xs[0] + xs[5]) / 2.0, sculpture.position.x), "The planter row is centred on the letters")
+
+
+## West of Sân cờ: the old narrow grass strip and its two palms (Palm0, Palm1) are replaced by one vertically
+## elongated oval stone planter with low shrubs/flowers and a tight capsule collision.
+func _test_san_co_oval_planter(san_co: Node2D) -> void:
+	check(san_co.get_node_or_null("Palm0") == null, "Old west-strip Palm0 is removed")
+	check(san_co.get_node_or_null("Palm1") == null, "Old west-strip Palm1 is removed")
+	var planter := san_co.get_node_or_null("OvalPlanter") as StaticBody2D
+	check(planter != null, "SanCo has OvalPlanter (StaticBody2D)")
+	if planter == null:
+		return
+	check_eq(planter.collision_layer, 2, "OvalPlanter collides on world layer 2")
+	check_eq(planter.collision_mask, 0, "OvalPlanter collision_mask is 0")
+	check_eq(planter.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "OvalPlanter uses nearest-neighbor filtering")
+	check(planter.position == planter.position.round(), "OvalPlanter stands on whole pixels (%s)" % planter.position)
+	var sprite := planter.get_node_or_null("Sprite2D") as Sprite2D
+	check(sprite != null and sprite.texture != null and not sprite.centered and sprite.offset == sprite.offset.round(),
+		"OvalPlanter Sprite2D uses integer offset and uncentered pixel-perfect anchor")
+	var col := planter.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	check(col != null and col.shape is CapsuleShape2D, "OvalPlanter uses a CapsuleShape2D matching its oval footprint")
+	for inside_pt in [Vector2(-172, -986), Vector2(-172, -1080), Vector2(-172, -892)]:
+		check(_occupied(inside_pt), "OvalPlanter interior %s blocks movement" % inside_pt)
+	for around_pt in [Vector2(-172, -1108), Vector2(-172, -856), Vector2(-204, -986), Vector2(-138, -986)]:
+		check(not _occupied(around_pt), "Walkway around OvalPlanter at %s stays clear" % around_pt)
 
 
 ## Every tree on the campus (generated World/Trees, hand-placed props and PropRow items) that is drawn.
