@@ -163,3 +163,16 @@ func leave(seat: int, now: int) -> bool:
 		elif phase == Phase.QUESTION and _picks.size() == contenders.size():
 			_reveal(now)
 	return true
+
+
+func snapshot(seat: int, now: int) -> Dictionary:
+	if not players.has(seat):
+		return {}
+	var rows: Array[Dictionary] = []
+	for id in _rows:
+		if phase != Phase.RESULT and not players.has(id):
+			continue
+		rows.append(_rows[id].merged({"mine": id == seat, "active": contenders.has(id), "won": id == winner}))
+	return {"phase": Phase.find_key(phase).to_lower(), "run": run, "number": number,
+			"ms": maxi(0, deadline - now), "rows": rows, "captain": seat == players[0],
+			"can_answer": can_answer(seat), "choice": _picks.get(seat, -1)}
