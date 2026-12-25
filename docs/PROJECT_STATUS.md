@@ -236,6 +236,7 @@ mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ;
 kết quả báo kỷ lục mới, Xem lại ghi từng câu đã chọn gì; các màn này chưa ai chơi thử với người thật. Thầy Đông vẽ theo ảnh thật
 (thầy đã đồng ý) và làm MC trên màn chơi. Điểm môn cũ còn trong cơ sở dữ liệu nhưng không hiển thị. Lượt chơi có
 nhạc riêng tự tổng hợp (bốn nền theo thang điểm, nền trợ giúp và chín đoạn nhạc ngắn, PD-112), chờ nghe duyệt.
+**Đấu kiến thức** cho 2–4 người cùng phòng thi 15 câu, có câu phụ và bốc thăm nếu vẫn hòa. Chưa thử trên nhiều thiết bị thật.
 
 **Tiến trình (G12).** Sổ ĐRL (nhận từ minigame, trận online, buổi học, thử thách hằng ngày, nhiệm vụ, điểm danh cổng,
 có trần theo ngày), con đường cột mốc theo năm học, huy hiệu năm trước tên, vật phẩm và danh hiệu do server cấp, tốt
