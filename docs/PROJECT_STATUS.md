@@ -28,7 +28,7 @@ Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin �
 "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc bấm tiền tố "Phòng UIT:"), gõ tên bạn rồi Tab lần nữa để nhắn riêng; Tab trong cuộc riêng trở về phòng. Vỗ tay sau
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
-khi trao đổi (giao thức 33); bản cũ được báo tải lại trang (PD-082).
+khi trao đổi (giao thức 34); bản cũ được báo tải lại trang (PD-082).
 An toàn (PD-084, PD-099): bấm vào một người trong phòng để Ẩn tin (ẩn chat phòng của họ trên máy mình, tới khi rời phòng),
 Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời của nhau, lời rủ đang chờ và chỉ đường dở dang mất ngay; bỏ
 chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
@@ -351,7 +351,7 @@ danh sách chạy trên CI của mỗi PR. Chạy ở máy:
 - Chữ gợi ý (placeholder) của mọi ô nhập `LineEdit` dùng `#987051` trên nền giấy, tương phản 3,51:1, dưới mức 4,5:1 của
   [UI_STYLE.md](art/UI_STYLE.md) mục 8; chưa test nào đo màu này. Sửa ở `font_placeholder_color` trong `ui_theme.tres`.
 - RPC `_discord_roles` (nút Bật/Tắt huy hiệu của app cũ) đã quá hạn gỡ: PD-107 hẹn gỡ ở lần tăng `NetProtocol.VERSION` kế
-  tiếp, nay giao thức là 33 mà RPC vẫn còn. App cần nó chỉ nói tới giao thức 29 nên không vào được nữa, chỉ còn test gọi.
+  tiếp, nay giao thức là 34 mà RPC vẫn còn. App cần nó chỉ nói tới giao thức 29 nên không vào được nữa, chỉ còn test gọi.
   Gỡ RPC làm đổi fingerprint nên phải tăng `VERSION` cùng lúc.
 - Các frame Figma 56:42, 57:76, 57:115, 57:145, 57:184 không còn khớp với code.
 

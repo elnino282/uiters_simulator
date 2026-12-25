@@ -401,7 +401,7 @@ Dùng bốn tài khoản có thẻ sinh viên, ít nhất một máy tính và m
 
 ## Chơi thử giao hữu và xếp hạng của năm môn
 
-Dùng hai tài khoản đã có thẻ sinh viên, một máy tính và một điện thoại cùng máy chủ giao thức 33.
+Dùng hai tài khoản đã có thẻ sinh viên, một máy tính và một điện thoại cùng máy chủ giao thức 34.
 Thử từng môn với hai người ở khác phòng campus, sau đó quay về cùng phòng.
 
 1. Đến sân hoặc bàn. Bóng bàn chọn **Bạn bè 1v1**. Bida và cầu lông chọn **Mã, link, xếp hạng**.

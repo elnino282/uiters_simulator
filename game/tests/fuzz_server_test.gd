@@ -772,7 +772,8 @@ func _request_match(peer: int) -> void:
 			"football": NpcMatchScoreGame.FOOTBALL}[game])
 	var court := areas.areas.keys()[0] as StringName
 	if rng.randf() < 0.4:
-		# Members open the same court and start: two, or four for a five-a-side 2v2 (its last ready starts the match).
+		# Members open the same court and start. A room here is too small for a 2v2 at the court: only _request_table
+		# starts one, by its code.
 		var mode := "friend_1v1"
 		if game == "football":
 			mode = String(_pick([FivesRules.MODE] + FivesRules.COOP.keys()))

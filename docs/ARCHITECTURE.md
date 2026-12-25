@@ -366,9 +366,9 @@ connection. Đăng xuất mọi nơi (Cài đặt → Quyền riêng tư, two pr
 session of the account (`ServerLogin.logout_everywhere`) and then logs out the same way. The client does not treat
 either as a lost connection, signs Google out
 (`GoogleSignInWeb.sign_out`, `AndroidSignIn.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
-Quay lại. The server leaves the old room once it accepts the join. Switching from the campus into a
-private room carries the last server-accepted position and movement budget through the new player spawn.
-This keeps the player at the court without granting another initial placement.
+Quay lại. The server leaves the old room once it accepts the join. The player appears in the next room at the last
+position the server accepted, with an empty movement budget and no new first placement (`NetServer._hold_position`,
+[NETWORK_DEV.md](NETWORK_DEV.md) §1), so somebody at a court stays there.
 
 **Account deletion (PD-100).** Xóa tài khoản in Cài đặt (asked twice) sends `_delete_account`: `NetServer` takes the
 player out and calls `AccountStore.delete_account`, which erases the account's rows in one transaction and empties its

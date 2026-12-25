@@ -9,7 +9,7 @@ var shells: Array[GameShell] = []
 
 func run_tests() -> void:
 	server = NetTestSupport.start_server(self)
-	# The test runs faster than the clock: its presses would run into the limit on requests (match_lobbies_test checks it).
+	# The test runs faster than the clock: its presses would run into the limit on requests (_refusals checks it).
 	server.match_hub.lobbies._limit = RateLimit.new(100.0, 100.0)
 	for name in NAMES:
 		var game := await _join(name)
@@ -213,6 +213,21 @@ func _refusals() -> void:
 	check(await _wait(func() -> bool: return refusals.size() == 2), "Capacity refusal received")
 	check_eq(refusals, [[ServerMatches.Refusal.NOT_AT_COURT], [ServerMatches.Refusal.FULL]], "Location before capacity")
 	check(server.match_hub.lobbies.match_of(peer) == null, "No fifth seat")
+	# One request per account is allowed now, the next ones are dropped without an answer.
+	var lobbies := server.match_hub.lobbies
+	var table := lobbies.match_of(shells[0].net.api.get_unique_id())
+	var usual := lobbies._limit
+	lobbies._limit = RateLimit.new(0.0001, 1.0)
+	wire.open(COURT, FivesRules.MODE)
+	wire.open(COURT, FivesRules.MODE)
+	shells[0].net.room.football.set_ready(true)
+	shells[0].net.room.football.set_ready(false)
+	check(await _wait(func() -> bool: return refusals.size() == 3 and table.ready[0]), "The first of each is answered")
+	await ticks(60)
+	check(refusals.size() == 3 and table.ready[0], "Too many requests to open or get ready are dropped")
+	lobbies._limit = usual
+	shells[0].net.room.football.set_ready(false)
+	check(await _wait(func() -> bool: return not table.ready[0]), "and taken again later")
 	guest.net.disconnect_from_server()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(guest.settings_path))
 	guest.queue_free()
