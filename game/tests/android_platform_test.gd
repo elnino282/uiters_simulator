@@ -93,7 +93,7 @@ func _test_mobile_platform_and_safe_area() -> void:
 	phud.apply_safe_area(full_notch)
 	phud.apply_safe_area(full_notch)
 	check_eq((phud.get_node("%Pad") as Control).position, pad_before, "PianoTouchHud keeps 7-key Pad aligned under note lanes")
-	check_eq(ppause.offset_left, ppause_base + 30.0, "PianoTouchHud shifts PauseBtn right by left cutout without accumulating")
+	check_eq(ppause.offset_left, ppause_base - 20.0, "PianoTouchHud shifts PauseBtn left by right cutout without accumulating")
 	phud.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
 	check_eq(ppause.offset_left, ppause_base, "PianoTouchHud restores PauseBtn base offset cleanly")
 	phud.get_parent().free()

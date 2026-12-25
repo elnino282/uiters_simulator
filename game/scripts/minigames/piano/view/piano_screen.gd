@@ -135,6 +135,15 @@ func _ready() -> void:
 	_pause.calibrate_requested.connect(_open_calibration)
 	_calibration.saved.connect(_on_calibrated)
 	_calibration.cancelled.connect(_close_calibration)
+	var pause_button := _touch_hud.get_node("%PauseBtn") as Control
+	pause_button.item_rect_changed.connect(_position_score.bind(pause_button))
+	_position_score(pause_button)
+
+
+func _position_score(button: Control) -> void:
+	var top := button.get_rect().end.y + 8.0
+	$ScorePanel.position.y = top
+	%WatchPanel.position.y = top + 154.0
 
 
 ## The first row of the info panel: the player's portrait (LookPortrait, their campus look) and name (character sync S8a).
