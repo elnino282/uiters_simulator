@@ -70,11 +70,10 @@ func _test_court_markings() -> void:
 		var band := overlay.get_node("Surface/Band") as Polygon2D
 		var band_poly := band.global_transform * band.polygon
 		var court_id := String(court.name)
-		for node in main.get_node("CampusGroundV02/Courts").get_children():
-			var fill := node as Polygon2D
-			if fill == null or String(fill.get_meta("campus_id", "")) != court_id:
+		for fill in CampusGroundV02Builder.pieces(main.get_node("CampusGroundV02/Courts")):
+			if fill.campus_id != court_id:
 				continue
-			var uncovered := Geometry2D.clip_polygons(fill.global_transform * fill.polygon, band_poly)
+			var uncovered := Geometry2D.clip_polygons(fill.polygon, band_poly)
 			check(uncovered.is_empty(), "%s covers the generated fill %s" % [overlay_name, fill.name])
 
 
@@ -86,18 +85,16 @@ func _pitch_polygon() -> PackedVector2Array:
 
 
 func _test_pitch_clearances(pitch: PackedVector2Array) -> void:
-	for node in main.get_node("CampusGroundV02/Courts").get_children():
-		var court := node as Polygon2D
-		if court == null or not COURT_IDS.has(String(court.get_meta("campus_id", ""))):
+	for court in CampusGroundV02Builder.pieces(main.get_node("CampusGroundV02/Courts")):
+		if not COURT_IDS.has(court.campus_id):
 			continue
-		var overlap := Geometry2D.intersect_polygons(pitch, court.global_transform * court.polygon)
+		var overlap := Geometry2D.intersect_polygons(pitch, court.polygon)
 		check(overlap.is_empty(), "The pitch keeps off %s" % court.name)
 	for layer in ["Roads", "Verges"]:
 		var touching := PackedStringArray()
-		for node in main.get_node("CampusGroundV02/%s" % layer).get_children():
-			var poly := node as Polygon2D
-			if poly != null and not Geometry2D.intersect_polygons(pitch, poly.global_transform * poly.polygon).is_empty():
-				touching.append(String(poly.name))
+		for piece in CampusGroundV02Builder.pieces(main.get_node("CampusGroundV02/%s" % layer)):
+			if not Geometry2D.intersect_polygons(pitch, piece.polygon).is_empty():
+				touching.append(piece.name)
 		check(touching.is_empty(), "The pitch keeps off the %s (%s)" % [layer.to_lower(), ", ".join(touching)])
 	for edge_name in ["Edge3", "Edge4"]:
 		var edge := main.get_node("World/Boundary/Blocker/%s" % edge_name) as CollisionShape2D

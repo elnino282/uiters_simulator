@@ -118,7 +118,7 @@ Làm bằng một tài khoản mới, online, trên máy tính rồi lặp lại
 
 1. Tạo nhân vật rồi vào trường. Thẻ nhiệm vụ mở tới khi đi được vài bước, rồi thu thành một dòng ghi đúng bước đang làm.
 2. Trình giấy báo, theo mũi tên tới Tòa A, nói chuyện với An. An và Huy nói liền một mạch; chọn **Mặc ngay**, rồi chọn một trò.
-3. Trận đầu có câu nhắc ngắn trên sân, làm theo thì câu đó mất. Chơi xong: màn kết quả ghi trận mang về gì, nhiệm vụ hoàn thành, và khi
+3. Trận đầu có câu nhắc ngắn dưới chân cầu thủ, làm theo hoặc sau 8 giây thì câu đó mất. Chơi xong: màn kết quả ghi trận mang về gì, nhiệm vụ hoàn thành, và khi
    về lại trường thì thẻ sinh viên lật ra dưới băng "TRỞ THÀNH UITER". Cửa sổ khác trong phòng thấy "… vừa trở thành Uiter".
 4. Mở lại trò đó: mức vừa chơi được chọn sẵn, một lần bấm là vào trận.
 5. Tắt mạng ngay trước khi hết trận, rồi bật lại: màn kết quả nói chưa lưu được kèm **Thử lại**, và bấm nhiều lần chỉ lưu một lần.
@@ -482,6 +482,9 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt cho từng lượt; 
 - [ ] **Toàn màn hình trong Cài đặt:** mở Cài đặt: hàng **Toàn màn hình** đang ở **Bật** khi trang đang toàn màn hình.
   Chọn **Tắt**: trang thoát toàn màn hình; tải lại trang rồi chạm màn logo: không tự vào toàn màn hình nữa. Chọn
   **Bật**: vào lại, và lần mở sau lại tự vào. Trên iPhone không có hàng này.
+- [ ] **Esc khi toàn màn hình (máy tính, Chrome hoặc Edge):** bật **Toàn màn hình** trong Cài đặt, nhấn Esc nhanh trên
+  campus: Menu mở, trang vẫn toàn màn hình; Esc lần nữa: Menu đóng. Giữ Esc khoảng hai giây: trang thoát toàn màn hình.
+  Firefox và Safari vẫn thoát ngay khi nhấn Esc.
 - [ ] **Nút Back của trình duyệt (Android, khi không toàn màn hình):** đang đi trên campus, nhấn Back: Menu mở; Back
   lần nữa: Menu đóng. Mở Cài đặt, bản đồ, thẻ người chơi, thanh nhập chat, tạm dừng minigame rồi nhấn Back: thứ đang mở
   đóng lại, không rời trang. Ở màn đăng nhập, Back đưa về màn tiêu đề; ở màn tiêu đề, Back lần nữa mới rời trang.

@@ -9,6 +9,8 @@ signal changed
 ## Items came with a milestone (G12b): {items: Array[String], badge (the new year's, 0 when no year starts),
 ## milestone (its ĐRL), graduated}.
 signal reward_received(reward: Dictionary)
+## A seasonal event's challenge gave its limited item (G12e).
+signal event_items_received(ids: Array[StringName])
 
 const GAINED_FORMAT := "+%d ĐRL · %s"
 ## The first ĐRL an account gets says what the letters stand for.
@@ -75,4 +77,9 @@ func _on_received(received: Dictionary) -> void:
 		reward_received.emit({"items": items, "badge": int(received.get("badge", 0)) if year_starts else 0,
 				"milestone": reached.back().drl if not reached.is_empty() else 0,
 				"graduated": bool(received.get("just_graduated", false))})
+	var event_items: Array[StringName] = []
+	for item_id: Variant in received.get("event_items", []):
+		event_items.append(StringName(str(item_id)))
+	if not event_items.is_empty():
+		event_items_received.emit(event_items)
 	changed.emit()

@@ -36,7 +36,7 @@ from cad_common import (
 )
 
 def _ground_polygons():
-    """Read the flat, world-space polygons emitted by campus_ground_v02_cli."""
+    """Recover each named outline from the batched Polygon2D runs in draw order."""
     scene = (ROOT / "game/scenes/campus/CampusGroundV02.tscn").read_text(encoding="utf-8")
     grass_id = re.search(r'uit_grass_v02.png" id="([^"]+)"', scene)[1]
     for block in scene.split("\n[node ")[1:]:
@@ -45,11 +45,16 @@ def _ground_polygons():
             continue
         coords = re.search(r"^polygon = PackedVector2Array\((.*)\)", block, re.M)[1]
         values = [float(x) for x in coords.split(",")]
-        pts = list(zip(values[::2], values[1::2]))
-        if len(pts) < 3:
-            continue
-        xs, ys = zip(*pts)
-        yield node[2], node[1], pts, (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, f'ExtResource("{grass_id}")' in block
+        vertices = list(zip(values[::2], values[1::2]))
+        names = re.findall(r'"([^"]+)"', re.search(r"^metadata/pieces = (.+)", block, re.M)[1])
+        outlines = re.findall(r"PackedInt32Array\(([^)]+)\)", block)
+        if not names or len(names) != len(outlines):
+            raise ValueError(f"Invalid outline metadata for {node[2]}/{node[1]}")
+        grass = f'ExtResource("{grass_id}")' in block
+        for name, indices in zip(names, outlines):
+            pts = [vertices[int(i)] for i in indices.split(",")]
+            xs, ys = zip(*pts)
+            yield node[2], name, pts, (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, grass
 
 
 def project_pt_on_line(p: Pt, a: Pt, b: Pt) -> Pt:

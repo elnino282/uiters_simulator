@@ -96,3 +96,107 @@ export function sameChallenges(a, b) {
 	const key = (row) => JSON.stringify([oneLine(row.text), row.game, row.metric, row.target, Boolean(row.total), row.reward, row.enabled]);
 	return a.length === b.length && a.every((row, i) => key(row) === key(b[i]));
 }
+
+// --- numbers (PD-128): days are Vietnam day numbers, and docs/ANALYTICS.md defines each number ---
+
+/** No rate and no median of fewer people than this: one of them could be recognised in it, and it says little. */
+export const FEW = 20;
+export const MOST_DAYS = 90;
+/** Who was online on a day is kept this long (ServerActivity.KEEP_DAYS). */
+export const KEPT_DAYS = 210;
+const DAY_MS = 864e5;
+export const dateOfDay = (day) => new Date(day * DAY_MS).toISOString().slice(0, 10);
+/** "2026-12-25" → its day number, NaN when it is no date. */
+export const dayOfDate = (text) => (/^\d{4}-\d\d-\d\d$/.test(text) ? Date.parse(`${text}T00:00:00Z`) / DAY_MS : NaN);
+
+/** The days an address asks for: "28" is the 28 days up to yesterday, "2026-12-01_2026-12-25" those days. Null when it
+ * makes no sense, or covers more than the server answers. */
+export function rangeOf(text, today) {
+	if (/^\d{1,2}$/.test(text)) {
+		const days = Number(text);
+		return days >= 1 && days <= MOST_DAYS ? { first: today - days, last: today - 1, days, text } : null;
+	}
+	const [first, last] = text.split('_').map(dayOfDate);
+	if (!(first >= 1 && last >= first && last <= today && last - first < MOST_DAYS)) return null;
+	return { first, last, days: last - first + 1, text };
+}
+
+/** One value for each day of `first` to `last`; a day without a row is 0. Null when the server had no answer. */
+export function byDay(rows, first, last, key = 'count') {
+	if (!rows) return null;
+	const values = new Map(rows.map((row) => [row.day, row[key]]));
+	return Array.from({ length: last - first + 1 }, (_, i) => values.get(first + i) || 0);
+}
+
+export const sum = (values) => values.reduce((all, one) => all + one, 0);
+export const mean = (values) => (values.length ? sum(values) / values.length : null);
+/** `part` of `whole` as a share, null when there are too few to say one. */
+export const rate = (part, whole, least = FEW) => (whole >= least ? part / whole : null);
+
+function median(values) {
+	const sorted = [...values].sort((a, b) => a - b);
+	const half = sorted.length >> 1;
+	return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
+}
+
+/** How `now` differs from `before`: {way: 1 | 0 | -1, share: null when there was too little before to say one}. */
+export function change(now, before, least = FEW) {
+	if (now === null || before === null) return null;
+	return { way: Math.sign(now - before), share: before >= least ? (now - before) / before : null, by: now - before };
+}
+
+/** The days far from what was usual: [{at: index, value, low, high}]. Usual is the median of the 28 values before,
+ * give or take three times their spread (the median distance from it), once there are 14 of them. */
+export function oddDays(values, from = 0) {
+	const out = [];
+	for (let i = Math.max(from, 14); i < values.length; i++) {
+		const before = values.slice(Math.max(0, i - 28), i).filter((one) => one !== null);
+		if (before.length < 14 || values[i] === null) continue;
+		const usual = median(before);
+		const spread = Math.max(5, 3 * 1.4826 * median(before.map((one) => Math.abs(one - usual))));
+		if (Math.abs(values[i] - usual) > spread) out.push({ at: i, value: values[i], low: Math.max(0, Math.round(usual - spread)), high: Math.round(usual + spread) });
+	}
+	return out;
+}
+
+/** Of the accounts created on the days `first` to `last`, how many were back exactly `after` days later: {kept, of}. `of`
+ * leaves out those whose day is not over yet. */
+export function keptAfter(born, kept, first, last, after, today) {
+	const until = Math.min(last, today - 1 - after);
+	const within = (day) => day >= first && day <= until;
+	return { kept: sum(kept.filter((row) => row.after === after && within(row.born)).map((row) => row.count)),
+		of: sum(born.filter((row) => row.day !== null && within(row.day)).map((row) => row.count)) };
+}
+
+/** The accounts in groups by when they were created: each day up to 14 days, else each week from Monday.
+ * [{first, last, size, cells: [{after, kept, of}]}] without the groups nobody belongs to. */
+export function cohorts(born, kept, first, last, afters, today) {
+	const out = [];
+	for (let day = first; day <= last;) {
+		const end = last - first < 14 ? day : Math.min(last, day + 6 - ((day + 3) % 7));
+		const size = keptAfter(born, [], day, end, -1, today + MOST_DAYS).of;
+		if (size) out.push({ first: day, last: end, size, cells: afters.map((after) => ({ after, ...keptAfter(born, kept, day, end, after, today) })) });
+		day = end + 1;
+	}
+	return out;
+}
+
+/** Round numbers from 0 to at least `most`, five at the most. */
+export function ticks(most) {
+	const rough = Math.max(most, 1e-9) / 4;
+	const power = 10 ** Math.floor(Math.log10(rough));
+	const step = [1, 2, 2.5, 5, 10].map((one) => one * power).find((one) => one >= rough * 0.999 && (most < 4 || Number.isInteger(one))) || 10 * power;
+	const whole = most >= 1 && step < 1 ? 1 : step;
+	return Array.from({ length: Math.ceil(most / whole - 1e-9) + 1 }, (_, i) => Number((i * whole).toPrecision(12)));
+}
+
+/** A table as CSV that Excel opens with its Vietnamese letters. A text that a spreadsheet would run gets a quote before it. */
+export function csv(names, rows) {
+	const cell = (value) => {
+		if (value === null || value === undefined) return '';
+		if (typeof value === 'number') return String(value);
+		const text = /^[=+\-@\t\r]/.test(value) ? `'${value}` : String(value);
+		return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+	};
+	return `\ufeff${[names, ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
+}

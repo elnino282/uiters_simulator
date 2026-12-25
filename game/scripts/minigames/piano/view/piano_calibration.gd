@@ -3,7 +3,7 @@ extends Control
 ## 21 · Hiệu chỉnh độ trễ (G7, Figma 98:123, half scale): measures how late this device and this player are. A click
 ## sounds every half second; the player taps J on each one; after twelve taps the offset is the median lateness of
 ## the taps (PianoRules.calibration_offset). Lưu gives it to the caller (who keeps it in LocalSettings), Làm lại
-## starts over, Hủy or Esc leaves it as it was. The clock is the same PianoClock as the game, on its own silent track.
+## starts over, Hủy or Esc leaves it as it was. The clock is the same PianoClock as the game.
 
 signal saved(offset_ms: int)
 signal cancelled
@@ -17,7 +17,6 @@ const RESULT_FORMAT := "Độ trễ đo được: %+d ms"
 const CURRENT_FORMAT := "Đang dùng: %+d ms"
 ## Time before the first click (milliseconds).
 const LEAD_MS := 1000
-const TRACK_SECONDS := 120.0
 const INK := Color("222034")
 const FACE := Color("c46c56")
 const FACE_LIT := Color("e5ac69")
@@ -32,7 +31,6 @@ const PIP_STEP := 19.0
 const LIT_MS := 90
 
 var now_usec: Callable = Time.get_ticks_usec
-var use_audio_clock: bool = true
 var clock := PianoClock.new()
 ## How late each tap was (milliseconds).
 var errors: PackedInt32Array = PackedInt32Array()
@@ -87,7 +85,6 @@ func open(current_offset: int) -> void:
 
 
 func close() -> void:
-	_voices.stop_track()
 	hide()
 
 
@@ -101,8 +98,6 @@ func restart() -> void:
 	(%Save as Button).disabled = true
 	(%Result as Label).text = RESULT_FORMAT % 0
 	clock.start(now_usec.call(), -LEAD_MS)
-	if use_audio_clock:
-		_voices.start_track(TRACK_SECONDS)
 	_refresh()
 
 
@@ -116,18 +111,13 @@ func tap(at_ms: int) -> void:
 		(%Result as Label).text = RESULT_FORMAT % offset_ms
 		(%Save as Button).disabled = false
 		(%Save as Button).grab_focus()
-		_voices.stop_track()
 	_refresh()
 
 
 func _process(_delta: float) -> void:
 	if not visible or is_done():
 		return
-	var now: int = now_usec.call()
-	if use_audio_clock:
-		var heard := _voices.track_ms()
-		clock.sync(now, heard - LEAD_MS if heard >= 0.0 else -1.0)
-	var at := clock.song_ms(now)
+	var at := clock.song_ms(now_usec.call())
 	while at >= _ticks_played * PARAMS.calibration_interval_ms:
 		_last_tick_ms = _ticks_played * PARAMS.calibration_interval_ms
 		_ticks_played += 1

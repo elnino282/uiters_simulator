@@ -123,6 +123,25 @@ func _play() -> void:
 		(flow.screen.get_node("%Rematch") as Button).pressed.emit()
 	check(await _wait(func() -> bool: return a.is_online_match() and b.is_online_match()), "Two votes bring back both players")
 	check((b.screen as FootballVersusScreen).sim.players[1].super_available, "Rematch restores the super")
+	# A game that stops running, as in a hidden tab, or a dead link: the connection stays open but no keys come.
+	var live := table.pair.simulation as FootballServerMatch
+	check(await _wait(func() -> bool: return live.sim.phase == FootballMatch.Phase.LIVE), "The rematch runs")
+	guest.process_mode = Node.PROCESS_MODE_DISABLED
+	await ticks(ServerMatchHub.SILENT_TICKS - 60)
+	check(table.peers[1] != 0, "A stall of four seconds costs nobody the seat")
+	guest.process_mode = Node.PROCESS_MODE_INHERIT
+	await ticks(60)
+	guest.process_mode = Node.PROCESS_MODE_DISABLED
+	await ticks(ServerMatchHub.SILENT_TICKS + 30)
+	check(table.peers[1] == 0 and a._client.away_left > 0, "After five seconds of silence the seat is held and the host is told")
+	remaining = live.sim.ticks_left
+	var score := live.sim.score.duplicate()
+	await ticks(60)
+	check_eq(live.sim.ticks_left, remaining, "The clock stands still")
+	guest.process_mode = Node.PROCESS_MODE_INHERIT
+	check(await _wait(func() -> bool: return table.peers[1] != 0 and b.is_online_match() and live.sim.ticks_left < remaining), "The guest's game picks the session up and the match goes on")
+	check(live.sim.score == score and not live.finished, "with its score")
+	await ticks(310)  # past the guest's look, 5 s after it is back in the room, at whether its match still runs
 	# A transport drop does not count as leaving. Re-enter from a fresh game shell as the same account.
 	guest.net.disconnect_from_server()
 	guest.queue_free()

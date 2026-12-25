@@ -82,9 +82,8 @@ func _test_edge_nodes() -> void:
 		for tree in row.get_children():
 			var at := (tree as Node2D).global_position
 			for layer in ["Roads", "Kerbs", "Verges"]:
-				for child in main.get_node("CampusGroundV02/%s" % layer).get_children():
-					var surface := child as Polygon2D
-					if surface != null and surface.is_visible_in_tree() and Geometry2D.is_point_in_polygon(surface.to_local(at), surface.polygon):
+				for surface in CampusGroundV02Builder.pieces(main.get_node("CampusGroundV02/%s" % layer)):
+					if Geometry2D.is_point_in_polygon(at, surface.polygon):
 						on_paving.append("%s/%s" % [row.name, tree.name])
 	check(trees > 200, "Tree rows line the map edge (%d trees)" % trees)
 	check(on_paving.is_empty(), "Edge trees stand on the lawn, not on a road or its verge (%s)" % [on_paving])

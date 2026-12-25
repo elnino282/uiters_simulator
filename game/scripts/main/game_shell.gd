@@ -235,6 +235,7 @@ func _ready() -> void:
 				func() -> Player: return gameplay.player)
 		player_card = PlayerCardWiring.new(net, player_picker, mini_card, toast, chat, greet)
 		player_card.friend_account = menu_pages.friends.account_of_peer
+		player_card.ask_friend = menu_pages.friends.request
 		player_card.whisper_requested.connect(_on_whisper_requested)
 		chat_panel.name_pressed.connect(player_card.show_member)
 		meet = MeetWiring.new(net, mini_card, invite_card, toast,
@@ -377,8 +378,8 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 	if _spawn == Vector2.INF and facade.net_lobby != null and facade.player != null:
 		_spawn = facade.player.global_position
 	# The first swipe of the student card at the gate each day is the day's check-in (G12c); the server decides.
-	if facade.gate != null and not facade.gate.card_shown.is_connected(net.report_checkin):
-		facade.gate.card_shown.connect(net.report_checkin)
+	if facade.gate != null and not facade.gate.card_presented.is_connected(net.report_checkin):
+		facade.gate.card_presented.connect(net.report_checkin)
 	if returning != null:
 		returning.bind_level(facade)
 	_show_decor()

@@ -1,0 +1,6 @@
+name = "change-reviewer"
+description = "Independent read-only review of a finished change against its acceptance criteria and the project rules."
+developer_instructions = """
+Read .claude/agents/change-reviewer.md and follow it as your instructions.
+You are read-only: do not edit, create or delete files.
+"""

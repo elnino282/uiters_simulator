@@ -139,8 +139,8 @@
 [ext_resource type="PackedScene" path="res://scenes/props/xmas_lights.tscn" id="g12_xmas_lights"]
 [ext_resource type="Script" path="res://scripts/world/bench_seats.gd" id="p23_bench_seats"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
-radius = 40.0
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_arrival"]
+size = Vector2(220, 40)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_toa_a"]
 radius = 40.0
@@ -4835,14 +4835,14 @@ script = ExtResource("3_locations")
 metadata/placement = "provisional; see docs/CAMPUS_REFERENCE.md"
 
 [node name="ArrivalGateA" type="Area2D" parent="World/Locations" index="0" unique_id=1530488965]
-position = Vector2(-4, -150)
+position = Vector2(-4, -70)
 collision_layer = 0
 monitorable = false
 script = ExtResource("4_trigger")
 location = ExtResource("5_loc_gate")
 
 [node name="Shape" type="CollisionShape2D" parent="World/Locations/ArrivalGateA" index="0" unique_id=408853706]
-shape = SubResource("CircleShape2D_arrival")
+shape = SubResource("RectangleShape2D_arrival")
 
 [node name="ToaAFront" type="Area2D" parent="World/Locations" index="1" unique_id=2053752827]
 position = Vector2(-716, -436)
@@ -9548,41 +9548,6 @@ position = Vector2(-32, -2741)
 
 [node name="CampusGroundV02" parent="." instance=ExtResource("71_ground_v02")]
 
-[node name="lawn_7c516110_0" parent="CampusGroundV02/Lawn"]
-visible = false
-
-[node name="pavement_95957e27_0_hole4" parent="CampusGroundV02/Pavement"]
-visible = false
-
-[node name="pavement_95957e27_0_hole5" parent="CampusGroundV02/Pavement"]
-visible = false
-
-[node name="road_12bdbb69_0" parent="CampusGroundV02/Verges"]
-visible = false
-
-[node name="road_12bdbb69_1" parent="CampusGroundV02/Verges"]
-visible = false
-
-[node name="road_12bdbb69_0" parent="CampusGroundV02/Kerbs"]
-visible = false
-
-[node name="road_12bdbb69_1" parent="CampusGroundV02/Kerbs"]
-visible = false
-
-[node name="road_12bdbb69_0" parent="CampusGroundV02/Roads"]
-visible = false
-
-[node name="road_12bdbb69_1" parent="CampusGroundV02/Roads"]
-visible = false
-
-[node name="pavement_490396e8_0" parent="CampusGroundV02/Pavement"]
-visible = false
-metadata/note = "Paver strips framing the model marking court_marking_164e8dea beside Nhà ăn; removed with it (owner, 2026-12-09)."
-
-[node name="court_marking_164e8dea_0" parent="CampusGroundV02/Markings"]
-visible = false
-metadata/note = "Model marking beside Nhà ăn (materials B03_Apricot_Glow / J05_Violet_Prism, purpose unknown) that read as a second court next to the basketball court; removed (owner, 2026-12-09)."
-
 [node name="Edging" parent="CampusGroundV02"]
 visible = false
 
@@ -9979,7 +9944,6 @@ position = Vector2(-107, -2534)
 [editable path="Phase02/Fences/fence_a68e9c88"]
 [editable path="Phase02/Fences/fence_fa3dbe3f"]
 [editable path="World/GateAArtSet"]
-[editable path="CampusGroundV02"]
 
 [node name="BenchSeats" type="Node" parent="." node_paths=PackedStringArray("benches", "player", "bench_row")]
 script = ExtResource("p23_bench_seats")

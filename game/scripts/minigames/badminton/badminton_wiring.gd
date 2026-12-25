@@ -179,11 +179,11 @@ func _start_match() -> void:
 	var rng_seed := next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1
 	next_seed = 0
 	game.begin(difficulty, rng_seed)
-	MatchEntry.coach(game, settings, SETTINGS_SECTION, [
+	game.coach = MatchEntry.coach(game, settings, SETTINGS_SECTION, [
 		["A, D: chạy tới chỗ cầu rơi", "Nút trái, phải: chạy tới chỗ cầu rơi", MatchCoach.pressed([&"bd_left", &"bd_right"])],
 		["J: đánh cầu, cũng là giao cầu", "Nút Đánh: đánh cầu, cũng là giao cầu", MatchCoach.pressed([&"bd_swing"])],
 		["W: nhảy lên đập cầu", "Mũi tên lên: nhảy lên đập cầu", MatchCoach.pressed([&"bd_jump"])],
-	])
+	], true)
 	report.begin(MatchEntry.marks(settings, SETTINGS_SECTION, difficulty, report))
 	if _net != null:
 		_net.open_round(BadmintonScoreGame.GAME, court_id, String(difficulty))

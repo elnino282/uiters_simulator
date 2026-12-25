@@ -1,173 +1,134 @@
-# University Pixel Life: Agent Instructions
+# University Pixel Life: agent instructions
 
-## Project context
-An online, browser-first, top-down pixel-art university-life game inspired by the UIT campus: players sign in
-with a Google account, meet in rooms, chat and play minigames. Current state, roadmap, test baseline and open
-items: `docs/PROJECT_STATUS.md`. Index of all docs: `docs/README.md`.
+An online, browser-first, top-down pixel-art game about student life at UIT: players sign in with a Google account, meet
+in rooms, chat and play minigames. The public name is **UITERS SIMULATOR**; "University Pixel Life" is only the
+internal project name.
 
-## Fixed stack
-- Godot 4.7.2 Standard; GDScript; Compatibility renderer. Do not upgrade Godot without approval.
-- Windows and macOS development; Web export (desktop and mobile browsers) and a Linux dedicated server.
-- 640x360 base viewport, 16x16 tile grid, nearest-neighbor texture filtering.
-- Repo root contains `game/project.godot`. Use placeholder art until licensed art is ready.
+- Godot 4.7.2 Standard, typed GDScript, Compatibility renderer. Do not upgrade Godot without approval.
+- Ships as a Web export (desktop and mobile browsers), an Android APK and a Linux dedicated server. Development is on
+  macOS and Windows.
+- 640x360 base viewport, 16x16 tiles, nearest filtering. The project is `game/project.godot`.
 
 ## How to work
-1. **Read what the task needs.** Always: `docs/PROJECT_STATUS.md` and every file you will change. Then, by task:
+
+1. **Read what the task needs**, and every file you will change. Large documents have numbered sections: `grep '^#'`
+   first, then read the section. Paths are under `docs/`.
 
    | Task | Read |
    |---|---|
-   | Gameplay, minigame, progression | The feature spec (`docs/BASKETBALL.md`, `PROGRESSION.md`, `CLASSROOM.md`, …), its `docs/GDD.md` section, its area in `docs/ARCHITECTURE.md` |
-   | UI, HUD, screens | `docs/art/UI_STYLE.md`, the UI area of `docs/ARCHITECTURE.md` |
-   | Art, campus | `docs/art/STYLE_GUIDE.md`, `docs/art/ASSET_PIPELINE.md`, `docs/CAMPUS_REFERENCE.md`, `docs/campus/` |
-   | Multiplayer, server, RPC, database | `docs/NETWORK_DEV.md`, the network area of `docs/ARCHITECTURE.md`, PD-082 (protocol version) |
-   | Deploy, VPS | `docs/DEPLOYMENT.md` |
-   | New system, autoload, pattern or scene structure | `docs/DESIGN_RATIONALE.md`, `docs/PATTERN_DECISIONS.md` |
-   | Documentation only | `docs/README.md` and the documentation rules below |
+   | What to build, scope, priorities | `PRODUCT.md`; the matching area, known issues and open items of `PROJECT_STATUS.md` |
+   | Gameplay, minigame, progression | The feature spec (`BASKETBALL.md`, `PROGRESSION.md`, …; quests, daily challenges and NPCs: `GDD.md` §2), `ARCHITECTURE.md` §2, §6–8 |
+   | UI, HUD, screens | `DESIGN.md`, then the sections of `art/UI_STYLE.md` it names; `ARCHITECTURE.md` §9 |
+   | Art, campus | `DESIGN.md`, `art/STYLE_GUIDE.md`, `art/ASSET_PIPELINE.md`, `CAMPUS_REFERENCE.md`; `ARCHITECTURE.md` §4 |
+   | Multiplayer, server, RPC, database | `SECURITY.md`, `NETWORK_DEV.md`, `ARCHITECTURE.md` §3 |
+   | Deploy, VPS, Android release | `DEPLOYMENT.md` |
+   | New system, autoload or pattern | `DESIGN_RATIONALE.md`; grep `PATTERN_DECISIONS.md` for the topic |
+   | A bug, or an area new to you | grep `LESSONS.md` for the area |
+   | Several agents or sessions, reviews, agent config | `AI_WORKFLOW.md` |
 
-2. **Keep the change small.** Write the acceptance criteria and how you will verify them before coding. Do the
-   smallest change that meets them, one verifiable feature at a time: no speculative features, options or
-   abstractions. Touch only what the task needs and match the existing style. Mention unrelated dead code instead of
-   deleting it; remove only what your own change left unused.
+2. **Keep the change small.** Write the acceptance criteria and how you will verify them first. Make the smallest change
+   that meets them, in the existing style: no speculative options or abstractions. Remove only what your change left
+   unused, and mention other dead code instead of deleting it.
 3. **Decide or ask.** Check the repo before asking. Go ahead on small, reversible assumptions and state them in the
-   report. Ask first when a change would alter player-facing behaviour beyond the request, the architecture (a new
-   system, autoload or pattern: write a `Proposed` entry in `docs/PATTERN_DECISIONS.md`), persistent data or the
-   protocol (database schema, `NetProtocol.VERSION`, saved IDs), or anything in production (deploy, VPS, OAuth).
-4. **Finish.** Run the checks for the change's scope (below), review `git diff`, verify the acceptance criteria,
-   update the docs and report the actual results.
+   report. Ask first when a change would alter player-facing behaviour beyond the request, the architecture, persistent
+   data or the protocol (`NetProtocol.VERSION`, `AccountStore.SCHEMA_VERSION`, saved IDs), or anything in production
+   (deploy, VPS, OAuth).
+4. **Finish.** Run the checks for the scope (below), review `git diff`, verify the acceptance criteria, update the docs
+   whose facts changed. Report: summary, files, checks with their summary lines, what was not tested, risks, and how a
+   person can try it.
 
-## Architectural principles
-- Keep rendering, simulation, data and UI separate. Simulation state never lives only in visual nodes.
-- Composition over inheritance: small reusable scenes and component nodes; single responsibility.
-- Communicate through typed signals. Wire systems in the scene file or the composition root,
-  never via `get_node("/root/...")` or group lookups.
-- Inject dependencies (`@export` references, `configure()`/`bind()`). No new autoload
-  without an accepted decision (PD-018 replaced the autoload plan of PD-009).
-- Data-driven content as typed `Resource`s with stable IDs (`npc_*`, `quest_*`, `loc_*`).
-  Definitions are read-only at runtime.
-- Gameplay code never addresses builder-generated node paths. Use the world facade.
-- Prefer small PRs; document changed assumptions.
+## Architecture rules
 
-## Pattern selection rules
-Apply a GoF pattern only when all of these hold: there is a concrete problem in this repo,
-it improves maintainability or extensibility, it is simpler than the alternatives over the
-project lifetime, Godot does not already provide it, its behaviour can be verified, and
-existing code and assets stay safe. No empty interfaces, speculative frameworks or unused
-abstractions. Implement only decisions marked `Accepted` in `docs/PATTERN_DECISIONS.md`; propose new ones as
-`Proposed` entries instead of implementing them. Rationale: `docs/DESIGN_RATIONALE.md`.
+- Rendering, simulation, data and UI stay separate. Simulation state never lives only in visual nodes.
+- Systems talk through typed signals, connected in the scene file or a composition root. Dependencies come by `@export`,
+  `configure()` or `bind()`, never `get_node("/root/...")` or group lookups. No autoload (PD-018).
+- Content is typed `Resource`s with stable IDs (`npc_*`, `quest_*`, `loc_*`), read-only at runtime.
+- Gameplay systems and the HUD go in the shell `scenes/main/game.tscn`. Level nodes go in hand-owned level scenes
+  (campus: `scenes/main/main.tscn`), reached through the level's `LevelFacade`. Gameplay never addresses the node paths of
+  generated scenes.
+- **Pattern rule:** add a pattern or abstraction only for a concrete problem in this repo that Godot does not already
+  solve, when it is the simplest option. `PATTERN_DECISIONS.md`: `Accepted` is binding, `Proposed` must not be
+  implemented. Propose new ones there.
 
-## Coding conventions
-- Typed GDScript (`var x: T`, typed signals and returns). `class_name` for reusable types.
-- Tabs for indentation in new files (Godot default). Do not reformat existing files unasked.
-- Files and IDs in `snake_case`. Paths follow `game/{scenes,scripts,data}/<domain>/`.
-- New gameplay/UI keys are `InputMap` actions, not `physical_keycode` literals. Campus inspection
-  debug keys go through `CampusDebugKeys` (`scripts/campus/campus_debug_keys.gd`).
-- No paid APIs, secrets, network dependencies or plugins without permission. Never put
-  model API keys in client code, the HTML5 export or version control.
+## Code
 
-## Protection of existing work
-- Preserve existing working scenes, scripts, assets and uncommitted work. Do not overwrite
-  unrelated files or delete user assets. Commit or push only when asked. Never push to `main` (open a PR); do not
-  deploy without approval (`deploy/deploy.sh` updates the public site).
-- Do not hand-edit generated files; rebuild them with their tool and do not save generated scenes
-  from the editor:
-  - `game/scenes/campus/{CampusPixelArt,GatePixelArtDemo,Campus2DPrototype}.tscn` (their `scripts/campus/*_cli.gd`);
-  - `game/scenes/campus/CampusGroundV02.tscn` (`scripts/campus/campus_ground_v02_cli.gd`, PD-031);
-  - `game/data/campus/campus_map_shapes.tres` (`scripts/campus/campus_map_cli.gd`, PERF-06);
-  - `docs/campus/UIT_LANDMARKS.json`, `docs/campus/UIT_BLUEPRINT.png` (`python tools/build_uit_campus.py`);
-  - `docs/art/ASSET_MANIFEST.json` (`python tools/art/build_asset_index.py`);
-  - `game/assets/tiles/uit_campus_tileset_v01.tres`, `game/data/campus_3d/building_sprites.json` and the
-    Phase 03 PNGs in `game/assets/{tiles,campus/gate_demo,campus/buildings}` (`python tools/art/render_phase03_art.py`).
-  - the Tòa C floor kit `game/assets/interiors/toa_c/{toa_c_*,prop_toa_c_*}_v01.png`
-    (`python game/art_source/toa_c_interior_v01/make_toa_c_kit.py`).
-  - the Tòa B floor kit `game/assets/interiors/toa_b/{toa_b_*,prop_toa_b_*}_v0*.png`
-    (`python game/art_source/toa_b_interior_v01/make_toa_b_kit.py`).
-  - the Tòa A floor kit `game/assets/interiors/toa_a/{toa_a_*,prop_toa_a_*}_v01.png`
-    (`python game/art_source/toa_a_interior_v01/make_toa_a_kit.py`).
-  - the paperdoll sheets, hair icons and avatar catalog: `game/assets/characters/char_paperdoll_v04/`,
-    `game/assets/ui/wardrobe/icons_v04/`, `game/data/avatar/avatar_catalog.tres`
-    (`python game/art_source/char_paperdoll_v04/make_paperdoll_v04.py`).
-  - the brand logo tiles `game/assets/ui/brand/ui_brand_*_v01.png`
-    (`python game/art_source/brand_logos_v01/make_brand_tiles.py`).
-  - the table-tennis room art `game/assets/minigames/pingpong/pp_*_v01.png`
-    (`python game/art_source/pingpong_room_v01/make_pingpong_room.py`).
-- Never add gameplay nodes to the generated campus scene. Gameplay systems and the gameplay HUD go in
-  the persistent shell `scenes/main/game.tscn`; level-specific nodes (locations, NPCs, doors) go in
-  hand-owned level scenes (campus: the inherited `scenes/main/main.tscn`) (PD-018). A level exposes what the shell
-  needs through its `LevelFacade` child; the shell binds to it when `LevelHost` loads the level.
-- Do not change the campus layout, extend the 3D-to-2D conversion, import external
-  campus maps, or replace approved pixel art. No Three.js or React Three Fiber.
-- Headless import can rewrite `*.import` files. Do not commit that churn unless intended.
-- No unverified campus claims or invented building data. Flag unknowns in
-  `docs/CAMPUS_REFERENCE.md`. Do not add real-campus labels before verification.
+- Typed GDScript (`var x: T`, typed signals and returns), `class_name` for reusable types, tabs. Do not reformat
+  existing files.
+- New files and IDs in `snake_case`, in `game/{scenes,scripts,data}/<domain>/`.
+- New keys are `InputMap` actions. Debug keys of the campus inspection scenes go through `CampusDebugKeys`.
+- Player-facing text is Vietnamese.
 
-## Art and Agent Sprite Forge
-- Read `docs/art/STYLE_GUIDE.md` and `docs/art/ASSET_PIPELINE.md` before art work.
-- Do not generate new placeholder art unless the user explicitly requests it. Repository
-  setup alone never authorizes generation. Use the installed Agent Sprite Forge skills
-  (`generate2dsprite`, `generate2dmap`, `video2dsprite`, routed via `generate2dmedia`) after
-  reading their `SKILL.md`. Use `codeart2d` only when code-drawn art is requested. If a skill is
-  unavailable, report it. Never install tools silently or substitute a paid image API.
-- These rules take priority over the Forge skills' own route order. A configured API key is not permission: ask before
-  a call to a paid API. When no permitted route exists, report it instead of switching to `codeart2d`.
-- References and production sources only in `game/references/` and `game/art_source/`
-  (`.gdignore`). Runtime exports go in `game/assets/`. Register images in
-  `docs/art/manifests/` before integration. Record provenance, rights and review.
-  A concept is not an approved sprite.
+## Protect existing work
+
+- Preserve uncommitted work, user assets and unrelated files. Commit or push only when asked. Never push to `main` (open
+  a pull request), and never deploy or publish without approval: `deploy/deploy.sh` and `android/publish.sh` reach
+  players.
+- **Generated files** are listed with their rebuild command in `tools/generated_files.json`. Never edit them by hand or
+  save them from the editor; change the source or the tool. A hook refuses such edits.
+- Do not commit `*.import` files that a headless import rewrote, or `.godot/`.
+- Never commit or print secrets: `.env` files, tokens, webhook URLs, keystores, `.key` or `.p12` files (`SECURITY.md`).
+  No model API key in client code. No paid API, new dependency or plugin without permission.
+- Do not change the campus layout, extend the 3D-to-2D conversion, import external campus maps or replace approved art.
+- No invented campus facts or labels: put unknowns in `CAMPUS_REFERENCE.md`.
+- Generate art only when the user asks for it, with the Sprite Forge skills if installed. These rules override the
+  skills' own route order: `codeart2d` only when code-drawn art is requested, and ask before any call to a paid API. If
+  no permitted route exists, say so.
 
 ## Testing requirements
-Run from the repository root. If `godot` is not on PATH, ask for or locate the Godot 4.7.2 editor binary (on Windows
-the `_console.exe` variant, so headless output is captured); never download another version.
-- **Python** (CI `python-tests`): `tools/run_python_checks.sh` is the authoritative list: `python tools/validate_repo.py`, the
-  generators' `--check` and every `tests/test_*.py`, several at a time.
-- **Node** (CI `python-tests`, the Discord tools): `cd tools/discord && npm test` (no `npm ci` needed for the tests).
-- **Godot** (CI `godot-tests`): `python tools/run_godot_suites.py --godot <Godot 4.7.2>` runs every check of
-  `game/tests/suites.txt` in order: the import (`--editor --quit`), the smoke run, the Web export check, every suite
-  and the builder freshness checks. It fails a check on a non-zero exit, a `SCRIPT ERROR` or a suite without its
-  summary line. `--only <text>` keeps the import plus the checks whose label or arguments contain the text; `--list`
-  prints the selection without running it.
-- **Everything, as CI does** (only when the user asks): `tools/ci_local.sh` tests the pushed commit merged with `main` and
-  posts the results to GitHub; `--no-status` posts nothing.
 
-Run only the checks of what the change adds or alters. CI runs everything on the pull request before it can merge:
-- **Markdown only:** check the content against the code, that relative links resolve, and `git diff --check`. CI
-  skips the Godot checks for a pull request that changes only `docs/` and `*.md`, but `python-tests` still runs (it
-  validates the manifests under `docs/`): run `python tools/validate_repo.py` when `docs/art/` or `docs/campus/` changes.
-- **A game change:** the import and the suites of the new or changed functions. Run `--only <text> --list` first and
-  confirm it lists at least one check besides "Import and parse": a filter that matches nothing runs only the import and
-  passes. Add the Python checks of the touched tools or data.
-- **A broad change** (the shell, the network protocol, the shared theme, several systems): the same, one `--only` run
-  for each area it affects.
-- Do not run a check again after it passed unless the code it covers has changed since. Run the full Godot suite or all
-  Python checks locally only when the user asks. If CI fails, fix it and run the failing check only.
+- **Python:** `<main checkout>/.venv/bin/python` (3.11+, `tools/requirements-dev.txt`). Worktrees share it:
+  `"$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.venv/bin"`. Put that folder first on `PATH`,
+  because the scripts call `python`. `tools/run_python_checks.sh` is the full list.
+- **Godot 4.7.2:** if `godot` is not on `PATH`, locate the binary or ask (on Windows the `_console.exe`); never download
+  another version. A new clone or worktree needs one import before anything runs:
+  `godot --headless --path game --editor --quit`.
+- **Suites:** `python tools/run_godot_suites.py --godot <Godot> --only <text>`. Run it with `--list` first: a filter that
+  matches nothing runs only the import and passes.
+- **Discord tools:** `cd tools/discord && npm test`.
 
-New logic needs a GDScript test (see `docs/TESTING_STRATEGY.md`), added to `game/tests/suites.txt` in the same PR.
-Never claim a test passed unless you ran it. Report exactly which checks ran, with their summary lines, and name the
-ones that did not.
+Run only what the change can affect; CI runs everything on the pull request.
 
-## Definition of Done
-- Acceptance criteria are met, and existing behaviour is preserved.
-- The checks for the change's scope ran and their results are reported accurately.
-- A person can follow the manual playtest instructions.
-- Docs are updated when public behaviour, architecture or a pattern decision changes.
-- Report: summary, files changed, tests performed, untested items, risks, next task.
+| Change | Run |
+|---|---|
+| Markdown | Facts against the code, links, `git diff --check` |
+| `docs/art/` | also `tools/validate_repo.py`, `tools/art/build_asset_index.py --check`; for `STYLE_GUIDE.md`, `tests/test_phase03_art.py` |
+| `docs/campus/`, `CAMPUS_REFERENCE.md` | also `tools/build_uit_campus.py --check`; `tests/test_web_size.py` |
+| Agent files (this one, skills, agents, hooks) | `python tools/check_ai_config.py` |
+| Game code or data | the suites of the changed functions, and the Python checks of the touched tools or data |
+| Shell, protocol, shared theme | the same, one `--only` run per affected area |
 
-## Documentation rules
-- One fact lives in one place. `docs/README.md` lists every doc and what it is for.
-- `docs/PROJECT_STATUS.md` holds the current state only: one short paragraph per area, the roadmap (the only one in
-  the repo), the latest test baseline, known issues, risks and open items. No dated entries, no branch names.
-- `docs/ARCHITECTURE.md` describes the running system by area and is edited in place when the code changes.
-- Feature docs (`BASKETBALL.md`, `CLASSROOM.md`, …) hold the current spec. When a design changes, edit it in place;
-  do not stack "round N" or rework sections. Code cites some section numbers (`CLASSROOM.md` §2, `PROGRESSION.md` §2.x
-  and others): keep those numbers stable or update the comments in the same PR.
-- Changelogs and test-run results go in the PR description and the git log, not in docs. History is not kept in the
-  tree; cite an old document with a GitHub permalink to a commit.
-- Language follows the reader: owner-facing docs (`GDD.md`, `PROJECT_STATUS.md`, feature specs, `PLAYTEST.md`,
-  `art/UI_STYLE.md`) are in Vietnamese; engineering docs for agents (this file, `ARCHITECTURE.md`, `PATTERN_DECISIONS.md`, `DESIGN_RATIONALE.md`,
-  `TESTING_STRATEGY.md`, `NETWORK_DEV.md`, `DEPLOYMENT.md`, art and campus docs) are in English. Do not mix within a file.
-- Pull request titles and descriptions are in English (owner's request). Player-facing Vietnamese text quoted from
-  the game stays as it is.
+- New logic needs a GDScript test, listed in `game/tests/suites.txt` in the same change.
+- Do not repeat a check that passed unless its code changed. Run the full suite or `tools/ci_local.sh` (it posts to
+  GitHub) only when the user asks.
+- Never claim a check passed unless you ran it, and name the ones you did not run.
 
-## Agent skills
-Project skills live in `.claude/skills/<name>/SKILL.md`: `godot-architecture`,
-`gameplay-feature`, `npc-development`, `pixel-art-integration`, `godot-testing`.
-Other agents (for example Codex) should read the matching `SKILL.md` as a checklist.
+## Code review rules
+
+Report only what affects correctness, security, data or a rule here. Always check:
+
+- An `@rpc` or a rule both sides simulate changed: `NetProtocol.VERSION` is raised (skill `network-change`).
+- The server checks size, login, room, rate and range of every client value, and a test covers the refusal.
+- No generated file was edited by hand, and no secret, `.import` churn or playtest shortcut is in the diff.
+- A new suite is in `suites.txt`. A runtime JSON file is in the `include_filter` of each preset
+  that reads it; server-only data (answers, word lists) only in `Linux Server`.
+- Callers of a changed signature are updated, tests included.
+
+## Documentation
+
+- One fact in one place; `docs/README.md` says what each document holds. Edit the current text; no changelogs, dated
+  notes or stacked revisions. History and test results go in the pull request and git.
+- Keep section numbers: code cites them.
+- `PROJECT_STATUS.md`, `PRODUCT.md`, `GDD.md`, feature specs, `PLAYTEST.md` and `UI_STYLE.md` are in Vietnamese;
+  engineering documents are in English. Pull request titles and descriptions are in English.
+- A decision goes in `PATTERN_DECISIONS.md`; a mistake that cost time and could happen again goes in `LESSONS.md`.
+
+## Skills and subagents
+
+Skills are in `.claude/skills/<name>/SKILL.md` (Codex: `.agents/skills/`, links to the same files). Use one when it fits:
+
+- `gameplay-feature`: player-facing behaviour. `npc-development`: NPCs and their lines.
+- `network-change`: RPCs, server rules, protocol version, database.
+- `godot-architecture`: a new system or pattern, or a change to a decision.
+- `pixel-art-integration`: put existing art into the game. `godot-testing`: write or fix tests.
+
+Read-only subagents: `change-reviewer` (a finished change), `docs-auditor` (documents against the code).

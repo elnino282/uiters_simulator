@@ -1,6 +1,6 @@
 {
   "schema": "upl.ground_v02_surfaces/1",
-  "note": "Surface of every Phase 01 court_or_plaza record (and targeted road exclusions) for the ground v02 overlay (PD-031). 'court' = green surround with a blue playing surface; 'none' = not drawn. 'basis' says what supports the choice; 'game choice' means no source shows what the real surface is. Read by res://scripts/campus/campus_ground_v02_builder.gd.",
+  "note": "Surface of every Phase 01 court_or_plaza record (and targeted road exclusions) for the ground v02 overlay (PD-031). 'court' = green surround with a blue playing surface; 'none' = not drawn. 'basis' says what supports the choice; 'game choice' means no source shows what the real surface is. 'hidden_pieces' lists single outlines that are not drawn (layer/record_index) and why. Read by res://scripts/campus/campus_ground_v02_builder.gd.",
   "courts": {
     "court_or_plaza_1355dcb5": {"surface": "court", "basis": "court rectangle beside Nhà phục vụ sinh viên; sports courts there in the 3D site and panoramas 26-29"},
     "court_or_plaza_1736d837": {"surface": "court", "basis": "as above"},
@@ -49,5 +49,18 @@
   "paving": {
     "ground_surface_unidentified_afab812e": {"surface": "none", "basis": "Scattered survey fragments along the north edge of the Gate 1 footpath. The continuous pavement_95957e27 covers this strip."},
     "ground_surface_unidentified_4e430567": {"surface": "none", "basis": "148 fragmented northern perimeter fence strips along fence_fa3dbe3f (-2233.3, -2900.2 .. -479.2, -2874.3); exposed as white pavement slivers across northern grass once road_31305141 is omitted"}
+  },
+  "hidden_pieces": {
+    "Lawn/lawn_7c516110_0": "stray sliver under the Sân cờ plaza",
+    "Pavement/pavement_95957e27_0_hole4": "stray sliver under the Sân cờ plaza",
+    "Pavement/pavement_95957e27_0_hole5": "stray sliver under the Sân cờ plaza",
+    "Verges/road_12bdbb69_0": "stray sliver under the Sân cờ plaza",
+    "Verges/road_12bdbb69_1": "stray sliver under the Sân cờ plaza",
+    "Kerbs/road_12bdbb69_0": "stray sliver under the Sân cờ plaza",
+    "Kerbs/road_12bdbb69_1": "stray sliver under the Sân cờ plaza",
+    "Roads/road_12bdbb69_0": "stray sliver under the Sân cờ plaza",
+    "Roads/road_12bdbb69_1": "stray sliver under the Sân cờ plaza",
+    "Pavement/pavement_490396e8_0": "paver strips framing the model marking court_marking_164e8dea beside Nhà ăn; removed with it (owner, 2026-12-09)",
+    "Markings/court_marking_164e8dea_0": "model marking beside Nhà ăn (materials B03_Apricot_Glow / J05_Violet_Prism, purpose unknown) that read as a second court next to the basketball court; removed (owner, 2026-12-09)"
   }
 }

@@ -25,7 +25,7 @@ function target() {
 }
 
 // A page as the script sees it. `fullscreen` false is a browser without the Fullscreen API (an iPhone's Safari).
-function page({ ua, touchPoints = 5, fullscreen = true, standalone = false, stored = null, wakeLock = true }) {
+function page({ ua, touchPoints = 5, fullscreen = true, standalone = false, stored = null, wakeLock = true, keyboard = false }) {
 	const canvas = target();
 	const button = target();
 	const hint = target();
@@ -39,7 +39,7 @@ function page({ ua, touchPoints = 5, fullscreen = true, standalone = false, stor
 		hasFocus() { return this.focused; },
 		getElementById: (id) => ({ canvas, 'uiters-rotate-fullscreen': button, 'uiters-rotate-locked': hint })[id],
 	});
-	const calls = { enter: [], exit: 0, lock: [], wake: [] };
+	const calls = { enter: [], exit: 0, lock: [], wake: [], keys: [] };
 	if (fullscreen) {
 		root.requestFullscreen = function (options) {
 			calls.enter.push([this, options]);
@@ -59,6 +59,12 @@ function page({ ua, touchPoints = 5, fullscreen = true, standalone = false, stor
 				calls.wake.push(type);
 				return Promise.resolve(target());
 			},
+		};
+	}
+	if (keyboard) {
+		navigator.keyboard = {
+			lock(keys) { calls.keys.push(...keys); return Promise.reject(new Error('refused')); },
+			unlock() { calls.keys.push('unlock'); },
 		};
 	}
 	const clock = { now: 10000 };
@@ -182,6 +188,19 @@ assert.equal(page({ ua: IPAD, touchPoints: 0 }).api.isMobile(), false);
 	}
 	assert.equal(p.api.enter(), true);
 	assert.equal(p.calls.enter.length, 1);
+	p.set(true); // A browser without the keyboard lock (Firefox, Safari) keeps Esc to itself.
+	p.set(false);
+}
+
+// Chrome and Edge give Esc, the game's Menu, to a fullscreen page that asks for it.
+{
+	const p = page({ ua: DESKTOP, touchPoints: 0, keyboard: true });
+	p.api.enter();
+	assert.deepEqual(p.calls.keys, []);
+	p.set(true);
+	assert.deepEqual(p.calls.keys, ['Escape']);
+	p.set(false);
+	assert.deepEqual(p.calls.keys, ['Escape', 'unlock']);
 }
 
 // Back on a phone: one history entry of the page's own, added at a touch once the game listens, and asked for again

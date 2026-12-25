@@ -16,7 +16,8 @@ extends Control
 ## The title screen is not changed: it is loaded here and added under TitleHost, so the music this scene owns plays
 ## on over it without an autoload. Bắt đầu on the title takes the music down; the title then changes the scene and
 ## this one goes with it. Coming back in the same run (Đăng xuất) skips the press and the intro.
-## Web and desktop load the title and the game shell before the intro. Android loads each scene when entering it
+## Web and desktop load the title and the game shell before the intro, after this screen's first frame: the load holds
+## the main thread for seconds. Android loads each scene when entering it
 ## so the logo and voice can start while the heavier scenes are still unloaded. The splash also opens a short
 ## connection to wake up the server route; NetClient owns the real connection.
 
@@ -38,6 +39,11 @@ const LIBRARY := &"boot"
 const PAGE_DONE_JS := "(window.uitersOpening === undefined || window.uitersOpeningDone === true) ? 1 : 0"
 ## The light screen closes in steps of this many pixels, as the title's ink shutter does.
 const SHUTTER_STEP := 20.0
+## Web, in the prompt's place while the scenes load: the line the page's loading screen ends on (web/shell.html).
+const LOADING_TEXT := "Đang khởi động…"
+## The load starts in this frame of the run: the engine draws its first one inside the page's own start-up, so on the Web
+## only the second reaches the screen.
+const FRAMES_BEFORE_LOAD := 3
 ## Seconds the prompt is shown, then hidden, while it waits for the press.
 const PROMPT_BLINK := 0.6
 ## A gap this long between two frames (a tab in the background, a slow load) hides which probe opened first, or outlasts
@@ -92,6 +98,8 @@ var logo_block: int = 0:
 			_logo.modulate = Color.WHITE if value > 0 else Color.TRANSPARENT
 			(_logo.material as ShaderMaterial).set_shader_parameter(&"block", float(maxi(value, 1)))
 
+## The title and the shell are loading ahead: no press yet.
+var _loading: bool = false
 var _blink: float = 0.0
 var _title_revealed: bool = false
 ## True once the player pressed for the game: the intro then ends in it.
@@ -133,11 +141,10 @@ func _ready() -> void:
 	logo_block = 0
 	shutter = 1.0
 	_build_animations()
-	if preload_scenes and not is_android:
-		for path: String in [TITLE_SCENE, TitleScreen.GAME_SCENE]:
-			_preloaded[path] = load(path) as PackedScene
 	if not opening_done.is_valid():
 		opening_done = page_opening_done
+	if preload_scenes and not is_android:
+		await _load_ahead()
 	if probe_url == "?":
 		# A headless run has no player to warm a route up for.
 		probe_url = "" if DisplayServer.get_name() == "headless" else NetConfig.server_url()
@@ -152,12 +159,28 @@ func _ready() -> void:
 		begin_intro()
 
 
+## Loads the title and the shell once the screen has been drawn.
+func _load_ahead() -> void:
+	_loading = true
+	if is_web and not intro_played:
+		logo_block = 1
+		_prompt.text = LOADING_TEXT
+		_prompt.show()
+	for i in FRAMES_BEFORE_LOAD:
+		await get_tree().process_frame
+	for path: String in [TITLE_SCENE, TitleScreen.GAME_SCENE]:
+		_preloaded[path] = load(path) as PackedScene
+	_prompt.hide()
+	_prompt.text = config.press_text
+	_loading = false
+
+
 func _process(delta: float) -> void:
 	WindowFit.apply(get_window())
 	_poll_probe(delta)
 	match state:
 		State.WAIT_PAGE:
-			if is_web and opening_done.call():
+			if is_web and not _loading and opening_done.call():
 				state = State.PRESS
 				_prompt.show()
 				_blink = 0.0

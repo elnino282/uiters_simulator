@@ -199,6 +199,7 @@ func _on_retry() -> void:
 func _on_connected() -> void:
 	if _resuming:
 		screen.set_reconnecting(ConnectionScreen.REJOINING)
+		_await_answer()
 		return
 	if _starting:
 		# The protocol handshake completed. Keep the cover until the server sends the login options.
@@ -219,10 +220,18 @@ func _on_auth_info(_dev_login: bool, _client_id: String, _nonce: String) -> void
 		screen.close()
 
 
+## While resuming, a step the server leaves without an answer (the link died again, or a join over the server's rate)
+## closes the connection after SILENCE_SECONDS, which starts the next attempt. The next step or an answer calls it off.
+func _await_answer() -> void:
+	_plan += 1
+	_later(NetClient.SILENCE_SECONDS, net.close_silent)
+
+
 ## The shell's turn at auth_info and logged_in while resuming: log in again, then join the room again. False when
 ## there is nothing to repeat (the shell then shows its own screen).
 func resume_login() -> bool:
 	if _resuming and net.resume_login():
+		_await_answer()
 		return true
 	_stop(true)
 	return false
@@ -230,6 +239,7 @@ func resume_login() -> bool:
 
 func resume_room() -> bool:
 	if _resuming and net.resume_room():
+		_await_answer()
 		return true
 	_stop(false)
 	return false
@@ -242,7 +252,7 @@ func _on_login_refused(reason: LoginRules.Refusal) -> void:
 	if reason == LoginRules.Refusal.ALREADY_ONLINE and _login_tries < LOGIN_TRIES:
 		_plan += 1
 		screen.set_reconnecting(ConnectionScreen.PREVIOUS_SESSION)
-		_later(LOGIN_DELAY, func() -> void: net.resume_login())
+		_later(LOGIN_DELAY, resume_login)
 		return
 	_stop(true)
 

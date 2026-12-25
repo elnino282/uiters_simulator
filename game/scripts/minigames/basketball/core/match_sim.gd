@@ -712,7 +712,8 @@ func _release_shot(athlete: AthleteState, is_super: bool) -> void:
 		error *= 1.0 if rng.randf() < 0.5 else -1.0
 	var from := hand_of(athlete)
 	var rim_z := params.ball.rim_z
-	_launch(from, Vector3(0.0, error, rim_z), side, maxf(from.z, rim_z) + params.ball.arc_height)
+	var lift := maxf(absf(hoop.x - from.x) - params.arc_range, 0.0) * params.arc_per_px
+	_launch(from, Vector3(0.0, error, rim_z), side, maxf(from.z, rim_z) + params.ball.arc_height + lift)
 	ball_mode = BallMode.SHOT
 	shot_super = is_super
 	shot_points = MatchRules.points_for(athlete.pos, hoop, false, params)
@@ -725,12 +726,15 @@ func _release_shot(athlete: AthleteState, is_super: bool) -> void:
 	event.emit(tick, &"shot", athlete.seat, roundi(quality * 100.0))
 
 
-## Starts the ball's flight from court point `from` in the frame of rim `side`; `to` is already in that frame.
+## Starts the ball's flight from court point `from` in the frame of rim `side`; `to` is already in that frame. BallSim
+## takes gravity off before it moves the ball: half a step of it is given back, or a long shot falls short of `to`.
 func _launch(from: Vector3, to: Vector3, side: int, apex: float) -> void:
 	frame_side = side
 	var start := _to_local(from, side)
 	ball.hold(start)
-	ball.launch(ShotSolver.velocity_for(start, to, apex, params.ball.gravity))
+	var velocity := ShotSolver.velocity_for(start, to, apex, params.ball.gravity)
+	velocity.z += params.ball.gravity * STEP * 0.5
+	ball.launch(velocity)
 
 
 func _leave_hand(seat: int, locked_for: int) -> void:

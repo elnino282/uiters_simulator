@@ -7,7 +7,7 @@ them is a claim about the real campus:
 
 | ID | Position (main-scene px) | Basis |
 |---|---|---|
-| `loc_gate_a_arrival` | (-4, -150) | Just inside Gate A spawn; convenience point |
+| `loc_gate_a_arrival` | (-4, -70), 220 x 40 | Just inside Gate A, across the whole opening, so that every way in passes it; convenience point |
 | `loc_toa_a_front` | (-716, -436), r 40 | Next to the front-most corner of the Tòa A draft footprint (`building_sprites.json` pivot). No real entrance, door or access route is implied. |
 | `npc_guide_an` | (40, -168) until 2026-11-11, now (-262, -866) | Was near spawn as the quest giver; now behind the card desk (below) |
 | `npc_student_binh` | (-466, -2262) | Beside `loc_cafe_voi`, in front of the Canteen (VS4, 2026-11-11); game choice, not a campus claim |

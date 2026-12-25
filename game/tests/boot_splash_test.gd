@@ -377,6 +377,7 @@ func _test_return_in_the_same_run() -> void:
 ## Before it plays, the splash loads the title and the shell, and keeps them for the title's Bắt đầu.
 func _test_preload() -> void:
 	var splash := await _mount({"preload_scenes": true})
+	await ticks(2)
 	check_eq(splash.preloaded(), PackedStringArray([BootSplash.TITLE_SCENE, TitleScreen.GAME_SCENE]), "The title and the shell are loaded ahead")
 	check(ResourceLoader.has_cached(TitleScreen.GAME_SCENE), "so the title's own load of the shell is a cache hit")
 	await tap_action(&"ui_cancel")

@@ -62,7 +62,7 @@ Trận riêng dưới đây là giao hữu xuyên phòng.
    và độ trễ xác nhận thao tác ước tính. Khi trễ từ 150 ms hoặc lâu chưa có cập nhật, chỉ báo mạng đổi màu.
    Mỗi lần giao có 15 giây. Quá giờ mất điểm, hai lần giao liên tiếp của cùng người đó quá giờ
    thì thua trận. Mở menu vẫn chạy đồng hồ và trận.
-5. Mất kết nối giữa loạt đánh thì quả bóng đó vẫn chơi nốt, vợt của người vắng không đỡ; rớt mạng không giữ lại được
+5. Mất kết nối giữa loạt đánh (kể cả khi máy không gửi gì quá 5 giây, như đứt sóng hay ẩn tab) thì quả bóng đó vẫn chơi nốt, vợt của người vắng không đỡ; rớt mạng không giữ lại được
    một quả sắp thua. Tới lần giao kế tiếp trận đứng yên chờ, tối đa 30 giây một lần và 60 giây cả trận cho mỗi người (tính
    cả các lần đếm ngược khi quay lại). Đăng nhập lại đúng tài khoản trong hạn để nhận lại ghế và đếm ngược 3 giây trước
    khi chơi tiếp; màn của người ở lại giữ nguyên. Rời trận, hết hạn nối lại hoặc rớt mạng khi 60 giây đó không còn đủ thì thua;

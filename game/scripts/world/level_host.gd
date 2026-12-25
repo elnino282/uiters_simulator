@@ -27,11 +27,11 @@ const COVER_LOGIN := &"login"
 var current: Node = null
 ## The cached level while another one is active (only one at a time).
 var cached: Node = null
-## The cached level's canvas layers that were visible (a hidden Node2D does not hide them).
-var _hidden_layers: Array[CanvasLayer] = []
-## The current level while a full-screen minigame covers it, and its canvas layers that were visible.
+## What _stop() hid in the cached level: canvas layers and people that were visible.
+var _hidden: Array[Node] = []
+## The current level while a full-screen minigame covers it, and what _stop() hid in it.
 var _covered: Node = null
-var _covered_layers: Array[CanvasLayer] = []
+var _covered_hidden: Array[Node] = []
 ## What covers the level now (COVER_MINIGAME, COVER_LOGIN).
 var _covers: Dictionary[StringName, bool] = {}
 
@@ -110,10 +110,10 @@ func cover(on: bool, by: StringName = COVER_MINIGAME) -> void:
 		_covers.erase(by)
 	if not _covers.is_empty() and _covered == null and current != null:
 		_covered = current
-		_stop(current, _covered_layers)
+		_stop(current, _covered_hidden)
 	elif _covers.is_empty() and _covered != null:
 		if is_instance_valid(_covered):
-			_resume(_covered, _covered_layers)
+			_resume(_covered, _covered_hidden)
 		_covered = null
 
 
@@ -167,7 +167,7 @@ func _free(level: Node) -> void:
 
 ## Hides a level and stops it (its bodies and areas leave physics); its canvas layers are hidden too.
 func _park(level: Node) -> void:
-	_stop(level, _hidden_layers)
+	_stop(level, _hidden)
 	var map := (level.get_node_or_null(FACADE_NAME) as LevelFacade).campus_map if level.has_node(FACADE_NAME) else null
 	if map != null:
 		map.hide()
@@ -181,30 +181,38 @@ func _unpark(level: Node) -> void:
 		map.visibility_changed.disconnect(_show_away_map)
 		map.hide()
 		map.process_mode = Node.PROCESS_MODE_INHERIT
-	_resume(level, _hidden_layers)
+	_resume(level, _hidden)
 
 
-## Hides a level and its canvas layers (those it hid go in `layers`) and stops it.
-func _stop(level: Node, layers: Array[CanvasLayer]) -> void:
+## Stops a level and takes it off the screen; the canvas layers and people it hid go in `hidden`. The level's root leaves
+## every visibility layer instead of being hidden: `visible` would redraw all its thousands of nodes in the one frame
+## that shows it again, a freeze of up to half a second on a phone-class CPU. The root's `visible` therefore stays true, so
+## whatever goes by is_visible_in_tree() is hidden on its own: the canvas layers, which a parent does not hide either,
+## and the people (their name tags draw on the window's canvas, OverheadLabels).
+func _stop(level: Node, hidden: Array[Node]) -> void:
 	level.process_mode = Node.PROCESS_MODE_DISABLED
 	if level is CanvasItem:
-		(level as CanvasItem).visible = false
-	layers.clear()
-	for layer: CanvasLayer in level.find_children("*", "CanvasLayer", true, false):
-		if layer.visible:
-			layer.visible = false
-			layers.append(layer)
+		(level as CanvasItem).visibility_layer = 0
+	hidden.clear()
+	var level_facade := level.get_node_or_null(FACADE_NAME) as LevelFacade
+	var parts := level.find_children("*", "CanvasLayer", true, false)
+	if level_facade != null:
+		parts.append_array(level_facade.people())
+	for part in parts:
+		if part.get(&"visible"):
+			part.set(&"visible", false)
+			hidden.append(part)
 
 
-## Shows and runs again a level _stop() hid, with the canvas layers in `layers`.
-func _resume(level: Node, layers: Array[CanvasLayer]) -> void:
+## Shows and runs again a level _stop() stopped, with what it hid.
+func _resume(level: Node, hidden: Array[Node]) -> void:
 	level.process_mode = Node.PROCESS_MODE_INHERIT
 	if level is CanvasItem:
-		(level as CanvasItem).visible = true
-	for layer in layers:
-		if is_instance_valid(layer):
-			layer.visible = true
-	layers.clear()
+		(level as CanvasItem).visibility_layer = 1
+	for part in hidden:
+		if is_instance_valid(part):
+			part.set(&"visible", true)
+	hidden.clear()
 
 
 ## The parked level's map opened or closed: the canvas layer it lives in shows with it.

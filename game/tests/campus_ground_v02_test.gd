@@ -25,6 +25,7 @@ func run_tests() -> void:
 	if overlay == null:
 		return
 	_test_display_only()
+	_test_runs()
 	_test_coverage()
 	_test_surfaces()
 	_test_phase1a_cleanup()
@@ -49,18 +50,49 @@ func _test_display_only() -> void:
 	check_eq(names, PackedStringArray(CampusGroundV02Builder.LAYERS), "Layers are in draw order")
 
 
-func _ids(layer_name: String) -> Dictionary:
+## Each canvas item of the ground costs a draw call and a cull in every frame outdoors, so consecutive outlines with the
+## same surface share one, and none of the 2,150 outlines is lost in it.
+func _test_runs() -> void:
+	var runs := overlay.find_children("*", "Polygon2D", true, false)
+	check(runs.size() < 60, "The ground is a few polygon nodes, not one for each outline (%d)" % runs.size())
+	check(overlay.global_transform == Transform2D.IDENTITY, "The overlay stands at the origin, so its pieces are in world coordinates")
+	var count := 0
+	for layer_name in CampusGroundV02Builder.LAYERS:
+		count += _pieces(layer_name).size()
+	check(count > 2000, "It draws every outline (%d)" % count)
+	check(builder.hidden_pieces.size() > 0, "The surface table names the outlines that are not drawn")
+	for path: String in builder.hidden_pieces:
+		check(_piece(path.get_slice("/", 0), path.get_slice("/", 1)) == null, "%s is not drawn" % path)
+
+
+func _pieces(layer_name: String) -> Array[CampusGroundV02Builder.Piece]:
+	return CampusGroundV02Builder.pieces(overlay.get_node(layer_name))
+
+
+func _piece(layer_name: String, piece_name: String) -> CampusGroundV02Builder.Piece:
+	for piece in _pieces(layer_name):
+		if piece.name == piece_name:
+			return piece
+	return null
+
+
+## The records drawn in a layer; with `hidden`, those with a piece the surface table hides too.
+func _ids(layer_name: String, hidden: bool = false) -> Dictionary:
 	var ids := {}
-	for node in overlay.get_node(layer_name).get_children():
-		ids[node.get_meta(&"campus_id", "")] = true
+	for piece in _pieces(layer_name):
+		ids[piece.campus_id] = true
+	if hidden:
+		for path: String in builder.hidden_pieces:
+			if path.get_slice("/", 0) == layer_name:
+				ids[path.get_slice("/", 1).rsplit("_", true, 1)[0]] = true
 	return ids
 
 
 func _test_coverage() -> void:
 	var missing := PackedStringArray()
-	var roads := _ids("Roads")
-	var kerbs := _ids("Kerbs")
-	var verges := _ids("Verges")
+	var roads := _ids("Roads", true)
+	var kerbs := _ids("Kerbs", true)
+	var verges := _ids("Verges", true)
 	for rec in result.records_in(["road"]):
 		var road_entry: Dictionary = builder.road_surfaces.get(rec.id, {})
 		if road_entry.get("surface", "road") == "none":
@@ -71,12 +103,12 @@ func _test_coverage() -> void:
 		if not (roads.has(rec.id) and kerbs.has(rec.id) and verges.has(rec.id)):
 			missing.append(rec.id)
 	check(missing.is_empty(), "Every road record has asphalt, a kerb and a paved verge (%s)" % [missing])
-	var lawns := _ids("Lawn")
+	var lawns := _ids("Lawn", true)
 	var lawn_missing := 0
 	for rec in result.records_in(["lawn"]):
 		lawn_missing += 0 if lawns.has(rec.id) else 1
 	check(lawn_missing == 0, "Every lawn record is drawn (%d missing)" % lawn_missing)
-	var paving := _ids("Pavement")
+	var paving := _ids("Pavement", true)
 	var paving_missing := PackedStringArray()
 	for rec in result.records_in(["pavement", "walkway", "ground_surface_unidentified"]):
 		var paving_entry: Dictionary = builder.paving_surfaces.get(rec.id, {})
@@ -89,9 +121,9 @@ func _test_coverage() -> void:
 	check(paving_missing.is_empty(), "Every paving record is drawn (%s)" % [paving_missing])
 	var invalid := PackedStringArray()
 	for layer in overlay.get_children():
-		for node in layer.get_children():
-			if Geometry2D.triangulate_polygon((node as Polygon2D).polygon).is_empty():
-				invalid.append("%s/%s" % [layer.name, node.name])
+		for piece in _pieces(layer.name):
+			if Geometry2D.triangulate_polygon(piece.polygon).is_empty():
+				invalid.append("%s/%s" % [layer.name, piece.name])
 	check(invalid.is_empty(), "Every saved ground polygon triangulates after rounding (%s)" % [invalid])
 
 
@@ -111,8 +143,8 @@ func _test_surfaces() -> void:
 
 
 func _test_phase1a_cleanup() -> void:
-	var road_patch := overlay.get_node_or_null("Roads/road_cb2cbab6_7") as Polygon2D
-	var kerb_patch := overlay.get_node_or_null("Kerbs/road_cb2cbab6_7") as Polygon2D
+	var road_patch := _piece("Roads", "road_cb2cbab6_7")
+	var kerb_patch := _piece("Kerbs", "road_cb2cbab6_7")
 	var cafe_voi_gap := Vector2(-273.0, -2390.0)
 	check(road_patch != null and Geometry2D.is_point_in_polygon(cafe_voi_gap, road_patch.polygon),
 		"Café Vối road patch fills the isolated pavement cutout")
@@ -132,10 +164,9 @@ func _test_phase1a_cleanup() -> void:
 	]
 	var north_hits := 0
 	var toa_d_east_courtyard := false
-	for node in overlay.get_node("Pavement").get_children():
-		if node.get_meta(&"campus_id", "") != &"pavement_95957e27":
+	for poly in _pieces("Pavement"):
+		if poly.campus_id != "pavement_95957e27":
 			continue
-		var poly := node as Polygon2D
 		if Geometry2D.is_point_in_polygon(Vector2(290.0, -2580.0), poly.polygon):
 			toa_d_east_courtyard = true
 		for pt in north_spike_points:
@@ -151,10 +182,9 @@ func _test_phase1a_cleanup() -> void:
 	]
 	var stray_hits := 0
 	var paved_beside_b := false
-	for node in overlay.get_node("Pavement").get_children():
-		if node.get_meta(&"campus_id", "") != &"walkway_773fd6da":
+	for poly in _pieces("Pavement"):
+		if poly.campus_id != "walkway_773fd6da":
 			continue
-		var poly := node as Polygon2D
 		if Geometry2D.is_point_in_polygon(Vector2(-540, -1490), poly.polygon):
 			paved_beside_b = not Geometry2D.triangulate_polygon(poly.polygon).is_empty()
 		for pt in streak_points:
@@ -172,10 +202,9 @@ func _test_phase1a_cleanup() -> void:
 	}
 	var leaked_2b1 := PackedStringArray()
 	for layer_name in ["Roads", "Kerbs", "Verges"]:
-		for node in overlay.get_node(layer_name).get_children():
-			var cid: StringName = node.get_meta(&"campus_id", &"")
-			if excluded_2b1.has(cid):
-				leaked_2b1.append("%s/%s" % [layer_name, node.name])
+		for piece in _pieces(layer_name):
+			if excluded_2b1.has(piece.campus_id):
+				leaked_2b1.append("%s/%s" % [layer_name, piece.name])
 	check(leaked_2b1.is_empty(), "No Phase 2B.1 excluded road fragments remain (%s)" % [leaked_2b1])
 
 
@@ -184,7 +213,7 @@ func _test_northwest_paving() -> void:
 		["pavement_d535c37d_0", Vector2(-1475.5, -1741), Vector2(-2066, -1671)],
 		["pavement_95957e27_0", Vector2(-1266, -1841.5), Vector2(-1692, -1792)],
 	]:
-		var ring := (overlay.get_node("Pavement/" + edge[0]) as Polygon2D).polygon
+		var ring := _piece("Pavement", edge[0]).polygon
 		var start := ring.find(edge[1])
 		check(start >= 0 and ring[(start + 1) % ring.size()] == edge[2], "Straight Gate 1 verge on %s" % edge[0])
 	# Sample the closed verge notches, both links to the upper courts and
@@ -196,15 +225,14 @@ func _test_northwest_paving() -> void:
 	])
 	for point in gaps:
 		var paved := false
-		for node in overlay.get_node("Pavement").get_children():
-			var poly := node as Polygon2D
+		for poly in _pieces("Pavement"):
 			if Geometry2D.is_point_in_polygon(point, poly.polygon):
-				paved = poly.texture.resource_path == CampusGroundV02Builder.TEXTURES["paver"]
+				paved = poly.surface == "paver"
 		check(paved, "Continuous paving at the northwest courts %s" % point)
 
 
 func _test_avenues() -> void:
-	var road := (overlay.get_node("Roads/road_cb2cbab6_7") as Polygon2D).polygon
+	var road := _piece("Roads", "road_cb2cbab6_7").polygon
 	for edge in [
 		[Vector2(-1886, -137), Vector2(-78, -177.5)],
 		[Vector2(-78, -177.5), Vector2(-94.5, -798)],
@@ -215,7 +243,7 @@ func _test_avenues() -> void:
 	var rim := overlay.get_node("Edging")
 	check(rim.get_child_count() > 0 and rim.get_index() < overlay.get_node("Pavement").get_index(),
 		"Lawn edging stays below junctions and painted paving")
-	var east := overlay.get_node("Pavement/EastWalkLawn") as Polygon2D
+	var east := _piece("Pavement", "EastWalkLawn")
 	check(Geometry2D.is_point_in_polygon(Vector2(-196, -1294), east.polygon), "The covered walk has a continuous lawn")
 
 
@@ -226,18 +254,13 @@ func _test_phase2b2_sidewalks() -> void:
 	var lawn_holes: Array[PackedVector2Array] = []
 	var road_polys: Array[PackedVector2Array] = []
 	for layer_name in ["Pavement", "Verges"]:
-		for node in overlay.get_node(layer_name).get_children():
-			var p := node as Polygon2D
-			if p == null or not p.visible:
-				continue
-			if p.texture != null and p.texture.resource_path.contains("grass"):
+		for p in _pieces(layer_name):
+			if p.surface == "grass":
 				lawn_holes.append(p.polygon)
 			else:
 				paver_polys.append(p.polygon)
-	for node in overlay.get_node("Roads").get_children():
-		var p := node as Polygon2D
-		if p != null and p.visible:
-			road_polys.append(p.polygon)
+	for p in _pieces("Roads"):
+		road_polys.append(p.polygon)
 
 	# 1. Measure perpendicular paver-only width directly on the final polygons across straight, diagonal & curved segments.
 	# Each ray starts inside the road asphalt and marches outward across kerb -> paver -> grass.
@@ -286,7 +309,7 @@ func _test_phase2b2_sidewalks() -> void:
 				label, w_px, MIN_SIDEWALK_PX, MOTORBIKE_WIDTH_PX])
 
 	# 2. Verify smooth curve vertex density on Tòa E east curve and zero sharp spikes (<25 deg) on Verges/road_cb2cbab6_7.
-	var main_verge := overlay.get_node_or_null("Verges/road_cb2cbab6_7") as Polygon2D
+	var main_verge := _piece("Verges", "road_cb2cbab6_7")
 	check(main_verge != null, "Verges/road_cb2cbab6_7 exists")
 	if main_verge != null:
 		var vp := main_verge.polygon
@@ -308,10 +331,9 @@ func _test_phase2b2_sidewalks() -> void:
 
 	# 3. Verify the 4 isolated 6-7 px^2 walkway_b04c6b0e crumbs west of Tòa A are removed.
 	var crumb_hits := 0
-	for node in overlay.get_node("Pavement").get_children():
-		if node.get_meta(&"campus_id", "") != &"walkway_b04c6b0e":
+	for poly in _pieces("Pavement"):
+		if poly.campus_id != "walkway_b04c6b0e":
 			continue
-		var poly := node as Polygon2D
 		for pt in [Vector2(-1075.9, -806.5), Vector2(-1076.6, -842.6), Vector2(-1076.8, -846.3), Vector2(-1076.9, -849.9)]:
 			if Geometry2D.is_point_in_polygon(pt, poly.polygon):
 				crumb_hits += 1
@@ -368,7 +390,7 @@ func _test_phase2b2_sidewalks() -> void:
 		var clear := space.intersect_shape(sweep, 1).is_empty()
 		sweep.motion = end - start
 		check(clear and space.cast_motion(sweep)[0] == 1.0, "18 px sidewalk clear from %s to %s" % [start, end])
-		var kerb := (overlay.get_node("Kerbs/road_cb2cbab6_7") as Polygon2D).polygon
+		var kerb := _piece("Kerbs", "road_cb2cbab6_7").polygon
 		var margin := INF
 		for i in kerb.size():
 			var pair := Geometry2D.get_closest_points_between_segments(start, end, kerb[i - 1], kerb[i])

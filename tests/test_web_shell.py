@@ -27,7 +27,7 @@ class WebShellMobileTests(unittest.TestCase):
         self.assertIn('window/stretch/scale_mode="integer"', project)
         self.assertIn("window.addEventListener('resize', checkStageSize)", html)
         self.assertIn("Math.max(1, Math.floor(fit))", html)
-        self.assertIn("window.uitersFit(Math.round(window.innerWidth * ratio), Math.round(window.innerHeight * ratio)", html)
+        self.assertIn("window.uitersFit(width, height, BASE_W, BASE_H)", html)
         self.assertIn("stage.style.width = view.width / ratio", html)
         self.assertIn("window.uitersFit(canvas.width, canvas.height, baseW, baseH)", html)
 
@@ -64,6 +64,18 @@ class WebShellMobileTests(unittest.TestCase):
         result = subprocess.run(["node", str(ROOT / "tests/web_screen.mjs"), str(ROOT / "game/web/shell.html")],
                                 capture_output=True, text=True, encoding="utf-8", timeout=20)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "The page's script runs in Node.js")
+    def test_canvas_start_and_failures(self) -> None:
+        # The canvas in device pixels, a lost WebGL context, a crash, an engine that cannot start, the scissor answer.
+        result = subprocess.run(["node", str(ROOT / "tests/web_page.mjs"), str(ROOT / "game/web/shell.html")],
+                                capture_output=True, text=True, encoding="utf-8", timeout=20)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        # The page sizes the canvas, so the engine of the presets that use this page must not.
+        presets = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")
+        for block in presets.split("\nname=")[1:]:
+            if 'html/custom_html_shell="res://web/shell.html"' in block:
+                self.assertIn("\nhtml/canvas_resize_policy=0\n", block)
 
     @unittest.skipUnless(shutil.which("node"), "The page's script runs in Node.js")
     def test_keyboard_api(self) -> None:

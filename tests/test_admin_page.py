@@ -28,11 +28,13 @@ class AdminPageTests(unittest.TestCase):
 
     def test_player_text_never_becomes_html(self) -> None:
         scripts = sorted((ROOT / "game/web/admin").glob("*.js"))
-        self.assertEqual([path.name for path in scripts], ["admin.js", "lib.js"])
+        self.assertEqual([path.name for path in scripts], ["admin.js", "charts.js", "dom.js", "lib.js", "numbers.js"])
         for path in scripts:
             script = path.read_text(encoding="utf-8")
             for risky in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "localStorage", "document.cookie"):
                 self.assertNotIn(risky, script)
+            for module in re.findall(r"(?m)from '(.+?)';", script):
+                self.assertTrue((path.parent / module).is_file(), f"{path.name} imports {module}")
 
     @unittest.skipUnless(shutil.which("node"), "the page's functions need Node.js")
     def test_the_functions_of_the_page(self) -> None:
@@ -41,13 +43,18 @@ class AdminPageTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_every_request_of_the_page_exists_on_the_server(self) -> None:
-        script = read("game/web/admin/admin.js")
-        server = read("game/scripts/net/server_admin.gd")
+        script = read("game/web/admin/admin.js") + read("game/web/admin/numbers.js")
+        server = read("game/scripts/net/server_admin.gd") + read("game/scripts/net/server_analytics.gd")
         paths = set(re.findall(r"(?:api|act|confirmed)\('(\w+)'", script)) | set(re.findall(r"change\('(question_\w+)'", script)) | {"mute", "ban"}
         self.assertGreater(len(paths), 20)
         self.assertLessEqual({"sign_out", "rename", "wipe_scores", "question_hide", "question_revert"}, paths)
         for path in paths:
             self.assertIn(f'"{path}"', server)
+        # A lost answer of one of these leaves nothing in doubt.
+        reads = re.search(r"const READS = \[(.*?)\]", script).group(1)
+        for path in re.findall(r'"(\w+)": _', read("game/scripts/net/server_analytics.gd").split("func routes")[1].split("\n\n")[0]) + ["live"]:
+            self.assertIn(f"'{path}'", reads)
+            self.assertIn(path, paths)
 
     def test_every_audited_action_has_a_name(self) -> None:
         script = read("game/web/admin/admin.js")
@@ -59,13 +66,19 @@ class AdminPageTests(unittest.TestCase):
         self.assertEqual(used - names, set())
 
     def test_the_words_cover_the_game(self) -> None:
-        script = read("game/web/admin/admin.js")
+        script = read("game/web/admin/admin.js") + read("game/web/admin/dom.js")
         rules = read("game/scripts/net/admin_rules.gd").split("const METRICS := {")[1].split("\n}")[0]
         for word in re.findall(r'"(\w+)":', rules):
             self.assertRegex(script, rf"\b{word}: '")
         subjects = re.search(r"const SUBJECTS.*?= \[(.*?)\]", read("game/scripts/minigames/classroom/core/question_bank.gd")).group(1)
         named = script.split("const SUBJECTS = {")[1].split("};")[0]
         self.assertEqual(re.findall(r'&"(\w+)"', subjects), re.findall(r"(\w+): '", named))
+        sources = read("game/scripts/progression/drl_rules.gd").split("const POINTS")[0]
+        numbers = read("game/web/admin/numbers.js").split("const SOURCES = {")[1].split("};")[0]
+        for source in re.findall(r'(?m)^const \w+ := "(\w+)"', sources):
+            self.assertRegex(numbers, rf"\b{source}: '")
+        kept = re.search(r"const KEEP_DAYS := (\d+)", read("game/scripts/net/server_activity.gd")).group(1)
+        self.assertIn(f"export const KEPT_DAYS = {kept};", read("game/web/admin/lib.js"))
 
 
 class AdminServingTests(unittest.TestCase):

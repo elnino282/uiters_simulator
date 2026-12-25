@@ -246,8 +246,12 @@ func _test_structure() -> void:
 	for block in ["BikesD", "BikesE", "BikesF", "BikesG"]:
 		check(parking.has_node("Lane/L3/" + block + "/Bike00"), "The asphalt apron has row " + block)
 	var branch := ground.get_node("NorthLotPath") as Polygon2D
-	var source := main.get_node("CampusGroundV02/Pavement/pavement_d535c37d_0") as Polygon2D
-	check(branch.texture != null and branch.texture.resource_path.ends_with("uit_paver_v03.png") and not Geometry2D.intersect_polygons(branch.polygon, source.polygon).is_empty(),
+	var linked := false
+	for piece in CampusGroundV02Builder.pieces(main.get_node("CampusGroundV02/Pavement")):
+		if piece.name == "pavement_d535c37d_0":
+			linked = not Geometry2D.intersect_polygons(branch.polygon, piece.polygon).is_empty()
+			break
+	check(linked and branch.texture != null and branch.texture.resource_path.ends_with("uit_paver_v03.png"),
 		"The link continues the tree-lined pavement from Gate1 with v03 tiles")
 	var uneven := PackedInt32Array()
 	for x in range(-1820, -1489, 8):
