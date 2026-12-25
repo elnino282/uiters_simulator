@@ -44,7 +44,7 @@
 - **Online 1v1:** challenge friends in basketball, head football, badminton, table tennis and pool.
 - **Progression:** create a student, collect outfits and earn ĐRL points through the school years. Scores and daily
   challenges are kept on the server.
-- **Cross-platform:** desktop and mobile browsers, keyboard or touch controls, Google sign-in.
+- **Cross-platform:** desktop and mobile browsers and an Android app (APK), keyboard or touch controls, Google sign-in.
 - **Community and safety:** join the [Discord server](https://discord.gg/MAzgd4v8MP) from the title screen and link your Discord account so friends can
   find you; hide, block or report a player from their card.
 
@@ -93,6 +93,12 @@ find you.
 
 Requires [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) Standard.
 
+Import the project once per clone or worktree. Without this step the game and the server do not start correctly:
+
+```sh
+godot --headless --path game --editor --quit
+```
+
 Start a local server:
 
 ```sh
@@ -111,9 +117,12 @@ In VS Code, install Godot Tools and set `godotTools.editorPath.godot4` in your *
 Godot 4.7.2 editor executable. The workspace starts the GDScript language server in the background when the
 extension activates. On Windows, use the standard `.exe` here and the `_console.exe` variant for the test runner.
 
-Python 3.11+ is needed for the tools and tests.
+Python 3.11+ is needed for the tools and tests. Install the packages in a virtual environment (on Windows, activate it
+with `.venv\Scripts\activate`):
 
 ```sh
+python3 -m venv .venv
+. .venv/bin/activate
 pip install -r tools/requirements-dev.txt
 tools/run_python_checks.sh
 python tools/run_godot_suites.py --godot <path to Godot>

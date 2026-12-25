@@ -1,0 +1,17 @@
+{
+  "description": "Refuses edits of generated files (tools/guard_generated_files.py). Codex runs it only after the owner trusts the project and approves it in /hooks.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(git rev-parse --show-toplevel)/tools/guard_generated_files.py\"; [ ! -f \"$f\" ] || python3 \"$f\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

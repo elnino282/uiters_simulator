@@ -75,10 +75,10 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   Logins per connection: five at once, then one every two seconds, one at a time; after ten refused or held back the
   connection is closed. Accepted joins per account: ten at once, then one every two seconds (refused ones cost
   nothing; one over the limit gets no answer). Database requests per account (`NetServer.may_query`: friends list,
-  friend request, letters, letter sent or heard, rating, profile save and mini-card, block, unblock): twenty at once,
-  then two a second; one held back is dropped (a friend request or a letter answers "too fast"). Blocking someone
-  already blocked only repeats the event. Requests past a limit are dropped without a new refusal value, so the
-  protocol is unchanged.
+  friend request, letters, letter sent or heard, rating, Elo board, profile save and mini-card, block, unblock, report
+  of private messages): twenty at once, then two a second; one held back is dropped (a friend request or a letter
+  answers "too fast", the Elo board a notice to wait). Blocking someone already blocked only repeats the event. Requests past a limit are dropped
+  without a new refusal value, so the protocol is unchanged.
 - **Character** (G4): the first login of an account opens the character creator (hair, colours, skin, top, bottom,
   display name, major). **Tiếp tục** saves the profile on the server; later logins skip it. Characters are 24×32
   paperdolls (`char_paperdoll_v04`, PD-078). Every player sees the others' looks.
@@ -162,6 +162,15 @@ The public server has a second address (`uiters/network/fast_url`, PD-126), whic
 is that one (`uiters/network/fast_url_of`), never by a local or staging build. Setup: [DEPLOYMENT.md](DEPLOYMENT.md) §12.
 
 ## 1. Run the server
+
+Once per clone or worktree, import the project first. Git ignores `game/.godot`, and without it the scripts do not parse
+and the server never listens:
+
+```sh
+godot --headless --path game --editor --quit
+```
+
+Then start the server:
 
 ```sh
 godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --dev-login
@@ -269,8 +278,9 @@ fixed seeds (`-- --rounds 200 --seed 7` runs others): no script error, and nothi
 - The server checks speed only, not walls: it has no campus collision. In a shared interior it also keeps the
   position inside the level's bounds.
 - The server checks only that a reported quest event happened near its target (`ServerProgress.SPOTS`), not that the
-  conversation took place. Minigame round summaries are also the client's word within the plausibility checks
-  (PD-070); a perfect Ném bóng summary still passes them.
+  conversation took place. For Ném bóng it replays the recorded throws and saves its own count (PD-108); for the piano
+  every claimed hit must match a note the client sent during the round. The summary of a match against the computer is
+  the client's word within the plausibility checks (`ScoreGame.is_possible`, PD-056).
 - On the campus and in interiors the local player is never corrected by the server; a step the server cuts changes
   only what the others see. Online versus matches are different: the server runs the match and the client predicts
   its own movement and reconciles with the server's snapshots (PD-055, `MatchClient`).
