@@ -1,0 +1,43 @@
+extends SceneTreeTest
+## godot --headless --path game --script res://tests/classroom_race_session_test.gd
+const A := ClassRules.Action
+var bank := QuestionBank.load_bank(QuestionBank.SUBJECTS)
+var states := {}
+var game: ClassSession
+
+
+func run_tests() -> void:
+	_local_only()
+
+
+func _receive(peer: int, kind: StringName, data: Dictionary) -> void:
+	if kind == &"state":
+		states[peer] = data
+
+
+func _room(count: int, online: bool = true) -> void:
+	states.clear()
+	game = ClassSession.new(ClassParams.new(), bank, _receive, func() -> Array: return range(1, 8), 75)
+	if online:
+		game.race = ClassRace.new(ClassParams.new(), game.run_id)
+	for peer in range(1, 7):
+		game.sit(peer, "SV %d" % peer, peer + 5, 0)
+	for peer in range(1, count + 1):
+		_send(peer, A.RACE_JOIN)
+
+
+func _send(peer: int, action: int, value: int = -1, now: int = 0) -> void:
+	game.act(peer, game.race.run, game.race.number, action, value, now)
+
+
+func _start(count: int = 3) -> void:
+	_room(count)
+	_send(1, A.RACE_START)
+	game.tick(game.race.deadline)
+
+
+func _local_only() -> void:
+	_room(0, false)
+	check(not states[1].has("race_run"), "Practice offers only the hot seat")
+	game.act(1, -game.run_id, 0, A.RACE_JOIN, -1, 0)
+	check(game.race == null, "An action cannot enable a local race")
