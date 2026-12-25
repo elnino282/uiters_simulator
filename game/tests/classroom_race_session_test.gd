@@ -11,6 +11,7 @@ func run_tests() -> void:
 	_eligibility()
 	_cap()
 	_no_aids()
+	_tags()
 
 
 func _receive(peer: int, kind: StringName, data: Dictionary) -> void:
@@ -71,3 +72,14 @@ func _no_aids() -> void:
 	check_eq(game.host, 0, "Cannot also take the hot seat")
 	check(game.race.can_answer(6) and states[1].race.choices.size() == 4, "All four choices remain")
 	check(not states[1].race.has("advice") and not states[1].race.has("friends"), "No help options")
+
+
+func _tags() -> void:
+	_start()
+	var at := game.race.deadline - 1
+	var pick := game.race.current_question().answer
+	game.act(1, game.race.run - 1, 1, A.RACE_ANSWER, pick, at)
+	game.act(1, game.race.run, 0, A.RACE_ANSWER, pick, at)
+	_send(6, A.RACE_ANSWER, pick, at)
+	check(game.race.can_answer(6) and game.race.scorer < 0, "No stale or foreign score")
+	check(not states[6].has("race"), "No content for a nonparticipant")
