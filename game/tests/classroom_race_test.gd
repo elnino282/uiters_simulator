@@ -25,6 +25,7 @@ func run_tests() -> void:
 	_draw()
 	_four_way()
 	_privacy()
+	_departure()
 
 
 func _reserve() -> void:
@@ -236,3 +237,10 @@ func _privacy() -> void:
 	check(theirs.choice == -1 and theirs.can_answer, "Opponent learns no choice")
 	check(not theirs.has("answer") and not theirs.has("why"), "Solution withheld")
 	check(game.snapshot(5, at).is_empty(), "No deck for outsiders")
+
+
+func _departure() -> void:
+	var game := _group(3)
+	check(game.leave(0, 40) and game.can_start(1), "Captain passes to next player")
+	check(game.join(0, "New", ""), "Vacated seat may join at the back")
+	check_eq(game.snapshot(0, 50).rows[2].name, "New", "No stale name")
