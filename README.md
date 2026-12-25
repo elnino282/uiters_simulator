@@ -128,7 +128,7 @@ tools/run_python_checks.sh
 python tools/run_godot_suites.py --godot <path to Godot>
 ```
 
-Read [AGENTS.md](AGENTS.md) before contributing, then open a pull request into `main`.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
 
 | Guide | Contents |
 | --- | --- |
@@ -139,7 +139,7 @@ Read [AGENTS.md](AGENTS.md) before contributing, then open a pull request into `
 
 ## License
 
-© 2026 the UITers Simulator authors. All rights reserved.
+© 2026 the UITers Simulator authors. All rights reserved ([LICENSE](LICENSE)).
 
 A student project, not an official product of UIT. The campus is simplified; do not use it as a real map.
 

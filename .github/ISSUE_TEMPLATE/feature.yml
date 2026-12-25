@@ -1,0 +1,34 @@
+name: Feature or improvement
+description: A change to build (for the development team)
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Gameplay, UI, Network or server, Art or sound, Build, CI or deploy, Documentation, Not sure]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve, and for whom?
+      description: English or Vietnamese. What the game is and is not is in docs/PRODUCT.md.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Acceptance criteria
+      description: How will we know that it is done?
+      placeholder: "- [ ] …"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Sketches, references or open questions

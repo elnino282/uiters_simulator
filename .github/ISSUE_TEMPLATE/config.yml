@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Người chơi báo lỗi hoặc góp ý (Discord)
+    url: https://discord.gg/MAzgd4v8MP
+    about: Bạn đang chơi game? Hãy đăng ở diễn đàn báo lỗi và ý tưởng trên Discord.
+  - name: Report a security vulnerability
+    url: https://github.com/elnino282/uiters_simulator/security/advisories/new
+    about: Please do not open a public issue. This report is private.
