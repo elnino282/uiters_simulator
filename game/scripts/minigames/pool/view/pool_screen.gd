@@ -206,7 +206,7 @@ func apply_safe_area(insets: Dictionary) -> void:
 	_shift_control(power_bar, left_in, top_in, left_in, -bottom_in)
 	_shift_control(spin_picker, -right_in, top_in, -right_in, top_in)
 	_shift_control(aim_pad, left_in, top_in, -right_in, -bottom_in)
-	_shift_control(%Pause as Control, -right_in, -bottom_in, -right_in, -bottom_in)
+	_shift_control(%Pause as Control, -right_in, top_in, -right_in, top_in)
 	var rerack_dt := -16.0 - bottom_in if touch_enabled else -bottom_in
 	var rerack_db := 2.0 - bottom_in if touch_enabled else -bottom_in
 	_shift_control(get_node_or_null("%Rerack") as Control, left_in, rerack_dt, left_in, rerack_db)
@@ -232,7 +232,7 @@ func _fit_table(left_in: float, top_in: float, right_in: float, bottom_in: float
 	_touch_hud.set_compact(compact)
 	if compact:
 		power_bar.position = Vector2(spin_picker.position.x, spin_picker.position.y + spin_picker.size.y + 4)
-		power_bar.size.y = maxf(44.0, size.y - bottom_in - 146.0 - power_bar.position.y)
+		power_bar.size.y = maxf(44.0, size.y - bottom_in - 98.0 - power_bar.position.y)
 		aim_pad.position = corner
 		aim_pad.size = frame
 	if feel != null:

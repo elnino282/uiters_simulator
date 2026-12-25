@@ -28,6 +28,7 @@ var _net: NetClient
 var _host: Control
 var _modes: ModeController
 var _wire: NetMatchLobby
+var team := false
 var _game := NetMatchLobby.PP
 var _court: StringName
 var _busy := false
@@ -95,7 +96,7 @@ func join_from_menu(code: String = "", link_code: String = "") -> void:
 		request(A.ACCEPT, code)
 
 
-func open(game: String, court: StringName, suggested: String = "", local: bool = false) -> void:
+func open(game: String, court: StringName, suggested: String = "", local: bool = false, five_a_side: bool = false) -> void:
 	if _wire == null or not _net.is_online() or _net.room == null:
 		notice.emit("Hãy vào phòng online để chơi")
 		return
@@ -107,6 +108,8 @@ func open(game: String, court: StringName, suggested: String = "", local: bool =
 	_game = game
 	_court = court
 	screen = MatchLobby.new()
+	team = five_a_side
+	screen.team = team
 	screen.game = game
 	screen.court = court
 	screen.opening_local = local
@@ -152,12 +155,12 @@ func _show_seat() -> void:
 		return
 	var data := _seat
 	_seat = {}
-	open(str(data.game), StringName(str(data.court)))
+	open(str(data.game), StringName(str(data.court)), "", false, data.ready.size() == 4)
 	if screen == null:
 		_seat = data
 		return
 	screen.show_lobby(data)
-	if int(data.seat) == 1 and not data.ready[1]:
+	if int(data.seat) > 0 and not data.ready[data.seat]:
 		request(A.READY, "", 1)
 
 
@@ -165,7 +168,7 @@ func _show_seat() -> void:
 func _play_meanwhile() -> void:
 	var data := screen.state
 	var game := _game
-	if int(data.seat) == 1:
+	if int(data.seat) > 0:
 		request(A.READY, "", 0)
 	_remove()
 	_seat = data
@@ -188,8 +191,11 @@ func _keep_tab(data: Dictionary) -> void:
 	if not _net.hold_hidden or data.names.size() < 2:
 		return
 	var away: Array = data.get("away", [false, false])
-	if away[data.seat] and not away[1 - int(data.seat)]:
-		WebShare.call_back(CALL_FORMAT % data.names[1 - int(data.seat)])
+	if away[data.seat]:
+		for i in data.names.size():
+			if not away[i]:
+				WebShare.call_back(CALL_FORMAT % data.names[i])
+				break
 
 
 func _back() -> void:
@@ -244,12 +250,15 @@ func _take_seat(data: Dictionary) -> void:
 	if screen == null and _seat.is_empty() and not data.get("resumed", false):
 		request(A.LEAVE)
 		return
+	team = data.ready.size() == 4
 	seated.emit(str(data.code))
 	if screen != null:
 		screen.show_lobby(data)
 	else:
 		_seat = data
-		if data.names.size() == 2 and not data.away[1 - int(data.seat)]:
+		if team and data.names.size() == 4 and not true in data.away:
+			wait_game_over.emit()
+		elif not team and data.names.size() == 2 and not data.away[1 - int(data.seat)]:
 			if _modes.current() == ModeController.Mode.MINIGAME:
 				notice.emit(ARRIVED % data.names[1 - int(data.seat)])
 			wait_game_over.emit()

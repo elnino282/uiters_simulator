@@ -53,7 +53,7 @@ text = "Trái / Phải : Chạy tiến / lùi"
 text = "Mũi tên lên : Nhảy đánh đầu · Nhảy + Sút : Móc bóng"
 
 [node name="Pause" parent="Panel/Rows/AndroidColumns/Left"]
-text = "II (góc trên trái) : Tạm dừng"
+text = "II (góc trên phải) : Tạm dừng"
 
 [node name="ThrowJump" parent="Panel/Rows/AndroidColumns/Right"]
 text = "Sút : Vô-lê / Hất bổng"

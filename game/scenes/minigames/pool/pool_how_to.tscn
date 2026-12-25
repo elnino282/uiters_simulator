@@ -57,7 +57,7 @@ text = "Kéo trên bàn : Xoay gậy ngắm"
 text = "Hai nút mũi tên : Chỉnh ngắm từng chút"
 
 [node name="Pause" parent="Panel/Rows/AndroidColumns/Left"]
-text = "II (góc dưới phải) : Tạm dừng"
+text = "II (góc trên phải) : Tạm dừng"
 
 [node name="ThrowJump" parent="Panel/Rows/AndroidColumns/Right"]
 text = "Thanh lực : Kéo xuống rồi thả để đánh"

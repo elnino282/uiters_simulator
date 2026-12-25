@@ -366,7 +366,9 @@ connection. Đăng xuất mọi nơi (Cài đặt → Quyền riêng tư, two pr
 session of the account (`ServerLogin.logout_everywhere`) and then logs out the same way. The client does not treat
 either as a lost connection, signs Google out
 (`GoogleSignInWeb.sign_out`, `AndroidSignIn.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
-Quay lại; a join from there is an ordinary join, and the server leaves the old room first.
+Quay lại. The server leaves the old room once it accepts the join. The player appears in the next room at the last
+position the server accepted, with an empty movement budget and no new first placement (`NetServer._hold_position`,
+[NETWORK_DEV.md](NETWORK_DEV.md) §1), so somebody at a court stays there.
 
 **Account deletion (PD-100).** Xóa tài khoản in Cài đặt (asked twice) sends `_delete_account`: `NetServer` takes the
 player out and calls `AccountStore.delete_account`, which erases the account's rows in one transaction and empties its
@@ -623,6 +625,20 @@ and contact events every three ticks to the two seats. `FootballMatchClient` pre
 A dropped seat freezes the match for up to 30 seconds per drop and 60 seconds total per player. Resuming takes two
 seconds. `FootballStats` counts the same moves and contacts for server matches and local matches against the computer.
 
+**Five-a-side football.** At the pitch, co-op and local 2v2 use the existing `NetRoom/Football` open and
+ready methods. The server checks proximity and room membership for every local seat. For private 2v2,
+`MatchLobbyWiring` uses the existing football CREATE request with target 4. `ServerMatchLobbies` reserves
+the host's pitch and uses four ready and away flags. The host starts once all four seats are present and
+ready. The first two seats play red. In co-op, white is controlled by the CPU at the host's difficulty.
+All formats run through `FivesServerMatch`. `ServerMatchHub` routes private match events through each
+participant's own campus room. The round number scopes input.
+It keeps movement for up to 12 ticks and merges button presses received between ticks. Every third tick
+it sends a `FivesSnapshot` to each connected seat. `FivesClient` predicts local movement for up to 12 ticks,
+reconciles acknowledged commands and interpolates other runners and the ball. A disconnected account has
+30 seconds of cumulative grace. The match waits until all participants reconnect or one runs out of time.
+A deliberate departure cancels play. The table releases all seats at full time and sends scores directly
+to each participant. This friendly has no rating, result write or reward.
+
 **Basketball.** `ServerMatch` (`scripts/minigames/basketball/net/`) runs
 `MatchSim` at 60 Hz, sends a snapshot every 3 ticks (20 Hz) and keeps a dropped seat for 30 s (`REJOIN_TICKS`).
 `MatchClient` predicts the local athlete (run, jump and shot meter, `MatchSim.predict`), interpolates the rest 100 ms
@@ -792,8 +808,8 @@ Tests: `avatar_test`, `character_screen_test`, `wardrobe_screen_test`, `student_
 **Module layout (PD-045).** Each minigame is a module in `scripts/minigames/<game>/` with a headless `RefCounted`
 core stepped at a fixed 60 Hz (seeded, no physics bodies, no nodes), an `ai/` computer player with per-level
 `Resource` params, `view/` screens, and data in `data/minigames/<game>/`. Head football is the exception to the folder
-names: `football_match.gd`, `football_player.gd` and `football_params.gd` sit at the module root and `core/` holds only
-the tutorial rules. Screens are in `scenes/minigames/<game>/`.
+names: `football_match.gd`, `football_player.gd` and `football_params.gd` sit at the module root. `core/` holds
+the tutorial rules, statistics and the five-a-side simulation. Screens are in `scenes/minigames/<game>/`.
 
 **Entry.** A level lists `MinigameEntry` nodes (`scripts/world/minigame_entry.gd`, extends `Interactable`) with
 `game_id` and `court_id`; E emits `minigame_requested(game_id, court_id)`. `GameShell._on_minigame_requested` passes
@@ -913,12 +929,34 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
 - **Head football** ([HEAD_FOOTBALL.md](HEAD_FOOTBALL.md), PD-066). `FootballMatch`/`FootballPlayer` (core),
   `FootballAI`, `FootballVersusScreen` with `FootballHud`, Học chơi from `football_course.tres`, Thử một cú sút and its
   optional Tập thêm (the same `FootballTutorial`, from `football_first_shot.tres`, no server round), and a standalone playtest scene
-  (`FootballScreen`). Results use `football_npc` against the computer and `football` online. `FootballModeMenu` extends the
-  shared mode menu with Đá ngay and Thử một cú sút. "Giảm chuyển động (mọi môn)"
+  (`FootballScreen`). Results use `football_npc` against the computer and `football` online in 1v1. `FootballModeMenu` extends the
+  shared mode menu. Entry at the sign shows two format cards with static pitch previews. Each opens its own
+  form with independent difficulty controls. Practice belongs to head football. Back restores focus to the
+  last format card. Leaving a waiting room goes directly to its form. "Giảm chuyển động (mọi môn)"
   (`SettingsPage.FOOTBALL_REDUCED`) is read when a match (football, badminton, basketball, pool, table tennis) or a
   shootout round starts, and by the classroom. Focus loss (`NOTIFICATION_WM_WINDOW_FOCUS_OUT` on the Web)
   pauses a local game. Online it releases the controls while the server keeps playing. The rules against mashing (recovery after a kick, tired hops, the
   varied serve) and against jams live in the core, so a scripted, a computer and a remote seat meet the same ones.
+  The team form pairs the two CPU actions. Private games use the shared `MatchLobby` entry, friend
+  invitations and `WebShare.MATCH` links. While waiting, the player can start a local solo game.
+  Both the form and `FivesScreen` use `fives_how_to.tscn` with the keyboard and touch layouts in `VersusHowTo`.
+  During play the guide returns to `VersusPause`. Both panels suspend solo simulation and send neutral
+  input online while the server clock runs.
+  For co-op and local 2v2, `FootballWiring` opens `FivesLobby` then `FivesScreen`. Solo opens the pitch directly.
+  Its local `FivesClient` reads live positions, stops on pause and follows possession on red.
+  In practice, `FivesPractice` runs four untimed drills on the solo simulation. Each step checks movement,
+  reception, a change of controlled player or a goal. `VersusPause.open_done` offers replay, return or a
+  solo match at the selected difficulty. Practice sends no scores and saves no progress.
+  `FivesMatch` runs ten players at 60 Hz. `FivesRules` holds the lineups and geometry. `FivesAI` positions
+  unselected players and supplies input for CPU seats at fixed decision intervals. Red's solo helper
+  plays at normal strength. The selected difficulty applies to white.
+  A keeper as ball owner freezes that keeper and bypasses tackles for 40 live ticks. The simulation
+  then targets an open teammate or clears to the wing. `FivesRules.avoid_keeper` also applies to
+  `FivesClient` input prediction and replay. The existing owner, last kicker and release ticks
+  drive the catch and throw visuals without extra snapshot fields.
+  `FivesPitch` reuses `FootballAthlete` and its hand anchors for the held ball. `FivesHud` draws the
+  ball at the resulting screen position, the radar and the cards.
+  Coverage includes `football_fives_test`, `football_fives_view_test` and `football_fives_online_test`.
   Tests: `head_football_test`, `football_fair_play_test`, `football_ai_test`, `football_balance_test`,
   `football_versus_test`, `football_tutorial_test`, `football_touch_test`, `football_netcode_test`, `football_online_test`.
 - **Badminton** ([BADMINTON.md](BADMINTON.md), PD-074). `BadmintonMatch`, `BadmintonFlight`, `BadmintonPlayer`,
@@ -1190,7 +1228,10 @@ guard). On Android `LoginScreen` shows
 the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN`) and, without `--dev-login`, an
 `%Offline` fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
 while `transition_locked`), `VersusTouchHud`, `FootballTouchHud` (synced on `FootballTutorial` pause/done),
-`BadmintonTouchHud`, `PianoTouchHud`. When a level exposes a `corner_exit` (Tòa C, T1 at stair B), `ShellHudWiring`
+`BadmintonTouchHud`, `PianoTouchHud`. Minigame touch pause controls use the upper right inside the safe area.
+Football and basketball show latency on the left. Pool places pause below the player strip, above spin and
+turn controls. Piano moves the score and spectators below pause when the inset changes.
+When a level exposes a `corner_exit` (Tòa C, T1 at stair B), `ShellHudWiring`
 uses the hint sensor to move the touch action buttons and desktop key strip left before the door gains focus.
 Leaving hint range or changing levels restores their anchors. The campus arrow drives `campus_jump` independently
 of the stick and hand. Only the hand sets `TouchActionButton.hold_action`. A short release taps the focused action,

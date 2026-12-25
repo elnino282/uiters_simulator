@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_how_to.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/head_football/football_pitch_view.gd" id="2_pitch"]
+
+[node name="FivesHowTo" instance=ExtResource("1_base")]
+layout_kind = 4
+metadata/figma = "No frame yet: five-a-side controls"
+
+[node name="CourtBack" parent="." index="0"]
+script = ExtResource("2_pitch")
+standalone = true
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="TitleFrame" parent="."]
+offset_left = -110.0
+offset_right = 110.0
+
+[node name="Heading" parent="TitleFrame"]
+text = "Cách chơi Sân 5"
+
+[node name="D" parent="Panel/Rows/Columns/Left/Run/Row/Keys"]
+visible = false
+
+[node name="A" parent="Panel/Rows/Columns/Left/Run/Row/Keys"]
+text = "W A S D"
+
+[node name="Name" parent="Panel/Rows/Columns/Left/Run/Row"]
+text = "Di chuyển · Có thể dùng phím mũi tên"
+
+[node name="W" parent="Panel/Rows/Columns/Left/Jump/Row/Keys"]
+text = "Shift"
+
+[node name="Name" parent="Panel/Rows/Columns/Left/Jump/Row"]
+text = "Giữ khi di chuyển để tăng tốc"
+
+[node name="Name" parent="Panel/Rows/Columns/Left/Shoot/Row"]
+text = "Chuyền bóng hoặc áp sát để cướp"
+
+[node name="K" parent="Panel/Rows/Columns/Right/Steal/Row/Keys"]
+text = "K"
+
+[node name="Name" parent="Panel/Rows/Columns/Right/Steal/Row"]
+text = "Sút · Giữ lên hoặc xuống để chọn góc"
+
+[node name="Shift" parent="Panel/Rows/Columns/Right/Dash/Row/Keys"]
+text = "L"
+
+[node name="Name" parent="Panel/Rows/Columns/Right/Dash/Row"]
+text = "Đổi cầu thủ khi không giữ bóng"
+
+[node name="I" parent="Panel/Rows/Columns/Right/Super/Row/Keys"]
+text = "Esc"
+
+[node name="Name" parent="Panel/Rows/Columns/Right/Super/Row"]
+text = "Tạm dừng hoặc quay lại"
+
+[node name="Move" parent="Panel/Rows/AndroidColumns/Left"]
+text = "Kéo cần gạt bên trái để di chuyển. Giữ Chạy để tăng tốc."
+
+[node name="Down" parent="Panel/Rows/AndroidColumns/Left"]
+text = "Chạm Đổi khi không có bóng để điều khiển cầu thủ gần bóng."
+
+[node name="Pause" parent="Panel/Rows/AndroidColumns/Left"]
+text = "Chạm II ở góc trên phải để mở bảng tạm dừng."
+
+[node name="ThrowJump" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Thả cần rồi chạm Chuyền để đưa bóng cho đồng đội. Giữ hướng để chọn người nhận."
+
+[node name="StealDash" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Khi mất bóng, áp sát đối thủ rồi chạm Cướp."
+
+[node name="Super" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Chạm Sút để dứt điểm. Đẩy cần lên hoặc xuống để nhắm góc."
+
+[node name="Rules" parent="Panel/Rows"]
+text = "Tam giác vàng chỉ cầu thủ của bạn. Thả hướng để chuyền cho đồng đội có tên ở dưới sân.\nMỗi đội 5 cầu thủ · 90 giây bóng sống · Trận online vẫn tiếp tục khi mở bảng tạm dừng."

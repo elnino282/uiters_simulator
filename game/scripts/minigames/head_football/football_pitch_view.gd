@@ -75,14 +75,14 @@ var flash_at: Vector2
 var net_seat: int
 var spin: float
 var paths: Array[FootballMatch.KickPreview] = [null, null]
-var ball_node := Node2D.new()
+var ball_node: Node2D
 ## The front of both goals, over the ball and the athletes.
-var goal_node := Node2D.new()
+var goal_node: Node2D
 ## Ticks left of the crossbar's shudder, and which goal's bar it is.
 var bar_ticks: int = 0
 var bar_seat: int = 0
 ## Words and other effects drawn above everything else.
-var fx_node := Node2D.new()
+var fx_node: Node2D
 ## The cues, the crowd and the music (VersusAudio with the football sound set).
 var audio: VersusAudio
 ## Whether the pitch draws its words itself (the playtest scene). The campus match leaves them to its HUD.
@@ -109,6 +109,19 @@ var _advanced_on: int = -1
 func _ready() -> void:
 	if standalone:
 		return
+	_setup_players()
+	goal_node = Node2D.new()
+	fx_node = Node2D.new()
+	add_child(goal_node)
+	goal_node.draw.connect(_draw_goal_fronts)
+	add_child(fx_node)
+	fx_node.draw.connect(_draw_fx)
+	audio = VersusAudio.new()
+	add_child(audio)
+	audio.setup(SOUNDS, 1)
+
+
+func _setup_players() -> void:
 	var art := VersusArt.new()
 	for seat in 2:
 		var athlete := FootballAthlete.new()
@@ -119,15 +132,21 @@ func _ready() -> void:
 		athlete.setup(art, seat, look)
 		athletes.append(athlete)
 		add_child(athlete)
+	ball_node = Node2D.new()
 	add_child(ball_node)
 	ball_node.draw.connect(_draw_ball)
-	add_child(goal_node)
-	goal_node.draw.connect(_draw_goal_fronts)
-	add_child(fx_node)
-	fx_node.draw.connect(_draw_fx)
-	audio = VersusAudio.new()
-	add_child(audio)
-	audio.setup(SOUNDS, 1)
+
+
+## A still matchup on the menu backdrop. No match clock, effects or sound.
+func show_preview() -> void:
+	_setup_players()
+	for seat in 2:
+		var player := athletes[seat]
+		player.show_runner(Vector2(196 + seat * 248, 310), 1 - 2 * seat, false, 5 if seat == 0 else 0, false)
+		player.scale *= 4
+	shown_ball = Vector2(320, 216)
+	ball_node.position = -shown_ball
+	ball_node.scale = Vector2(2, 2)
 
 
 ## Dresses a seat's athlete in `look` (the campus match gives the player's own look to seat 0).

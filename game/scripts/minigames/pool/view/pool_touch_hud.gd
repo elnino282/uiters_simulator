@@ -40,9 +40,9 @@ func set_active(active: bool) -> void:
 ## Leave room for the power bar above both turns on narrow screens.
 func set_compact(compact: bool) -> void:
 	for button in [_left, _right]:
-		var y := 116.0 if button == _left else 168.0
+		var y := 124.0 if button == _left else 172.0
 		if compact:
-			y = -142.0 if button == _left else -94.0
+			y = -94.0 if button == _left else -46.0
 		button.anchor_top = 1.0 if compact else 0.0
 		button.anchor_bottom = button.anchor_top
 		button.offset_top = y

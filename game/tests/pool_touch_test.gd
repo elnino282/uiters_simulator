@@ -114,6 +114,7 @@ func _test_layout() -> void:
 	await ticks(2)
 	var hud := screen.get_node("%TouchHud") as PoolTouchHud
 	var pause := screen.get_node("%Pause") as Control
+	check(pause.position.x > 560 and pause.position.y < 40, "Desktop pause follows the top strip")
 	check(not hud.visible and pause.visible, "With touch off: no touch buttons, the Dừng button shows")
 	check(screen.hud.status().contains("kéo bi trắng") and not screen.hud.status().contains("W A S D"), "The hint names no key")
 	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
@@ -332,8 +333,8 @@ func _test_safe_area() -> void:
 	check_eq(s.table_view.scale, Vector2.ONE, "A notch never shrinks the table")
 	check_eq(s.table_view.position, s.table_view.position.round(), "The table sits on whole pixels")
 	check_eq(s.table_view.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "Ball highlights use nearest sampling")
-	var column: Array[Control] = [s.spin_picker, s.power_bar, s.get_node("%TouchHud/%TurnLeftBtn"),
-			s.get_node("%TouchHud/%TurnRightBtn"), s.get_node("%TouchHud/%PauseBtn")]
+	var column: Array[Control] = [s.get_node("%TouchHud/%PauseBtn"), s.spin_picker, s.power_bar,
+			s.get_node("%TouchHud/%TurnLeftBtn"), s.get_node("%TouchHud/%TurnRightBtn")]
 	var previous := 34.0
 	for button in column:
 		var rect := button.get_global_rect()
