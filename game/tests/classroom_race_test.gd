@@ -16,6 +16,7 @@ func run_tests() -> void:
 	_incomplete()
 	_first()
 	_wrong()
+	_invalid()
 
 
 func _reserve() -> void:
@@ -123,3 +124,11 @@ func _wrong() -> void:
 	check(not game.answer(1, right, at + 1), "No second try")
 	check(game.answer(0, right, at + 2), "Another player may still win")
 	check_eq(game.snapshot(1, at + 2).rows[1].score, 1, "Previous point preserved")
+
+
+func _invalid() -> void:
+	var game := _playing()
+	for pick in [-1, 4, 33]:
+		check(not game.answer(0, pick, game.deadline - 1), "Bad choice")
+	check(not game.answer(3, 0, game.deadline - 1), "Outsider")
+	check(game.can_answer(0), "Invalid choices do not use the attempt")
