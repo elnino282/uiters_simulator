@@ -1,6 +1,6 @@
 # Phong cách UI: "Sổ tay gỗ" (UI-1)
 
-> **Font:** chữ thân, chữ UI và mọi tiêu đề dùng **Be Vietnam Pro** (PD-072, xem ghi chú 25/11 bên dưới); chỉ logo
+> **Font:** chữ thân, chữ UI và mọi tiêu đề dùng **Be Vietnam Pro** (PD-072, mục 5); chỉ logo
 > (`OnlineLogo`) và vài chữ pixel vẽ bằng code còn dùng **Uiters Pixel** (manifest `ui_font_uiters_pixel`).
 
 Trạng thái: **đã chốt hướng** (UI-1, 06/11/2026). Đây là spec cho các slice UI (HUD quest, hộp thoại,
@@ -10,13 +10,6 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 `docs/art/ui_font_test/`: `ui_gallery_{1x,2x}.png`, `title_screen_{1x,2x}.png`). Quy tắc pixel chung vẫn theo
 [STYLE_GUIDE.md](STYLE_GUIDE.md).
 
-> **25/11/2026 (PD-072):** chữ thân và chữ UI đổi sang **Be Vietnam Pro** (Medium, Bold; TTF, vẽ nét ở độ phân giải cửa
-> sổ nhờ chế độ co giãn `canvas_items`), cỡ mặc định 10 px logic, `OnlineSubheading` 16 px. Từ 05/12/2026 (chủ dự
-> án) tiêu đề cũng là Be Vietnam Pro Bold vì dấu tiếng Việt của font pixel khó đọc: `UiTitleLabel`, `OnlineHeading` và
-> `MinigamePopupBig` 22 px, `MinigameHudBig` 24 px, cùng biến thể `font_heading` (đệm trên/dưới 2 px để dòng cao chẵn,
-> khung căn giữa không lệch nửa pixel). Chữ nổi trên sân minigame (`OutlineLabel`) có viền mực 2 px mỗi phía; điểm và
-> đồng hồ Ném bóng nằm trên tấm `HudPlate` (nền `#222034`, viền 1 px `#674c3b`). Chỉ `OnlineLogo` còn là Uiters Pixel
-> v2. Số đo chữ ở mục 4, 5 theo `ui_theme.tres` và `ui_theme_test`.
 > **Ngoại lệ màu trắng (chủ dự án, 25/11/2026):** màn tải Web, màn logo (boot splash) và icon game dùng nền trắng
 > `#ffffff`, ngoài palette `upl_core_v1`; không áp dụng cho các màn khác.
 > **Ngoại lệ logo thương hiệu (chủ dự án, 11/12/2026):** trang Cài đặt › Liên kết dùng logo chính thức có màu của
@@ -28,7 +21,7 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 > **28/11/2026 (chủ dự án, bản production):**
 > - **Màn logo:** khẩu hiệu viết hoa "CHỌN UIT, CHỌN ĐỂ DẪN ĐẦU" và dòng "NHẤN ĐỂ BẮT ĐẦU" dùng Uiters Pixel Bold
 >   16 px (chữ khối như chữ "UIT" trong logo), vẫn màu xanh logo `#0954d3`. Màn tải Web không còn dòng "Dự án của
->   sinh viên UIT…"; tiêu đề tab là "UITERS". Dưới thanh tải: dòng "Đang tải… 42% · 6,2 trên 14,8 MB" (đúng số MB trình
+>   sinh viên UIT…"; tiêu đề tab là "UITERS SIMULATOR". Dưới thanh tải: dòng "Đang tải… 42% · 6,2 trên 14,8 MB" (đúng số MB trình
 >   duyệt phải tải) và một câu về trường đã có nguồn trong `docs/CAMPUS_REFERENCE.md`: "Bạn có biết? Vào trường, sinh
 >   viên UIT phải đeo thẻ sinh viên." Khi tải lỗi, câu này ẩn đi.
 > - **Màn tiêu đề:** không còn nút "Toàn màn hình" (vẫn có trong Esc → Cài đặt). Khung nút rộng vừa các nút đang hiện.
@@ -54,7 +47,7 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 >   - Trong nhà, dưới dòng giờ luôn có dòng tên tòa và tầng "Tòa C tầng 2" (kiểu `OnlineMeta`, căn phải, là
 >     `display_name` của level); ngoài campus không có dòng này (06/12).
 >   - Chat: khi đóng (có bàn phím) chỉ còn thẻ phím "Enter Chat"; có tin mới thì hiện 2 dòng cuối trong 8 giây rồi ẩn.
->     Mở ra vẫn là khung gỗ 220 px như cũ. (01/12: trên màn cảm ứng khung cũng thu gọn; nút Chat mở khung.)
+>     Mở ra là khung gỗ rộng 264 px (mục "HUD trong phòng"). (01/12: trên màn cảm ứng khung cũng thu gọn; nút Chat mở khung.)
 >   - Phím nhanh: thẻ mỏng; chữ "Bản đồ", "Menu" luôn hiện (07/12).
 >   - Thẻ nhiệm vụ và thanh emote cùng kiểu: giấy, viền gỗ 1 px (07/12).
 >   - Không có hiệu ứng mờ dần: thẻ hiện hoặc ẩn hẳn (mục 1).
@@ -130,7 +123,9 @@ Font: **Be Vietnam Pro** (Medium cho chữ thân, Bold cho nút và tiêu đề;
 nét ở độ phân giải cửa sổ nhờ chế độ co giãn `canvas_items`, nên cỡ chữ là px logic của màn 640×360, không cần là bội
 của ô pixel. Font không bật system fallback; font dự phòng duy nhất là emoji `twemoji_upl.ttf` (mục Chat). Biến thể
 `font_body` / `font_bold` đệm trên 2 px, dưới 1 px; `font_heading` đệm 2/2 để dòng cao chẵn. Không đặt font hay cỡ chữ
-riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test` kiểm cỡ và font).
+riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test` kiểm cỡ và font). Tiêu đề không dùng font pixel vì
+dấu tiếng Việt của nó khó đọc (chủ dự án). Chữ nổi trên sân minigame (`OutlineLabel`) có viền mực 2 px mỗi phía; điểm và
+đồng hồ Ném bóng nằm trên tấm `HudPlate` (nền `#222034`, viền 1 px `#674c3b`).
 
 | Bậc | Font, cỡ | Cao dòng | Dùng cho | Theme |
 |---|---|---|---|---|
@@ -338,15 +333,15 @@ Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đa
     mặt sân `#365b3d` có mảng nắng `#527a49`; vạch `#eee5cf` 2 px
     (biên cuối sân, vùng cấm có gạch, nửa vòng ném phạt, cung dưới rổ, vạch 3 điểm); trụ thang trắng trên đế khung;
     bảng trắng viền `#3f3f55`, ô ngắm `#222034`, vành `#c46c56`, lưới trắng.
-  - **HUD tối giản**, chữ sáng `#eee5cf` viền mực 1 px (`OutlineLabel`, `MinigameHudBig` Bold 24, `MinigameHudLabel` Medium 10):
-    điểm và "Kỷ lục N quả" ở (12, 6); chip `ScoreChip` "xN" khi có chuỗi; đồng hồ ở giữa trên (y 6, chỉ Arcade,
+  - **HUD tối giản**, chữ sáng `#eee5cf` viền mực 2 px (`OutlineLabel`, `MinigameHudBig` Bold 24, `MinigameHudLabel` Medium 10):
+    điểm và "Kỷ lục N điểm" ở (12, 6); chip `ScoreChip` "xN" khi có chuỗi; đồng hồ ở giữa trên (y 6, chỉ Arcade,
     `#e5ac69` nhấp nháy 10 giây cuối); nút tạm dừng 22×22 (`OnlineButton`) ở (606, 8). Luyện tập: "7/12" và "Luyện tập ·
     vào rổ", không có đồng hồ, hai nút mũi tên 28×28 ở hai góc dưới; từ quả vào đầu tiên, nút "Thử Arcade 60 giây"
     (`OnlineButton`, cao 28, cảm ứng 44) canh phải ngay dưới nút tạm dừng.
   - **Ngắm:** vuốt về phía rổ; đường vuốt nét đứt từ bóng, vòng lực quanh bóng (`#dfbf8a` / `#674c3b`, đủ lực thì
     `#a4bb72`, chỉ ở 3 cú khởi động và Luyện tập), chấm quỹ đạo nhỏ dần (Arcade 25 % đường bay, Luyện tập cả đường). Quả đầu: bàn tay bên phải bóng vuốt lên và
     "Vuốt về phía rổ" bên trái bóng.
-  - **Phản hồi** dưới vành, chữ Bold viền mực 1 px: "Hoàn hảo!" (32, `#e5ac69`, kèm hạt pixel và rung 2 px),
+  - **Phản hồi** dưới vành, chữ Bold viền mực 2 px: "Hoàn hảo!" (32, `#e5ac69`, kèm hạt pixel và rung 2 px),
     "Bóng sạch!" (`#a4bb72`), "Đập bảng!" (`#eee5cf`), "Chạm vành" (`#dfbf8a`), "+N" (`#a4bb72`), "xN" (`#e5ac69`);
     bay lên 16 px trong 0,8 s, chỉ dịch theo pixel nguyên. Lưới rung sau mỗi quả vào; vành rung 1 px khi bị chạm.
 - **Tạm dừng** (07b): lớp phủ `#222034` alpha 0.70; thẻ `OnlinePanel` 180×168 ở giữa: "Tạm dừng" (`OnlineHeading`),
@@ -356,8 +351,7 @@ Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đa
   tiếp, Bóng sạch, Hoàn hảo), "Mở khóa Băng đô · n/20 quả" (hoặc "Đã mở khóa Băng đô!") và thanh `OnlineBar`, "Chơi lại"
   (chính) / "Rời sân". Bảng xếp hạng (342, 64)–(614, 300) (G6b): "Bảng xếp hạng · Ném bóng" (`OnlineTitle`), tab
   "Tuần này" / "Mọi lúc" (`OnlineToggle`), 5 dòng (hạng, tên, điểm), dòng của mình đậm trên `ScoreChip` (và một dòng
-  riêng khi ngoài top 5), dòng trạng thái của bảng ("Đang tải…"). Việc lưu và phần nhận được nằm ở dải chung bên dưới,
-  "Chỉ tính tài khoản UIT".
+  riêng khi ngoài top 5), dòng trạng thái của bảng ("Đang tải…"). Việc lưu và phần nhận được nằm ở dải chung bên dưới.
 - **Dải nhận được** (`RewardStrip`, PX-21): chân mọi màn kết quả minigame, tối đa 3 dòng cao 16 px: kỷ lục hoặc sao mới, thử thách,
   "+N ĐRL · còn M nữa: …". Lưu được thì không nói gì về việc lưu; chưa được thì nói lý do kèm nút "Thử lại". Online, chỗ cho ba
   dòng được chừa từ đầu để nút bên dưới không nhảy.
@@ -404,7 +398,7 @@ lần. Esc mở Thẻ SV, I mở thẳng Tủ đồ; I hoặc Esc đóng màn.
 
 #### Trang Tủ đồ
 
-Bên trái là sân khấu, bên phải là kho đồ, hai cột cách nhau 12 px. Trên trang không có chữ nhỏ hơn 8 px
+Bên trái là sân khấu, bên phải là kho đồ, hai cột cách nhau 12 px. Trên trang không có chữ nhỏ hơn 9 px
 (`wardrobe_screen_test` có kiểm tra điều này).
 
 - **Sân khấu** (`WardrobeStage`, 176×270, viền gỗ 1 px):
@@ -421,14 +415,14 @@ Bên trái là sân khấu, bên phải là kho đồ, hai cột cách nhau 12 p
 - **Tab danh mục:** 10 nút 72×28 xếp 5 cột × 2 hàng, mỗi nút có icon 24 px của món đang mặc và tên danh mục (9). Tooltip ghi
   "Danh mục: món". Tab thường nền `#eee5cf`, viền `#c49a6c`; tab đang chọn nền `#e5ac69`, viền mực. Danh mục trống hiện
   icon của danh mục, nhuộm tối; Màu tóc hiện ô màu.
-- **Dòng đếm:** "Áo · đã có x/y" (Bold 10) và "Nhấn để mặc · tự lưu khi đóng · Q / E đổi mục" (8; trên cảm ứng không có phần
+- **Dòng đếm:** "Áo · đã có x/y" (Bold 10) và "Nhấn để mặc · tự lưu khi đóng · Q / E đổi mục" (9; trên cảm ứng không có phần
   Q / E).
 - **Lưới:** 6 cột, ô 50×50 cách nhau 4 px, nằm trong `ScrollContainer`. Icon phóng ×2 thành 48 px.
   - Đồ đã có: nền `#dfbf8a`, viền `#c49a6c`. Rê chuột thì nền đổi `#eee5cf`.
   - Đồ khóa: nền `#c7c7b3`, viền `#9b9c91`, icon tối, ổ khóa ở góc trên phải. Điều kiện mở khóa nằm ở tooltip và thẻ
     chi tiết, không viết trong ô.
   - Đang mặc: viền mực 2 px và dấu tick ở góc trên phải. Đồ mới: chấm đỏ ở góc trên trái.
-  - Đồ sự kiện: ruy băng "Giới hạn" (Bold 8, chữ `#eee5cf` trên `#c46c56`) ở đáy ô.
+  - Đồ sự kiện: ruy băng "Giới hạn" (Bold 9, chữ `#eee5cf` trên `#c46c56`) ở đáy ô.
   - Màu tóc: ô màu 30×30 viền mực.
 - **Thẻ chi tiết** (giấy, viền `#c49a6c`):
   - Icon ×2 trên ô 50×50 nền `#dfbf8a`.
@@ -693,6 +687,8 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - Mọi chữ, cả nhãn phụ: **≥ 4.5:1**.
 - Biểu tượng (✓, ▼, ký tự phím): **≥ 3:1**.
 - Nút khóa được miễn theo WCAG nhưng dự án vẫn yêu cầu ≥ 3:1.
+- Lỗi chưa sửa: chữ gợi ý (placeholder) của `LineEdit` trong `ui_theme.tres` đang dùng `#987051` trên giấy (3.51:1), màu
+  bị cấm cho chữ ở bảng dưới; chưa test nào đo màu này.
 
 | Chữ / biểu tượng | Nền | Tỉ lệ | Kết luận |
 |---|---|---|---|
