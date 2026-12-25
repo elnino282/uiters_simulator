@@ -11,6 +11,8 @@ var run: int
 var players: Array[int] = []
 var number: int = 0
 var deadline: int = 0
+var winner: int = -1
+var drawn: bool = false
 var scorer: int = -1
 var contenders: Array[int] = []
 var _picks: Dictionary[int, int] = {}
@@ -94,3 +96,22 @@ func _leaders() -> Array[int]:
 		if points == best:
 			leaders.append(seat)
 	return leaders
+
+
+func _advance(now: int, rng: RandomNumberGenerator) -> void:
+	if number >= QUESTIONS:
+		contenders = _leaders()
+		if contenders.size() == 1:
+			_finish(contenders[0], now)
+			return
+		if number == _deck.size():
+			drawn = true
+			_finish(contenders[rng.randi_range(0, contenders.size() - 1)], now)
+			return
+	_ask(now)
+
+
+func _finish(seat: int, now: int) -> void:
+	winner = seat
+	phase = Phase.RESULT
+	deadline = now + _params.result_ms
