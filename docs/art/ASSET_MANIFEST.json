@@ -19,7 +19,7 @@
     }
   },
   "counts": {
-    "approved": 176,
+    "approved": 179,
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
@@ -6749,6 +6749,43 @@
       "manifest": "docs/art/manifests/uit_asphalt_v02.json"
     },
     {
+      "id": "uit_asphalt_v03",
+      "category": "terrain",
+      "description": "Calm blue-slate matte asphalt for Phase 2B.3A pilot road remaster (Nhà Ăn -> Tòa B).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) for Phase 2B.3A pilot route at owner's authorization. Source: game/art_source/uit_pilot_road_v03/draw_pilot_textures_v03.py. Palette upl_core_v1 only, opaque, seamless 128x128 tile."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/tiles/uit_asphalt_v03.png",
+      "expected_size": {
+        "width": 128,
+        "height": 128,
+        "frame_width": 128,
+        "frame_height": 128
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/world/campus_road_remaster_ground.tscn",
+        "game/scenes/world/entrance/gate_b_apron.tscn",
+        "game/scenes/world/parking_ground.tscn",
+        "game/scenes/world/pilot_road_remaster_ground.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Codex reviewed campus renders at 1x and 2x and checked the pilot and campus road suites.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 2B.3A road & sidewalk visual remaster pilot.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_asphalt_v03.json"
+    },
+    {
       "id": "uit_basketball_court_reference",
       "category": "prop",
       "description": "Owner photos of a basketball court behind Tòa C and its walk. Court: green surface, white lines, the main hoop on a white lattice stand with a frame base, a portable hoop to the right (not drawn in the game, on the owner's request), a low hedge and round bushes, a row of tall slim trees, and a building with a blue ground floor and white upper floors with windows and air conditioners. Walk: light grey poured concrete in big slabs, old and mottled, with joints, hairline cracks, leaf shade and dry leaves, and a concrete kerb along the grass. Visual reference for the code-drawn Ném bóng view (G6a); no runtime export.",
@@ -7144,17 +7181,7 @@
         "frame_width": 926,
         "frame_height": 729
       },
-      "pivot": {
-        "x": 0.0,
-        "y": 0.0,
-        "units": "texture px",
-        "scene_scale": [
-          1.0,
-          1.0
-        ],
-        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
-        "scene": "game/scenes/main/main.tscn"
-      },
+      "pivot": null,
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
@@ -10356,6 +10383,48 @@
       "manifest": "docs/art/manifests/uit_paver_v02.json"
     },
     {
+      "id": "uit_paver_v03",
+      "category": "terrain",
+      "description": "Warm stone running-bond pavers with restrained UL highlight bevels for Phase 2B.3A pilot road remaster (Nhà Ăn -> Tòa B).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) for Phase 2B.3A pilot route at owner's authorization. Source: game/art_source/uit_pilot_road_v03/draw_pilot_textures_v03.py. Palette upl_core_v1 only, opaque, seamless 64x64 running-bond tile."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/tiles/uit_paver_v03.png",
+      "expected_size": {
+        "width": 64,
+        "height": 64,
+        "frame_width": 64,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/main/main.tscn",
+        "game/scenes/world/campus_road_remaster_ground.tscn",
+        "game/scenes/world/entrance/gate_b_apron.tscn",
+        "game/scenes/world/football_pitch.tscn",
+        "game/scenes/world/parking_ground.tscn",
+        "game/scenes/world/pilot_road_remaster_ground.tscn",
+        "game/scenes/world/san_co_ground.tscn",
+        "game/scenes/world/toa_a_forecourt.tscn",
+        "game/scenes/world/toa_b_stage_court.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Codex reviewed campus renders at 1x and 2x and checked the pilot and campus road suites.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 2B.3A road & sidewalk visual remaster pilot.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_paver_v03.json"
+    },
+    {
       "id": "uit_planter_round_v01",
       "category": "prop",
       "description": "White bowl planter with a clipped ball shrub.",
@@ -10651,6 +10720,45 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/uit_sanco_letters_v02.json"
+    },
+    {
+      "id": "uit_sanco_planter_oval_v01",
+      "category": "prop",
+      "description": "Sân cờ vertically elongated oval stone planter (52x237) replacing the narrow grass strip left of the UIT sculpture: symmetrically rounded ends, bright stone coping rim, raised stone wall face with subtle drop shadow, dark soil, low rounded shrubs and restrained small flowers (no tall trees or palms), matching the Tòa C planters.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (game/art_source/uit_sanco_planter_oval_v01/draw_planter_oval_v01.py), 2026-12-24, at the owner's request (Phase 2B.1 Sân cờ oval planter remaster). No image model and no paid API. Palette upl_core_v1 only, binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_sanco_planter_oval_v01.png",
+      "expected_size": {
+        "width": 52,
+        "height": 237,
+        "frame_width": 52,
+        "frame_height": 237
+      },
+      "pivot": {
+        "x": 25.0,
+        "y": 113.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/san_co_oval_planter.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/san_co_oval_planter.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner approved the Sân cờ oval planter after visual and collision review, 2026-12-24.",
+      "rights": "Original art made for this project at the owner's request.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_sanco_planter_oval_v01.json"
     },
     {
       "id": "uit_sanco_welcome_sign_v02",

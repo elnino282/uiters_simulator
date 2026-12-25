@@ -1,0 +1,15 @@
+{
+  "size": [
+    52,
+    237
+  ],
+  "body_w": 48,
+  "top_h": 224,
+  "wall_h": 9,
+  "offset": [
+    -25,
+    -113
+  ],
+  "capsule_radius": 24,
+  "capsule_height": 233
+}

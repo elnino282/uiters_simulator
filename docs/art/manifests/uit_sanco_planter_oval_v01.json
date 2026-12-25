@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_sanco_planter_oval_v01",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "Sân cờ vertically elongated oval stone planter (52x237) replacing the narrow grass strip left of the UIT sculpture: symmetrically rounded ends, bright stone coping rim, raised stone wall face with subtle drop shadow, dark soil, low rounded shrubs and restrained small flowers (no tall trees or palms), matching the Tòa C planters.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 52,
+    "height": 237,
+    "frame_width": 52,
+    "frame_height": 237
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn (game/art_source/uit_sanco_planter_oval_v01/draw_planter_oval_v01.py), 2026-12-24, at the owner's request (Phase 2B.1 Sân cờ oval planter remaster). No image model and no paid API. Palette upl_core_v1 only, binary alpha.",
+  "rights": "Original art made for this project at the owner's request.",
+  "reviewer": "Project owner approved the Sân cờ oval planter after visual and collision review, 2026-12-24.",
+  "files": [
+    {
+      "path": "game/assets/campus/landscape/uit_sanco_planter_oval_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 52,
+        "height": 237,
+        "frame_width": 52,
+        "frame_height": 237
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/world/san_co_oval_planter.tscn"
+  ]
+}

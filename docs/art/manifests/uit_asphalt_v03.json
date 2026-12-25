@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_asphalt_v03",
+  "kind": "tileset",
+  "status": "integrated",
+  "description": "Calm blue-slate matte asphalt for Phase 2B.3A pilot road remaster (Nhà Ăn -> Tòa B).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 128,
+    "height": 128,
+    "frame_width": 128,
+    "frame_height": 128
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) for Phase 2B.3A pilot route at owner's authorization. Source: game/art_source/uit_pilot_road_v03/draw_pilot_textures_v03.py. Palette upl_core_v1 only, opaque, seamless 128x128 tile.",
+  "rights": "Original art made for this project at the user's request; owner authorized Phase 2B.3A road & sidewalk visual remaster pilot.",
+  "reviewer": "Codex reviewed campus renders at 1x and 2x and checked the pilot and campus road suites.",
+  "files": [
+    {
+      "path": "game/assets/tiles/uit_asphalt_v03.png",
+      "role": "production",
+      "dimensions": {
+        "width": 128,
+        "height": 128,
+        "frame_width": 128,
+        "frame_height": 128
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/world/campus_road_remaster_ground.tscn",
+    "game/scenes/world/entrance/gate_b_apron.tscn",
+    "game/scenes/world/parking_ground.tscn",
+    "game/scenes/world/pilot_road_remaster_ground.tscn"
+  ]
+}
