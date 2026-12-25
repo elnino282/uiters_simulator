@@ -9751,7 +9751,7 @@ game_id = &"basketball"
 court_id = &"loc_basketball_court_1"
 
 [node name="Court2" parent="World/BasketballCourts" instance=ExtResource("105_minigame_entry")]
-position = Vector2(227, -1990)
+position = Vector2(237, -1980)
 subject_id = &"court_basketball_2"
 prompt = "Chơi bóng rổ"
 show_hint = false
@@ -9795,7 +9795,7 @@ game_id = &"badminton"
 court_id = &"loc_badminton_court_1"
 
 [node name="Court2" parent="World/BadmintonCourts" instance=ExtResource("105_minigame_entry")]
-position = Vector2(-1908, -1884)
+position = Vector2(-1919, -1873)
 subject_id = &"court_badminton_2"
 prompt = "Chơi cầu lông"
 show_hint = false

@@ -264,7 +264,7 @@ but which surface is which, how many courts each holds and their exact place are
 `placement_verified` stays false. The game draws one regulation doubles court in each, along the area's long
 axis (the owner's choice on 2026-12-05), and puts a `MinigameEntry` at each (PD-074 part b), at a sign on the paving
 (a game choice). Since 2026-12-08 both signs stand on the east side, which a player walking from Tòa B reaches first:
-court 1's at (-2006, -1920) on the paved corner between the two areas, court 2's at (-1908, -1884) by its east tip
+court 1's at (-2006, -1920) on the paved corner between the two areas, court 2's at (-1919, -1873) by its east tip
 beside the diagonal road; court 2's server box reaches 14 px past the area to take in its sign:
 
 | Polygon ID | Ground v02 centre (main-scene px) | Size and rotation | Bounding box used by the server | Entry point |
