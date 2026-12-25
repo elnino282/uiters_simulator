@@ -533,11 +533,31 @@ func _queue_button(rect: Rect2) -> void:
 		_button("Đăng ký ghế nóng", rect, _act.bind(A.JOIN), &"OnlinePrimary")
 
 
+## The same board, time bar and optional clip in both modes.
+func _project_question(data: Dictionary, board: Rect2) -> void:
+	var clip: Dictionary = data.screen if data.screen.has("clip") else {}
+	_panel(board)
+	var inner := board.grow(-8)
+	if data.phase in ["question", "help"]:
+		var track := _fill(Rect2(inner.position.x, inner.end.y - 3, inner.size.x, 3), Color("c49a6c"))
+		_bar = ColorRect.new()
+		_bar.size = track.size
+		track.add_child(_bar)
+		inner.size.y -= 5
+	var text_width := inner.size.x if clip.is_empty() else floorf(inner.size.x * 0.5)
+	var long: bool = str(data.text).length() > 60 or inner.size.y < 60
+	_text(data.text, Rect2(inner.position, Vector2(text_width, inner.size.y)), &"UiSection" if long else &"OnlineSubheading").name = "Question"
+	if not clip.is_empty():
+		var view := ProjectorView.new()
+		view.reduced = feel.reduced_motion
+		_put(view, Rect2(inner.position.x + text_width + 4, inner.position.y, inner.size.x - text_width - 4, inner.size.y))
+		view.play(clip.clip, int(clip.beat))
+
+
 func _question(w: float, h: float, wide: bool) -> void:
 	var reveal: bool = state.phase == "reveal"
 	var choosing: bool = state.mine and state.phase == "question"
 	var answering: bool = choosing or state.get("poll", false) or state.get("hint", false)
-	var clip: Dictionary = state.screen if state.screen.has("clip") else {}
 	var tiles_top := h - 148
 	var stage_bottom := tiles_top - (4.0 if wide else 50.0)
 	var speech: String = MC.confirm if picked >= 0 and choosing else str(state.line)
@@ -548,24 +568,8 @@ func _question(w: float, h: float, wide: bool) -> void:
 	elif state.get("poll", false):
 		speech = "Cả lớp bình chọn giúp %s nhé! Chạm một đáp án." % state.who
 	var left := _mc(48, stage_bottom, w, wide, speech)
-	# The projector board: the question, its clip and the time bar.
 	var board := Rect2(left, 48, w - left - 4, stage_bottom - (42.0 if wide else 26.0) - 48)
-	_panel(board)
-	var inner := board.grow(-8)
-	if state.phase in ["question", "help"]:
-		var track := _fill(Rect2(inner.position.x, inner.end.y - 3, inner.size.x, 3), Color("c49a6c"))
-		_bar = ColorRect.new()
-		_bar.size = track.size
-		track.add_child(_bar)
-		inner.size.y -= 5
-	var text_width := inner.size.x if clip.is_empty() else floorf(inner.size.x * 0.5)
-	var long: bool = str(state.text).length() > 60 or inner.size.y < 60
-	_text(state.text, Rect2(inner.position, Vector2(text_width, inner.size.y)), &"UiSection" if long else &"OnlineSubheading").name = "Question"
-	if not clip.is_empty():
-		var view := ProjectorView.new()
-		view.reduced = feel.reduced_motion
-		_put(view, Rect2(inner.position.x + text_width + 4, inner.position.y, inner.size.x - text_width - 4, inner.size.y))
-		view.play(clip.clip, int(clip.beat))
+	_project_question(state, board)
 	if not wide:
 		_helps(Rect2(4, tiles_top - 48, w - 6, 44), true)
 	# The four answers.
