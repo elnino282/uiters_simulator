@@ -53,6 +53,11 @@ func _apply_definition() -> void:
 	interactable.marker_height = 20.0
 	if not definition.avatar_json.is_empty():
 		_use_paperdoll()
+	elif definition.sprite_frames != null:
+		var frames := $AnimatedSprite2D as PlayerAnimation
+		frames.sprite_frames = definition.sprite_frames
+		frames.position = Vector2(0, -8)
+		interactable.marker_height = Paperdoll.HEAD_TOP + 4.0
 	else:
 		var frames := $AnimatedSprite2D as PlayerAnimation
 		frames.modulate = definition.tint
