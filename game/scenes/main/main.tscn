@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/locations/loc_toa_a_front.tres" id="6_loc_toa_a"]
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="7_npc"]
 [ext_resource type="Resource" path="res://data/npcs/npc_student_binh.tres" id="9_binh"]
+[ext_resource type="Resource" path="res://data/npcs/npc_dau_dau.tres" id="dau_dau_npc"]
 [ext_resource type="PackedScene" path="res://scenes/interaction/gate_checkpoint.tscn" id="16_gate_checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/world/gate_barrier.tscn" id="17_gate_barrier"]
 [ext_resource type="Resource" uid="uid://riyjm2sk0m30" path="res://data/dialogue/gate_no_card.tres" id="18_gate_no_card"]
@@ -5004,6 +5005,11 @@ position = Vector2(22, 8)
 definition = ExtResource("93_guard")
 interactive = false
 metadata/placement = "provisional: beside the gate A check, outside the closed gate; display only (the check is World/GateA/Checkpoint)"
+
+[node name="DauDau" parent="World/NPCs" instance=ExtResource("7_npc")]
+position = Vector2(-92, -58)
+definition = ExtResource("dau_dau_npc")
+metadata/placement = "provisional: inner-left sidewalk corner right past Gate A, visible immediately on entering"
 
 [node name="GateA" type="Node2D" parent="World" parent_id_path=PackedInt32Array(1204588205) index="8" unique_id=129929459]
 y_sort_enabled = true
