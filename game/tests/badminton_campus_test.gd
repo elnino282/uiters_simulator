@@ -148,7 +148,8 @@ func _test_drill() -> void:
 	if drill == null:
 		return
 	check((drill.get_node("%Status") as Label).text.contains("J") and drill.court.show_reach and drill.shuttle_index == 0, "The first shuttle has a hint and the ring")
-	check((drill.get_node("%Score") as Label).text == "Quả 1 / 2" and (drill.get_node("%Level") as Label).text == "Tập trả cầu", "The strip says which shuttle it is")
+	check((drill.get_node("%Score") as Label).text == "Quả 1 / 2" and (drill.get_node("%Level") as Label).text == BadmintonDrillScreen.TITLE, "The strip says Bài 1 and which shuttle it is")
+	check(Rect2(0, 0, 640, 360).encloses((drill.get_node("%Status") as Control).get_global_rect()), "The shuttle 1 hint fits the screen")
 	# Nobody swings: it comes to the player, falls, and is fed again.
 	var first := drill.sim
 	var said: Array[String] = []
@@ -179,7 +180,18 @@ func _test_drill() -> void:
 			count += 1
 		check(drill.shuttle_index == 1, "One swing %d ticks after the ring sends the first shuttle back" % delay)
 	check(said.count("QUA LƯỚI RỒI!") == 3 and not said.has("ĂN ĐIỂM!"), "A return that lands in is called over the net (%s)" % [said])
-	check(not drill.court.show_reach and (drill.get_node("%Status") as Label).text.is_empty(), "The second has no help")
+	drill._update_hud()
+	check(not drill.court.show_reach and (drill.get_node("%Status") as Label).text == BadmintonDrillScreen.MOVE_HINT_FORMAT % ["A/D", "bấm J"],
+			"The second shuttle hides the yellow ring and shows the short keyboard move hint")
+	check((drill.get_node("%Score") as Label).text == "Quả 2 / 2", "The strip advances to Quả 2 / 2")
+	# Missing shuttle 2 replays shuttle 2 instead of resetting to shuttle 1.
+	var second_model := drill.sim
+	count = 0
+	while drill.sim == second_model and count < 600:
+		await physics_frame
+		count += 1
+	check(drill.sim != second_model and drill.shuttle_index == 1 and drill.page == Page.LIVE,
+			"Missing shuttle 2 replays shuttle 2 without resetting to shuttle 1")
 	while drill.sim.phase == BadmintonMatch.Phase.SERVE:
 		await physics_frame
 	var flight: PackedVector2Array = drill.sim.forecast().points
@@ -210,8 +222,20 @@ func _test_drill() -> void:
 	await tap_action(&"pause")
 	await _press(drill.get_node("VersusPause").get_node("%Leave"))
 	check(badminton.screen is VersusModeMenu, "The drill can be left at any time")
+	# Leaving mid-drill from shuttle 2 and re-entering from court 2 restarts at shuttle 1.
 	await _press((badminton.screen as Control).get_node("%Drill"))
 	drill = badminton.screen as BadmintonDrillScreen
+	drill.shuttle_index = 1
+	drill._set_up()
+	await tap_action(&"pause")
+	await _press(drill.get_node("VersusPause").get_node("%Leave"))
+	badminton.close()
+	var menu2 := await _open_court(1) as VersusModeMenu
+	check(menu2 != null and (menu2.get_node("%Drill") as Button).text == "Tập trả cầu", "Court 2 also offers Tập trả cầu")
+	await _press(menu2.get_node("%Drill"))
+	drill = badminton.screen as BadmintonDrillScreen
+	check(drill != null and drill.shuttle_index == 0 and drill.court.show_reach,
+			"Re-entering from court 2 after leaving mid-drill restarts at shuttle 1")
 	drill._finish()
 	await _press(drill.get_node("%Continue"))
 	var live := badminton.screen as BadmintonVersusScreen
