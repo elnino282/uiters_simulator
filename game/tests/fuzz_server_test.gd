@@ -619,7 +619,7 @@ func _request_account(peer: int) -> void:
 		16, 17:
 			_send("discord", _pick([server.lobby.discord_link_requested, server.lobby.discord_cancel_requested, server.lobby.discord_unlink_requested]), [peer])
 		_:
-			_send("discord", _pick([server.lobby.discord_visibility_requested, server.lobby.discord_roles_requested]), [peer, rng.randf() < 0.5])
+			_send("discord", server.lobby.discord_visibility_requested, [peer, rng.randf() < 0.5])
 
 
 ## What was on its way when the server closed the connection.

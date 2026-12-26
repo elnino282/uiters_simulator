@@ -52,7 +52,6 @@ func _fit() -> void:
 			_buffer.transparent_bg = not _level
 			_buffer.snap_2d_transforms_to_pixel = true
 			_buffer.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
-			_buffer.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 			add_child(_buffer)
 			texture = _buffer.get_texture()
 		_buffer.size = window.content_scale_size if _level else WindowFit.BASE
@@ -60,6 +59,15 @@ func _fit() -> void:
 	if active != _routed:
 		_route(active)
 	visible = active
+	_sync_buffer_update(active and is_visible_in_tree())
+
+
+func _sync_buffer_update(shown: bool) -> void:
+	if _buffer == null:
+		return
+	_buffer.render_target_update_mode = SubViewport.UPDATE_ALWAYS if shown else SubViewport.UPDATE_DISABLED
+	if shown and _level:
+		_buffer.canvas_transform = get_viewport().canvas_transform
 
 
 func _route(active: bool) -> void:
@@ -72,6 +80,11 @@ func _route(active: bool) -> void:
 func _sync_camera() -> void:
 	if _routed:
 		_buffer.canvas_transform = get_viewport().canvas_transform
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED:
+		_sync_buffer_update(is_visible_in_tree())
 
 
 func _exit_tree() -> void:

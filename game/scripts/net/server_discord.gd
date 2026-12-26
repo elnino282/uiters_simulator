@@ -21,7 +21,8 @@ extends RefCounted
 ## the two together), and the refresh token goes to it instead of being revoked. If Discord answers invalid_scope, the
 ## browser is sent back for `identify` alone. The badges end with the link. Apps from before
 ## 2026-12-17 still have Bật/Tắt (`request_roles`): their Bật on a linked account (`badges_only`) runs the same
-## transaction, whose callback must bring the Discord account already linked.
+## transaction, whose callback must bring the Discord account already linked. The old `_discord_roles` RPC was removed
+## in NetProtocol 35; `request_roles` now serves internal tests only.
 
 ## Seconds a link transaction waits for its callback.
 const TRANSACTION_SECONDS := DiscordRules.TRANSACTION_SECONDS
@@ -139,8 +140,8 @@ func request_link(peer_id: int) -> DiscordRules.Refusal:
 	return _request(peer_id, false)
 
 
-## An older app's Bật/Tắt (kept until the next NetProtocol.VERSION): Huy hiệu Discord on (a start URL to the authorize URL with role_connections.write) or off (at once). Off and
-## refusals answer with a status.
+## Internal helper (the old `_discord_roles` RPC was removed in NetProtocol 35; kept for tests): turns Huy hiệu Discord on or off.
+## Turning off and refusals answer with a status.
 func request_roles(peer_id: int, on: bool) -> DiscordRules.Refusal:
 	var account := login.account_of(peer_id)
 	if account == 0:

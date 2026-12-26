@@ -105,6 +105,9 @@ func _test_font_and_scale() -> void:
 	check_eq(theme.get_color(&"font_color", &"UiMetaLabel").to_html(false), "674c3b", "Secondary text color")
 	check_eq(theme.get_color(&"font_color", &"UiSpeakerLabel").to_html(false), "222034", "Speaker text color")
 	check_eq(theme.get_color(&"font_color", &"UiInkLabel").to_html(false), "222034", "Ink text color")
+	var placeholder := theme.get_color(&"font_placeholder_color", &"LineEdit")
+	var ph_ratio := ContrastSupport.ratio(placeholder, ContrastSupport.PAPER)
+	check(ph_ratio >= ContrastSupport.MIN_RATIO, "LineEdit placeholder contrast %.2f:1 >= %.1f:1 on paper" % [ph_ratio, ContrastSupport.MIN_RATIO])
 	check_eq(theme.get_constant(&"separation", &"UiHudRows"), 2, "HUD rows keep the 18 px line pitch")
 	for variation: StringName in [&"UiVStackTight", &"UiHStackTight"]:
 		check_eq(theme.get_constant(&"separation", variation), 4, "Tight gap: " + variation)

@@ -267,6 +267,33 @@ func _test_result() -> void:
 	await _press(result.get_node("%Rematch"))
 	var again := basketball.screen as VersusScreen
 	check(again != null and again.sim.rules.score[0] == 0 and again.mode == &"npc_1v1" and again.difficulty == &"easy", "Đấu lại starts the same kind of match again")
+	await _test_draw_ending(again)
 	await tap_action(&"pause")
 	await _press(again.get_node("VersusPause/%Leave"))
 	check(not basketball.is_open() and gameplay.modes.is_exploring(), "Rời trận leaves the court and gives the controls back")
+
+
+func _test_draw_ending(screen: VersusScreen) -> void:
+	for seat: int in [0, -1]:
+		var copy := (load("res://scenes/minigames/basketball/versus.tscn") as PackedScene).instantiate() as VersusScreen
+		root.add_child(copy)
+		copy.start(&"npc_1v1", &"easy", 7)
+		copy.my_seat = seat
+		await ticks(1)
+		copy.sim.rules.score[0] = 0
+		copy.sim.rules.score[1] = 0
+		copy.sim.rules.overtime = MatchRules.MAX_OVERTIMES
+		copy.sim.rules.ticks_left = 1
+		copy.sim.rules.phase = MatchRules.Phase.OVERTIME
+		copy.sim.ball_mode = MatchSim.BallMode.LOOSE
+		copy.sim.holder = -1
+		copy.sim.step([Intent.new(), Intent.new()])
+		copy._watch_end()
+		var shown: Dictionary = copy.ending._end
+		check(copy.is_over() and copy.sim.rules.winner == -1, "Draw ending (seat=%d): match ends tied" % seat)
+		check_eq(int(shown.get("outcome", -99)), GameFeel.Outcome.EVEN, "Draw ending (seat=%d): Outcome.EVEN" % seat)
+		check_eq(str(shown.get("word", "")), GameFeel.DRAW_WORD, "Draw ending (seat=%d): shows DRAW_WORD" % seat)
+		check(str(shown.get("line", "")) != GameFeel.CLOSE_LINE, "Draw ending (seat=%d): does not show CLOSE_LINE" % seat)
+		copy.queue_free()
+		await ticks(1)
+	check(screen != null and not screen.is_over(), "Existing match screen remains active after draw ending checks")

@@ -20,7 +20,7 @@ extends Resource
 
 @export_group("Rules")
 @export var match_seconds: int = 60
-## A tie at the end of a period plays another period this long, again and again until someone leads.
+## A tie at the end of a period plays another period this long, up to MatchRules.MAX_OVERTIMES (3), ending in a draw if still tied.
 @export var overtime_seconds: int = 15
 ## Ticks the players stand still before the ball is live (start, after a basket, before an overtime).
 @export var inbound_ticks: int = 60

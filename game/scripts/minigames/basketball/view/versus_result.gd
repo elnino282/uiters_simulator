@@ -17,7 +17,7 @@ signal leave_requested
 
 const WON := "Thắng!"
 const LOST := "Thua!"
-## A drawn match (winner −1), which head football allows.
+## A drawn match (winner −1), which basketball (after MatchRules.MAX_OVERTIMES) and head football allow.
 const DRAWN := "Hòa!"
 ## For someone who only watched (my_team −1).
 const SIDE_WON: Array[String] = ["Đội Đỏ thắng!", "Đội Xanh lá thắng!"]
@@ -114,7 +114,7 @@ func set_touch_enabled(on: bool) -> void:
 	(%Rewards as RewardStrip).set_touch_enabled(on)
 
 
-## Shows a match summary: {"winner": 0 red / 1 green, "my_team", "score": [red, green], "stats": {"shots", "makes",
+## Shows a match summary: {"winner": 0 red / 1 green / -1 draw, "my_team", "score": [red, green], "stats": {"shots", "makes",
 ## "threes", "dunks", "supers", "steals", "blocks"} of the player, "opponent_stats" and "opponent" (the other side's
 ## statistics and name, when known), "rated"}. A rated match waits for show_elo().
 func show_result(summary: Dictionary) -> void:
@@ -127,7 +127,7 @@ func show_result(summary: Dictionary) -> void:
 	if my_team < 0 and int(summary.winner) >= 0:
 		heading.text = SIDE_WON[int(summary.winner)]
 		heading.remove_theme_color_override(&"font_color")
-	elif int(summary.winner) == my_team:
+	elif int(summary.winner) >= 0 and int(summary.winner) == my_team:
 		heading.text = WON
 		heading.add_theme_color_override(&"font_color", GOOD)
 	else:

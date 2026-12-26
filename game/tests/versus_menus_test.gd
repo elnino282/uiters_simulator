@@ -307,6 +307,15 @@ func _test_result() -> void:
 	check_eq(heading.text, "Thắng!", "Kết quả: the winner reads Thắng!")
 	check_eq(heading.get_theme_color(&"font_color").to_html(false), "365b3d", "Kết quả: Thắng! is green")
 	check_eq(_text(result, "%Score"), "11 – 8", "Kết quả: the score, red first")
+
+	for viewer_team: int in [0, -1]:
+		result.show_result(_summary(-1, viewer_team, [0, 0], false))
+		await ticks(1)
+		check_eq(heading.text, VersusResult.DRAWN, "Kết quả hòa (my_team=%d): reads Hòa!" % viewer_team)
+		check(not (result.get_node("%RedFace") as AthleteFace).star and not (result.get_node("%GreenFace") as AthleteFace).star,
+				"Kết quả hòa (my_team=%d): no team wears a winner star" % viewer_team)
+	result.show_result(_summary(0, 0, [11, 8], false))
+	await ticks(1)
 	check_eq(STAT_VALUES.map(func(path: String) -> String: return _text(result, path)),
 			["11", "5/8", "1", "2", "1", "3", "4"], "Kết quả: the player's column of statistics, Úp rổ and Siêu ném in it")
 	check_eq(STAT_THEIRS.map(func(path: String) -> String: return _text(result, path)),

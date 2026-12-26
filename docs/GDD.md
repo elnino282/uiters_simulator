@@ -79,7 +79,7 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
 - Chế độ: **Đấu NPC 1v1** (Dễ, Vừa, Khó; chạy trên máy) và **Đấu tại sân** hoặc **Giao hữu** khi online. Bỏ 2v2 và chuyền.
 - **Nhìn ngang**, cả sân trong một màn, camera đứng yên, hai rổ ở hai mép.
 - Luật:
-  - Trận **60 giây**; hòa thì **hiệp phụ 15 giây**, lặp lại tới khi có người dẫn.
+  - Trận **60 giây**; hòa thì **hiệp phụ 15 giây**, tối đa 3 hiệp phụ; hết 3 hiệp phụ vẫn hòa thì tính hòa.
   - **2 / 3 điểm**, úp rổ 2 điểm. Không phạm lỗi, không kỹ năng ngành.
 - **Năng lượng / Siêu ném:** năng lượng lên theo thời gian và theo pha hay (ném, cướp, chặn, ghi điểm). Đầy thì bấm I để Siêu ném (không sai số, không bị chặn, bóng có vệt lửa); ném xong năng lượng về 0.
 - Ném: giữ rồi thả J theo thanh lực trên đầu. Chế độ Ném bóng vẫn kéo chuột. Hai chế độ dùng chung lõi `BallSim` / `ShotSolver`.
@@ -207,7 +207,7 @@ Lộ trình và trạng thái từng bước: [PROJECT_STATUS.md](PROJECT_STATUS
 - Chụp ảnh / album: có giữ cho tab Sổ tay không (code còn, tắt khỏi luồng).
 - Chế độ khách: hoãn; khi làm lại cần chốt thẻ + dây của khách.
 - Icon pixel cho tab menu, nút HUD.
-- Đối kháng: giới hạn thời gian dự phòng cho trận online.
+- Đối kháng: giới hạn thời gian dự phòng cho trận online (ngoài bóng rổ đã chốt tối đa 3 hiệp phụ rồi hòa).
 - Nhịp ĐRL: hiện chơi đủ trần thì Năm 2 sớm nhất ngày 3, tốt nghiệp sau khoảng 12–13 ngày ([PROGRESSION.md](PROGRESSION.md) §2.2). Có tăng số để lên Năm 2 ngay ngày đầu không, và có đo nhịp này trong buổi playtest không?
 - Thử thách ngày: có thêm loại "đi" (ghé một nơi, nói chuyện với NPC) và "cùng nhau" (chào, chơi với người khác), đổi được một thử thách mỗi ngày (cần server lưu thêm trạng thái theo ngày), và thử thách cho đối kháng bóng rổ online (`basketball_versus`) không? (23/12: chưa cần làm.) Hiện pool chỉ kéo người chơi đi chơi một mình hoặc đấu máy.
 - Cú ném hôm nay ([BASKETBALL.md](BASKETBALL.md) mục 2): có đưa lên bảng xếp hạng ngày không (cần ID điểm mới trên server)? (23/12: chưa cần làm.)

@@ -66,10 +66,16 @@ func _test_scenes() -> void:
 				if scale > 1:
 					check_eq(surface.size, expected, label + " matches the logical camera area")
 					check_eq(surface.texture.get_size(), expected, label + " buffer is one sample per pixel")
+					var buffer := surface.get_child(0) as SubViewport
+					check_eq(buffer.render_target_update_mode, SubViewport.UPDATE_ALWAYS, label + " renders buffer immediately when visible")
 					game.level_host.cover(true)
 					check(not surface.is_visible_in_tree(), label + " stops rendering when covered")
+					check_eq(buffer.render_target_update_mode, SubViewport.UPDATE_DISABLED, label + " disables buffer updates when covered")
+					surface.call(&"_fit")
+					check_eq(buffer.render_target_update_mode, SubViewport.UPDATE_DISABLED, label + " keeps buffer disabled if resized while covered")
 					game.level_host.cover(false)
 					check(surface.is_visible_in_tree(), label + " restores the level")
+					check_eq(buffer.render_target_update_mode, SubViewport.UPDATE_ALWAYS, label + " re-enables buffer immediately on return")
 				check_eq(game.touch_hud.size, expected, label + " anchors touch controls to the viewport")
 				check(modes.request(ModeController.Mode.MINIGAME), label + " enters a match")
 				check_eq(root.content_scale_aspect, Window.CONTENT_SCALE_ASPECT_KEEP, label + " restores the court aspect")
