@@ -3636,12 +3636,6 @@ offset = Vector2(-14, -156)
 region_enabled = true
 region_rect = Rect2(125, 399, 57, 146)
 
-[node name="ShrubBed0" parent="World/ToaD" instance=ExtResource("27_shrub_bed")]
-position = Vector2(225, -2456)
-
-[node name="ShrubBed1" parent="World/ToaD" instance=ExtResource("27_shrub_bed")]
-position = Vector2(69, -2509)
-
 [node name="Bench0" parent="World/ToaD" instance=ExtResource("39_bench")]
 position = Vector2(99, -2490)
 
