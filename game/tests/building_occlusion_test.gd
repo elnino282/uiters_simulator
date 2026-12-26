@@ -14,7 +14,8 @@ const TOA_A_FORECOURT := Vector2(-720, -640)
 const TOA_E_IN_FRONT := Vector2(7, -1153)
 const TOA_E_SW_PODIUM := Vector2(-120, -1280)
 const TOA_E_BEHIND := Vector2(71, -1308)
-const TOA_D_PORCH := Vector2(165, -2485)
+const TOA_D_PORCH_FRONT := Vector2(164, -2460)
+const TOA_D_UNDER_PORCH := Vector2(165, -2485)
 ## Inside the LinkCE canopy ground polygon (main.tscn).
 const LINK_CE_UNDER := Vector2(-100, -1440)
 
@@ -92,7 +93,7 @@ func _test_no_false_positives() -> void:
 
 
 func _test_porch_and_podium_no_false_positives() -> void:
-	for label_pos in [["Tòa E SW podium", TOA_E_SW_PODIUM], ["Tòa D porch entrance", TOA_D_PORCH]]:
+	for label_pos in [["Tòa E SW podium", TOA_E_SW_PODIUM], ["Tòa D porch entrance", TOA_D_PORCH_FRONT]]:
 		player.global_position = label_pos[1]
 		await ticks(FADE_TICKS)
 		check(not controller.is_occluded(), "Not occluded at %s" % label_pos[0])
@@ -100,12 +101,20 @@ func _test_porch_and_podium_no_false_positives() -> void:
 		for i in controller.building_count():
 			check(is_equal_approx(controller.building_fade(i), 0.0),
 					"%s fade stays 0 at %s (got %.3f)" % [controller.building_name(i), label_pos[0], controller.building_fade(i)])
-	# Strip boundary in front of adjusted ToaD UpperS05/UpperS06 (157,-2498) and ToaE UpperS01/UpperS02 (-114,-1280).
-	for bnd in [["ToaD S05/S06 front boundary", Vector2(157, -2498)], ["ToaE S01/S02 front boundary", Vector2(-114, -1280)]]:
-		player.global_position = bnd[1]
+	# The roof covers both points, but the wall strips behind the player must not.
+	var boundary := Vector2(157, -2498)
+	for ground: Vector2 in [TOA_D_UNDER_PORCH, boundary]:
+		player.global_position = ground
 		await ticks(FADE_TICKS)
-		check(not controller.is_occluded(), "Not occluded at %s" % bnd[0])
-		check(not silhouette.visible, "Silhouette hidden at %s" % bnd[0])
+		check(controller.building_occluded(_building_index("ToaD")), "The porch covers the player at %s" % ground)
+		check(silhouette.visible, "The silhouette stays visible under the porch at %s" % ground)
+	for strip: String in ["UpperS05", "UpperS06"]:
+		var wall := main.get_node("World/ToaD/" + strip) as Sprite2D
+		check(wall.global_position.y < boundary.y, "%s sorts behind the player at the porch boundary" % strip)
+	player.global_position = Vector2(-114, -1280)
+	await ticks(FADE_TICKS)
+	check(not controller.is_occluded(), "Not occluded at the Tòa E S01/S02 boundary")
+	check(not silhouette.visible, "Silhouette hidden at the Tòa E S01/S02 boundary")
 	# Behind adjusted ToaD (north of UpperS05..S16) and ToaE (north of UpperS01..S02): still occludes, fades and shows silhouette.
 	var toa_d_index := _building_index("ToaD")
 	var toa_e_index := _building_index("ToaE")

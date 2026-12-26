@@ -3485,10 +3485,10 @@ region_enabled = true
 region_rect = Rect2(432, 399, 14, 27)
 
 [node name="UpperPorch" type="Sprite2D" parent="World/ToaD"]
-position = Vector2(185, -2500)
+position = Vector2(185, -2463)
 texture = ExtResource("56_toa_d")
 centered = false
-offset = Vector2(-38, -20)
+offset = Vector2(-38, -57)
 region_enabled = true
 region_rect = Rect2(368, 399, 45, 44)
 
