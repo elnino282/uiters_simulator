@@ -1,14 +1,17 @@
 class_name MatchRules
 extends RefCounted
 ## Rules of the side-view versus match (G8R, PD-059, BASKETBALL.md §4.1): two hoops, a 60-second clock that runs
-## while the ball is live; when it runs out the side ahead wins, and a tie plays an overtime of 15 seconds, again and
-## again until someone leads. A basket is 2 points closer than three_point_distance to the rim along x and 3 from
+## while the ball is live; when it runs out the side ahead wins, and a tie plays up to MAX_OVERTIMES (3) overtimes of
+## 15 seconds, ending in a draw (winner = -1) if still tied. A basket is 2 points closer than three_point_distance to the rim along x and 3 from
 ## there or farther, a dunk 2; after a basket the other side gets the ball. Team 0 attacks the hoop at +x, team 1
 ## the hoop at −x. Offline and online alike. Pure data, no nodes; MatchSim decides when a period may end (not while
 ## a shot is in the air).
 
 ## LIVE and OVERTIME are play; INBOUND stands still before the ball is live.
 enum Phase { INBOUND, LIVE, OVERTIME, OVER }
+
+## Maximum consecutive 15-second overtimes before a tied match ends in a draw (winner = -1).
+const MAX_OVERTIMES := 3
 
 var params: MatchParams
 var score: PackedInt32Array = PackedInt32Array([0, 0])
@@ -70,12 +73,16 @@ func period_over() -> bool:
 	return ticks_left <= 0 and not is_over()
 
 
-## The clock ran out: the side ahead wins (false), or a tie starts an overtime with `next_possession` (true).
+## The clock ran out: the side ahead wins (false), a tie starts an overtime with `next_possession` (true),
+## or after MAX_OVERTIMES still tied the match ends in a draw (winner = -1, false).
 func end_period(next_possession: int) -> bool:
 	if is_over():
 		return false
 	if score[0] != score[1]:
 		_end(0 if score[0] > score[1] else 1)
+		return false
+	if overtime >= MAX_OVERTIMES:
+		_end(-1)
 		return false
 	overtime += 1
 	ticks_left = params.overtime_seconds * 60

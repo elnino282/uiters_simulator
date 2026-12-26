@@ -23,7 +23,7 @@ class AdminPageTests(unittest.TestCase):
         html = read("game/web/admin/index.html")
         self.assertNotRegex(html, r"<style|\sstyle=|\son\w+=")
         # A module: as a plain script its open() would replace window.open, and Google's button could not open its popup.
-        self.assertEqual(re.findall(r"<script([^>]*)>", html), [' src="admin.js" type="module"'])
+        self.assertEqual(re.findall(r"<script([^>]*)>", html, re.IGNORECASE), [' src="admin.js" type="module"'])
         self.assertIn('name="robots" content="noindex"', html)
 
     def test_player_text_never_becomes_html(self) -> None:

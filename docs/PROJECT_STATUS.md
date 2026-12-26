@@ -354,8 +354,6 @@ hằng đêm (fuzz với seed mới, chạy dài, tìm test chập chờn, cài 
 - **Lỗi có test canh giữ** (mã `TB-…`): danh sách, bằng chứng và gợi ý sửa ở [`tests/known_bugs.json`](../tests/known_bugs.json);
   mỗi báo cáo test liệt kê lỗi nào còn. Nặng nhất là TB-01: khi database không ghi được, một lần đăng nhập có thể nhận
   tài khoản của người khác.
-- Trận bóng rổ online mà cả hai người đứng yên hòa 0–0 thì vào hiệp phụ mãi và giữ sân; giới hạn thời gian là câu hỏi
-  mở trong [GDD.md](GDD.md) §8.
 - `python tools/art/render_phase03_art.py --check` render lại và ghi đè file đã xuất (tileset `.tres`, palette,
   `docs/art/manifests/*`, `docs/art/ASSET_MANIFEST.json`) trước khi so. Đừng chạy khi cây làm việc còn thay đổi chưa commit.
 - Godot vẫn thoát 0 sau lỗi script trong hàm `await` (xem `TESTING_STRATEGY.md`); `SceneTreeTest` và
@@ -370,14 +368,7 @@ hằng đêm (fuzz với seed mới, chạy dài, tìm test chập chờn, cài 
   lại (`readable_sign_test.gd` và `gate_frontage_test.gd` kiểm việc này).
 - Phím debug của campus (`CampusDebugKeys`) vẫn là physical keycode; chuyển sang action InputMap là việc dọn dẹp tùy
   chọn, chỉ làm khi được yêu cầu.
-- Chữ gợi ý (placeholder) của mọi ô nhập `LineEdit` dùng `#987051` trên nền giấy, tương phản 3,51:1, dưới mức 4,5:1 của
-  [UI_STYLE.md](art/UI_STYLE.md) mục 8; chưa test nào đo màu này. Sửa ở `font_placeholder_color` trong `ui_theme.tres`.
-- RPC `_discord_roles` (nút Bật/Tắt huy hiệu của app cũ) đã quá hạn gỡ: PD-107 hẹn gỡ ở lần tăng `NetProtocol.VERSION` kế
-  tiếp, nay giao thức là 34 mà RPC vẫn còn. App cần nó chỉ nói tới giao thức 29 nên không vào được nữa, chỉ còn test gọi.
-  Gỡ RPC làm đổi fingerprint nên phải tăng `VERSION` cùng lúc.
 - Các frame Figma 56:42, 57:76, 57:115, 57:145, 57:184 không còn khớp với code.
-
-- Ở cỡ phóng từ 2 lần, khung hình đầu tiên khi trường hiện lại (đóng minigame, ra khỏi tòa) là một màu xám.
 
 ## Rủi ro
 
@@ -413,7 +404,7 @@ hằng đêm (fuzz với seed mới, chạy dài, tìm test chập chờn, cài 
 7. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).
    Nhà xe: đo FPS ở nhà xe lớn trên điện thoại ([LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md), mục Motorbike parking).
 8. Việc còn lại của G11 và sau đó: Google Console (External, Branding), thử bản Android Hosted release trên máy thật ([DEPLOYMENT.md](DEPLOYMENT.md) mục 8), chọn người xử lý báo cáo; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
-    đàn; gắn `versus_dust_v01.png` (bụi lướt) và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, vào phòng của bạn, chân dung
+    đàn; bạn bè: tìm ngoài phòng, vào phòng của bạn, chân dung
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
 9. Liên kết Discord (PD-105): chơi thử theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra liên kết Discord".
    Server Discord ([tools/discord/README.md](../tools/discord/README.md)) đang chạy: kênh, vai trò, onboarding 2 câu,

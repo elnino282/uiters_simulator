@@ -1,0 +1,19 @@
+# Editor defaults that match the existing files. Line endings follow .gitattributes.
+root = true
+
+[*]
+charset = utf-8
+
+[*.{gd,tscn,tres,godot,import,cfg}]
+end_of_line = lf
+
+[*.{gd,sh,js,mjs}]
+indent_style = tab
+
+[*.py]
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2

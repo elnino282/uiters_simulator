@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in the game, the server or the tools does not work (for the development team)
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or Vietnamese. Security problems do not belong here: report them privately from the Security tab.
+        Issues are public: leave out student numbers, email addresses and tokens.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Gameplay, UI, Network or server, Art or sound, Build, CI or deploy, Documentation, Not sure]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what should happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Walk to …
+        2. Press …
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where did you see it?
+      description: Live site, Android version or commit; device and browser
+      placeholder: Live site, Chrome on Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, video or logs

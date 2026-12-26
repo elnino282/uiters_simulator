@@ -12,6 +12,7 @@ func run_tests() -> void:
 	TouchSettings.reset_session_touch()
 	_test_touch_settings()
 	await _test_widgets()
+	await _test_floating_follow_and_deadzone()
 	await _test_slide_group()
 	await _test_running_jump()
 	await _test_door()
@@ -127,6 +128,111 @@ func _test_widgets() -> void:
 	await ticks(1)
 
 
+## Floating-follow geometry, deadzone (no double clipping with Input.get_vector), direction reversal,
+## diagonal normalization, multi-touch ownership, and fixed-stick isolation.
+func _test_floating_follow_and_deadzone() -> void:
+	var layer := CanvasLayer.new()
+	root.add_child(layer)
+	var hud := (load("res://scenes/ui/touch/campus_touch_hud.tscn") as PackedScene).instantiate() as CampusTouchHud
+	layer.add_child(hud)
+	hud.configure(true, true, true)
+	await ticks(2)
+	var stick := hud.get_node("%Stick") as VirtualStick
+	var rest_center := stick.stick_center()
+	var origin := hud.size * Vector2(0.30, 0.72)
+
+	# 1. Neutral first touch sets floating origin with zero velocity.
+	_finger(0, true, origin)
+	await ticks(1)
+	check(stick.is_active(), "Floating stick activates on touch inside left-bottom zone")
+	check(stick.stick_vector().is_zero_approx(), "First touch is neutral (zero vector)")
+	var start_center_hud := stick.get_global_transform_with_canvas() * stick.stick_center()
+	check(start_center_hud.distance_to(origin) < 0.5, "Floating center spawns exactly at first touch")
+
+	# 2. Deadzone check: 4.0 px (< 14% of 34 = 4.76 px) stays zero; 6.0 px triggers immediately (no 0.2 double deadzone).
+	_drag(0, origin + Vector2(4.0, 0.0))
+	await ticks(1)
+	check(stick.stick_vector().is_zero_approx() and Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").is_zero_approx(),
+			"Small tremor inside 14% deadzone produces zero movement")
+	_drag(0, origin + Vector2(6.0, 0.0))
+	await ticks(1)
+	var vec_6px := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	check(vec_6px.dot(Vector2.RIGHT) > 0.99 and is_equal_approx(vec_6px.length(), 1.0),
+			"Drag just past 14% deadzone (6 px) fires crisp unit direction with no double deadzone")
+	var center_within := stick.get_global_transform_with_canvas() * stick.stick_center()
+	check(center_within.distance_to(origin) < 0.5, "Center stays fixed while thumb remains within radius")
+
+	# 3. Diagonal normalization (strictly unit length).
+	_drag(0, origin + Vector2(20.0, -20.0))
+	await ticks(1)
+	var diag := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	check(is_equal_approx(diag.length(), 1.0) and diag.x > 0.7 and diag.y < -0.7,
+			"Diagonal drag outputs unit-normalized vector (never faster than cardinal)")
+
+	# 4. Follow radius: dragging 90 px right moves center +56 px so distance == radius (34 px).
+	var far_pos := origin + Vector2(90.0, 0.0)
+	_drag(0, far_pos)
+	await ticks(1)
+	var followed_hud := stick.get_global_transform_with_canvas() * stick.stick_center()
+	check(is_equal_approx(followed_hud.distance_to(far_pos), stick.radius),
+			"Dragging beyond radius shifts floating center to keep distance == radius")
+	check(followed_hud.x > origin.x + 55.0, "Floating center actually followed the thumb right")
+
+	# 5. Immediate 180-degree reversal from followed center (no need to drag back to original origin).
+	_drag(0, followed_hud + Vector2(-12.0, 0.0))
+	await ticks(1)
+	check(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").dot(Vector2.LEFT) > 0.99,
+			"Immediate 180-degree reversal works around followed center")
+
+	# 6. Multi-touch ownership: second finger in stick zone cannot steal or reset the stick.
+	_finger(1, true, origin)
+	await ticks(1)
+	var still_followed := stick.get_global_transform_with_canvas() * stick.stick_center()
+	check(still_followed.distance_to(followed_hud) < 0.5 and Input.is_action_pressed(&"move_left"),
+			"Second finger in activation zone cannot steal ownership")
+	_finger(1, false, origin)
+
+	# 7. Dragging far into the right half keeps ownership.
+	var right_half := hud.size * Vector2(0.75, 0.72)
+	_drag(0, right_half)
+	await ticks(1)
+	check(stick.is_active() and Input.is_action_pressed(&"move_right"),
+			"Original finger keeps steering when dragged outside left activation zone")
+
+	# 8. Release stops immediately and returns stick to rest position.
+	_finger(0, false, right_half)
+	await ticks(1)
+	check(not stick.is_active() and stick.stick_center().distance_to(rest_center) < 0.5
+			and Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").is_zero_approx(),
+			"Release stops movement immediately and returns floating stick to rest")
+
+	# 9. Fixed stick (floating = false) never moves its center even when dragged far beyond radius.
+	var fixed := VirtualStick.new()
+	fixed.floating = false
+	fixed.size = Vector2(76, 76)
+	layer.add_child(fixed)
+	await ticks(1)
+	var fixed_rest := fixed.stick_center()
+	_finger(2, true, fixed_rest)
+	_drag(2, fixed_rest + Vector2(6, 0))
+	await ticks(1)
+	check(not Input.is_action_pressed(&"move_right"), "Fixed stick keeps its original 18% deadzone")
+	_drag(2, fixed_rest + Vector2(17, 0))
+	await ticks(1)
+	check(is_equal_approx(Input.get_action_strength(&"move_right"), 0.5),
+			"Half a radius on a fixed stick still sends half strength")
+	_drag(2, fixed_rest + Vector2(100.0, 0.0))
+	await ticks(1)
+	check(fixed.stick_center().distance_to(fixed_rest) < 0.5,
+			"Fixed minigame stick center never drifts when dragged beyond radius")
+	TouchInput.cancel_touch(2)
+	await ticks(1)
+	check(not fixed.is_active(), "Touch cancel releases fixed stick cleanly")
+
+	layer.queue_free()
+	await ticks(1)
+
+
 ## UI-01: a finger held on ← that slides onto → without lifting lets the first action go and presses the second;
 ## lifting it lets both go. Action buttons such as Thủ and Nhảy take their own touches.
 func _test_slide_group() -> void:
@@ -200,7 +306,7 @@ func _test_running_jump() -> void:
 	layer.add_child(hud)
 	hud.configure(true, true, true)
 	await ticks(2)
-	var stick := (hud.get_node("%Stick") as Control).get_global_rect().get_center() + Vector2.RIGHT * 34
+	var stick := (hud.get_node("%Stick") as Control).get_global_rect().get_center()
 	var hand := hud.get_node("%InteractBtn") as TouchActionButton
 	var tap := hand.get_global_rect().get_center()
 	var jump := hud.get_node("%JumpBtn") as TouchActionButton
@@ -209,7 +315,23 @@ func _test_running_jump() -> void:
 	check(up.size == Vector2(48, 48) and jump.skin_texture != null and up.end.y < hand.get_global_rect().position.y,
 			"The jump arrow has its own touch area above the hand")
 	var taps := record(hand.tapped)
+	var start := hud.size * Vector2(0.38, 0.75)
+	_finger(0, true, start)
+	await ticks(2)
+	check(player.velocity.is_zero_approx(), "Touching away from home sets a neutral origin")
+	_drag(0, start + Vector2(-34, 0))
+	await ticks(2)
+	check_eq(player.velocity, Vector2.LEFT * player.move_speed, "Steer relative to the new origin")
+	_finger(0, false, start)
+	await ticks(2)
+	check(player.velocity.is_zero_approx(), "Releasing the floating stick stops movement")
+	_finger(0, true, hud.size * Vector2(0.65, 0.7))
+	_drag(0, start)
+	await ticks(2)
+	check(player.velocity.is_zero_approx(), "Dragging in from the right does not take the stick")
+	_finger(0, false, start)
 	_finger(1, true, stick)
+	_drag(1, stick + Vector2.RIGHT * 34)
 	_finger(2, true, tap)
 	await ticks(5)
 	check_eq(player.velocity, Vector2.RIGHT * player.move_speed, "Start walking while the tap is undecided")
@@ -235,6 +357,7 @@ func _test_running_jump() -> void:
 	check(not Input.is_action_pressed(&"campus_sprint") and taps.is_empty(), "Cancelled sprint releases without a tap")
 	for notice: int in [Node.NOTIFICATION_APPLICATION_FOCUS_OUT, Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
 		_finger(1, true, stick)
+		_drag(1, stick + Vector2.RIGHT * 34)
 		_finger(2, true, tap)
 		await ticks(2)
 		hud.notification(notice)
@@ -248,6 +371,7 @@ func _test_running_jump() -> void:
 		await ticks(2)
 		check(not Input.is_action_pressed(&"campus_sprint") and taps.is_empty(), "%d: and ends a held sprint" % notice)
 	_finger(1, true, stick)
+	_drag(1, stick + Vector2.RIGHT * 34)
 	_finger(2, true, tap)
 	_finger(3, true, up.get_center())
 	await ticks(16)
@@ -330,6 +454,22 @@ func _test_door() -> void:
 		check(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").dot(Vector2.UP) > 0.99,
 				"%s: up is up after the window changed" % resized)
 		_finger(0, false, at)
+	# Away from the home pad the thumb goes on where it is.
+	root.size = Vector2i(2532, 1170)
+	WindowFit.apply(root, true)
+	await ticks(2)
+	at = hud.size * Vector2(0.4, 0.75)
+	_finger(0, true, at)
+	_drag(0, at + Vector2(0, -25))
+	thumb = root.get_final_transform() * (at + Vector2(0, -25))
+	root.size = Vector2i(2532, 1020)
+	WindowFit.apply(root, true)
+	await ticks(2)
+	_drag(0, root.get_final_transform().affine_inverse() * thumb + Vector2(0, -2))
+	await ticks(1)
+	check(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").dot(Vector2.UP) > 0.99,
+			"A floating thumb still walks up after the window changed")
+	_finger(0, false, at)
 	root.size = window_size
 	WindowFit.apply(root)
 	await ticks(2)
@@ -348,6 +488,7 @@ func _test_door() -> void:
 		await ticks(1)
 		check(not Input.is_action_pressed(&"move_up"), "A thumb that left behind the curtain does not walk on")
 		_finger(0, true, at + Vector2(0, -20))
+		_drag(0, at + Vector2(0, -42))
 		await ticks(1)
 		check(Input.is_action_pressed(&"move_up"), "and the stick takes the next one")
 		_finger(0, false, at)
@@ -435,7 +576,9 @@ func _test_shell_integration() -> void:
 ## Into Tòa A with the thumb on the stick: it walks the player on once the curtain is open.
 func _walk_through_door(game: GameShell) -> void:
 	game.gameplay.state.has_student_card = true
-	var stick := (game.touch_hud.get_node("%Stick") as Control).get_global_rect().get_center()
+	var stick := game.touch_hud.get_global_rect().position + game.touch_hud.size * Vector2(0.35, 0.78)
+	check(not (game.touch_hud.get_node("%Stick") as Control).get_global_rect().has_point(stick),
+			"The door walk starts outside the home pad")
 	_finger(1, true, stick)
 	_drag(1, stick + Vector2(0, -34))
 	game._on_exit_requested(&"level_toa_a", &"entrance")

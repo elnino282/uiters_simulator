@@ -13,6 +13,7 @@ PYTHON="${PYTHON:-$(command -v python || command -v python3)}" || { echo "no Pyt
 export PYTHON
 checks=(
 	"python tools/validate_repo.py"
+	"python tools/check_ai_config.py"
 	"python tools/build_uit_campus.py --check"
 	"python tools/art/build_asset_index.py --check"
 	"python tools/midi_to_beatmap.py --check"

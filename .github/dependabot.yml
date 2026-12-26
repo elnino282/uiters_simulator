@@ -2,7 +2,7 @@
 # (Debian for the server, Caddy, cloudflared) has a new digest or tag. The pull request goes through CI like any other;
 # merging it changes nothing live until the next deploy (docs/DEPLOYMENT.md §1). The second entry does the same for the
 # GitHub Actions of .github/ (CI/CD, docs/TESTING_STRATEGY.md), the third for the npm packages of tools/discord
-# and tests/e2e.
+# and tests/e2e, the fourth for the Python tools.
 version: 2
 updates:
   - package-ecosystem: "docker-compose"
@@ -46,3 +46,18 @@ updates:
     open-pull-requests-limit: 3
     commit-message:
       prefix: "npm"
+  # The Python tools: tools/requirements-dev.txt is a hash lock that `uv pip compile` makes from requirements-dev.in, hence
+  # "uv". Before merging, see that the lock still has its hashes (docs/DEPLOYMENT.md §1, "Supply chain").
+  - package-ecosystem: "uv"
+    directory: "/tools"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "Asia/Ho_Chi_Minh"
+    open-pull-requests-limit: 3
+    groups:
+      python-tools:
+        patterns: ["*"]
+    commit-message:
+      prefix: "tools"

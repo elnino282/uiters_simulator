@@ -448,9 +448,9 @@ sequenceDiagram
   PKCE: Discord answers `invalid_scope` to the badge scope with a `code_challenge`. If it still answers `invalid_scope`,
   the callback answers 303 to a new authorize URL for `identify` alone (with PKCE, same cookie) and the link goes on
   without badges. The badges end with Ngắt kết nối, and a player linked before gets
-  them by linking again. `_discord_roles(on)` stays on the wire for apps from before 2026-12-17, whose Bật ran the same
-  transaction with `badges_only` (the callback must bring the linked Discord account, else `WRONG_ACCOUNT`). The version
-  check now refuses those apps, so only the tests send it; removing it needs a `NetProtocol.VERSION` bump (PD-082).
+  them by linking again. The old `_discord_roles(on)` RPC was removed in `NetProtocol.VERSION` 35 (PD-082);
+  `ServerDiscord.request_roles()` remains only as an internal helper for tests (`badges_only`: the callback must bring
+  the linked Discord account, else `WRONG_ACCOUNT`).
   The refresh token is not revoked: `ServerDiscordRoles` seals it (`DiscordTokenVault`:
   AES-256-CBC + HMAC-SHA256 under keys derived from the env key, `key_id` names the key) into `discord_role_sync` and
   pushes at once. Every 60 s it reads up to 20 rows not looked at for 10 minutes (`checked_at`) and pushes those whose
@@ -1243,7 +1243,11 @@ Football and basketball show latency on the left. Pool places pause below the pl
 turn controls. Piano moves the score and spectators below pause when the inset changes.
 When a level exposes a `corner_exit` (Tòa C, T1 at stair B), `ShellHudWiring`
 uses the hint sensor to move the touch action buttons and desktop key strip left before the door gains focus.
-Leaving hint range or changing levels restores their anchors. The campus arrow drives `campus_jump` independently
+Leaving hint range or changing levels restores their anchors. Only the exploration HUD enables the floating stick. The home pad accepts presses directly. Elsewhere in the
+lower 45% of the safe area's left half, the stick takes unhandled presses after UI controls. The initial press
+sets a neutral origin in window pixels. Beyond one radius the origin follows the thumb. The floating stick sends
+a unit direction from 14% travel while the knob tracks the actual drag. Fixed sticks keep proportional input and
+an 18% deadzone. Releasing returns the pad to its home anchor. The campus arrow drives `campus_jump` independently
 of the stick and hand. Only the hand sets `TouchActionButton.hold_action`. A short release taps the focused action,
 including `interact_alt`. A hold of 0.2 s engages `campus_sprint` until release. Focus changes cancel pending taps
 but preserve holds. Hiding the HUD, losing focus (`WM_WINDOW_FOCUS_OUT` is the only notice the Web build sends; `Player`
@@ -1402,8 +1406,8 @@ Strategy and harness: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Suites extend 
   (actionlint), then `godot-tests` in 4 shards (`--shard k/4`), `python-tests` and `web-export` side by side, the last building the release
   with `deploy/build.sh`, summed up by `ci`, the required check ([TESTING_STRATEGY.md](TESTING_STRATEGY.md)). On a pull
   request `tools/ci_scope.py` skips the Godot checks when only documentation changed.
-- Its job `python-tests` runs `tools/run_python_checks.sh`, the authoritative list: `tools/validate_repo.py`, the
-  `--check` of every generator (campus data, asset index, beatmaps, sounds and the code-drawn art in
+- Its job `python-tests` runs `tools/run_python_checks.sh`, the authoritative list: `tools/validate_repo.py`,
+  `tools/check_ai_config.py`, the `--check` of every generator (campus data, asset index, beatmaps, sounds and the code-drawn art in
   `game/art_source/`), the quiz question check (`tools/check_questions.py`) and every
   `tests/test_*.py`, several at a time.
   Before them it scans the tree for secrets with a pinned, SHA-256-checked gitleaks (`.gitleaks.toml` allows the two

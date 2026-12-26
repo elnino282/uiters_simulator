@@ -29,9 +29,10 @@ extends RefCounted
 ## football snapshot says how many ticks were played on held keys; `_ping` and `_pong` time the connection.
 ## 34 adds five-a-side to the Football NetMatch and four-seat football lobbies: an older client can take a seat by a
 ## code, but reads the start of the match as a 1v1.
-const VERSION := 34
+## 35 removes the obsolete `_discord_roles` RPC (PD-107) and caps basketball versus overtime at 3 periods (draw after).
+const VERSION := 35
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
-const RPC_FINGERPRINT := "e8b475b3a588d8be"
+const RPC_FINGERPRINT := "2344c77ae7aeaa0e"
 const PREFIX := "upl:"
 const NET_SCRIPTS := "res://scripts/net"
 

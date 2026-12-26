@@ -1,7 +1,7 @@
 # Documentation index
 
-The repository rules are in [AGENTS.md](../AGENTS.md); its table says which document to read for which task. One fact lives
-in one place, and documents hold the current state only: history is in git. Language: owner-facing documents are Vietnamese
+How to contribute is in [CONTRIBUTING.md](../CONTRIBUTING.md). The repository rules are in [AGENTS.md](../AGENTS.md); its
+table says which document to read for which task. One fact lives in one place, and documents hold the current state only: history is in git. Language: owner-facing documents are Vietnamese
 (VI), engineering documents are English (EN).
 
 ## Project

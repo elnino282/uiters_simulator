@@ -11,7 +11,7 @@ How Claude Code, Codex and several sessions at once work on this repository. The
 | Skills | `.claude/skills/<name>/SKILL.md` | read directly | through the links in `.agents/skills/` |
 | Subagents | `.claude/agents/*.md` | read directly | `.codex/agents/*.toml` tells the agent to follow the same file |
 | Guard for generated files | `tools/guard_generated_files.py`, list in `tools/generated_files.json` | `.claude/settings.json` | `.codex/hooks.json` |
-| Check of all of this | `tools/check_ai_config.py` | run by hand | run by hand |
+| Check of all of this | `tools/check_ai_config.py` | CI, and by hand | CI, and by hand |
 
 - **Codex** shows the model only the names of skills, so `AGENTS.md` lists them with their use. Its hooks run only after the
   owner has trusted the project and approved the hook in `/hooks`, and again after the hook definition changes.

@@ -11,6 +11,10 @@ game/builds/
 # Android signing keys (never commit; AGENTS.md)
 *.keystore
 *.jks
+*.p12
+# Private keys and certificates
+*.key
+*.pem
 # System/editor
 .DS_Store
 Thumbs.db

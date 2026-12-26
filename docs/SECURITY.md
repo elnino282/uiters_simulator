@@ -5,8 +5,9 @@ What is protected, from whom, and the rules that keep it so. How the parts work 
 
 ## Report a vulnerability
 
-Write to the contact address in the game's privacy page ([privacy.html](../game/web/privacy.html)). Please do not open a
-public issue. The live site and the current `main` are what is maintained.
+Use GitHub's [private report](https://github.com/elnino282/uiters_simulator/security/advisories/new), or write to the
+contact address in the game's privacy page ([privacy.html](../game/web/privacy.html)). Please do not open a public issue.
+The live site and the current `main` are what is maintained.
 
 ## Threat model
 

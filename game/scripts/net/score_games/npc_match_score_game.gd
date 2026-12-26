@@ -74,8 +74,8 @@ func is_possible(summary: Variant, variant: String) -> bool:
 
 
 ## Whether the summary's winner is the one its whole, in-range score names (SEC-M3): the side with more points or
-## goals, -1 on a tie. A basketball match against the computer never ends tied (a tie plays overtime, MatchRules) and a
-## head football one may (FootballVersusScreen.summary); neither ends by a forfeit. Pool overrides it: a foul on the 8
+## goals, -1 on a tie. Basketball (after MatchRules.MAX_OVERTIMES) and head football (FootballVersusScreen.summary) may
+## both end tied; neither ends by a forfeit. Pool overrides it: a foul on the 8
 ## loses with fewer balls down.
 func winner_fits(summary: Dictionary) -> bool:
 	return int(summary.winner) == winner_of(summary.score)
