@@ -18,10 +18,10 @@ const TEAM_COLOURS: Array[Color] = [Color("0954d3"), Color("558999")]
 ## The teams' names stand on these: paper text at 4.5:1 or better (PX-13).
 const CHIP_COLOURS: Array[Color] = [Color("0954d3"), Color("35566b")]
 ## The Siêu sút panels: height (bottom-aligned with the scoreboard), padding and the pip.
-const PANEL_HEIGHT := 23.0
+const PANEL_HEIGHT := 30.0
 const PANEL_PADDING := 4.0
 const PIP := Vector2(6, 6)
-const PIP_TOP := 15.0
+const PIP_TOP := 21.0
 const PANEL_MIN_WIDTH := 60.0
 const GLOW_TICKS := 30
 
