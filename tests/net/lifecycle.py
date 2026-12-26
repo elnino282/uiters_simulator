@@ -67,19 +67,21 @@ def bad_starts(case: Case) -> None:
 
     server = case.server(name="no-database", start=False)
     case.cannot_start.append(server)
-    case.expects_script_errors.append(server)
     server.db.mkdir()  # a folder where the file should be
     server.start(wait=False)
     case.require(server.log.wait("cannot open the accounts database|not a usable accounts database", START_SECONDS),
                  "A server without its database says so")
-    wait_until(lambda: "SCRIPT ERROR" in server.log.text() or not server.is_alive(), 5)
-    case.known_bug("TB-12", "SCRIPT ERROR" not in server.log.text(),
-                   "The hourly clean-up of a server without its database raises no script error")
     if server.is_alive():
+        case.require(server.log.wait("listening on port", START_SECONDS),
+                     "A server without its database still finishes starting to refuse logins")
         bots = case.bots("Lan Anh")
         answer = bots.do("enter", "Lan Anh", url=server.url, login=["dev", "Lan Anh"])
         case.equal((answer["ok"], answer.get("reason")), (False, NO_DATABASE), "It lets nobody in")
+        case.check("SCRIPT ERROR" not in server.log.text(),
+                   "The hourly clean-up of a server without its database raises no script error")
     else:
+        case.check("SCRIPT ERROR" not in server.log.text(),
+                   "The hourly clean-up of a server without its database raises no script error")
         case.check(server.process.returncode != 0, "It ends with an error")
 
 

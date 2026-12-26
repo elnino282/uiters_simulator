@@ -83,15 +83,6 @@
 			"fix_hint": "Stop the server through a request that runs stop() before the process ends, or write open visits regularly."
 		},
 		{
-			"id": "TB-12",
-			"title": "The clean-up of a server without its database raises script errors",
-			"severity": "low",
-			"source": "game/scripts/net/account_store.gd:1118",
-			"evidence": "--db pointing at a folder: SCRIPT ERROR Cannot call method 'call' on a null value in AccountStore._exec, called by ServerCleanup.run.",
-			"test": "tests/net/lifecycle.py",
-			"fix_hint": "End the server when the database cannot open, or skip the clean-up without one."
-		},
-		{
 			"id": "TB-13",
 			"title": "The server sends to connections that are already closed when several players drop together",
 			"severity": "low",
