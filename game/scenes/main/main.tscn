@@ -1522,18 +1522,18 @@ region_enabled = true
 region_rect = Rect2(766, 721, 77, 460)
 
 [node name="UpperS01" type="Sprite2D" parent="World/ToaE"]
-position = Vector2(-117, -1258)
+position = Vector2(-117, -1286)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-14, -496)
+offset = Vector2(-14, -468)
 region_enabled = true
 region_rect = Rect2(687, 721, 77, 463)
 
 [node name="UpperS02" type="Sprite2D" parent="World/ToaE"]
-position = Vector2(-112, -1255)
+position = Vector2(-112, -1283)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-5, -549)
+offset = Vector2(-5, -521)
 region_enabled = true
 region_rect = Rect2(120, 721, 119, 516)
 
@@ -2259,12 +2259,20 @@ region_enabled = true
 region_rect = Rect2(909, 0, 177, 262)
 
 [node name="UpperS54" type="Sprite2D" parent="World/ToaC"]
+position = Vector2(-269, -1972)
+texture = ExtResource("49_toa_c")
+centered = false
+offset = Vector2(-4, -239)
+region_enabled = true
+region_rect = Rect2(1267, 0, 16, 260)
+
+[node name="UpperS54East" type="Sprite2D" parent="World/ToaC"]
 position = Vector2(-269, -1915)
 texture = ExtResource("49_toa_c")
 centered = false
-offset = Vector2(-4, -296)
+offset = Vector2(12, -296)
 region_enabled = true
-region_rect = Rect2(1267, 0, 169, 260)
+region_rect = Rect2(1283, 0, 153, 260)
 
 [node name="UpperS55" type="Sprite2D" parent="World/ToaC"]
 position = Vector2(-254, -1954)
@@ -3477,20 +3485,28 @@ region_enabled = true
 region_rect = Rect2(432, 399, 14, 27)
 
 [node name="UpperPorch" type="Sprite2D" parent="World/ToaD"]
-position = Vector2(185, -2463)
+position = Vector2(185, -2500)
 texture = ExtResource("56_toa_d")
 centered = false
-offset = Vector2(-38, -57)
+offset = Vector2(-38, -20)
 region_enabled = true
 region_rect = Rect2(368, 399, 45, 44)
 
 [node name="UpperS00" type="Sprite2D" parent="World/ToaD"]
+position = Vector2(236, -2473)
+texture = ExtResource("56_toa_d")
+centered = false
+offset = Vector2(-12, -156)
+region_enabled = true
+region_rect = Rect2(184, 399, 12, 144)
+
+[node name="UpperS00East" type="Sprite2D" parent="World/ToaD"]
 position = Vector2(236, -2471)
 texture = ExtResource("56_toa_d")
 centered = false
-offset = Vector2(-12, -158)
+offset = Vector2(0, -158)
 region_enabled = true
-region_rect = Rect2(184, 399, 58, 144)
+region_rect = Rect2(196, 399, 46, 144)
 
 [node name="UpperS01" type="Sprite2D" parent="World/ToaD"]
 position = Vector2(225, -2475)
@@ -3525,98 +3541,98 @@ region_enabled = true
 region_rect = Rect2(306, 399, 60, 138)
 
 [node name="UpperS05" type="Sprite2D" parent="World/ToaD"]
-position = Vector2(165, -2495)
+position = Vector2(165, -2500)
 texture = ExtResource("56_toa_d")
 centered = false
-offset = Vector2(-17, -160)
+offset = Vector2(-17, -155)
 region_enabled = true
 region_rect = Rect2(244, 399, 60, 143)
 
 [node name="UpperS06" type="Sprite2D" parent="World/ToaD"]
-position = Vector2(149, -2500)
+position = Vector2(149, -2505)
 texture = ExtResource("56_toa_d")
 centered = false
-offset = Vector2(-16, -161)
+offset = Vector2(-16, -156)
 region_enabled = true
 region_rect = Rect2(427, 0, 59, 148)
 
 [node name="UpperS07" type="Sprite2D" parent="World/ToaD"]
-position = Vector2(134, -2506)
+position = Vector2(134, -2510)
 texture = ExtResource("56_toa_d")
 centered = false
-offset = Vector2(-16, -160)
+offset = Vector2(-16, -156)
 region_enabled = true
 region_rect = Rect2(0, 249, 59, 148)
 
 [node name="UpperS08" type="Sprite2D" parent="World/ToaD"]
-position = Vector2(119, -2511)
+position = Vector2(119, -2516)
 texture = ExtResource("56_toa_d")
 centered = false
-offset = Vector2(-17, -159)
+offset = Vector2(-17, -154)
 region_enabled = true
 region_rect = Rect2(0, 399, 60, 147)
 
 [node name="UpperS09" type="Sprite2D" parent="World/ToaD"]
-position = Vector2(104, -2516)
+position = Vector2(104, -2521)
 texture = ExtResource("56_toa_d")
 centered = false
-offset = Vector2(-17, -159)
+offset = Vector2(-17, -154)
 region_enabled = true
 region_rect = Rect2(62, 399, 61, 147)
 
 [node name="UpperS10" type="Sprite2D" parent="World/ToaD"]
-position = Vector2(89, -2521)
+position = Vector2(89, -2525)
 texture = ExtResource("56_toa_d")
 centered = false
-offset = Vector2(-17, -160)
+offset = Vector2(-17, -156)
 region_enabled = true
 region_rect = Rect2(61, 249, 61, 148)
 
 [node name="UpperS11" type="Sprite2D" parent="World/ToaD"]
-position = Vector2(74, -2526)
+position = Vector2(74, -2531)
 texture = ExtResource("56_toa_d")
 centered = false
-offset = Vector2(-17, -160)
+offset = Vector2(-17, -155)
 region_enabled = true
 region_rect = Rect2(124, 249, 61, 148)
 
 [node name="UpperS12" type="Sprite2D" parent="World/ToaD"]
-position = Vector2(59, -2531)
+position = Vector2(59, -2536)
 texture = ExtResource("56_toa_d")
 centered = false
-offset = Vector2(-17, -160)
+offset = Vector2(-17, -155)
 region_enabled = true
 region_rect = Rect2(187, 249, 59, 148)
 
 [node name="UpperS13" type="Sprite2D" parent="World/ToaD"]
-position = Vector2(43, -2536)
+position = Vector2(43, -2542)
 texture = ExtResource("56_toa_d")
 centered = false
-offset = Vector2(-16, -161)
+offset = Vector2(-16, -155)
 region_enabled = true
 region_rect = Rect2(248, 249, 59, 148)
 
 [node name="UpperS14" type="Sprite2D" parent="World/ToaD"]
-position = Vector2(28, -2542)
+position = Vector2(28, -2546)
 texture = ExtResource("56_toa_d")
 centered = false
-offset = Vector2(-17, -160)
+offset = Vector2(-17, -156)
 region_enabled = true
 region_rect = Rect2(309, 249, 60, 148)
 
 [node name="UpperS15" type="Sprite2D" parent="World/ToaD"]
-position = Vector2(13, -2547)
+position = Vector2(13, -2552)
 texture = ExtResource("56_toa_d")
 centered = false
-offset = Vector2(-17, -160)
+offset = Vector2(-17, -155)
 region_enabled = true
 region_rect = Rect2(371, 249, 60, 148)
 
 [node name="UpperS16" type="Sprite2D" parent="World/ToaD"]
-position = Vector2(-2, -2552)
+position = Vector2(-2, -2554)
 texture = ExtResource("56_toa_d")
 centered = false
-offset = Vector2(-14, -158)
+offset = Vector2(-14, -156)
 region_enabled = true
 region_rect = Rect2(125, 399, 57, 146)
 
