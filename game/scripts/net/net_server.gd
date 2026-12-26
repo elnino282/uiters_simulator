@@ -415,8 +415,10 @@ func start() -> Error:
 	lobby.rooms_requested.connect(_on_rooms_requested)
 	lobby.join_requested.connect(_on_join_requested)
 	lobby.room_ready.connect(_on_room_ready)
-	_load_position_holds()
-	_position_holds_loaded = true
+	# Without its database the server knows no account: the file is left as it is.
+	_position_holds_loaded = accounts.is_open()
+	if _position_holds_loaded:
+		_load_position_holds()
 	var start_now := float(uptime.call())
 	_position_holds_checked_at = start_now
 	_position_holds_saved_at = start_now
@@ -495,6 +497,7 @@ func keepalive_tick() -> void:
 		_position_holds_checked_at = now
 		if now - _position_holds_saved_at >= POSITION_HOLD_REFRESH_SECONDS and not _room_of.is_empty():
 			_position_holds_dirty = true
+		_drop_expired_holds()  # also while nobody plays: the file keeps no one longer than POSITION_HOLD_SECONDS
 		if _position_holds_dirty:
 			_save_position_holds()
 	for peer in login.logged_in_peers():
@@ -763,6 +766,8 @@ func check_maintenance() -> void:
 		lobby.send_announcement(peer, maintenance.message(now), false)
 	if on:
 		activity.flush()  # the server is about to be stopped without a last word
+		if _position_holds_loaded and _position_holds_dirty:
+			_save_position_holds()
 	maintenance.write_status(now, peers.size(), match_hub.playing(), classroom.lessons())
 
 
@@ -1316,10 +1321,7 @@ func _on_travel_reported(peer_id: int, kind: String, target: String) -> void:
 ## The peer leaves room `code`: where it stood is held for its account (_position_holds).
 func _hold_position(peer_id: int, code: String) -> void:
 	var now := float(uptime.call())
-	for account: int in _position_holds.keys():
-		if now > float(_position_holds[account].until):
-			_position_holds.erase(account)
-			_position_holds_dirty = true
+	_drop_expired_holds()
 	var node := lobby.room(code).player_node(peer_id)
 	var account := login.account_of(peer_id)
 	if node == null or account == 0:
@@ -1341,14 +1343,24 @@ func _held_position(account: int) -> Dictionary:
 	return held if not held.is_empty() and float(uptime.call()) <= float(held.until) else {}
 
 
+func _drop_expired_holds() -> void:
+	var now := float(uptime.call())
+	for account: int in _position_holds.keys():
+		if now > float(_position_holds[account].until):
+			_position_holds.erase(account)
+			_position_holds_dirty = true
+
+
 func _load_position_holds() -> void:
 	if maintenance_dir.is_empty():
 		return
+	# The next flush writes the file again without the entries that are not taken here (expired, account gone).
+	_position_holds_dirty = FileAccess.file_exists(maintenance_dir.path_join(PositionHolds.FILE_NAME))
 	var now := float(uptime.call())
 	var now_unix := float(unix_time.call())
 	var loaded := PositionHolds.read(maintenance_dir, now_unix, POSITION_HOLD_SECONDS, shared_levels)
 	for account: int in loaded.keys():
-		if accounts != null and accounts.player(account).is_empty():
+		if accounts.player(account).is_empty():
 			continue
 		var entry: Dictionary = loaded[account]
 		var remaining := clampf(float(entry.until_unix) - now_unix, 0.0, POSITION_HOLD_SECONDS)

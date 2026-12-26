@@ -252,7 +252,7 @@ when that member's connection ended instead, only after `empty_room_grace` (10 m
 put the player back in it. `OpenRooms` keeps the open private codes in `open_rooms.json` beside the database, and a
 restarted server opens them again with the same grace. `PositionHolds` keeps server-confirmed account positions
 (campus + shared level + Unix expiry, capped by `MAX_ENTRIES`/`MAX_FILE_BYTES`) in `position_holds.json` beside the
-database, flushed every 30 s when dirty and on graceful shutdown, so reconnecting players keep their spot across a
+database, flushed every 30 s when dirty and during a deploy's notice, so reconnecting players keep their spot across a
 restart under `SEC-M2`. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
 
 **Wire nodes.** The same node paths exist on the server and on each client, so RPCs match:

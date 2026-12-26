@@ -141,6 +141,7 @@ static func write(dir: String, holds: Dictionary, now_unix: float, max_ttl: floa
 		push_warning("NetServer: cannot write %s; position holds will not outlast a restart" % tmp)
 		return false
 	file.store_string(payload)
+	file.flush()  # a full disk shows only once the buffer is written
 	var write_err := file.get_error()
 	file.close()
 	if write_err != OK:

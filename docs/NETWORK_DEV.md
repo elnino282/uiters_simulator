@@ -14,10 +14,10 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   within 160 px (`FIRST_REACH`) of where the server holds it or of the gate spawn, and moved that close when it is
   further off. When a player leaves a room, by changing room or because its connection ended, the server holds where it
   stood for its account for a day (`POSITION_HOLD_SECONDS`, persisted in `position_holds.json` beside the database by
-  `PositionHolds` via atomic temp+rename writes: flushed every `POSITION_HOLD_FLUSH_SECONDS` = 30 s when dirty and on
-  graceful shutdown; never stores peer IDs, session tokens, or `placed` flags; uses Unix expiry timestamps so offline
-  holds never extend across restarts), so it appears there in the next room or after a server restart. After an abrupt
-  crash, up to 30 s of movement since the last flush may be lost. In another room on the same connection it just walks on, with no
+  `PositionHolds` via atomic temp+rename writes: flushed every `POSITION_HOLD_FLUSH_SECONDS` = 30 s when dirty,
+  every 5 s while a deploy's notice is on, and in `NetServer.stop()`; never stores peer IDs, session tokens, or `placed` flags; uses Unix expiry timestamps so offline
+  holds never extend across restarts), so it appears there in the next room or after a server restart. SIGTERM ends
+  the process without `stop()` (TB-11), so a deploy or a crash loses the movement since the last flush. In another room on the same connection it just walks on, with no
   first position to claim, so changing rooms moves nobody. A position that is not a number is ignored, and a level the server does not know counts as a private
   interior.
 - A client connects only when the game is started from the title screen (**Bắt đầu**); it gives the WebSocket

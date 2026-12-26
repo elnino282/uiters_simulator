@@ -27,6 +27,8 @@ func run_tests() -> void:
 	await _test_sequential_and_repeated_reconnects()
 	await _test_crash_snapshot_and_ttl_no_extend()
 	await _test_account_deletion_erases_hold()
+	await _test_notice_saves_and_expired_holds_leave_the_file()
+	await _test_no_database_keeps_the_file()
 	_test_first_reach_math_baseline()
 	_cleanup_dir(_dir)
 
@@ -300,7 +302,9 @@ func _test_indoor_same_and_cross_floor() -> void:
 		return presence_a.proxy_of(id_b) != null and presence_b.proxy_of(id_a) != null),
 		"B returns to f1: LevelPresence proxies reappear two-way")
 
-	# 6. Exit indoor for A -> restored to COURT_A and proxy removed on B.
+	# 6. Exit indoor for A -> restored to COURT_A and proxy removed on B. As in the game, the player stands outside before
+	# its level changes: its next position would otherwise still be the one inside.
+	(_clients[0].player as Node2D).position = COURT_A
 	net_a.set_level(&"")
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		var r := _server.lobby.room(RoomRules.PUBLIC_CODE)
@@ -601,6 +605,60 @@ func _test_account_deletion_erases_hold() -> void:
 	NetTestSupport.cleanup(_server, _clients)
 	_server = null
 	_clients.clear()
+	_cleanup_dir(sub)
+	await ticks(2)
+
+
+## A deploy ends the server without stop(): its notice saves what changed since the last flush. And nobody has to play
+## for an expired hold to leave the file.
+func _test_notice_saves_and_expired_holds_leave_the_file() -> void:
+	var sub := _dir.path_join("notice")
+	DirAccess.make_dir_recursive_absolute(sub)
+	_server = _start_persisted_server(sub)
+	_clients = [NetTestSupport.make_client(self, "NoticeA")]
+	await _enter_public(0, "Lan", "Notice Lan")
+	await _place_at_court(0, COURT_A)
+	var acc := _server.login.account_of((_clients[0].net as NetClient).api.get_unique_id())
+	var snap_path := sub.path_join(PositionHolds.FILE_NAME)
+	_server.check_maintenance()
+	check(not FileAccess.file_exists(snap_path), "Without a notice the holds wait for the periodic flush")
+	_write_raw(sub.path_join(ServerMaintenance.NOTICE_FILE),
+			JSON.stringify({"at": int(Time.get_unix_time_from_system()) + 60, "text": ""}))
+	_server.check_maintenance()
+	var levels := SharedLevels.new()
+	var noticed := PositionHolds.read(sub, Time.get_unix_time_from_system(), NetServer.POSITION_HOLD_SECONDS, levels)
+	check(noticed.has(acc) and (noticed[acc].campus as Vector2).distance_to(COURT_A) <= POS_EPS,
+			"A deploy's notice saves where the player stands")
+	(_clients[0].net as NetClient).disconnect_from_server()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return _server._room_of.is_empty()), "The player left")
+	_server._save_position_holds()
+	check(FileAccess.get_file_as_string(snap_path).contains('"%d"' % acc), "The hold of a player who left is in the file")
+	var later := float(_server.uptime.call()) + NetServer.POSITION_HOLD_SECONDS + 60.0
+	_server.uptime = func() -> float: return later
+	_server.keepalive_tick()
+	check(not FileAccess.get_file_as_string(snap_path).contains('"%d"' % acc), "An expired hold leaves the file while nobody plays")
+	NetTestSupport.cleanup(_server, _clients)
+	_server = null
+	_clients.clear()
+	_cleanup_dir(sub)
+	await ticks(2)
+
+
+## A server that cannot open its database lets nobody in; its stop must not empty the file of the last good run.
+func _test_no_database_keeps_the_file() -> void:
+	var sub := _dir.path_join("nodb")
+	DirAccess.make_dir_recursive_absolute(sub.path_join("accounts.sqlite"))  # a folder where the file should be
+	var now := Time.get_unix_time_from_system()
+	PositionHolds.write(sub, {7: {"campus": COURT_A, "level": &"", "at": COURT_A, "until_unix": now + 600.0}}, now,
+			NetServer.POSITION_HOLD_SECONDS)
+	var before := FileAccess.get_file_as_string(sub.path_join(PositionHolds.FILE_NAME))
+	expect_error("cannot open the accounts database")
+	expect_error("unable to open database file")
+	_server = _start_persisted_server(sub)
+	_server.stop()
+	check_eq(FileAccess.get_file_as_string(sub.path_join(PositionHolds.FILE_NAME)), before, "The file is unchanged")
+	_server.free()
+	_server = null
 	_cleanup_dir(sub)
 	await ticks(2)
 
