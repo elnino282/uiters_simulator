@@ -1403,8 +1403,8 @@ Strategy and harness: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Suites extend 
   (actionlint), then `godot-tests` in 4 shards (`--shard k/4`), `python-tests` and `web-export` side by side, the last building the release
   with `deploy/build.sh`, summed up by `ci`, the required check ([TESTING_STRATEGY.md](TESTING_STRATEGY.md)). On a pull
   request `tools/ci_scope.py` skips the Godot checks when only documentation changed.
-- Its job `python-tests` runs `tools/run_python_checks.sh`, the authoritative list: `tools/validate_repo.py`, the
-  `--check` of every generator (campus data, asset index, beatmaps, sounds and the code-drawn art in
+- Its job `python-tests` runs `tools/run_python_checks.sh`, the authoritative list: `tools/validate_repo.py`,
+  `tools/check_ai_config.py`, the `--check` of every generator (campus data, asset index, beatmaps, sounds and the code-drawn art in
   `game/art_source/`), the quiz question check (`tools/check_questions.py`) and every
   `tests/test_*.py`, several at a time.
   Before them it scans the tree for secrets with a pinned, SHA-256-checked gitleaks (`.gitleaks.toml` allows the two
