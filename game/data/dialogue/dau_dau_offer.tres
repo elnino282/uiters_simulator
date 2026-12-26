@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="2_data"]
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("1_line")
+speaker = "Đậu Đậu"
+text = "Chào mừng bạn tới UIT! Mình là Đậu Đậu đứng đón ngay góc cổng chính nè."
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("1_line")
+speaker = "Đậu Đậu"
+text = "Để mình giao bạn một nhiệm vụ làm quen trường nhé: ghé trước sảnh Tòa A rồi qua trò chuyện với Bình trước căn tin!"
+
+[resource]
+script = ExtResource("2_data")
+dialogue_id = &"dau_dau_offer"
+lines = Array[ExtResource("1_line")]([SubResource("Line_0"), SubResource("Line_1")])

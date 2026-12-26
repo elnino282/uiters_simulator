@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="2_data"]
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("1_line")
+speaker = "Đậu Đậu"
+text = "Chào bạn! Mình là Đậu Đậu, linh vật của UIT. Chúc bạn một ngày dạo trường thật vui nhé!"
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("1_line")
+speaker = "Đậu Đậu"
+text = "Rẽ trái đi thẳng là tới Sân cờ và Tòa A, còn phía tây có sân bóng rổ, bóng đá và cầu lông đó."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("1_line")
+speaker = "Đậu Đậu"
+text = "Nếu muốn tìm bạn hay rủ chơi minigame, bạn mở thẻ Bạn bè hoặc ghé các sân chơi nhé!"
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("1_line")
+speaker = "Đậu Đậu"
+text = "Áo xanh UIT này mặc quanh năm không chán luôn. Khi nào rảnh ghé nói chuyện với mình nha!"
+
+[resource]
+script = ExtResource("2_data")
+dialogue_id = &"dau_dau_campus"
+one_at_a_time = true
+lines = Array[ExtResource("1_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3")])
