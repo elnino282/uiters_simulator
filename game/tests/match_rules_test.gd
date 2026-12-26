@@ -2,7 +2,7 @@ extends SceneTreeTest
 ## godot --headless --path game --script res://tests/match_rules_test.gd
 ## G8, side view G8R (PD-059): the rules of the versus match without nodes. Two or three points by the distance
 ## along x to the rim, a dunk two; the other team gets the ball after a basket; a 60-second clock that runs only
-## while the ball is live; at zero the team ahead wins and a tie plays a 15-second overtime, again and again; a team
+## while the ball is live; at zero the team ahead wins and a tie plays up to 3 15-second overtimes (draw if still tied); a team
 ## that leaves loses. Also the small data types: Intent bytes (with the jump, super and down bits), CourtFrame turns,
 ## ShotModel (G8T-2, PD-062): the timing meter, its green window narrower with a defender and with distance.
 
@@ -113,6 +113,16 @@ func _test_overtime() -> void:
 	for tick in 900:
 		rules.tick_clock()
 	check(not rules.end_period(1) and rules.is_over() and rules.winner == 1, "A lead at the end of an overtime wins")
+
+	var draw := MatchRules.new(PARAMS)
+	draw.resume_play()
+	for i in MatchRules.MAX_OVERTIMES:
+		draw.ticks_left = 0
+		check(draw.end_period(i % 2) and draw.overtime == i + 1 and not draw.is_over(), "Tie starts overtime %d" % (i + 1))
+		draw.resume_play()
+	draw.ticks_left = 0
+	check(not draw.end_period(0) and draw.is_over() and draw.winner == -1 and draw.overtime == MatchRules.MAX_OVERTIMES,
+			"Still tied after MAX_OVERTIMES ends in a draw")
 
 
 func _test_intent() -> void:

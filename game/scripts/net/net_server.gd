@@ -638,7 +638,6 @@ func _start_discord() -> void:
 	lobby.discord_cancel_requested.connect(discord.cancel)
 	lobby.discord_unlink_requested.connect(discord.unlink)
 	lobby.discord_visibility_requested.connect(discord.set_visible)
-	lobby.discord_roles_requested.connect(discord.request_roles)
 	if not get_tree().process_frame.is_connected(discord.tick):
 		get_tree().process_frame.connect(discord.tick)
 	if http_port > 0:

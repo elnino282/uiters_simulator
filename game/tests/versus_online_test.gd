@@ -39,6 +39,7 @@ func run_tests() -> void:
 		check(await _connect(person[0], person[1]), "%s is in the room" % person[1])
 	await _test_lobby(uptime)
 	await _test_match_and_elo()
+	await _test_draw_after_max_overtimes()
 	await _test_drop_and_return()
 	await _test_leaving_is_a_loss()
 	await _test_npc_fill_is_unrated()
@@ -214,6 +215,45 @@ func _test_match_and_elo() -> void:
 	_match("B").request_rating()
 	check(await _wait(func() -> bool: return ratings["B"].size() == 1), "A player can ask for its rating")
 	check(int(ratings["B"][0][0].rating) == 1184 and int(ratings["B"][0][0].rank) == 2, "and gets it with its rank")
+
+
+func _test_draw_after_max_overtimes() -> void:
+	var count_a := results["A"].size()
+	var count_b := results["B"].size()
+	var count_c := results["C"].size()
+	var matches_before := server.accounts.match_count()
+	var row_a := server.accounts.rating_row(_account("A"), GAME, 1200)
+	var row_b := server.accounts.rating_row(_account("B"), GAME, 1200)
+	var found := await _start_1v1()
+	server.lobby.room("UIT").player_node(_peer("C")).net_position = COURT_AT
+	_match("C").spectate(COURT, true)
+	check(await _wait(func() -> bool: return found.spectators.has(_peer("C"))), "C watches the overtime draw match")
+	# Set up final tick of OT3 with a 0-0 tie and let the simulation end the match naturally (no private _end_period call).
+	found.sim.rules.score[0] = 0
+	found.sim.rules.score[1] = 0
+	found.sim.rules.overtime = MatchRules.MAX_OVERTIMES
+	found.sim.rules.ticks_left = 1
+	found.sim.rules.phase = MatchRules.Phase.OVERTIME
+	found.sim.ball_mode = MatchSim.BallMode.LOOSE
+	found.sim.holder = -1
+	check(await _wait(func() -> bool: return results["A"].size() == count_a + 1 and results["B"].size() == count_b + 1 and results["C"].size() == count_c + 1),
+			"A 0-0 tie after MAX_OVERTIMES ends naturally for players and spectator")
+	var res_a: Dictionary = results["A"].back()[0]
+	var res_b: Dictionary = results["B"].back()[0]
+	var res_c: Dictionary = results["C"].back()[0]
+	check(bool(res_a.rated) and bool(res_a.saved) and int(res_a.score[0]) == 0 and int(res_a.score[1]) == 0 and int(res_a.winner) == -1,
+			"Player A receives rated saved 0-0 draw (winner = -1)")
+	check_eq(int(res_b.winner), -1, "Player B receives draw (winner = -1)")
+	check(int(res_c.winner) == -1 and int(res_c.my_team) == -1 and not res_c.has("elo_after"),
+			"Spectator C receives draw (winner = -1) without elo_after")
+	check_eq(server.accounts.match_count(), matches_before + 1, "Draw increments match_count by exactly 1")
+	var row_a_after := server.accounts.rating_row(_account("A"), GAME, 1200)
+	var row_b_after := server.accounts.rating_row(_account("B"), GAME, 1200)
+	check(int(row_a_after.wins) == int(row_a.wins) and int(row_a_after.losses) == int(row_a.losses),
+			"Player A wins/losses unchanged after draw")
+	check(int(row_b_after.wins) == int(row_b.wins) and int(row_b_after.losses) == int(row_b.losses),
+			"Player B wins/losses unchanged after draw")
+	check(server.match_hub.basketball.match_at("UIT", COURT) == null, "The court is released immediately after a draw")
 
 
 func _test_drop_and_return() -> void:

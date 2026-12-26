@@ -361,7 +361,7 @@ func _request(key: String, roles: bool) -> Dictionary:
 	var before := urls.size()
 	var net := clients[key].net as NetClient
 	if roles:
-		net.lobby.request_discord_roles(true)
+		server.discord.request_roles(net.api.get_unique_id(), true)
 	else:
 		net.request_discord_link()
 	if not await NetTestSupport.wait_until(self, func() -> bool: return urls.size() > before):
@@ -495,7 +495,7 @@ func _test_taken() -> void:
 	await ticks(3)
 	check(revokes.size() == revoked and server.discord.roles.is_on(_account("A")),
 			"and nothing is revoked: Discord could end A's badges with that grant")
-	(clients.A.net as NetClient).lobby.request_discord_roles(false)
+	server.discord.request_roles((clients.A.net as NetClient).api.get_unique_id(), false)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return not server.discord.roles.is_on(_account("A"))), "Once A's badges are off")
 	revoked = revokes.size()
 	check_eq(await _link("C", "111", "anh"), 409, "C is still refused")
@@ -536,7 +536,7 @@ func _test_turn_off() -> void:
 	var a := _account("A")
 	var before := puts.size()
 	var count: int = (clients.A.statuses as Array).size()
-	(clients.A.net as NetClient).lobby.request_discord_roles(false)
+	server.discord.request_roles((clients.A.net as NetClient).api.get_unique_id(), false)
 	check(await _wait_event("A", DiscordRules.EVENT_ROLES, count), "Tắt is answered")
 	check(not _last_status("A").roles, "the badges are off")
 	check(server.accounts.discord_roles_of(a).is_empty(), "and the token is gone")

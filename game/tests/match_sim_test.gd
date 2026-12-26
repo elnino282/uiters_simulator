@@ -771,6 +771,12 @@ func _test_overtime() -> void:
 	_step(sim, {}, PARAMS.inbound_ticks + PARAMS.overtime_seconds * 60)
 	check(sim.rules.is_over() and sim.rules.winner == 1, "A lead at the end of an overtime wins")
 
+	var idle := _live()
+	idle.rules.ticks_left = 1
+	_step(idle, {}, (PARAMS.inbound_ticks + PARAMS.overtime_seconds * 60) * (MatchRules.MAX_OVERTIMES + 1) + 400)
+	check(idle.rules.is_over() and idle.rules.winner == -1 and idle.rules.overtime == MatchRules.MAX_OVERTIMES,
+			"A 0-0 idle match ends in a draw after %d overtimes" % MatchRules.MAX_OVERTIMES)
+
 
 func _test_poses() -> void:
 	var sim := _live()
