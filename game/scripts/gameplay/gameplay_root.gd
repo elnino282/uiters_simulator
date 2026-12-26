@@ -43,6 +43,8 @@ var modes := ModeController.new()
 var guidance: GuidanceWiring
 var play_spots := PlaySpots.new()
 var touch_enabled: bool = false
+## Temporary campus inspection. Exports and headless runs keep the normal locks.
+var debug_campus_access: bool = OS.has_feature("editor") and OS.is_debug_build() and DisplayServer.get_name() != "headless"
 ## The bound level's nodes (LevelFacade); optional ones stay null in levels without them.
 var player: Player
 var _stamina := Player.Stamina.new()
@@ -114,6 +116,7 @@ func bind_level(level: LevelFacade, away_map: CampusPixelMap = null) -> void:
 	_links.link(prompt.prompt_clicked, _on_prompt_clicked)
 	_links.link(locations.location_entered, _on_location_entered)
 	guidance = GuidanceWiring.new(quest_tracker, locations, npcs, objective_pointer, interact_hints, campus_map, detector, player, level, play_spots)
+	guidance.debug_campus_access = debug_campus_access
 	if interact_hints != null:
 		interact_hints.bind(level.hint_sensor, detector)
 	if toast != null:
@@ -125,6 +128,8 @@ func bind_level(level: LevelFacade, away_map: CampusPixelMap = null) -> void:
 			_links.link(overlay_map.open_refused, toast.show_message.bind(Toast.MAP_LOCKED))
 	if gate != null:
 		gate.configure(state)
+		if debug_campus_access and gate.barrier != null:
+			gate.barrier.open()
 	if sign_view != null:
 		for reader in level.readable_signs:
 			_links.link(reader.read_requested, sign_view.show_sign)
@@ -158,6 +163,8 @@ func _unbind_level() -> void:
 
 ## The card step allows its own building floor and the way back outdoors. An empty destination is a minigame.
 func allow_student_activity(destination: StringName = &"") -> bool:
+	if debug_campus_access and not destination.is_empty():
+		return true
 	var objective := _student_card_objective()
 	if objective == null or destination == objective.level() or destination == &"level_campus":
 		return true

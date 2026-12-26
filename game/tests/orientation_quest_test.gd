@@ -28,14 +28,20 @@ func run_tests() -> void:
 	_test_data()
 	await _test_huy_first()
 	await _test_chain()
+	game.queue_free()
+	await ticks(1)
+	await _open_game(true)
+	await _test_debug_access()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
-func _open_game() -> void:
+func _open_game(debug_access: bool = false) -> void:
 	game = (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
+	if debug_access:
+		game.gameplay.debug_campus_access = true
 	game.settings_path = TEST_SETTINGS
 	root.add_child(game)
 	current_scene = game
@@ -45,6 +51,21 @@ func _open_game() -> void:
 	prompt = game.get_node("HUD/InteractionPrompt") as InteractionPrompt
 	hud = game.get_node("HUD/QuestHud") as QuestHud
 	toast = game.get_node("HUD/Toast") as Toast
+
+
+func _test_debug_access() -> void:
+	var campus := game.level_host.facade()
+	check(campus.gate.barrier.is_open(), "Editor inspection opens the gate immediately")
+	gameplay.guidance.refresh()
+	check(not campus.campus_map.locked, "A guidance refresh keeps the map available")
+	check(not gameplay.state.has_flag(&"map_unlocked") and gameplay.state.step_of(QUEST_ID) == 0,
+			"Inspection leaves story progress untouched")
+	gameplay.quest_tracker.record_event(QuestTracker.TALKED_TO, &"npc_gate_guard")
+	check(not gameplay.state.has_student_card and gameplay.allow_student_activity(&"level_toa_a_f2"),
+			"Upper floors are accessible without a card")
+	await _use_door(campus.exit_to(&"level_toa_b_g"))
+	check_eq(game.level_host.facade().level_id, &"level_toa_b_g", "Enter Tòa B before receiving the card")
+	check(not gameplay.overlay_map.locked, "The map stays available indoors")
 
 
 func _test_data() -> void:

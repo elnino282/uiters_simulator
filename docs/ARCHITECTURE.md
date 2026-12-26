@@ -191,6 +191,11 @@ player turns to face whom they talk to. NPCs
 enum state machine (PD-006) and draw a `Paperdoll` from their `avatar_json` (legacy frames through `PlayerAnimation`
 when it is empty), with optional 48x48 dialogue portraits (PD-080). `GateCheckpoint` owns the gate's card rule and
 shows its distance hint while its `GateBarrier` is closed. The open gate offers a greeting through the Nói chuyện prompt.
+For temporary inspection, a graphical debug run with the Godot editor binary opens the barrier on level binding,
+keeps the map available and skips the card check for level destinations. To try it, start a new offline preview,
+press M before talking to the guard, then walk through gate A and enter Tòa B. This leaves the card and quest flags
+unchanged. Headless runs and exported builds keep the usual locks.
+
 The barrier frees the way at once and slides its leaves aside (`GateBarrier.slide`, whole pixels, 0.25 s on an ordinary
 pass). `GateOpening` (`scenes/ui/gate_opening.tscn`, PX-44) plays the first pass: it starts when `passage_granted` is
 followed by a `QuestTracker.quest_updated` that sets `map_unlocked`, so progress loaded from the server never starts it and nothing

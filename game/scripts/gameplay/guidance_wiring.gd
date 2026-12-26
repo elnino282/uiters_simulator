@@ -18,6 +18,7 @@ signal tour_started
 ## Locations have no sprite: the "!" floats this high above the ground point (clear of gate leaves and desks).
 const LOCATION_MARK_HEIGHT := 28.0
 
+var debug_campus_access: bool = false
 var _tracker: QuestTracker
 var _locations: CampusLocations
 var _npcs: Node
@@ -159,7 +160,7 @@ func refresh(announce: bool = true) -> void:
 				names.append(str(MeetRules.SPOTS.get(String(spot.subject_id), [spot.prompt])[0]))
 		_map.set_play_spots(spots, names)
 		var was_locked := _map.locked
-		_map.set_locked(not _tracker.state.has_flag(&"map_unlocked"))
+		_map.set_locked(not debug_campus_access and not _tracker.state.has_flag(&"map_unlocked"))
 		if announce and was_locked and not _map.locked:
 			map_unlocked.emit()
 
