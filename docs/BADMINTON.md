@@ -276,10 +276,12 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
   chuyển app thì trận tự tạm dừng và nhả mọi phím. Esc trong trận mở màn tạm dừng dùng chung.
   Các màn kế thừa khung đối kháng (`versus_*`), nền là sân cầu lông. Màn **Sân cầu lông** có ba hàng cho đấu với máy,
   chơi với người và hướng dẫn. Hai nút **Tập trả cầu** và **Cách chơi** nằm cạnh nhau ở hàng cuối.
-- **Tập trả cầu** (`BadmintonDrillScreen`, nút trên thẻ Cách chơi): quả 1 rơi ngay chỗ đứng, có lời nhắc và vòng vàng
-  quanh cầu khi bấm là trúng; quả 2 rơi lệch vài bước, không nhắc. Trả qua lưới vào sân (hoặc trúng người phát cầu đứng yên bên
-  kia) là được. Đánh hỏng thì phát lại ngay. Xong có thẻ Vào trận máy
-  Dễ / Tập lại / Quay lại. Bỏ ngang được bằng Esc. Không mở lượt trên server, không ĐRL, không lưu sao.
+- **Bài 1 · Di chuyển và trả cầu** (`BadmintonDrillScreen`, mở từ nút **Tập trả cầu** trên thẻ Cách chơi ở cả hai sân):
+  hiển thị tiến độ `Quả 1 / 2` và `Quả 2 / 2` cùng chỉ dẫn ngắn theo thiết bị (bàn phím hoặc nút chạm `BadmintonTouchHud`).
+  Quả 1 rơi trong tầm đứng tại chỗ kèm vòng vàng quanh cầu khi bấm là trúng; quả 2 rơi lệch vài bước, bỏ vòng vàng và nhắc
+  tự chạy tới rồi căn nhịp đánh. Đánh hụt hoặc không qua lưới thì phát lại đúng quả và giữ phản hồi lý do hụt. Hoàn thành
+  mở thẻ **Vào trận máy Dễ** / **Tập lại** / **Quay lại**; thoát giữa bài bằng Esc/Tạm dừng nhả toàn bộ nút chạm và vào lại
+  bắt đầu từ quả 1. Chạy offline: không mở lượt trên server, không ĐRL, không lưu sao.
 - **Mã:** `BadmintonWiring` (điều phối, như `FootballWiring`), `BadmintonVersusScreen` (màn trận, kế thừa màn chơi
   thử), nhánh `&"badminton"` trong `GameShell`.
 - **Lưu kết quả:** khi online, mỗi trận gửi lên server là `badminton_npc` (`BadmintonScoreGame`): người chơi phải

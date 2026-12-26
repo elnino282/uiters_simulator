@@ -290,8 +290,11 @@ func _test_drill_touch() -> void:
 	var left_btn := touch_hud.get_node("%LeftBtn") as TouchActionButton
 	var right_btn := touch_hud.get_node("%RightBtn") as TouchActionButton
 	check(touch_hud.visible and not (drill.get_node("%Pause") as Control).visible, "BadmintonDrillScreen shows TouchHud and hides PC Pause on touch")
+	check((drill.get_node("%Level") as Label).text == BadmintonDrillScreen.TITLE, "BadmintonDrillScreen shows Bài 1 title on touch")
 	check((drill.get_node("%Status") as Label).text == BadmintonDrillScreen.HINT_FORMAT % "bấm Đánh",
 			"BadmintonDrillScreen shows touch swing hint without PC key")
+	check(not (drill.get_node("%Level") as Control).get_global_rect().intersects((touch_hud.get_node("%PauseBtn") as Control).get_global_rect()),
+			"Bài 1 title does not overlap touch PauseBtn")
 	# Play shuttle 1: wait for reach ring and tap TouchHud SwingBtn.
 	var limit := 0
 	while drill.shuttle_index == 0 and limit < 400:
@@ -312,25 +315,32 @@ func _test_drill_touch() -> void:
 	_touch_btn(left_btn, false, 0)
 	drill._resume()
 	await ticks(1)
-	# Play shuttle 2 to finish drill with real touch buttons (step toward feeder aside target if needed, swing on approach).
+	# Play shuttle 2 to genuine completion with real multi-touch buttons (hold direction + tap Swing, no _finish() shortcut).
+	drill._update_hud()
+	check(not drill.court.show_reach and (drill.get_node("%Status") as Label).text == BadmintonDrillScreen.MOVE_HINT_FORMAT % ["Trái / Phải", "bấm Đánh"],
+			"Shuttle 2 hides yellow ring and shows short touch move hint")
 	limit = 0
-	while drill.page == BadmintonScreen.Page.LIVE and limit < 600:
-		if drill.sim.phase == BadmintonMatch.Phase.RALLY and drill.sim.velocity.x < 0.0:
-			var dx := drill.sim.shuttle.x - drill.sim.players[0].feet.x
-			var move_btn := right_btn if dx > 16.0 else (left_btn if dx < -16.0 else null)
-			if move_btn != null:
-				_touch_btn(move_btn, true, 0)
-				await ticks(1)
-				_touch_btn(move_btn, false, 0)
-			if absf(dx) <= 44.0 and drill.sim.shuttle.y >= BadmintonMatch.FLOOR - 84.0 and drill.sim.players[0].swing_tick == 0:
-				_touch_btn(swing_btn, true, 1)
-				await ticks(1)
-				_touch_btn(swing_btn, false, 1)
+	var held_move: TouchActionButton = null
+	var ai := BadmintonAI.new(load("res://data/minigames/badminton/ai_hard.tres"), 0, 5)
+	while drill.page == BadmintonScreen.Page.LIVE and limit < 900:
+		var act := ai.decide(drill.sim)
+		var want: TouchActionButton = right_btn if (act & BadmintonPlayer.Action.RIGHT) else (left_btn if (act & BadmintonPlayer.Action.LEFT) else null)
+		if want != held_move:
+			if held_move != null:
+				_touch_btn(held_move, false, 0)
+			if want != null:
+				_touch_btn(want, true, 0)
+			held_move = want
+		if (act & BadmintonPlayer.Action.SWING) != 0 and drill.sim.players[0].swing_tick == 0:
+			_touch_btn(swing_btn, true, 1)
+			await ticks(2)
+			_touch_btn(swing_btn, false, 1)
 		await ticks(1)
 		limit += 1
-	if drill.page == BadmintonScreen.Page.LIVE:
-		# Deterministic fallback should the random feeder arc miss reach in headless 60fps: verify _finish() card state too.
-		drill._finish()
+	if held_move != null:
+		_touch_btn(held_move, false, 0)
+	check(drill.page == BadmintonScreen.Page.RESULT,
+			"Multi-touch direction + Swing genuinely completes shuttle 2 without _finish() fallback")
 	await ticks(2)
 	check(drill.page == BadmintonScreen.Page.RESULT and not touch_hud.visible, "Drill Done card hides TouchHud")
 	check_eq((drill.get_node("%Stats") as Label).text, BadmintonDrillScreen.DONE_LINE_TOUCH,
@@ -348,6 +358,22 @@ func _test_drill_touch() -> void:
 	var live_match := wiring.screen as BadmintonVersusScreen
 	check(live_match != null and not live_match is BadmintonDrillScreen and live_match.level.level_id == &"easy",
 			"Tapping Vào trận máy Dễ starts Easy match cleanly with touch HUD active")
+	# Leaving a drill while holding direction + swing must release both buttons cleanly.
+	wiring.close()
+	wiring.open(&"court_badminton")
+	await ticks(1)
+	(wiring.screen as Control).get_node("%Drill").pressed.emit()
+	await ticks(2)
+	var drill2 := wiring.screen as BadmintonDrillScreen
+	var hud2 := drill2.get_node("%TouchHud") as BadmintonTouchHud
+	_touch_btn(hud2.get_node("%RightBtn") as TouchActionButton, true, 0)
+	_touch_btn(hud2.get_node("%SwingBtn") as TouchActionButton, true, 1)
+	await ticks(1)
+	check(Input.is_action_pressed(&"bd_right") and Input.is_action_pressed(&"bd_swing"), "Both touch buttons held before leaving drill")
+	drill2.leave_requested.emit()
+	await ticks(2)
+	check(not Input.is_action_pressed(&"bd_right") and not Input.is_action_pressed(&"bd_swing"),
+			"Leaving drill mid-play releases held bd_right and bd_swing")
 	wiring.close()
 	host.queue_free()
 	await ticks(1)

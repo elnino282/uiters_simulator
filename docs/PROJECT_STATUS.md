@@ -186,8 +186,8 @@ Sân 5 không tính Elo hay ĐRL. Các mức máy còn cần thử với ngườ
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
 
 **Cầu lông.** Hai khu sân trên campus (PD-074 a, b `Accepted`): menu đối kháng dùng chung, trận 1v1 với máy 3 mức, chạm
-11 cách 2 trần 15, một nút đánh, thể lực và trượt cứu cầu (Shift); online lưu `badminton_npc`, có `BadmintonTouchHud` cho điện thoại. **Đấu online** (PD-101, PD-115): hai người gặp nhau ở phòng chờ, server chạy trận, rời trận là thua, rớt mạng thì server giữ ghế 30 giây (trận đứng yên, vào lại thì đếm 2 giây rồi chơi tiếp, quá hạn hoặc quá 60 giây cả trận thì thua), server bù chênh lệch độ trễ tối đa 100 ms, trận lưu là `badminton` và cộng ĐRL. Chưa có xem trận. Có Tập trả cầu cho người mới (không tính điểm), game nói lý do mỗi cú hụt. Scene chơi thử riêng
-vẫn còn. Chưa có: Học chơi từng bài, art chính thức (art hiện là bản nháp),
+11 cách 2 trần 15, một nút đánh, thể lực và trượt cứu cầu (Shift); online lưu `badminton_npc`, có `BadmintonTouchHud` cho điện thoại. **Đấu online** (PD-101, PD-115): hai người gặp nhau ở phòng chờ, server chạy trận, rời trận là thua, rớt mạng thì server giữ ghế 30 giây (trận đứng yên, vào lại thì đếm 2 giây rồi chơi tiếp, quá hạn hoặc quá 60 giây cả trận thì thua), server bù chênh lệch độ trễ tối đa 100 ms, trận lưu là `badminton` và cộng ĐRL. Chưa có xem trận. Có **Bài 1 · Di chuyển và trả cầu** (mở từ nút Tập trả cầu ở cả hai sân, không tính điểm, có chỉ dẫn ngắn theo bàn phím/cảm ứng cho cả hai quả: quả 1 có vòng vàng, quả 2 di chuyển tự căn nhịp), game nói lý do mỗi cú hụt. Scene chơi thử riêng
+vẫn còn. Chưa có: các bài học tiếp theo sau bài 1, art chính thức (art hiện là bản nháp),
 khảo sát vị trí sân thật. Vật lý cầu dùng lực cản bình phương, cầu chạm người là lỗi. Mới thử bằng máy (kể cả hai bản game thật qua server cục bộ); chưa ai chơi luật mới hay trận online bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
 
 **Bida.** UIT 8-Ball Pool ở bốn bàn Tòa A tầng 2 (PD-102, PD-103): bấm E ở bàn → Kiểu đấu → đấu máy ba mức,
