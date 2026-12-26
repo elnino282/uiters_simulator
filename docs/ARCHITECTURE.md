@@ -26,7 +26,8 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   logical-size SubViewport using RenderingServer. The nearest-filtered picture replaces only that draw subtree.
   LevelHost keeps the level under its original parent, preserving simulation, input and RPC paths. The buffer copies
   the window camera before drawing. Covered scenes and 1x windows bypass the pass. OverheadLabels stays on the
-  window canvas with the actor's global transform. Match names, cues and HUD use the native canvas. Piano and
+  window canvas with the actor's global transform. Court signs keep their boards on the pixel grid and their titles
+  on a camera-following CanvasLayer at window resolution. Match names, cues and HUD use the native canvas. Piano and
   classroom questions are UI. Table tennis renders its own 3D viewport at 640x360.
 - **Scenes.** The main scene is `scenes/boot/splash.tscn`. Feature-tag overrides start `scenes/net/server_main.tscn`
   on a dedicated server and the standalone playtest scenes

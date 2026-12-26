@@ -9,7 +9,11 @@ metadata/note = "Display only: the campus notice board with the minigame's name 
 
 [node name="Board" parent="." instance=ExtResource("1_board")]
 
-[node name="Tag" type="Label" parent="."]
+[node name="TitleLayer" type="CanvasLayer" parent="."]
+follow_viewport_enabled = true
+
+[node name="Tag" type="Label" parent="TitleLayer"]
+mouse_filter = 2
 offset_top = -58.0
 offset_bottom = -58.0
 grow_horizontal = 2
