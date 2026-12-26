@@ -1023,9 +1023,19 @@ func session_player(token_hash: String, now: int) -> int:
 ## {player_id, created_at, replaced_by}, or {} if there is none. `replaced_by` is not "" for a token already swapped for
 ## a new one that is still in its grace.
 func session(token_hash: String, now: int, created_after: int = 0) -> Dictionary:
-	var rows := _select("""SELECT player_id, created_at, replaced_by FROM sessions
+	var result: Variant = lookup_session(token_hash, now, created_after)
+	return result as Dictionary if result is Dictionary else {}
+
+
+## Like session(), but returns null when the database query itself failed (e.g. locked), distinct from {} when no
+## valid session row exists (TB-07).
+func lookup_session(token_hash: String, now: int, created_after: int = 0) -> Variant:
+	var rows: Variant = read("""SELECT player_id, created_at, replaced_by FROM sessions
 			WHERE token_hash = ? AND expires_at > ? AND created_at > ?""", [token_hash, now, created_after])
-	return rows[0] if not rows.is_empty() else {}
+	if rows == null:
+		return null
+	var found := rows as Array
+	return (found[0] as Dictionary).duplicate(true) if not found.is_empty() else {}
 
 
 ## Swaps the session `old_hash` for a new token `new_hash` (SEC-L2), in one transaction. The new row keeps the old one's

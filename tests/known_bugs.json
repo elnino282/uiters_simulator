@@ -29,15 +29,6 @@
 			"fix_hint": "In the hourly cleanup, call delete_account again for rows named DELETED_NAME whose mute and ban are over."
 		},
 		{
-			"id": "TB-07",
-			"title": "A remembered login is told its session expired when the database is only locked",
-			"severity": "medium",
-			"source": "game/scripts/net/server_login.gd:128",
-			"evidence": "With an exclusive lock on the file, login_session answers SESSION_EXPIRED; SessionWiring.refused then forgets the token and the player must sign in with Google again, though the server still accepts the token once the lock is gone.",
-			"test": "game/tests/account_faults_test.gd",
-			"fix_hint": "Answer NO_DATABASE when the read failed, and keep the token on that reason (session_wiring.gd:61); done in the production-readiness branch."
-		},
-		{
 			"id": "TB-08",
 			"title": "The server answers the login of a player who has already left",
 			"severity": "low",

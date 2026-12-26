@@ -126,11 +126,20 @@ func _login(peer_id: int, kind: String, value: String, is_connected: Callable) -
 		if not accounts.is_open():
 			return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
 		var session_hash := value.sha256_text()
-		var session := accounts.session(session_hash, now, now - SESSION_MAX_DAYS * DAY)
+		var session_result: Variant = accounts.lookup_session(session_hash, now, now - SESSION_MAX_DAYS * DAY)
+		if session_result == null:
+			return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
+		var session: Dictionary = session_result
 		if session.is_empty():
 			return _refuse(peer_id, LoginRules.Refusal.SESSION_EXPIRED)
 		var id := int(session.player_id)
-		var row := accounts.player(id)
+		var row_result: Variant = accounts.read("SELECT name, major, avatar_json FROM players WHERE id = ?", [id])
+		if row_result == null:
+			return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
+		var rows := row_result as Array
+		if rows.is_empty():
+			return _refuse(peer_id, LoginRules.Refusal.SESSION_EXPIRED)
+		var row: Dictionary = rows[0]
 		var stored := {"id": id, "name": str(row.get("name", "")), "major": str(row.get("major", "")),
 				"avatar_json": str(row.get("avatar_json", "")), "is_new": false}
 		return _admit(peer_id, stored, "", session_hash, now, int(session.created_at))

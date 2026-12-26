@@ -127,9 +127,11 @@ func _test_full_disk() -> void:
 
 ## Two players on a server whose database is damaged: neither may get in, least of all both on one account.
 func _test_server_on_a_damaged_file() -> void:
+	expect_error("NetServer: cannot open the accounts database")
 	var path := _players_file("server.db")
 	_overwrite(path, 0, "this is not a database ".repeat(2000).to_utf8_buffer())
 	var server := AccountServer.start(self, path)
+	server.cleanup.run(int(Time.get_unix_time_from_system()) + ServerCleanup.INTERVAL_SECONDS)
 	var clients: Array = []
 	var got: Array = []
 	for name: String in ["Ngoc Anh", "Minh Khoa"]:
@@ -221,8 +223,8 @@ func _test_session_while_locked() -> void:
 	var answer := await AccountServer.answer(self, net, net.login_session.bind(token))
 	_release(holder)
 	check(not answer.in, "A database that cannot be read logs nobody in")
-	known_bug("TB-07", answer.refusal != LoginRules.Refusal.SESSION_EXPIRED,
-			"A remembered login while the database is locked is told its session expired, and the game forgets it")
+	check_eq(answer.refusal, LoginRules.Refusal.NO_DATABASE,
+			"A remembered login while the database is locked gets NO_DATABASE, not SESSION_EXPIRED")
 	AccountServer.drop(second)
 
 	var third := await AccountServer.connect_client(self, NetTestSupport.url(server), "Third")
@@ -238,6 +240,12 @@ func _test_session_while_locked() -> void:
 	net = fourth.net
 	answer = await AccountServer.answer(self, net, net.login_session.bind(answer.token if answer.token != "" else token))
 	check(answer.in and server.login.account_of(net.api.get_unique_id()) == 2 and answer.name == NAMES[1], "Afterwards the player still gets in with the last token they hold (%s)" % [answer])
+	# Verify genuinely unknown/revoked session token still refuses with SESSION_EXPIRED.
+	var fifth := await AccountServer.connect_client(self, NetTestSupport.url(server), "Fifth")
+	var bad_ans := await AccountServer.answer(self, fifth.net, (fifth.net as NetClient).login_session.bind("0".repeat(64)))
+	check(not bad_ans.in and bad_ans.refusal == LoginRules.Refusal.SESSION_EXPIRED,
+			"An unknown or revoked session token still refuses with SESSION_EXPIRED")
+	AccountServer.drop(fifth)
 	NetTestSupport.cleanup(server, [fourth])
 	await ticks(2)
 
