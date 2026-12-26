@@ -49,6 +49,7 @@ func run_tests() -> void:
 	await _test_nameplate_height()
 	await _test_keys_idle()
 	await _test_drill()
+	await _test_drill_keyboard()
 	await _test_flow()
 	await _test_match()
 	await _test_saving()
@@ -243,6 +244,126 @@ func _test_drill() -> void:
 	await tap_action(&"pause")
 	await _press(live.get_node("VersusPause").get_node("%Leave"))
 	check(not badminton.is_open() and gameplay.modes.is_exploring(), "And the match leaves as usual")
+
+
+## Completes both shuttles of Bài 1 using real InputEventKey events (A/D and J via InputMap), without touching
+## pressed_between_ticks, _set_up() or _finish().
+func _test_drill_keyboard() -> void:
+	var held: Dictionary = {}
+	var menu := await _open_court() as VersusModeMenu
+	check(menu != null and (menu.get_node("%Drill") as Button).text == "Tập trả cầu", "Keyboard drill: court menu offers Tập trả cầu")
+	if menu == null:
+		return
+	await _press(menu.get_node("%Drill"))
+	var drill := badminton.screen as BadmintonDrillScreen
+	check(drill != null and drill.page == Page.LIVE and not drill.touch_enabled and drill.shuttle_index == 0
+			and (drill.get_node("%Score") as Label).text == "Quả 1 / 2",
+			"Keyboard drill: opens PC Bài 1 at Quả 1 / 2")
+	if drill == null:
+		return
+	var bot_was := _bot
+	_bot = null
+	# Shuttle 1: stand still, wait for the yellow ring, press J and verify HUD advances to Quả 2 / 2.
+	var shuttle1_sim := drill.sim
+	var start_x := drill.sim.players[0].feet.x
+	var count := 0
+	while drill.page == Page.LIVE and drill.sim == shuttle1_sim and not drill.court.in_reach and count < 600:
+		await physics_frame
+		count += 1
+	check(drill.court.show_reach and drill.court.in_reach, "Keyboard drill: shuttle 1 shows the yellow ring in reach")
+	check(absf(drill.sim.players[0].feet.x - start_x) <= 0.1, "Keyboard drill: player stands still for shuttle 1")
+	if drill.court.in_reach:
+		_set_key(held, KEY_J, true)
+		await physics_frame
+		_set_key(held, KEY_J, false)
+	count = 0
+	while drill.page == Page.LIVE and drill.sim == shuttle1_sim and drill.shuttle_index == 0 and count < 600:
+		await physics_frame
+		count += 1
+	await ticks(2)
+	check(drill.page == Page.LIVE and drill.shuttle_index == 1 and not drill.court.show_reach
+			and (drill.get_node("%Score") as Label).text == "Quả 2 / 2",
+			"Keyboard drill: J returns shuttle 1 and advances HUD to Quả 2 / 2")
+	if drill.page == Page.LIVE and drill.shuttle_index == 1:
+		# Shuttle 2: wait until the feeder sends it, hold A or D toward the landing spot, then press J in reach.
+		var shuttle2_sim := drill.sim
+		count = 0
+		while drill.page == Page.LIVE and drill.sim == shuttle2_sim and drill.sim.phase == BadmintonMatch.Phase.SERVE and count < 600:
+			await physics_frame
+			count += 1
+		var shuttle2_start_x := drill.sim.players[0].feet.x
+		var max_move := 0.0
+		var moved_key: Key = KEY_NONE
+		var swung := false
+		var swing_ticks := 0
+		count = 0
+		while drill.page == Page.LIVE and drill.sim == shuttle2_sim and count < 600:
+			if swing_ticks > 0:
+				swing_ticks -= 1
+				if swing_ticks == 0:
+					_set_key(held, KEY_J, false)
+			var flight: Dictionary = drill.sim.forecast()
+			var points: PackedVector2Array = flight.points
+			var in_hit_window := false
+			if not swung and not bool(flight.dead) and drill.sim.last_hitter != 0 and not points.is_empty():
+				var lands := points[points.size() - 1].x
+				var target_x := clampf(lands - BadmintonDrillScreen.FRONT, BadmintonMatch.LINE_LEFT + 16.0, BadmintonMatch.NET_X - 24.0)
+				var dx := target_x - drill.sim.players[0].feet.x
+				if dx > 4.0:
+					_set_key(held, KEY_A, false)
+					_set_key(held, KEY_D, true)
+					moved_key = KEY_D
+				elif dx < -4.0:
+					_set_key(held, KEY_D, false)
+					_set_key(held, KEY_A, true)
+					moved_key = KEY_A
+				else:
+					_set_key(held, KEY_A, false)
+					_set_key(held, KEY_D, false)
+				for i in range(drill.sim.params.windup_ticks, mini(drill.sim.params.windup_ticks + drill.sim.params.active_ticks, points.size())):
+					if drill.sim.in_reach(0, points[i]):
+						in_hit_window = true
+						break
+				if in_hit_window:
+					_set_key(held, KEY_A, false)
+					_set_key(held, KEY_D, false)
+					_set_key(held, KEY_J, true)
+					swung = true
+					swing_ticks = 1
+			await physics_frame
+			max_move = maxf(max_move, absf(drill.sim.players[0].feet.x - shuttle2_start_x))
+			count += 1
+		_release_keys(held)
+		await ticks(2)
+		check(moved_key in [KEY_A, KEY_D] and max_move > 20.0,
+				"Keyboard drill: A/D moved player toward shuttle 2 (key %d, %.1f px)" % [moved_key, max_move])
+		check(swung, "Keyboard drill: pressed J inside shuttle 2 reach window")
+		check(drill.page == Page.RESULT and (drill.get_node("%Break") as Control).is_visible_in_tree()
+				and (drill.get_node("%BreakHeading") as Label).text == BadmintonDrillScreen.DONE,
+				"Keyboard drill: completing shuttle 2 shows the result card")
+	_release_keys(held)
+	await ticks(1)
+	check(not Input.is_action_pressed(&"bd_left") and not Input.is_action_pressed(&"bd_right")
+			and not Input.is_action_pressed(&"bd_swing"),
+			"Keyboard drill: releases all A/D/J keys after completion")
+	_bot = bot_was
+	badminton.close()
+	await ticks(2)
+
+
+func _set_key(held: Dictionary, key: Key, pressed: bool) -> void:
+	if bool(held.get(key, false)) == pressed:
+		return
+	held[key] = pressed
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _release_keys(held: Dictionary) -> void:
+	for key: Key in held.keys():
+		_set_key(held, key, false)
 
 
 ## The result page says what is known of the saving, and never holds Đấu lại back.
