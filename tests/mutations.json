@@ -74,8 +74,8 @@
 		{
 			"id": "ban-login",
 			"file": "game/scripts/net/server_login.gd",
-			"old": "var banned_until := int(accounts.player(account.id).get(\"banned_until\", 0))",
-			"new": "var banned_until := int(accounts.player(account.id).get(\"chat_muted_until\", 0))",
+			"old": "SELECT banned_until FROM players WHERE id = ?",
+			"new": "SELECT chat_muted_until AS banned_until FROM players WHERE id = ?",
 			"why": "A banned player logs in, and a player who is only muted cannot.",
 			"suites": [
 				"moderation_test"
