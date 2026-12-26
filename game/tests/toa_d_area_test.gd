@@ -15,7 +15,7 @@ const PIVOT := Vector2(135, -2471)
 const LONG_AXIS := Vector2(-0.94682, -0.32175)
 const FRONT_NORMAL := Vector2(-0.32175, 0.94682)
 const FRONT_W := -2415.5
-const STRIPS := 17
+const STRIPS := 18  # UpperS00 is split into two independently sorted regions.
 const END_ROWS := 9
 ## Phase 01 footprint of building_01 in this frame (footprint_layout_bbox_px of the geometry JSON).
 const FOOTPRINT_BOX := Rect2(Vector2(-7.8, -2676.0), Vector2(285.2, 205.3))
