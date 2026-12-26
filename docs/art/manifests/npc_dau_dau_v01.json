@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "asset_id": "npc_dau_dau_v01",
+  "kind": "character",
+  "status": "review",
+  "description": "Code-drawn 24x32 4-direction idle/blink sprite sheet (72x128) for UIT mascot NPC Đậu Đậu: round white panda head, black ears and eye mask, UIT blue T-shirt with white trim, white pants and black-soled feet, lit from upper-left with #222034 outline.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 72,
+    "height": 128,
+    "frame_width": 24,
+    "frame_height": 32
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn on 2026-12-26 with game/art_source/npc_dau_dau_v01/make_dau_dau.py (Python + Pillow) following the owner's mascot photo game/references/mascot_dau_dau/dau_dau_photo_04.jpg and char_paperdoll_v04 24x32 scale.",
+  "rights": "Đậu Đậu is the mascot of the University of Information Technology; reference photos in game/references/mascot_dau_dau/ were provided by the project owner for this student project.",
+  "reviewer": "Pending owner review",
+  "files": [
+    {
+      "path": "game/assets/npc/npc_dau_dau_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 72,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/assets/npc/npc_dau_dau_v01_frames.tres",
+    "game/data/npcs/npc_dau_dau.tres",
+    "game/scenes/main/main.tscn"
+  ]
+}
