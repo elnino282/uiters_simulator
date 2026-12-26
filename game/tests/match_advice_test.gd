@@ -166,14 +166,16 @@ func _test_fits(game: String) -> void:
 		root.add_child(menu)
 		menu.set_touch_enabled(touch)
 		menu.show_levels(null, game)
-		if game in ["pingpong", "pool"]:
+		var two_columns := game in ["pingpong", "pool", "badminton"]
+		if two_columns:
 			menu.set_online_enabled(false, 0, true)
+		if game in ["pingpong", "pool"]:
 			menu.suggest_drill("Mới chơi? Luyện tập có 3 cú mẫu" if game == "pool" else "Mới chơi? Tập 5 quả, chưa tới 40 giây")
 		if menu is FootballModeMenu:
 			menu.get_node("%Duel").pressed.emit()
 		await ticks(3)
 		var cards := (menu.get_node("Cards") as Control).get_global_rect()
-		if game in ["pingpong", "pool"]:
+		if two_columns:
 			var local := (menu.get_node("%Friend1v1") as Button).get_global_rect()
 			var matches := (menu.get_node("%Matches") as Button).get_global_rect()
 			var drill := (menu.get_node("%Practice" if game == "pool" else "%Drill") as Button).get_global_rect()

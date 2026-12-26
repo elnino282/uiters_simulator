@@ -24,16 +24,23 @@ text = "11 điểm"
 [node name="Line1" parent="Cards/Npc1v1Card/Rows"]
 text = "Phản ứng chậm, phung phí thể lực"
 
+[node name="Friend1v1" parent="Cards/Friend1v1Card/Row"]
+custom_minimum_size = Vector2(120, 33)
+
+[node name="Matches" parent="Cards/Friend1v1Card/Row"]
+custom_minimum_size = Vector2(120, 33)
+
 [node name="Line1" parent="Cards/TutorialCard/Row"]
 text = "Cú đánh · cách khắc chế"
 
 [node name="Drill" type="Button" parent="Cards/TutorialCard/Row" index="1"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(110, 33)
+custom_minimum_size = Vector2(120, 33)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"OnlineButton"
 text = "Tập trả cầu"
 
 [node name="Tutorial" parent="Cards/TutorialCard/Row"]
+custom_minimum_size = Vector2(120, 33)
 text = "Cách chơi"
