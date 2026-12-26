@@ -18,9 +18,10 @@ const FRONT := 30.0
 const ASIDE := 76.0
 const NET_ROOM := 70.0
 const BACK_ROOM := 30.0
-const TITLE := "Tập trả cầu"
+const TITLE := "Bài 1 · Di chuyển và trả cầu"
 const COUNT_FORMAT := "Quả %d / %d"
 const HINT_FORMAT := "Khi vòng vàng hiện quanh quả cầu: %s"
+const MOVE_HINT_FORMAT := "Chạy %s tới cầu rồi tự căn %s"
 const DONE := "Trả được cầu rồi!"
 const DONE_LINE := "Vung một lần khi cầu tới tầm, đừng bấm liên tục.\nLúc đánh: giữ về phía lưới là bỏ nhỏ, giữ ra sau là phông cầu cao."
 const DONE_LINE_TOUCH := "Vung một lần khi cầu tới tầm, đừng bấm liên tục.\nLúc đánh: giữ nút Phải là bỏ nhỏ, giữ nút Trái là phông cầu cao."
@@ -114,8 +115,16 @@ func _update_hud() -> void:
 	%Rally.hide()
 	%Banner.hide()
 	%Status.text = ""
-	if shuttle_index == 0 and sim.phase in [BadmintonMatch.Phase.SERVE, BadmintonMatch.Phase.RALLY]:
-		%Status.text = HINT_FORMAT % ("bấm Đánh" if touch_enabled else "bấm %s" % _key_name(&"bd_swing"))
+	if sim.phase in [BadmintonMatch.Phase.SERVE, BadmintonMatch.Phase.RALLY]:
+		if shuttle_index == 0:
+			%Status.text = HINT_FORMAT % ("bấm Đánh" if touch_enabled else "bấm %s" % _key_name(&"bd_swing"))
+		elif shuttle_index == 1:
+			%Status.text = MOVE_HINT_FORMAT % ([
+				"Trái / Phải", "bấm Đánh"
+			] if touch_enabled else [
+				"%s/%s" % [_key_name(&"bd_left"), _key_name(&"bd_right")],
+				"bấm %s" % _key_name(&"bd_swing"),
+			])
 
 
 func _input(event: InputEvent) -> void:
