@@ -107,12 +107,15 @@ func _test_buttons(game: String) -> void:
 		var result := _open(game)
 		var summary := _summary(row[0], {}, row[1])
 		result.show_result(summary)
+		result.show_faces([AvatarLook.new(), AvatarLook.new()])
 		MatchEntry.offer_next(result, game, summary, report, play, drill, "Luyện tập")
 		var told := (result.get_node("%Advice") as Label).text
 		check(told.contains("/3 sao · còn thiếu: ") == row[0], "%s: only a win says which star is open (%s)" % [game, told])
 		var button := result.get_node("%Level") as Button
 		check(button.visible == (row[2] != "") and (row[2] == "" or button.text == row[2]), "%s %s: %s" % [game, row.slice(0, 2), row[2]])
 		if button.visible:
+			await ticks(3)
+			_check_centered(result, game)
 			played.clear()
 			button.pressed.emit()
 			check_eq(played, [row[3]], "%s: one press starts it" % game)
@@ -126,6 +129,13 @@ func _test_buttons(game: String) -> void:
 	check(not (plain.get_node("%Level") as Button).visible, "%s: a draw offers only Đấu lại" % game)
 	plain.queue_free()
 	await ticks(1)
+
+
+func _check_centered(result: VersusResult, game: String) -> void:
+	var card := (result.get_node("Center/Card") as Control).get_global_rect()
+	var button := result.get_node("%Level") as Button
+	var offset := button.get_global_rect().get_center().x - card.get_center().x
+	check(absf(offset) <= 0.5, "%s: %s centered on the result card (offset %s px)" % [game, button.text, offset])
 
 
 ## The longest line, all three buttons and the reward strip, with the pointer and with fingers.
@@ -145,6 +155,7 @@ func _test_fits(game: String) -> void:
 		result.show_advice("Ăn điểm trực tiếp 12 lần, hay đó! Thử kéo chấm đỏ trên bi trắng để xoáy bi cái về chỗ dễ đánh.")
 		result.offer("Thử một cú sút", func() -> void: pass)
 		await ticks(3)
+		_check_centered(result, game)
 		var card := (result.get_node("Center/Card") as Control).get_global_rect()
 		check(Rect2(0, 0, 640, 360).encloses(card), "%s touch=%s large=%s: the card fits (%s)" % [game, touch, at[1], card])
 		for path: String in ["%Advice", "%Rematch", "%Level", "%Leave"]:
