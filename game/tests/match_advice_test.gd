@@ -166,22 +166,22 @@ func _test_fits(game: String) -> void:
 		root.add_child(menu)
 		menu.set_touch_enabled(touch)
 		menu.show_levels(null, game)
-		if game == "pingpong":
+		if game in ["pingpong", "pool"]:
 			menu.set_online_enabled(false, 0, true)
-			menu.suggest_drill("Mới chơi? Tập 5 quả, chưa tới 40 giây")
+			menu.suggest_drill("Mới chơi? Luyện tập có 3 cú mẫu" if game == "pool" else "Mới chơi? Tập 5 quả, chưa tới 40 giây")
 		if menu is FootballModeMenu:
 			menu.get_node("%Duel").pressed.emit()
 		await ticks(3)
 		var cards := (menu.get_node("Cards") as Control).get_global_rect()
-		if game == "pingpong":
+		if game in ["pingpong", "pool"]:
 			var local := (menu.get_node("%Friend1v1") as Button).get_global_rect()
 			var matches := (menu.get_node("%Matches") as Button).get_global_rect()
-			var drill := (menu.get_node("%Drill") as Button).get_global_rect()
+			var drill := (menu.get_node("%Practice" if game == "pool" else "%Drill") as Button).get_global_rect()
 			var tutorial := (menu.get_node("%Tutorial") as Button).get_global_rect()
 			check(local.size.x == matches.size.x and local.size.x == drill.size.x and local.size.x == tutorial.size.x,
-					"Table tennis: all four menu actions have the same width")
+					"%s: all four menu actions have the same width" % game)
 			check(local.position.x == drill.position.x and matches.position.x == tutorial.position.x,
-					"Table tennis: both rows share the same columns")
+					"%s: both rows share the same columns" % game)
 		check(Rect2(0, 0, 640, 360).encloses(cards) and cards.encloses((menu.get_node("%Stars") as Control).get_global_rect()),
 				"%s touch=%s: the menu fits (%s)" % [game, touch, cards])
 		check((menu.get_node("%Stars") as Control).visible, "%s: it says what the stars ask" % game)
