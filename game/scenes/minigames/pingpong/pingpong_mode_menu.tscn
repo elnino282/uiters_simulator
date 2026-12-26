@@ -32,6 +32,12 @@ text = "11 điểm"
 [node name="Line1" parent="Cards/Npc1v1Card/Rows"]
 text = "Phản xạ chậm, đánh nhẹ và hay hỏng"
 
+[node name="Friend1v1" parent="Cards/Friend1v1Card/Row"]
+custom_minimum_size = Vector2(120, 33)
+
+[node name="Matches" parent="Cards/Friend1v1Card/Row"]
+custom_minimum_size = Vector2(120, 33)
+
 [node name="Line1" parent="Cards/TutorialCard/Row"]
 text = "Vợt theo con trỏ · vung để đánh"
 
@@ -44,4 +50,5 @@ theme_type_variation = &"OnlineButton"
 text = "Tập 5 quả"
 
 [node name="Tutorial" parent="Cards/TutorialCard/Row"]
+custom_minimum_size = Vector2(120, 33)
 text = "Cách chơi"
