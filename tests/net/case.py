@@ -65,8 +65,6 @@ class Case:
         self.servers: list[Server] = []
         self._bots: list[Bots] = []
         self._proxies: list[Proxy] = []
-        ## Logs in which a script error is what the scenario is about.
-        self.expects_script_errors: list[Server] = []
         ## Servers that get packets no client sends: the engine complains, the game itself must not.
         self.expects_engine_errors: list[Server] = []
         ## Servers that are started in a way that cannot work: their errors, and that they end, are what it is about.
@@ -178,8 +176,7 @@ class Case:
             self.check(not wrong, f"Only the test ends {where}{': it ' + wrong if wrong else ''}")
             self._keeps_up(server, where)
             text = self._without_known_errors(server.log.text())
-            if server not in self.expects_script_errors:
-                self._none_of(SCRIPT_ERROR, text, f"No script error in {where}")
+            self._none_of(SCRIPT_ERROR, text, f"No script error in {where}")
             if server in self.cannot_start:
                 self._none_of(re.compile(CRASH), text, f"No crash of {where}")
             elif server in self.expects_engine_errors:

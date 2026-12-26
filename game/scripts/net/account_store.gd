@@ -385,6 +385,16 @@ func player(id: int) -> Dictionary:
 	return rows[0] if not rows.is_empty() else {}
 
 
+## Like player(), with what a login reads, but null when the query itself failed (e.g. locked), distinct from {} for an
+## unknown account (TB-01, TB-07).
+func lookup_player(id: int) -> Variant:
+	var rows: Variant = read("SELECT name, major, avatar_json, banned_until FROM players WHERE id = ?", [id])
+	if rows == null:
+		return null
+	var found := rows as Array
+	return (found[0] as Dictionary).duplicate(true) if not found.is_empty() else {}
+
+
 ## {chat_muted_until, banned_until} of a player ({} for an unknown one): read for every chat line and in every ban
 ## check, so without the look and the progress that player() reads.
 func restrictions(id: int) -> Dictionary:

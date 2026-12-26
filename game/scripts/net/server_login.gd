@@ -133,13 +133,12 @@ func _login(peer_id: int, kind: String, value: String, is_connected: Callable) -
 		if session.is_empty():
 			return _refuse(peer_id, LoginRules.Refusal.SESSION_EXPIRED)
 		var id := int(session.player_id)
-		var row_result: Variant = accounts.read("SELECT name, major, avatar_json FROM players WHERE id = ?", [id])
+		var row_result: Variant = accounts.lookup_player(id)
 		if row_result == null:
 			return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
-		var rows := row_result as Array
-		if rows.is_empty():
+		var row: Dictionary = row_result
+		if row.is_empty():
 			return _refuse(peer_id, LoginRules.Refusal.SESSION_EXPIRED)
-		var row: Dictionary = rows[0]
 		var stored := {"id": id, "name": str(row.get("name", "")), "major": str(row.get("major", "")),
 				"avatar_json": str(row.get("avatar_json", "")), "is_new": false}
 		return _admit(peer_id, stored, "", session_hash, now, int(session.created_at))
@@ -210,10 +209,10 @@ func _mssv_of(account_id: int, claims: Dictionary) -> String:
 func _admit(peer_id: int, account: Dictionary, mssv: String, session_hash: String, now: int,
 		session_created: int = 0) -> LoginRules.Refusal:
 	# A ban set with the moderation CLI (PD-084); fail closed if the account row cannot be read.
-	var ban_result: Variant = accounts.read("SELECT banned_until FROM players WHERE id = ?", [account.id])
-	if ban_result == null or (ban_result as Array).is_empty():
+	var row: Variant = accounts.lookup_player(account.id)
+	if row == null or (row as Dictionary).is_empty():
 		return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
-	var banned_until := int((ban_result as Array)[0].get("banned_until", 0))
+	var banned_until := int((row as Dictionary).banned_until)
 	if banned_until > now:
 		if tell_ban.is_valid():
 			tell_ban.call(peer_id, account.id, banned_until)

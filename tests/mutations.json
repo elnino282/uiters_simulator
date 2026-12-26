@@ -73,9 +73,9 @@
 		},
 		{
 			"id": "ban-login",
-			"file": "game/scripts/net/server_login.gd",
-			"old": "SELECT banned_until FROM players WHERE id = ?",
-			"new": "SELECT chat_muted_until AS banned_until FROM players WHERE id = ?",
+			"file": "game/scripts/net/account_store.gd",
+			"old": "SELECT name, major, avatar_json, banned_until FROM players WHERE id = ?",
+			"new": "SELECT name, major, avatar_json, chat_muted_until AS banned_until FROM players WHERE id = ?",
 			"why": "A banned player logs in, and a player who is only muted cannot.",
 			"suites": [
 				"moderation_test"

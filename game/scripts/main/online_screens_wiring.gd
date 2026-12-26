@@ -320,7 +320,7 @@ func _on_auth_info(dev_login: bool, client_id: String, nonce: String) -> void:
 	login_screen.open(dev_login, client_id, nonce, LocalSettings.new(settings_path).display_name())
 
 
-## A refused saved session is forgotten and the login screen opens; only a reason worth telling is shown there.
+## A refused saved session is forgotten (SessionWiring.refused names the exceptions) and the login screen opens; only a reason worth telling is shown there.
 func _on_login_refused(reason: LoginRules.Refusal) -> void:
 	if reason == LoginRules.Refusal.BANNED and locked_screen != null:
 		return  # _on_account_locked follows
