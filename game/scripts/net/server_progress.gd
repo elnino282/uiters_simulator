@@ -25,6 +25,7 @@ const EVENT_KINDS: Array[StringName] = [QuestTracker.TALKED_TO, QuestTracker.VIS
 ## the LocationTrigger or the court's MinigameEntry. progress_test keeps them equal to the scenes.
 const SPOTS := {
 	&"npc_gate_guard": [&"", Vector2(-4, 6)],
+	&"npc_dau_dau": [&"", Vector2(-92, -58)],
 	&"npc_guide_an": [&"level_toa_a", Vector2(524, 534)],
 	&"npc_desk_staff": [&"level_toa_a", Vector2(548, 534)],
 	&"loc_toa_a_piano": [&"level_toa_a", Vector2(664, 516)],

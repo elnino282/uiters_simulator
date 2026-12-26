@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/net/net_lobby.tscn" id="2_lobby"]
 [ext_resource type="Script" uid="uid://gxtqornvsmys" path="res://scripts/data/quest_definition.gd" id="3_quest_script"]
 [ext_resource type="Resource" uid="uid://b2hxjfve58uju" path="res://data/quests/quest_orientation_day.tres" id="4_quest"]
+[ext_resource type="Resource" path="res://data/quests/quest_dau_dau_tour.tres" id="4b_quest_dau_dau"]
 [ext_resource type="Script" path="res://scripts/data/item_definition.gd" id="5_item_script"]
 [ext_resource type="Resource" path="res://data/items/item_admission_letter.tres" id="6_item_letter"]
 [ext_resource type="Resource" path="res://data/items/item_student_card.tres" id="7_item_card"]
@@ -36,7 +37,7 @@
 [node name="ServerMain" type="Node" node_paths=PackedStringArray("lobby")]
 script = ExtResource("1_server")
 lobby = NodePath("NetLobby")
-quests = Array[ExtResource("3_quest_script")]([ExtResource("4_quest")])
+quests = Array[ExtResource("3_quest_script")]([ExtResource("4_quest"), ExtResource("4b_quest_dau_dau")])
 item_catalog = ExtResource("v03_item_catalog")
 metadata/note = "The quest and item data must match game.tscn's Gameplay: the server replays the first quest's progress with it (G5)."
 

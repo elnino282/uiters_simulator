@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://cjg5sip732mo5" path="res://scripts/gameplay/gameplay_root.gd" id="4_gameplay"]
 [ext_resource type="Script" uid="uid://gxtqornvsmys" path="res://scripts/data/quest_definition.gd" id="5_quest_script"]
 [ext_resource type="Resource" uid="uid://b2hxjfve58uju" path="res://data/quests/quest_orientation_day.tres" id="6_quest"]
+[ext_resource type="Resource" path="res://data/quests/quest_dau_dau_tour.tres" id="6b_quest_dau_dau"]
 [ext_resource type="Script" path="res://scripts/data/item_definition.gd" id="7_item_script"]
 [ext_resource type="Resource" path="res://data/items/item_admission_letter.tres" id="8_item_letter"]
 [ext_resource type="Resource" path="res://data/items/item_student_card.tres" id="9_item_card"]
@@ -135,7 +136,7 @@ objective_pointer = NodePath("../HUD/ObjectivePointer")
 interact_hints = NodePath("../HUD/InteractHints")
 toast = NodePath("../HUD/Toast")
 student_card_reminder = NodePath("../HUD/StudentCardReminder")
-quests = Array[ExtResource("5_quest_script")]([ExtResource("6_quest")])
+quests = Array[ExtResource("5_quest_script")]([ExtResource("6_quest"), ExtResource("6b_quest_dau_dau")])
 item_catalog = ExtResource("v03_item_catalog")
 
 [node name="Net" type="Node" parent="."]
