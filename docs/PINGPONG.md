@@ -18,7 +18,7 @@ và tên là của UITERS; không dùng mã nguồn hay tài nguyên của game 
   thước lớp 3D. Khi export, feature tag `pingpong_playtest` đổi scene chính sang scene này (chưa có preset riêng): thêm
   tag vào Custom Features của preset Web, xuất ra `builds/pingpong/`, rồi bỏ thay đổi của `export_presets.cfg`.
 - **Trên campus:** lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, đứng sát một bàn từ phía có lối đi rồi bấm **E** → chọn mức (nhớ mức lần trước) → vào
-  trận; Cách chơi là một nút ở màn đó, trận đầu có câu nhắc ngắn. Esc lùi một màn; trong trận Esc hoặc nút Dừng mở bảng tạm dừng (Rời trận thì không tính kết quả).
+  trận; Cách chơi là một nút ở màn đó, trận đầu có câu nhắc ngắn. Esc lùi một màn; trong trận Esc hoặc nút II mở bảng tạm dừng (Rời trận thì không tính kết quả).
   **Tập 5 quả** (nút ở màn vào trận): năm quả giao chậm, mỗi quả một điều (đỡ, đánh chéo, vung mạnh, xoáy ngược, tự do), mỗi
   quả đánh tối đa hai lần, cả bài dưới 40 giây. Enter hoặc Bỏ qua là xong ngay; không gửi server, không sao, không ĐRL.
   Hết trận có màn kết quả (điểm, số cú đánh, cú ăn điểm, lỗi tự đánh hỏng, loạt đánh dài nhất) với Đấu lại, Rời bàn, một câu khen hoặc gợi ý, và nút lên mức khi thắng hay thử mức dễ hơn khi thua.
@@ -94,7 +94,7 @@ Trận riêng dưới đây là giao hữu xuyên phòng.
   - kéo vợt lùi lúc chạm → xoáy lùi: bóng bay nổi, nảy ngắn và chậm lại;
   - bóng xoáy ngang tới vợt thì bật lệch theo chiều xoáy.
   Quả bóng có một mảng sáng để thấy nó quay.
-- Esc hoặc nút Dừng mở bảng tạm dừng trên máy tính. Trên điện thoại, chạm II ở góc trên phải hoặc dùng Quay lại
+- Esc hoặc nút II mở bảng tạm dừng trên máy tính. Trên điện thoại, chạm II ở góc trên phải hoặc dùng Quay lại
   trên Android. Nút II cao 50 px và tránh vùng khuyết. Cách chơi trong bảng tạm dừng hiện hướng dẫn theo kiểu điều khiển đang dùng.
   Khi ứng dụng mất tiêu điểm, game mở bảng tạm dừng và nhả ngón giữ vợt. Trận online vẫn tiếp tục. Mũi tên chuột ẩn khi nó là vợt.
 

@@ -48,7 +48,7 @@ text = "Bi cái trong tay: kéo bi trắng để đặt"
 visible = false
 
 [node name="Name" parent="Panel/Rows/Columns/Right/Super/Row"]
-text = "Esc hoặc nút Dừng: tạm dừng"
+text = "Esc hoặc nút II: tạm dừng"
 
 [node name="Move" parent="Panel/Rows/AndroidColumns/Left"]
 text = "Kéo trên bàn : Xoay gậy ngắm"

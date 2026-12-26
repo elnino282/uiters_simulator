@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/minigames/shared/minigame_pause_button.gd" id="pause_key"]
 [ext_resource type="Script" path="res://scripts/minigames/pool/view/pool_screen.gd" id="1_screen"]
 [ext_resource type="Script" path="res://scripts/minigames/pool/view/pool_table_view.gd" id="2_table"]
 [ext_resource type="Script" path="res://scripts/minigames/pool/view/pool_pointer.gd" id="3_pointer"]
@@ -156,9 +157,11 @@ layout_mode = 0
 offset_left = 594.0
 offset_top = 28.0
 offset_right = 638.0
-offset_bottom = 54.0
+offset_bottom = 72.0
 focus_mode = 0
-text = "Dừng"
+tooltip_text = "Tạm dừng (Esc)"
+text = "II"
+script = ExtResource("pause_key")
 
 [node name="Rerack" type="Button" parent="."]
 unique_name_in_owner = true

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/minigames/shared/minigame_pause_button.gd" id="pause_key"]
 [ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_screen.gd" id="1_screen"]
 [ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_stage.gd" id="2_stage"]
 [ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_pointer.gd" id="3_pointer"]
@@ -145,10 +146,12 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -60.0
+offset_left = -54.0
 offset_top = 4.0
 offset_right = -4.0
-offset_bottom = 30.0
+offset_bottom = 54.0
 grow_horizontal = 0
 focus_mode = 0
-text = "Dừng"
+tooltip_text = "Tạm dừng (Esc)"
+text = "II"
+script = ExtResource("pause_key")

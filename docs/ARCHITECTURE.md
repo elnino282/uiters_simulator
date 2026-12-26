@@ -1042,7 +1042,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   with `PingpongCamera` a node-free pinhole camera that also maps the pointer to the paddle, so suites run headless;
   `PingpongScreen` (the match page: the pointer is the paddle, drawn each frame between ticks), `PingpongHud`,
   `PingpongBackdrop` (the room behind the menus), `PingpongHowTo`; sounds through the pool's `PoolAudio` with
-  `pingpong_sounds.tres`. The match uses a safe-area-adjusted 44 px pause target on touch, releases the held finger
+  `pingpong_sounds.tres`. The match uses a safe-area-adjusted 50 px pause target on touch, releases the held finger
   on pause, and opens the controls page from the shared pause. `PingpongWiring` updates the visible page when the
   shell refreshes touch settings. It runs the flow on the shared versus pages; a computer match is reported as
   `pingpong_npc` (`PingpongScoreGame`, place check by level: `pingpong_places.tres`). `PingpongPrototype` is the
@@ -1267,7 +1267,7 @@ it steers from the stick's new place.
 beside the door while leaving its hint and interaction area in place. The football and badminton HUDs reuse the basketball movement and jump arrows
 and draw live captions on their own action button textures. Football selects the grey super texture when the local
 player's super is unavailable. `ShootoutScreen`
-handles direct `InputEventScreenTouch`/`Drag` (cancelling aim on touchcancel and pausing on focus loss) and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
+handles direct `InputEventScreenTouch`/`Drag` (cancelling aim on touchcancel and pausing on focus loss) and `ShootoutHud` keeps the pause key at 44×44 and expands `PrevSpot`/`NextSpot` to 44×44
 (and the Luyện tập `ArcadeHint` to 44 px high) on touch, `PianoResult` and `ShootoutResult` handle `&"pause"` Back, and `ClassroomScreen` adapts layout and safe area too. `ShellHudWiring` switches the shell's views and calls `PianoWiring.sync_touch()`. `web/shell.html`
 asks a phone held upright to rotate; its card has a **Chơi toàn màn hình** button where the browser can go fullscreen (a
 phone with its rotation locked) and a hint about the rotation lock on an iPhone.

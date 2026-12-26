@@ -50,8 +50,6 @@ var _bump_left: float = 0.0
 var _score_box_top: float = 0.0
 var _blink: float = 0.0
 var _warn: bool = false
-var _touch_enabled: bool = false
-var _pause_highlighted: bool = false
 var _chip_face: Texture2D
 
 
@@ -61,14 +59,6 @@ func _ready() -> void:
 	_score_box_top = ($ScoreBox as Control).position.y
 	var pause := %PauseButton as Button
 	pause.pressed.connect(pause_pressed.emit)
-	pause.draw.connect(func() -> void:
-		var middle := (pause.size / 2.0).round()
-		var bar_h := 14.0 if _touch_enabled else 12.0
-		var half_h := bar_h * 0.5
-		if _pause_highlighted:
-			pause.draw_rect(Rect2(Vector2(2, 2), pause.size - Vector2(4, 4)), WARN)
-		pause.draw_rect(Rect2(middle + Vector2(-5, -half_h), Vector2(3, bar_h)), INK)
-		pause.draw_rect(Rect2(middle + Vector2(2, -half_h), Vector2(3, bar_h)), INK))
 	var arcade := %ArcadeHint as Button
 	arcade.pressed.connect(arcade_pressed.emit)
 	arcade.gui_input.connect(_on_arcade_input)
@@ -108,25 +98,13 @@ func show_player(look: AvatarLook, display_name: String) -> void:
 	chip.queue_redraw()
 
 
-## Expands the top-right pause button and practice spot arrows to 44x44 px on touch screens while keeping desktop 22x22 / 28x28;
-## the Luyện tập "Thử Arcade 60 giây" button under the pause button grows to 44 px high (28 on desktop).
+## The practice arrows and Arcade offer grow on touch. The pause key stays square.
 func set_touch_enabled(on: bool) -> void:
-	_touch_enabled = on
 	var pause := get_node_or_null("%PauseButton") as Button
 	if pause != null:
-		if on:
-			pause.offset_left = -52.0
-			pause.offset_top = 8.0
-			pause.offset_right = -8.0
-			pause.offset_bottom = 52.0
-			pause.tooltip_text = "Tạm dừng"
-		else:
-			pause.offset_left = -34.0
-			pause.offset_top = 8.0
-			pause.offset_right = -12.0
-			pause.offset_bottom = 30.0
-			pause.tooltip_text = "Tạm dừng (Esc)"
-		pause.queue_redraw()
+		pause.offset_left = -52.0 if on else -56.0
+		pause.offset_right = -8.0 if on else -12.0
+		pause.tooltip_text = "Tạm dừng" if on else "Tạm dừng (Esc)"
 	var prev_spot := get_node_or_null("%PrevSpot") as Button
 	if prev_spot != null:
 		if on:
@@ -161,17 +139,14 @@ func set_touch_enabled(on: bool) -> void:
 	if arcade != null:
 		arcade.offset_right = -8.0 if on else -12.0
 		arcade.offset_left = arcade.offset_right
-		arcade.offset_top = 60.0 if on else 38.0
-		arcade.offset_bottom = 104.0 if on else 66.0
+		arcade.offset_top = 60.0
+		arcade.offset_bottom = 104.0 if on else 88.0
 		arcade.tooltip_text = ARCADE_TIP if on else ARCADE_TIP_KEYS
 
 
 ## Keeps the pause button highlighted while the pause card is open (Figma A30).
 func set_pause_highlighted(on: bool) -> void:
-	_pause_highlighted = on
-	var pause := get_node_or_null("%PauseButton") as Button
-	if pause != null:
-		pause.queue_redraw()
+	(%PauseButton as MinigamePauseButton).highlighted = on
 
 
 ## Arcade with the best score so far (`best_points` below 0: none yet), Luyện tập, or the day's set with its `twist`.

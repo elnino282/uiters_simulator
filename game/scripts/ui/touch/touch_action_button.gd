@@ -198,9 +198,7 @@ func _draw() -> void:
 		return
 	var bg := ACCENT if accent else (PRESSED if _pressed else FACE)
 	var border := ACCENT_SHADOW if accent and _pressed else WOOD
-	draw_rect(Rect2(0, 0, w, h), INK)
-	draw_rect(Rect2(1, 1, w - 2, h - 2), border)
-	draw_rect(Rect2(3, 3, w - 6, h - 6), bg)
+	draw_face(self, Rect2(Vector2.ZERO, size), bg, border)
 	_draw_badge(w)
 	if label_text == "←" or label_text == "→":
 		var left := label_text == "←"
@@ -214,12 +212,22 @@ func _draw() -> void:
 					var px := aw - 1 - col if left else col
 					draw_rect(Rect2(ax + px, ay + row, 1, 1), INK)
 		return
-	var font := get_theme_default_font()
-	var font_size := get_theme_default_font_size()
-	var text_w := font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var x := floorf((w - text_w) * 0.5)
-	var y := floorf((h + 10.0) * 0.5)
-	draw_string(font, Vector2(x, y), label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
+	draw_caption(self, label_text)
+
+
+static func draw_face(target: Control, rect: Rect2, bg: Color, border: Color = WOOD) -> void:
+	target.draw_rect(rect, INK)
+	target.draw_rect(rect.grow(-1), border)
+	target.draw_rect(rect.grow(-3), bg)
+
+
+static func draw_caption(target: Control, caption: String) -> void:
+	var font := target.get_theme_default_font()
+	var font_size := target.get_theme_default_font_size()
+	var text_w := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var x := floorf((target.size.x - text_w) * 0.5)
+	var y := floorf((target.size.y + 10.0) * 0.5)
+	target.draw_string(font, Vector2(x, y), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
 
 
 ## Largest font size, from preferred down to CAPTION_MIN_SIZE, at which text fits inside width minus CAPTION_MARGIN on each side.

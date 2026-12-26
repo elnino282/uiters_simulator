@@ -6,7 +6,7 @@ extends Control
 ## Offline the player is seat 0. Online the display is rotated into the local seat. The paddle is where the pointer is, with no button: PingpongCamera maps the pointer to the
 ## paddle's surface, each tick that place goes into the match as the seat's input, and each frame the paddle is
 ## drawn at the pointer's newest place and the ball between its last two ticks. The mouse's arrow is hidden while it
-## is the paddle. Esc or the Dừng button opens the shared pause (VersusPause); so does a window that loses focus.
+## is the paddle. Esc or the II button opens the shared pause (VersusPause); so does a window that loses focus.
 ## A finished match is reported through `match_finished`.
 ## Game feel (GameFeel, under the HUD; PingpongStage is what shakes): a paddle meeting the ball is SMALL (fewer sparks
 ## as a rally grows), the player's point MEDIUM, a finished match the shared end (GameFeel.finish), then the result; a
@@ -97,7 +97,6 @@ var _how_to: PingpongHowTo
 @onready var pad: PingpongPointer = %Pad
 @onready var hud: PingpongHud = %HUD
 @onready var _pause: Button = %Pause
-@onready var _desktop_pause_height: float = _pause.size.y
 
 
 func _ready() -> void:
@@ -467,10 +466,7 @@ func _show_arrow(on: bool) -> void:
 func _apply_touch() -> void:
 	stage.max_scale = VIEW.pixel_scale_touch if touch_enabled else VIEW.pixel_scale_max
 	pad.touch_lift = VIEW.touch_lift
-	_pause.text = "II" if touch_enabled else "Dừng"
-	_pause.tooltip_text = "Tạm dừng" if touch_enabled else ""
-	TouchUi.apply_min_height(_pause, touch_enabled, 50.0)
-	_pause.size.y = maxf(_desktop_pause_height, _pause.get_combined_minimum_size().y)
+	_pause.tooltip_text = "Tạm dừng" if touch_enabled else "Tạm dừng (Esc)"
 	_pause_menu.set_touch_enabled(touch_enabled)
 	if _how_to != null:
 		_how_to.set_touch_enabled(touch_enabled)

@@ -438,7 +438,7 @@ chọn mức → Đã hiểu, vào trận.
   không dừng giữa không trung.
 - Trong loạt đánh chỉ nghe tiếng vợt chạm bóng và tiếng bóng nảy bàn. Tấm điểm nhỏ ở trên có mặt hai bên, tỉ số và
   chấm vàng cạnh bên đang giao; không có dòng hướng dẫn nào dưới tấm điểm.
-- Esc hoặc nút Dừng: tạm dừng; Rời trận về lại tầng 2, không tính kết quả.
+- Esc hoặc nút II: tạm dừng; Rời trận về lại tầng 2, không tính kết quả.
   - Trên điện thoại, chạm mép dưới nút II ở góc phải, mở Cách chơi rồi quay lại bảng tạm dừng. Mở Cài đặt, đổi
     chế độ Cảm ứng và đóng trang. Tiếp tục trận, kéo vợt rồi chuyển ứng dụng hoặc tab và quay lại. Chạm Tiếp tục và
     kéo vợt bằng một lượt chạm mới.

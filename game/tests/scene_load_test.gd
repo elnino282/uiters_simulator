@@ -31,6 +31,11 @@ func run_tests() -> void:
 		check(node != null, "Instantiates: " + path)
 		if node != null:
 			_check_glyphs(node, path)
+			if path.begins_with("res://scenes/minigames/"):
+				for button: Button in node.find_children("Pause*", "Button"):
+					if button.name in [&"Pause", &"PauseButton"]:
+						check(button is MinigamePauseButton and button.text == "II" and button.size.x >= 44.0
+								and button.size.x == button.size.y, "%s: square II pause key" % path)
 			node.free()
 	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
 	for node_path in ["World", "World/Player", "HUD", "SpawnPoint", "Camera2D", "LevelFacade"]:
