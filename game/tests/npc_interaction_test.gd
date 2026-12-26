@@ -30,6 +30,7 @@ func run_tests() -> void:
 	await _test_facing_and_hysteresis()
 	await _test_greeting_comes_last()
 	await _test_controls()
+	await _test_custom_sprite_npc()
 	world.queue_free()
 	await ticks(1)
 
@@ -196,3 +197,21 @@ func _test_controls() -> void:
 	await ticks(10)
 	Input.action_release(&"move_right")
 	check(player.global_position.x > 610.0, "Movement resumes with a new press")
+
+
+func _test_custom_sprite_npc() -> void:
+	var dau := load("res://data/npcs/npc_dau_dau.tres") as NPCDefinition
+	check(dau != null and dau.sprite_frames != null and dau.portrait_for(&"default") != null,
+			"Đậu Đậu definition loads with custom SpriteFrames and portrait")
+	if dau == null:
+		return
+	var npc := NPC_SCENE.instantiate() as NPC
+	npc.definition = dau
+	npc.position = Vector2(500, 300)
+	world.add_child(npc)
+	await ticks(1)
+	var sprite := npc.get_node("AnimatedSprite2D") as AnimatedSprite2D
+	check(sprite.sprite_frames == dau.sprite_frames and sprite.animation == &"idle_down",
+			"NPC applies custom SpriteFrames and faces default direction")
+	npc.queue_free()
+	await ticks(1)
