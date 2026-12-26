@@ -394,6 +394,21 @@ visible = false
 process_mode = 4
 metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
 
+[node name="Tree_tree_5b086c25" parent="World/Trees"]
+z_index = -1
+
+[node name="Tree_tree_732e0da8" parent="World/Trees"]
+z_index = -1
+
+[node name="Tree_tree_78f3515c" parent="World/Trees"]
+z_index = -1
+
+[node name="Tree_tree_9256628f" parent="World/Trees"]
+z_index = -1
+
+[node name="Tree_tree_df3fc7d1" parent="World/Trees"]
+z_index = -1
+
 [node name="Tree_tree_d2f24d55" parent="World/Trees"]
 visible = false
 process_mode = 4
@@ -2542,6 +2557,7 @@ metadata/asset_id = "c_e_link_props_v01:bed_0"
 metadata/note = "Sort the southeast retaining wall along its diagonal, independently of the north bed. All pieces keep the original bed_0 atlas placement and footprint."
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed0"]
+z_index = -1
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-5, -395)
@@ -2857,6 +2873,7 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:bed_2"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed2"]
+z_index = -1
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-20, -44)
@@ -2873,6 +2890,7 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:bed_3"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed3"]
+z_index = -1
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-13, -34)
@@ -2889,6 +2907,7 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:bed_4"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed4"]
+z_index = -1
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-12, -33)
@@ -2905,6 +2924,7 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:bed_5"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed5"]
+z_index = -1
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-12, -33)
@@ -2921,6 +2941,7 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:bed_6"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed6"]
+z_index = -1
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(2, -24)
@@ -2979,6 +3000,7 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:planter_2"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Planter2"]
+z_index = -1
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-59, -103)
@@ -2995,6 +3017,7 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:planter_3"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Planter3"]
+z_index = -1
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-60, -76)
@@ -3259,6 +3282,7 @@ metadata/note = "Hidden from the camera by Tòa E: collision only, no sprite."
 polygon = PackedVector2Array(-1.6, -4, 2.4, -4, 2.4, 0, -1.6, 0)
 
 [node name="Umbrella0" type="StaticBody2D" parent="World/LinkCE"]
+z_index = -1
 position = Vector2(-267, -1687)
 collision_layer = 2
 collision_mask = 0
@@ -3275,6 +3299,7 @@ region_rect = Rect2(157, 398, 39, 50)
 polygon = PackedVector2Array(-2.1, -4.2, 1.9, -4.2, 1.9, -0.2, -2.1, -0.2)
 
 [node name="Umbrella1" type="StaticBody2D" parent="World/LinkCE"]
+z_index = -1
 position = Vector2(-482, -1674)
 collision_layer = 2
 collision_mask = 0

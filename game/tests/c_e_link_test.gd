@@ -28,6 +28,7 @@ func run_tests() -> void:
 	main = scene as Node2D
 	_test_nodes()
 	_test_props()
+	_test_plaza_depth()
 	_test_retaining_wall()
 	_test_diagonal_bed()
 	_test_roof_edges()
@@ -101,6 +102,15 @@ func _test_props() -> void:
 			check_eq(sprite.texture.resource_path, PROPS_TEX, "%s uses the props atlas" % name)
 	check_eq(posts, 20, "20 canopy posts (2 rows x 10)")
 	check(hidden > 0, "Parts hidden behind Tòa E keep their collision without a sprite")
+
+
+## Low beds and the two umbrellas bordering the narrow path must leave the player visible.
+func _test_plaza_depth() -> void:
+	var player := main.get_node("World/Player") as Node2D
+	for id: String in ["Bed0", "Bed2", "Bed3", "Bed4", "Bed5", "Bed6", "Planter2", "Planter3", "Umbrella0", "Umbrella1"]:
+		var bed := _link().get_node(id) as StaticBody2D
+		var sprite := bed.get_node("Sprite2D") as Sprite2D
+		check(bed.z_index + sprite.z_index < player.z_index, "%s leaves the player visible on the plaza" % id)
 
 
 ## The grass side by the lamp and the terrace side must see opposite faces of the same diagonal.
