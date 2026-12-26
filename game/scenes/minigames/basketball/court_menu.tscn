@@ -69,71 +69,78 @@ layout_mode = 2
 theme_type_variation = &"OnlineHeading"
 text = "Sân bóng rổ"
 
-[node name="ShootoutCard" type="PanelContainer" parent="."]
+[node name="Cards" type="HBoxContainer" parent="."]
 layout_mode = 0
 offset_left = 77.0
 offset_top = 78.0
-offset_right = 311.0
+offset_right = 562.0
 offset_bottom = 320.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 17
+
+[node name="ShootoutCard" type="PanelContainer" parent="Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"OnlinePanel"
 
-[node name="Rows" type="VBoxContainer" parent="ShootoutCard"]
+[node name="Rows" type="VBoxContainer" parent="Cards/ShootoutCard"]
 layout_mode = 2
 theme_type_variation = &"UiVStackTight"
 
-[node name="Title" type="Label" parent="ShootoutCard/Rows"]
+[node name="Title" type="Label" parent="Cards/ShootoutCard/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineHeading"
 text = "Ném bóng"
 
-[node name="Line1" type="Label" parent="ShootoutCard/Rows"]
+[node name="Line1" type="Label" parent="Cards/ShootoutCard/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = "Kéo lên phía rổ · thả để ném"
 
-[node name="Line2" type="Label" parent="ShootoutCard/Rows"]
+[node name="Line2" type="Label" parent="Cards/ShootoutCard/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = "Từ giây 20 rổ di động · thêm +1"
 
-[node name="Chip" type="PanelContainer" parent="ShootoutCard/Rows"]
+[node name="Chip" type="PanelContainer" parent="Cards/ShootoutCard/Rows"]
 layout_mode = 2
 size_flags_horizontal = 0
 theme_type_variation = &"ScoreChip"
 
-[node name="RecordChip" type="Label" parent="ShootoutCard/Rows/Chip"]
+[node name="RecordChip" type="Label" parent="Cards/ShootoutCard/Rows/Chip"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Kỷ lục: —"
 
-[node name="TopWeek" type="Label" parent="ShootoutCard/Rows"]
+[node name="TopWeek" type="Label" parent="Cards/ShootoutCard/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = "Top tuần: —"
 
-[node name="Watching" type="Label" parent="ShootoutCard/Rows"]
+[node name="Watching" type="Label" parent="Cards/ShootoutCard/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = "Đang xem: —"
 
-[node name="Spacer" type="Control" parent="ShootoutCard/Rows"]
+[node name="Spacer" type="Control" parent="Cards/ShootoutCard/Rows"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="PlayShootout" type="Button" parent="ShootoutCard/Rows"]
+[node name="PlayShootout" type="Button" parent="Cards/ShootoutCard/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 theme_type_variation = &"OnlinePrimary"
 text = "Arcade · 60 giây"
 
-[node name="More" type="HBoxContainer" parent="ShootoutCard/Rows"]
+[node name="More" type="HBoxContainer" parent="Cards/ShootoutCard/Rows"]
 layout_mode = 2
 
-[node name="PlayDaily" type="Button" parent="ShootoutCard/Rows/More"]
+[node name="PlayDaily" type="Button" parent="Cards/ShootoutCard/Rows/More"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
@@ -141,68 +148,65 @@ size_flags_horizontal = 3
 theme_type_variation = &"OnlineButton"
 text = "Cú ném hôm nay"
 
-[node name="PlayPractice" type="Button" parent="ShootoutCard/Rows/More"]
+[node name="PlayPractice" type="Button" parent="Cards/ShootoutCard/Rows/More"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Luyện tập"
 
-[node name="VersusCard" type="PanelContainer" parent="."]
-layout_mode = 0
-offset_left = 328.0
-offset_top = 78.0
-offset_right = 562.0
-offset_bottom = 320.0
+[node name="VersusCard" type="PanelContainer" parent="Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"OnlinePanel"
 
-[node name="Rows" type="VBoxContainer" parent="VersusCard"]
+[node name="Rows" type="VBoxContainer" parent="Cards/VersusCard"]
 layout_mode = 2
 theme_type_variation = &"UiVStackTight"
 
-[node name="Title" type="Label" parent="VersusCard/Rows"]
+[node name="Title" type="Label" parent="Cards/VersusCard/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineHeading"
 text = "Đối kháng"
 
-[node name="Line1" type="Label" parent="VersusCard/Rows"]
+[node name="Line1" type="Label" parent="Cards/VersusCard/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = "1v1 · nhìn ngang · 2 rổ"
 
-[node name="Line2" type="Label" parent="VersusCard/Rows"]
+[node name="Line2" type="Label" parent="Cards/VersusCard/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = "60 giây · 2/3 điểm · Siêu ném"
 
-[node name="Line3" type="Label" parent="VersusCard/Rows"]
+[node name="Line3" type="Label" parent="Cards/VersusCard/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = "Đấu NPC hoặc người trong phòng"
 
-[node name="Chip" type="PanelContainer" parent="VersusCard/Rows"]
+[node name="Chip" type="PanelContainer" parent="Cards/VersusCard/Rows"]
 layout_mode = 2
 size_flags_horizontal = 0
 theme_type_variation = &"ScoreChip"
 
-[node name="VersusChip" type="Label" parent="VersusCard/Rows/Chip"]
+[node name="VersusChip" type="Label" parent="Cards/VersusCard/Rows/Chip"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Điểm xếp hạng (Elo): —"
 
-[node name="Spacer" type="Control" parent="VersusCard/Rows"]
+[node name="Spacer" type="Control" parent="Cards/VersusCard/Rows"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="PlayNow" type="Button" parent="VersusCard/Rows"]
+[node name="PlayNow" type="Button" parent="Cards/VersusCard/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 theme_type_variation = &"OnlinePrimary"
 text = "Chơi ngay · máy Dễ"
 
-[node name="PlayVersus" type="Button" parent="VersusCard/Rows"]
+[node name="PlayVersus" type="Button" parent="Cards/VersusCard/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
