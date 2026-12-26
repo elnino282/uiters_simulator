@@ -109,12 +109,16 @@ func _test_full_disk() -> void:
 	check_eq(store._select("SELECT match_id FROM match_players GROUP BY match_id HAVING COUNT(*) != 2"), [], "No match is saved with half of its players")
 	check(store.drl_total(1) == store.drl_sum(1) and store.drl_sum(1) == 10 * (400 - int(refused.award)), "The ĐRL total still is the ledger's sum")
 	var strangers: Array = []
+	var failed_creates := 0
 	for i in 200:
 		var sub := "dev:nguoi moi %d" % i
 		var account := store.find_or_create(sub, "Người mới %d" % i)
-		if not account.is_empty() and str(store.player(int(account.id)).get("google_sub", "")) != sub:
+		if account.is_empty():
+			failed_creates += 1
+		elif str(store.player(int(account.id)).get("google_sub", "")) != sub:
 			strangers.append([sub, account.id, store.player(int(account.id)).get("name", "no such account")])
-	known_bug("TB-01", strangers.is_empty(), "On a full disk %d of 200 new players get an account that is not theirs (%s)" % [strangers.size(), strangers.slice(0, 1)])
+	check(failed_creates > 0, "On a full disk failed inserts return {} (%d of 200 refused)" % failed_creates)
+	check(strangers.is_empty(), "On a full disk no new player gets another player's account (%s)" % [strangers.slice(0, 1)])
 	store.close()
 	var db := AccountDb.connect_to(path)
 	check_eq(AccountDb.damage(db), [], "The file is sound afterwards")
@@ -162,10 +166,16 @@ func _test_new_player_while_locked() -> void:
 		var refused := record(net.join_refused)
 		net.join("Ke La", RoomRules.PUBLIC_CODE)
 		check(await NetTestSupport.wait_until(self, func() -> bool: return joined.size() + refused.size() > 0), "The server answers the join (%s)" % lock[0])
-		known_bug("TB-01", (not answer.in or owner == "dev:ke la") and _others(server.accounts) == before,
-				"A new player who logs in while %s holds the database gets account %d of \"%s\"; the others' accounts then: %s" % [lock[0], account, owner,
-				_others(server.accounts).filter(func(row: Dictionary) -> bool: return not before.has(row)).map(func(row: Dictionary) -> String:
-					return "%d is called %s" % [row.id, row.name])])
+		check(not answer.in and answer.refusal == LoginRules.Refusal.NO_DATABASE and account == 0 and _others(server.accounts) == before,
+				"A new player logging in while %s holds the database is refused with NO_DATABASE and touches no other account (got %s, account %d)" % [lock[0], answer, account])
+		# A second consecutive attempt while still locked must also refuse with NO_DATABASE.
+		var retry_client := await AccountServer.connect_client(self, NetTestSupport.url(server), "NewRetry")
+		var retry_holder := _hold(path, lock[1], lock[2])
+		var retry_ans := await AccountServer.answer(self, retry_client.net, (retry_client.net as NetClient).login_dev.bind("Ke La 2"))
+		_release(retry_holder)
+		check(not retry_ans.in and retry_ans.refusal == LoginRules.Refusal.NO_DATABASE,
+				"A consecutive login while %s holds the database also returns NO_DATABASE" % lock[0])
+		AccountServer.drop(retry_client)
 		var second := await AccountServer.connect_client(self, NetTestSupport.url(server), "Again")
 		await AccountServer.answer(self, second.net, (second.net as NetClient).login_dev.bind("Moi Den"))
 		var id := server.login.account_of((second.net as NetClient).api.get_unique_id())
@@ -185,8 +195,11 @@ func _test_returning_player_while_locked() -> void:
 	var answer := await AccountServer.answer(self, net, net.login_dev.bind(NAMES[2]))
 	_release(holder)
 	var account := server.login.account_of(net.api.get_unique_id())
-	known_bug("TB-01", not answer.in or account == 3, "\"%s\" (account 3) logs in while the database is locked and gets account %d of \"%s\"" % [NAMES[2],
-			account, server.accounts.player(account).get("name", "nobody")])
+	check(not answer.in and answer.refusal == LoginRules.Refusal.NO_DATABASE and account == 0,
+			"\"%s\" (account 3) logging in while the database is exclusively locked is refused with NO_DATABASE (got %s, account %d)" % [NAMES[2], answer, account])
+	var back_again := await AccountServer.answer(self, net, net.login_dev.bind(NAMES[2]))
+	check(back_again.in and server.login.account_of(net.api.get_unique_id()) == 3,
+			"Once the lock is gone \"%s\" logs back into account 3" % NAMES[2])
 	NetTestSupport.cleanup(server, [client])
 	await ticks(2)
 

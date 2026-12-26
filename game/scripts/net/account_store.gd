@@ -337,15 +337,26 @@ func schema_version() -> int:
 	return int(rows[0].value) if not rows.is_empty() else 0
 
 
-## The account of Google subject `sub`, created with `name` if it is new: {id, name, major, avatar_json, is_new}.
+## The account of Google subject `sub`, created with `name` if it is new: {id, name, major, avatar_json, is_new},
+## or {} when the database could not read or write the account (TB-01).
 func find_or_create(sub: String, name: String) -> Dictionary:
-	var rows := _select("SELECT id, name, major, avatar_json FROM players WHERE google_sub = ?", [sub])
-	if not rows.is_empty():
-		return {"id": int(rows[0].id), "name": str(rows[0].name), "major": str(rows[0].major),
-				"avatar_json": str(rows[0].avatar_json), "is_new": false}
-	_exec("INSERT INTO players (google_sub, name, created_at) VALUES (?, ?, ?)",
-			[sub, name, Time.get_datetime_string_from_system(true)])
-	return {"id": int(_db.get(&"last_insert_rowid")), "name": name, "major": "", "avatar_json": "", "is_new": true}
+	if _db == null:
+		return {}
+	var rows: Variant = read("SELECT id, name, major, avatar_json FROM players WHERE google_sub = ?", [sub])
+	if rows == null:
+		return {}
+	var found := rows as Array
+	if not found.is_empty():
+		var row: Dictionary = found[0]
+		return {"id": int(row.id), "name": str(row.name), "major": str(row.major),
+				"avatar_json": str(row.avatar_json), "is_new": false}
+	if not _exec("INSERT INTO players (google_sub, name, created_at) VALUES (?, ?, ?)",
+			[sub, name, Time.get_datetime_string_from_system(true)]):
+		return {}
+	var new_id := int(_db.get(&"last_insert_rowid"))
+	if new_id <= 0:
+		return {}
+	return {"id": new_id, "name": name, "major": "", "avatar_json": "", "is_new": true}
 
 
 ## The character creator's result (G4): display name, major ID and look.

@@ -164,6 +164,8 @@ func _login(peer_id: int, kind: String, value: String, is_connected: Callable) -
 	if not accounts.is_open():
 		return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
 	var account := accounts.find_or_create(sub, name)
+	if account.is_empty() or int(account.get("id", 0)) <= 0:
+		return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
 	# An account still carrying the old default (never renamed by the player) gets the family name first.
 	if not account.is_new and not name.is_empty() and account.name == old_default and account.name != name:
 		accounts.set_name(account.id, name)
@@ -198,8 +200,11 @@ func _mssv_of(account_id: int, claims: Dictionary) -> String:
 ## to start a new session.
 func _admit(peer_id: int, account: Dictionary, mssv: String, session_hash: String, now: int,
 		session_created: int = 0) -> LoginRules.Refusal:
-	# A ban set with the moderation CLI (PD-084).
-	var banned_until := int(accounts.player(account.id).get("banned_until", 0))
+	# A ban set with the moderation CLI (PD-084); fail closed if the account row cannot be read.
+	var ban_result: Variant = accounts.read("SELECT banned_until FROM players WHERE id = ?", [account.id])
+	if ban_result == null or (ban_result as Array).is_empty():
+		return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
+	var banned_until := int((ban_result as Array)[0].get("banned_until", 0))
 	if banned_until > now:
 		if tell_ban.is_valid():
 			tell_ban.call(peer_id, account.id, banned_until)
