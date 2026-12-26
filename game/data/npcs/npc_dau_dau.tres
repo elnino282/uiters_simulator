@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NPCDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_definition.gd" id="1_npc"]
+[ext_resource type="Resource" path="res://data/dialogue/dau_dau_campus.tres" id="2_dialogue"]
+[ext_resource type="SpriteFrames" path="res://assets/npc/npc_dau_dau_v01_frames.tres" id="3_frames"]
+[ext_resource type="Texture2D" path="res://assets/ui/login/ui_portrait_dau_dau_v01.png" id="4_portrait"]
+
+[resource]
+script = ExtResource("1_npc")
+npc_id = &"npc_dau_dau"
+display_name = "Đậu Đậu"
+role = "Linh vật UIT đứng ngay góc rẽ sau cổng chính, chào đón và giao nhiệm vụ khám phá khuôn viên (nhân vật hư cấu)."
+dialogue = ExtResource("2_dialogue")
+sprite_frames = ExtResource("3_frames")
+facing = Vector2(0, 1)
+portraits = Dictionary[StringName, Texture2D]({&"default": ExtResource("4_portrait")})
