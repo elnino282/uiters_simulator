@@ -77,6 +77,7 @@ static func _stage(ui: ClassroomScreen, race: Dictionary, w: float, h: float) ->
 
 static func _answers(ui: ClassroomScreen, race: Dictionary, w: float, h: float) -> void:
 	var reveal: bool = race.phase == "reveal"
+	var watching_playoff: bool = not reveal and not race.can_answer and race.choice < 0
 	for i in ClassQuestion.CHOICES:
 		var mark := ""
 		var ground: Variant = null
@@ -90,7 +91,7 @@ static func _answers(ui: ClassroomScreen, race: Dictionary, w: float, h: float) 
 		var tile := ui._button(mark + "ABCD"[i] + ".  " + str(race.choices[i]), rect,
 				ui._race_act.bind(A.RACE_ANSWER, i), &"OnlineButton", "cl_answer_%d" % (i + 1))
 		tile.disabled = not race.can_answer
-		ui._style_answer(tile, ground)
+		ui._style_answer(tile, ground, watching_playoff)
 
 
 static func _round(ui: ClassroomScreen, race: Dictionary, w: float, h: float) -> void:

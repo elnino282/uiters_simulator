@@ -136,10 +136,19 @@ func _watch() -> void:
 	_show(3)
 	check_eq((ui._body.get_node("RaceRound") as Label).text, "Câu phụ 1 / 3", "Playoff label")
 	check((ui._body.get_node("RaceInfo") as Label).text.contains("đang xem"), "Explains the lock")
+	for i in ClassQuestion.CHOICES:
+		var tile := ui._tiles[i]
+		check(tile.disabled and tile.text.ends_with(race.current_question().choices[i]), "Spectators can read locked answers")
+		check(tile.get_theme_color("font_disabled_color") != tile.get_theme_color("font_color"), "Locked answers look disabled")
+	await tap_gui(ui._tiles[0].get_global_rect().get_center())
 	await tap_action(&"cl_answer_1")
 	check(sent.is_empty(), "Spectator cannot buzz in")
 	_show(1)
 	check(not ui._tiles[0].disabled, "Leader may play")
+	var correct := race.current_question().answer
+	race.answer(1, correct, race.deadline - 1)
+	_show(3)
+	check(ui._tiles[correct].text.begins_with("Đúng"), "Spectators see the correct answer on reveal")
 
 
 func _result() -> void:
