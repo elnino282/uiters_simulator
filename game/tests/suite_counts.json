@@ -168,6 +168,7 @@
 		"progression_test.gd": 79,
 		"quest_tracker_test.gd": 102,
 		"readable_sign_test.gd": 44,
+		"reconnect_restart_visibility_test.gd": 142,
 		"regression_gaps_test.gd": 41,
 		"remote_sync_test.gd": 50,
 		"return_test.gd": 73,

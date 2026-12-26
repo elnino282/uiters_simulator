@@ -84,6 +84,8 @@ const PING_BURST := 5.0
 ## Seconds where a player stood is held after it left a room (_position_holds). Its client keeps the player there for as
 ## long as the page is open, so this outlasts a tab left hidden or a laptop closed overnight.
 const POSITION_HOLD_SECONDS := 86400.0
+const POSITION_HOLD_FLUSH_SECONDS := 30.0
+const POSITION_HOLD_REFRESH_SECONDS := POSITION_HOLD_SECONDS * 0.5
 
 @export var lobby: NetLobby
 ## 0 reads the port from the command line (NetConfig).
@@ -190,6 +192,11 @@ var _stamps: Dictionary[int, PositionStamp] = {}
 ## session picked up again (NET-08) or taken over (NET-07), it starts there and its first positions are placed near it.
 ## `placed`: the peer whose campus position was already placed (0: none); in another room it just walks on (_on_room_ready).
 var _position_holds: Dictionary[int, Dictionary] = {}
+var _position_holds_dirty: bool = false
+var _position_holds_checked_at: float = 0.0
+var _position_holds_saved_at: float = 0.0
+var _position_holds_loaded: bool = false
+var unix_time: Callable = Time.get_unix_time_from_system
 var shared_levels: SharedLevels = preload("res://data/net/shared_levels.tres")
 ## A seasonal event to run whatever the date (`--event-now`, dev builds only, G12e).
 var event_now: StringName = &""
@@ -408,6 +415,13 @@ func start() -> Error:
 	lobby.rooms_requested.connect(_on_rooms_requested)
 	lobby.join_requested.connect(_on_join_requested)
 	lobby.room_ready.connect(_on_room_ready)
+	# Without its database the server knows no account: the file is left as it is.
+	_position_holds_loaded = accounts.is_open()
+	if _position_holds_loaded:
+		_load_position_holds()
+	var start_now := float(uptime.call())
+	_position_holds_checked_at = start_now
+	_position_holds_saved_at = start_now
 	_open_room(RoomRules.PUBLIC_CODE)
 	for code in OpenRooms.read(maintenance_dir):
 		_open_room(code)
@@ -421,6 +435,9 @@ func start() -> Error:
 func stop() -> void:
 	if api == null:
 		return
+	if _position_holds_loaded:
+		_save_position_holds()
+		_position_holds_loaded = false
 	# The branch keeps this API registered (SceneTree has no unregister). An offline peer makes it inert, so freeing
 	# the rooms' players afterwards sends nothing on the closed socket.
 	api.multiplayer_peer.close()
@@ -476,6 +493,13 @@ func keepalive_tick() -> void:
 	if not keepalive_due(now - _keepalive_at):
 		return
 	_keepalive_at = now
+	if _position_holds_loaded and now - _position_holds_checked_at >= POSITION_HOLD_FLUSH_SECONDS:
+		_position_holds_checked_at = now
+		if now - _position_holds_saved_at >= POSITION_HOLD_REFRESH_SECONDS and not _room_of.is_empty():
+			_position_holds_dirty = true
+		_drop_expired_holds()  # also while nobody plays: the file keeps no one longer than POSITION_HOLD_SECONDS
+		if _position_holds_dirty:
+			_save_position_holds()
 	for peer in login.logged_in_peers():
 		lobby.send_keepalive(peer)
 	for peer: int in _connected_at.keys():
@@ -743,6 +767,8 @@ func check_maintenance() -> void:
 		lobby.send_announcement(peer, maintenance.message(now), false)
 	if on:
 		activity.flush()  # the server is about to be stopped without a last word
+		if _position_holds_loaded and _position_holds_dirty:
+			_save_position_holds()
 	maintenance.write_status(now, peers.size(), match_hub.playing(), classroom.lessons())
 
 
@@ -809,6 +835,8 @@ func _on_account_deletion_requested(peer_id: int) -> void:
 	activity.forget(peer_id)
 	_leave(peer_id)
 	_position_holds.erase(account)
+	_position_holds_dirty = true
+	_save_position_holds()
 	login.forget(peer_id)
 	moderation.forget(account)
 	var now := int(Time.get_unix_time_from_system())
@@ -1101,6 +1129,7 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 	if not node.away:
 		_campus_position[peer_id] = node.net_position
 	node.level_id = level_id
+	_position_holds_dirty = true
 	_arriving.erase(peer_id)
 	if level_id == &"":
 		_move(node, _campus_position.get(peer_id, SPAWN))
@@ -1230,14 +1259,18 @@ func _on_position_submitted(peer_id: int, where: Vector2, sent_at: float, code: 
 	if first or arrived:
 		accepted = NetMovementRules.place(where, _first_anchors(peer_id, node, first, arrived),
 				NetMovementRules.FIRST_REACH if first else NetMovementRules.ARRIVAL_REACH)
-		_position_holds.erase(login.account_of(peer_id))
+		if _position_holds.erase(login.account_of(peer_id)):
+			_position_holds_dirty = true
 	else:
 		accepted = NetMovementRules.reach(node.net_position, where, budget)
 		budget -= node.net_position.distance_to(accepted)
 	_move_budget[peer_id] = maxf(budget, 0.0)
-	node.place(shared_levels.clamp_to(node.level_id, accepted) if node.away else NetMovementRules.clamp_to_campus(accepted),
-			_stamp_of(peer_id).take(sent_at, at))
+	var prev_pos := node.net_position
+	var next_pos := shared_levels.clamp_to(node.level_id, accepted) if node.away else NetMovementRules.clamp_to_campus(accepted)
+	node.place(next_pos, _stamp_of(peer_id).take(sent_at, at))
 	_last_seen[peer_id] = at
+	if prev_pos.distance_squared_to(next_pos) > 0.01:
+		_position_holds_dirty = true
 
 
 func _stamp_of(peer_id: int) -> PositionStamp:
@@ -1246,7 +1279,10 @@ func _stamp_of(peer_id: int) -> PositionStamp:
 
 ## The server puts a member somewhere itself.
 func _move(node: RemotePlayer, where: Vector2) -> void:
+	var prev := node.net_position
 	node.place(where, _stamp_of(node.peer_id).server_time(RemotePlayer.now()))
+	if prev.distance_squared_to(where) > 0.01:
+		_position_holds_dirty = true
 
 
 ## Where a member's first position may be: where the server holds it (on the campus where it left the campus or stood
@@ -1280,24 +1316,107 @@ func _on_travel_reported(peer_id: int, kind: String, target: String) -> void:
 		return
 	_move(node, NetMovementRules.CAMPUS_ARRIVALS[StringName(target)])  # a first report still to come lands near it
 	_last_seen[peer_id] = RemotePlayer.now()
+	_position_holds_dirty = true
 
 
 ## The peer leaves room `code`: where it stood is held for its account (_position_holds).
 func _hold_position(peer_id: int, code: String) -> void:
 	var now := float(uptime.call())
-	for account: int in _position_holds.keys():
-		if now > float(_position_holds[account].until):
-			_position_holds.erase(account)
+	_drop_expired_holds()
 	var node := lobby.room(code).player_node(peer_id)
 	var account := login.account_of(peer_id)
 	if node == null or account == 0:
 		return
+	if _unplaced.has(peer_id) and not node.away and node.net_position.is_equal_approx(SPAWN):
+		return
+	var now_unix := float(unix_time.call())
 	_position_holds[account] = {"campus": _campus_position.get(peer_id, SPAWN) if node.away else node.net_position,
 			"level": node.level_id if shared_levels.is_shared(node.level_id) else &"", "at": node.net_position,
-			"placed": 0 if _unplaced.has(peer_id) else peer_id, "until": now + POSITION_HOLD_SECONDS}
+			"placed": 0 if _unplaced.has(peer_id) else peer_id,
+			"until": now + POSITION_HOLD_SECONDS,
+			"until_unix": now_unix + POSITION_HOLD_SECONDS}
+	_position_holds_dirty = true
 
 
 ## Where the account's player stood when it last left a room, or {} (none, or longer ago than POSITION_HOLD_SECONDS).
 func _held_position(account: int) -> Dictionary:
 	var held: Dictionary = _position_holds.get(account, {})
 	return held if not held.is_empty() and float(uptime.call()) <= float(held.until) else {}
+
+
+func _drop_expired_holds() -> void:
+	var now := float(uptime.call())
+	for account: int in _position_holds.keys():
+		if now > float(_position_holds[account].until):
+			_position_holds.erase(account)
+			_position_holds_dirty = true
+
+
+func _load_position_holds() -> void:
+	if maintenance_dir.is_empty():
+		return
+	# The next flush writes the file again without the entries that are not taken here (expired, account gone).
+	_position_holds_dirty = FileAccess.file_exists(maintenance_dir.path_join(PositionHolds.FILE_NAME))
+	var now := float(uptime.call())
+	var now_unix := float(unix_time.call())
+	var loaded := PositionHolds.read(maintenance_dir, now_unix, POSITION_HOLD_SECONDS, shared_levels)
+	for account: int in loaded.keys():
+		if accounts.player(account).is_empty():
+			continue
+		var entry: Dictionary = loaded[account]
+		var remaining := clampf(float(entry.until_unix) - now_unix, 0.0, POSITION_HOLD_SECONDS)
+		if remaining <= 0.0:
+			continue
+		_position_holds[account] = {
+			"campus": entry.campus,
+			"level": entry.level,
+			"at": entry.at,
+			"placed": 0,
+			"until": now + remaining,
+			"until_unix": float(entry.until_unix),
+		}
+
+
+func _save_position_holds() -> void:
+	if maintenance_dir.is_empty():
+		return
+	var now := float(uptime.call())
+	var now_unix := float(unix_time.call())
+	var snapshot: Dictionary = {}
+	for account: int in _position_holds.keys():
+		var h: Dictionary = _position_holds[account]
+		if now > float(h.until):
+			_position_holds.erase(account)
+			continue
+		var until_unix := float(h.get("until_unix", now_unix + maxf(0.0, float(h.until) - now)))
+		snapshot[account] = {
+			"campus": h.campus,
+			"level": h.level,
+			"at": h.at,
+			"until_unix": minf(until_unix, now_unix + POSITION_HOLD_SECONDS),
+			"online": false,
+		}
+	# Online confirmed positions always win over any stale offline hold.
+	for peer_id: int in _room_of.keys():
+		var account := login.account_of(peer_id)
+		var code := String(_room_of[peer_id])
+		var room := lobby.room(code)
+		if account == 0 or room == null:
+			continue
+		var node := room.player_node(peer_id)
+		if node == null:
+			continue
+		if _unplaced.has(peer_id) and not node.away and node.net_position.is_equal_approx(SPAWN):
+			continue
+		var campus: Vector2 = _campus_position.get(peer_id, SPAWN) if node.away else node.net_position
+		var level: StringName = node.level_id if shared_levels.is_shared(node.level_id) else &""
+		snapshot[account] = {
+			"campus": campus,
+			"level": level,
+			"at": node.net_position if not level.is_empty() else campus,
+			"until_unix": now_unix + POSITION_HOLD_SECONDS,
+			"online": true,
+		}
+	if PositionHolds.write(maintenance_dir, snapshot, now_unix, POSITION_HOLD_SECONDS):
+		_position_holds_dirty = false
+		_position_holds_saved_at = now

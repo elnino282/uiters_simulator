@@ -14,6 +14,7 @@ MacBook (build)                         VPS computerscience (Ubuntu 24.04, 4 GB,
   rsync over ssh (host "vps") ───────────►  .env                    (chmod 600: COMPOSE_PROFILES, TUNNEL_TOKEN, CF_*, DISCORD_*, ADMIN_*)
                                             data/status.json, data/maintenance.json  (the deploy's notice, §3)
                                             data/open_rooms.json  (open private rooms, opened again after a restart)
+                                            data/position_holds.json  (where players stood, for a day; not backed up)
                                             data/measure/<day>.jsonl  (anonymous visits, PD-122; deleted after 90 days, not backed up)
 
 stack "uiters" (deploy/compose.yaml)
