@@ -317,9 +317,14 @@ func _watch_end() -> void:
 	var rules := sim.rules
 	var close := rules.ticks_left <= 0 and (rules.overtime > 0 or absi(rules.score[0] - rules.score[1]) == 1)
 	var outcome := GameFeel.Outcome.EVEN
-	if my_seat >= 0:
-		outcome = GameFeel.Outcome.WIN if rules.winner == sim.team_of(my_seat) else GameFeel.Outcome.LOSS
-	hitstop(ending.finish(outcome, {"line": GameFeel.CLOSE_LINE if close else "", "skippable": not paused}))
+	var options := {"skippable": not paused}
+	if rules.winner < 0:
+		options["word"] = GameFeel.DRAW_WORD
+	else:
+		if my_seat >= 0:
+			outcome = GameFeel.Outcome.WIN if rules.winner == sim.team_of(my_seat) else GameFeel.Outcome.LOSS
+		options["line"] = GameFeel.CLOSE_LINE if close else ""
+	hitstop(ending.finish(outcome, options))
 
 
 ## Offline only: a shot that would tie or win is in the air in the match's last moment, so it is shown slower.
