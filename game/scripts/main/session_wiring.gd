@@ -55,10 +55,11 @@ func is_trying() -> bool:
 	return _trying
 
 
-## The server refused the saved token. It is kept only when the account is merely online elsewhere.
+## The server refused the saved token. It is kept when the account is online elsewhere or the database is temporarily
+## unavailable (TB-07), so the player can retry without signing in with Google again.
 func refused(reason: LoginRules.Refusal) -> void:
 	_trying = false
-	if reason != LoginRules.Refusal.ALREADY_ONLINE:
+	if reason not in [LoginRules.Refusal.ALREADY_ONLINE, LoginRules.Refusal.NO_DATABASE]:
 		forget()
 
 
