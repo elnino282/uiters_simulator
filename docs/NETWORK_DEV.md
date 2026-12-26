@@ -145,8 +145,8 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   a session 90 days after the Google or dev login it started from (`SESSION_MAX_DAYS`). The Web build saves the token in
   `user://settings.cfg` (IndexedDB in the browser) and logs in with it on the next press
   of the boot screen, straight back into the last room (the connection screen says "Đang đăng nhập…" meanwhile; the room
-  screen opens instead when that room is closed or none is remembered); a refused token is forgotten and the login screen
-  opens without an error line. Desktop builds do not save it
+  screen opens instead when that room is closed or none is remembered); an expired token is forgotten and the login screen
+  opens without an error line; a token refused because the database does not answer is kept for the next start. Desktop builds do not save it
   (`GameShell.persist_session`), so several dev windows on one machine never share a login. **Đăng xuất** deletes the
   session on the server and on the device; **Đăng xuất mọi nơi** (Cài đặt → Quyền riêng tư, asked twice) deletes every
   session of the account, so no other device logs in with its token, then logs this device out the same way. Protocol version: see `NetProtocol.VERSION`; server and Web build go out

@@ -72,7 +72,9 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		_db = null
 		return false
 	_exec("PRAGMA busy_timeout = %d" % BUSY_TIMEOUT_MS)
-	_exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+	if not _exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)"):
+		close()
+		return false
 	# DATA-04: deleted rows (a deleted account, an old letter or session) are overwritten with zeros in the file.
 	_exec("PRAGMA secure_delete = ON")
 	_exec("""CREATE TABLE IF NOT EXISTS players (
@@ -236,7 +238,25 @@ func open(path: String = DEFAULT_PATH) -> bool:
 	_exec("UPDATE players SET created_at = '' WHERE created_at != '' AND google_sub LIKE ?", [DELETED + "%"])
 	# The same for the days of an account a server older than schema 13 deleted.
 	_exec("DELETE FROM player_days WHERE player_id IN (SELECT id FROM players WHERE google_sub LIKE ?)", [DELETED + "%"])
+	if not _verify_usable():
+		close()
+		return false
 	return true
+
+
+## Confirms the opened database can read its schema version and players table and can write without leaving rows or
+## consuming account IDs (TB-02). Any pending transaction from the probe is always rolled back.
+func _verify_usable() -> bool:
+	var ver: Variant = read("SELECT value FROM meta WHERE key = 'schema_version'")
+	if ver == null or (ver as Array).is_empty() or int((ver as Array)[0].value) != SCHEMA_VERSION:
+		return false
+	if read("SELECT 1 FROM players LIMIT 1") == null:
+		return false
+	if not _exec("BEGIN IMMEDIATE"):
+		return false
+	var write_ok := _exec("INSERT OR REPLACE INTO meta (key, value) VALUES ('_open_probe', '1')")
+	var rollback_ok := _exec("ROLLBACK")
+	return write_ok and rollback_ok
 
 
 ## Schema 13: the days each account is known to have played, from what the tables hold about it. Runs again after a
@@ -317,15 +337,26 @@ func schema_version() -> int:
 	return int(rows[0].value) if not rows.is_empty() else 0
 
 
-## The account of Google subject `sub`, created with `name` if it is new: {id, name, major, avatar_json, is_new}.
+## The account of Google subject `sub`, created with `name` if it is new: {id, name, major, avatar_json, is_new},
+## or {} when the database could not read or write the account (TB-01).
 func find_or_create(sub: String, name: String) -> Dictionary:
-	var rows := _select("SELECT id, name, major, avatar_json FROM players WHERE google_sub = ?", [sub])
-	if not rows.is_empty():
-		return {"id": int(rows[0].id), "name": str(rows[0].name), "major": str(rows[0].major),
-				"avatar_json": str(rows[0].avatar_json), "is_new": false}
-	_exec("INSERT INTO players (google_sub, name, created_at) VALUES (?, ?, ?)",
-			[sub, name, Time.get_datetime_string_from_system(true)])
-	return {"id": int(_db.get(&"last_insert_rowid")), "name": name, "major": "", "avatar_json": "", "is_new": true}
+	if _db == null:
+		return {}
+	var rows: Variant = read("SELECT id, name, major, avatar_json FROM players WHERE google_sub = ?", [sub])
+	if rows == null:
+		return {}
+	var found := rows as Array
+	if not found.is_empty():
+		var row: Dictionary = found[0]
+		return {"id": int(row.id), "name": str(row.name), "major": str(row.major),
+				"avatar_json": str(row.avatar_json), "is_new": false}
+	if not _exec("INSERT INTO players (google_sub, name, created_at) VALUES (?, ?, ?)",
+			[sub, name, Time.get_datetime_string_from_system(true)]):
+		return {}
+	var new_id := int(_db.get(&"last_insert_rowid"))
+	if new_id <= 0:
+		return {}
+	return {"id": new_id, "name": name, "major": "", "avatar_json": "", "is_new": true}
 
 
 ## The character creator's result (G4): display name, major ID and look.
@@ -352,6 +383,16 @@ func player(id: int) -> Dictionary:
 	var rows := _select("""SELECT id, google_sub, name, major, avatar_json, created_at, progress_json, mssv, drl_total,
 		last_login, chat_muted_until, banned_until FROM players WHERE id = ?""", [id])
 	return rows[0] if not rows.is_empty() else {}
+
+
+## Like player(), with what a login reads, but null when the query itself failed (e.g. locked), distinct from {} for an
+## unknown account (TB-01, TB-07).
+func lookup_player(id: int) -> Variant:
+	var rows: Variant = read("SELECT name, major, avatar_json, banned_until FROM players WHERE id = ?", [id])
+	if rows == null:
+		return null
+	var found := rows as Array
+	return (found[0] as Dictionary).duplicate(true) if not found.is_empty() else {}
 
 
 ## {chat_muted_until, banned_until} of a player ({} for an unknown one): read for every chat line and in every ban
@@ -992,9 +1033,19 @@ func session_player(token_hash: String, now: int) -> int:
 ## {player_id, created_at, replaced_by}, or {} if there is none. `replaced_by` is not "" for a token already swapped for
 ## a new one that is still in its grace.
 func session(token_hash: String, now: int, created_after: int = 0) -> Dictionary:
-	var rows := _select("""SELECT player_id, created_at, replaced_by FROM sessions
+	var result: Variant = lookup_session(token_hash, now, created_after)
+	return result as Dictionary if result is Dictionary else {}
+
+
+## Like session(), but returns null when the database query itself failed (e.g. locked), distinct from {} when no
+## valid session row exists (TB-07).
+func lookup_session(token_hash: String, now: int, created_after: int = 0) -> Variant:
+	var rows: Variant = read("""SELECT player_id, created_at, replaced_by FROM sessions
 			WHERE token_hash = ? AND expires_at > ? AND created_at > ?""", [token_hash, now, created_after])
-	return rows[0] if not rows.is_empty() else {}
+	if rows == null:
+		return null
+	var found := rows as Array
+	return (found[0] as Dictionary).duplicate(true) if not found.is_empty() else {}
 
 
 ## Swaps the session `old_hash` for a new token `new_hash` (SEC-L2), in one transaction. The new row keeps the old one's

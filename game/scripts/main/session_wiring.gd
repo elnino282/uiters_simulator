@@ -3,8 +3,8 @@ extends RefCounted
 ## The remembered login (PD-088), created by the shell. The server hands out a session token after a Google or dev
 ## login; the next start logs in with it, without the login screen. The Web build keeps it in LocalSettings (section
 ## "session") and Android under a Keystore key (AndroidSignIn, PD-100). Desktop builds keep it in memory only
-## (NetClient), since development clients on one machine share `user://`. A saved token the server refuses is forgotten,
-## and the login screen opens as usual. Next to the token it keeps the last room joined (ONB-02): a remembered login goes
+## (NetClient), since development clients on one machine share `user://`. A saved token the server refuses is forgotten
+## (refused() names the exceptions), and the login screen opens as usual. Next to the token it keeps the last room joined (ONB-02): a remembered login goes
 ## back into it without the room screen. It is forgotten with the token.
 
 const SECTION := "session"
@@ -55,10 +55,11 @@ func is_trying() -> bool:
 	return _trying
 
 
-## The server refused the saved token. It is kept only when the account is merely online elsewhere.
+## The server refused the saved token. It is kept when the account is online elsewhere or the database is temporarily
+## unavailable (TB-07), so the next start can log in without signing in with Google again.
 func refused(reason: LoginRules.Refusal) -> void:
 	_trying = false
-	if reason != LoginRules.Refusal.ALREADY_ONLINE:
+	if reason not in [LoginRules.Refusal.ALREADY_ONLINE, LoginRules.Refusal.NO_DATABASE]:
 		forget()
 
 

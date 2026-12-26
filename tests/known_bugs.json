@@ -2,24 +2,6 @@
 	"about": "Bugs of the game that a test proves are still there. The test calls known_bug(\"TB-nn\", …): it stays green while the bug is there and FAILS once it is fixed, so the fix turns it into a normal check and removes the entry. tests/test_known_bugs.py keeps this file and the tests equal.",
 	"bugs": [
 		{
-			"id": "TB-01",
-			"title": "A login can be given another player's account when the database cannot be written or read",
-			"severity": "critical",
-			"source": "game/scripts/net/account_store.gd:326",
-			"evidence": "find_or_create ignores the failed INSERT and returns last_insert_rowid. Real server: with another connection holding BEGIN IMMEDIATE, the new player 'Ke La' got account 2 of Trần Hai, whose name then became 'Ke La'; with a reader holding the file, account 6, which has no row; with an exclusive lock the returning player of account 3 got account 1. On a full disk 145 of 200 new players got an account that is not theirs.",
-			"test": "game/tests/account_faults_test.gd",
-			"fix_hint": "Return {} when the SELECT or the INSERT failed and refuse the login with NO_DATABASE (server_login.gd:163); done in the production-readiness branch."
-		},
-		{
-			"id": "TB-02",
-			"title": "open() reports success on a database that cannot be used",
-			"severity": "high",
-			"source": "game/scripts/net/account_store.gd:71",
-			"evidence": "open() is true for a text file, a file cut in half, a file with damaged pages, a read-only file and a locked file. A real server on such a file lets both test players in, both on account 0, and saves nothing.",
-			"test": "game/tests/account_faults_test.gd",
-			"fix_hint": "After the migration check the schema version, a read and a write, else close and return false; done in the production-readiness branch."
-		},
-		{
 			"id": "TB-03",
 			"title": "A migration step that fails once is never repaired",
 			"severity": "high",
@@ -47,15 +29,6 @@
 			"fix_hint": "In the hourly cleanup, call delete_account again for rows named DELETED_NAME whose mute and ban are over."
 		},
 		{
-			"id": "TB-07",
-			"title": "A remembered login is told its session expired when the database is only locked",
-			"severity": "medium",
-			"source": "game/scripts/net/server_login.gd:128",
-			"evidence": "With an exclusive lock on the file, login_session answers SESSION_EXPIRED; SessionWiring.refused then forgets the token and the player must sign in with Google again, though the server still accepts the token once the lock is gone.",
-			"test": "game/tests/account_faults_test.gd",
-			"fix_hint": "Answer NO_DATABASE when the read failed, and keep the token on that reason (session_wiring.gd:61); done in the production-readiness branch."
-		},
-		{
 			"id": "TB-08",
 			"title": "The server answers the login of a player who has already left",
 			"severity": "low",
@@ -81,15 +54,6 @@
 			"evidence": "SIGTERM with 3 players online writes 0 of their 3 visit lines; measure.close_all() in stop() has no effect on this path.",
 			"test": "tests/net/lifecycle.py",
 			"fix_hint": "Stop the server through a request that runs stop() before the process ends, or write open visits regularly."
-		},
-		{
-			"id": "TB-12",
-			"title": "The clean-up of a server without its database raises script errors",
-			"severity": "low",
-			"source": "game/scripts/net/account_store.gd:1118",
-			"evidence": "--db pointing at a folder: SCRIPT ERROR Cannot call method 'call' on a null value in AccountStore._exec, called by ServerCleanup.run.",
-			"test": "tests/net/lifecycle.py",
-			"fix_hint": "End the server when the database cannot open, or skip the clean-up without one."
 		},
 		{
 			"id": "TB-13",

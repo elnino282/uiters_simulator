@@ -126,11 +126,19 @@ func _login(peer_id: int, kind: String, value: String, is_connected: Callable) -
 		if not accounts.is_open():
 			return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
 		var session_hash := value.sha256_text()
-		var session := accounts.session(session_hash, now, now - SESSION_MAX_DAYS * DAY)
+		var session_result: Variant = accounts.lookup_session(session_hash, now, now - SESSION_MAX_DAYS * DAY)
+		if session_result == null:
+			return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
+		var session: Dictionary = session_result
 		if session.is_empty():
 			return _refuse(peer_id, LoginRules.Refusal.SESSION_EXPIRED)
 		var id := int(session.player_id)
-		var row := accounts.player(id)
+		var row_result: Variant = accounts.lookup_player(id)
+		if row_result == null:
+			return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
+		var row: Dictionary = row_result
+		if row.is_empty():
+			return _refuse(peer_id, LoginRules.Refusal.SESSION_EXPIRED)
 		var stored := {"id": id, "name": str(row.get("name", "")), "major": str(row.get("major", "")),
 				"avatar_json": str(row.get("avatar_json", "")), "is_new": false}
 		return _admit(peer_id, stored, "", session_hash, now, int(session.created_at))
@@ -164,6 +172,8 @@ func _login(peer_id: int, kind: String, value: String, is_connected: Callable) -
 	if not accounts.is_open():
 		return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
 	var account := accounts.find_or_create(sub, name)
+	if account.is_empty() or int(account.get("id", 0)) <= 0:
+		return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
 	# An account still carrying the old default (never renamed by the player) gets the family name first.
 	if not account.is_new and not name.is_empty() and account.name == old_default and account.name != name:
 		accounts.set_name(account.id, name)
@@ -198,8 +208,11 @@ func _mssv_of(account_id: int, claims: Dictionary) -> String:
 ## to start a new session.
 func _admit(peer_id: int, account: Dictionary, mssv: String, session_hash: String, now: int,
 		session_created: int = 0) -> LoginRules.Refusal:
-	# A ban set with the moderation CLI (PD-084).
-	var banned_until := int(accounts.player(account.id).get("banned_until", 0))
+	# A ban set with the moderation CLI (PD-084); fail closed if the account row cannot be read.
+	var row: Variant = accounts.lookup_player(account.id)
+	if row == null or (row as Dictionary).is_empty():
+		return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
+	var banned_until := int((row as Dictionary).banned_until)
 	if banned_until > now:
 		if tell_ban.is_valid():
 			tell_ban.call(peer_id, account.id, banned_until)

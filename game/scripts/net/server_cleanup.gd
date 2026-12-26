@@ -30,12 +30,13 @@ func tick() -> void:
 
 func run(now: int) -> void:
 	_last_run = now
-	accounts.drop_letters_before(now - PianoLetter.LIFE_SECONDS)
-	accounts.drop_expired_sessions(now)
-	accounts.drop_handled_reports_before(now - ModerationRules.HANDLED_REPORT_KEEP_SECONDS)
-	accounts.drop_audit_before(now - ModerationRules.AUDIT_KEEP_SECONDS)
-	accounts.drop_audit_words_of_deleted(now)
-	accounts.drop_days_before(DailyRules.day_of(now) - ServerActivity.KEEP_DAYS + 1)
+	if accounts != null and accounts.is_open():
+		accounts.drop_letters_before(now - PianoLetter.LIFE_SECONDS)
+		accounts.drop_expired_sessions(now)
+		accounts.drop_handled_reports_before(now - ModerationRules.HANDLED_REPORT_KEEP_SECONDS)
+		accounts.drop_audit_before(now - ModerationRules.AUDIT_KEEP_SECONDS)
+		accounts.drop_audit_words_of_deleted(now)
+		accounts.drop_days_before(DailyRules.day_of(now) - ServerActivity.KEEP_DAYS + 1)
 	if measure != null:
 		measure.prune(now)
 	if health != null:

@@ -247,6 +247,12 @@ func _ready() -> void:
 		discord_feed_config = NetConfig.discord_feed_config(NetConfig.discord_env())
 		admin_port = NetConfig.admin_port(args)
 		admin_config = NetConfig.admin_config(NetConfig.admin_env(), args)
+		# Nothing opens the database again later, so without it every login would be refused for good, even after a lock
+		# ended. The server ends before it listens: Docker starts it again, and a deploy sees that it is not healthy.
+		if not accounts.open(db_path):
+			push_error("NetServer: cannot open the accounts database at %s; the server ends" % db_path)
+			get_tree().quit(1)
+			return
 		start()
 
 
@@ -618,7 +624,8 @@ func _clean_up(peer_id: int) -> void:
 	_leave(peer_id, true)
 	_names.erase(peer_id)
 	login.forget(peer_id)
-	friends.presence_changed(account)
+	if account != 0:
+		friends.presence_changed(account)
 	moderation.forget(account)
 	piano_mail.forget(peer_id)
 	scores.forget(peer_id)

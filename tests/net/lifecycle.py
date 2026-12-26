@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import signal
 import socket
+import sqlite3
 import time
 
 from case import Case
@@ -12,7 +13,7 @@ from processes import START_SECONDS, database_faults, free_port, rows, wait_unti
 
 DAY = 86400
 ## LoginRules.Refusal.
-DEV_LOGIN_OFF, NO_DATABASE, SESSION_EXPIRED = 1, 7, 12
+DEV_LOGIN_OFF, SESSION_EXPIRED = 1, 12
 
 
 def restart(case: Case) -> None:
@@ -67,20 +68,31 @@ def bad_starts(case: Case) -> None:
 
     server = case.server(name="no-database", start=False)
     case.cannot_start.append(server)
-    case.expects_script_errors.append(server)
     server.db.mkdir()  # a folder where the file should be
     server.start(wait=False)
-    case.require(server.log.wait("cannot open the accounts database|not a usable accounts database", START_SECONDS),
-                 "A server without its database says so")
-    wait_until(lambda: "SCRIPT ERROR" in server.log.text() or not server.is_alive(), 5)
-    case.known_bug("TB-12", "SCRIPT ERROR" not in server.log.text(),
-                   "The hourly clean-up of a server without its database raises no script error")
-    if server.is_alive():
-        bots = case.bots("Lan Anh")
-        answer = bots.do("enter", "Lan Anh", url=server.url, login=["dev", "Lan Anh"])
-        case.equal((answer["ok"], answer.get("reason")), (False, NO_DATABASE), "It lets nobody in")
-    else:
-        case.check(server.process.returncode != 0, "It ends with an error")
+    _ends_without_database(case, server, "a folder in its place")
+
+    server = case.server(name="locked", start=False)
+    case.cannot_start.append(server)
+    server.start()
+    server.end(signal.SIGTERM)
+    lock = sqlite3.connect(server.db, isolation_level=None)
+    lock.execute("BEGIN IMMEDIATE")
+    server.start(wait=False)
+    _ends_without_database(case, server, "a file another program holds")
+    lock.execute("ROLLBACK")
+    lock.close()
+    server.start()
+    bots = case.bots("Lan Anh")
+    case.check(bots.do("enter", "Lan Anh", url=server.url, login=["dev", "Lan Anh"])["ok"],
+               "Started again after the lock, it lets players in")
+
+
+def _ends_without_database(case: Case, server, what: str) -> None:
+    """Whoever runs the server (Docker) must notice and start it again, so it ends and never listens."""
+    case.require(wait_until(lambda: not server.is_alive(), START_SECONDS), f"A server with {what} ends")
+    case.check(server.process.returncode == 1, f"It ends with an error ({server.process.returncode})")
+    case.check("cannot open the accounts database" in server.log.text(), "And says why")
 
 
 def _hash(token: str) -> str:

@@ -360,7 +360,8 @@ after that login (`SESSION_MAX_DAYS`). An unknown, used or expired token is refu
 automatic reconnect works after the Google token expires. In the shell `SessionWiring` keeps the token in
 `LocalSettings` (`session/token`) when `GameShell.persist_session` is on (the Web build), or on Android in the plugin,
 encrypted under a Keystore key (`SessionVault`); `OnlineScreensWiring` tries it
-on `auth_info`, and `SessionWiring` forgets it when it is refused. Next to it `SessionWiring` keeps the last room joined
+on `auth_info`, and `SessionWiring` forgets it when it is refused, except while the account is online elsewhere
+or the database does not answer. Next to it `SessionWiring` keeps the last room joined
 (`session/room`, forgotten with the token): a login that is not a new account goes back into it without the room
 screen (`OnlineScreensWiring.enter`, ONB-02); a refused join opens the room screen with the reason, and so does a join
 without the room screen that gets no answer within `ANSWER_SECONDS` (15 s, UI-02). Đăng xuất (Cài đặt, room screen) sends `_logout`:
@@ -601,7 +602,9 @@ Besides the per-game indexes of `scores` (`scores_by_game`, `scores_by_song`), `
 `match_players_by_player`, so a player's rounds, sessions, friends and rated meetings are read without scanning a table
 (`auth_test` checks the query plans). Only indexes: the schema version does not change.
 A query waits up to `BUSY_TIMEOUT_MS` (200 ms, `PRAGMA busy_timeout`) for a lock another connection holds; a
-round, profile, progress, friend or report write that still fails logs a warning naming it (DATA-05).
+round, profile, progress, friend or report write that still fails logs a warning naming it (DATA-05). A login whose
+account or session cannot be read or created is refused with `NO_DATABASE`. `open()` is false for a file it cannot read
+and write, and the server then ends with exit code 1 before it listens, so that Docker starts it again.
 
 **Online 1v1 (PD-115).** `MatchLobbyWiring` opens `MatchLobby` from a sport, Friends, `MeetInbox` or a Web link.
 `GameShell` holds a validated code through login and onboarding; a page opened with a match link goes straight to the

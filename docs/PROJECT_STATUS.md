@@ -352,8 +352,7 @@ hằng đêm (fuzz với seed mới, chạy dài, tìm test chập chờn, cài 
 ## Lỗi đã biết
 
 - **Lỗi có test canh giữ** (mã `TB-…`): danh sách, bằng chứng và gợi ý sửa ở [`tests/known_bugs.json`](../tests/known_bugs.json);
-  mỗi báo cáo test liệt kê lỗi nào còn. Nặng nhất là TB-01: khi database không ghi được, một lần đăng nhập có thể nhận
-  tài khoản của người khác.
+  mỗi báo cáo test liệt kê lỗi nào còn.
 - `python tools/art/render_phase03_art.py --check` render lại và ghi đè file đã xuất (tileset `.tres`, palette,
   `docs/art/manifests/*`, `docs/art/ASSET_MANIFEST.json`) trước khi so. Đừng chạy khi cây làm việc còn thay đổi chưa commit.
 - Godot vẫn thoát 0 sau lỗi script trong hàm `await` (xem `TESTING_STRATEGY.md`); `SceneTreeTest` và
