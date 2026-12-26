@@ -377,9 +377,6 @@ hằng đêm (fuzz với seed mới, chạy dài, tìm test chập chờn, cài 
   Gỡ RPC làm đổi fingerprint nên phải tăng `VERSION` cùng lúc.
 - Các frame Figma 56:42, 57:76, 57:115, 57:145, 57:184 không còn khớp với code.
 
-- Server khởi động lại thì quên chỗ đứng của người chơi (chỉ giữ trong bộ nhớ); người đang ở trong tòa hay giữa trường
-  có thể thấy mình ở chỗ khác sau khi nối lại.
-- Sau khi server khởi động lại, hai người cùng nối lại ở sân bóng rổ có lúc chưa thấy nhau trong vài giây dù phòng báo đủ người.
 - Ở cỡ phóng từ 2 lần, khung hình đầu tiên khi trường hiện lại (đóng minigame, ra khỏi tòa) là một màu xám.
 
 ## Rủi ro
