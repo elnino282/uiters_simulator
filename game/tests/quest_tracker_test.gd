@@ -182,3 +182,18 @@ func _test_authored_quests() -> void:
 				row = QuestHud.PROGRESS_FORMAT % [row, objective.required_count, objective.required_count]
 			check(text_width(row) <= 304.0, "Objective fits one HUD line: '%s' in %s" % [row, file])
 	check(quest_ids.size() >= 1, "At least one authored quest")
+	var dau_quest := load("res://data/quests/quest_dau_dau_tour.tres") as QuestDefinition
+	check(dau_quest != null and not dau_quest.auto_start and dau_quest.giver_id == &"npc_dau_dau",
+			"Đậu Đậu quest is offered by npc_dau_dau instead of auto-starting")
+	if dau_quest != null:
+		var state := GameState.new()
+		var tracker := QuestTracker.new(state, [dau_quest] as Array[QuestDefinition])
+		tracker.start_auto_quests()
+		check_eq(state.status_of(dau_quest.quest_id), GameState.QuestStatus.NOT_STARTED, "Đậu Đậu quest waits for talk")
+		check_eq(tracker.dialogue_for(&"npc_dau_dau").dialogue_id, &"dau_dau_offer", "Đậu Đậu offers quest before start")
+		tracker.record_event(QuestTracker.TALKED_TO, &"npc_dau_dau")
+		check_eq(state.status_of(dau_quest.quest_id), GameState.QuestStatus.ACTIVE, "Talking to Đậu Đậu starts the quest")
+		tracker.record_event(QuestTracker.VISITED, &"loc_toa_a_front")
+		tracker.record_event(QuestTracker.TALKED_TO, &"npc_student_binh")
+		check_eq(state.status_of(dau_quest.quest_id), GameState.QuestStatus.COMPLETED, "Tour quest completes after visiting Tòa A and talking to Bình")
+		check_eq(tracker.dialogue_for(&"npc_dau_dau").dialogue_id, &"dau_dau_done", "Đậu Đậu shows completion line afterward")

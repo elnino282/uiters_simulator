@@ -53,7 +53,7 @@ func _test_wiring() -> void:
 	check(gameplay.detector == player.get_node("InteractionDetector"), "GameplayRoot resolves the player's detector")
 	check(gameplay.locations == locations and gameplay.dialogue_box == box, "GameplayRoot resolves facade and dialogue box")
 	check(gameplay.prompt == prompt and gameplay.quest_hud == hud, "GameplayRoot resolves prompt and quest HUD")
-	check_eq(gameplay.quest_tracker.quests().size(), 1, "One quest registered")
+	check_eq(gameplay.quest_tracker.quests().size(), 2, "Two quests registered")
 	check(main.get_node("World").y_sort_enabled and main.get_node("World/NPCs").y_sort_enabled, "NPCs Y-sort with the player")
 	check(checkpoint != null and gameplay.gate == checkpoint, "GameplayRoot resolves the gate checkpoint")
 	check(barrier != null and not barrier.is_open(), "Gate barrier starts closed")
