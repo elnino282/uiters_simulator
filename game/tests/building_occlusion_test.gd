@@ -12,7 +12,10 @@ const FADE_TICKS := 30
 const SPAWN := Vector2(-4, 70)
 const TOA_A_FORECOURT := Vector2(-720, -640)
 const TOA_E_IN_FRONT := Vector2(7, -1153)
+const TOA_E_SW_PODIUM := Vector2(-120, -1280)
 const TOA_E_BEHIND := Vector2(71, -1308)
+const TOA_D_PORCH_FRONT := Vector2(164, -2460)
+const TOA_D_UNDER_PORCH := Vector2(165, -2485)
 ## Inside the LinkCE canopy ground polygon (main.tscn).
 const LINK_CE_UNDER := Vector2(-100, -1440)
 
@@ -40,6 +43,7 @@ func run_tests() -> void:
 	_test_registration_and_materials()
 	await _test_no_false_positives()
 	await _test_behind_toa_e_and_exit()
+	await _test_porch_and_podium_no_false_positives()
 	await _test_other_buildings_behind()
 	_test_front_of_toa_a()
 	await _test_toa_b_stage_court()
@@ -86,6 +90,72 @@ func _test_no_false_positives() -> void:
 		for i in controller.building_count():
 			check(is_equal_approx(controller.building_fade(i), 0.0),
 					"%s fade stays 0 at %s (got %.3f)" % [controller.building_name(i), label_pos[0], controller.building_fade(i)])
+
+
+func _test_porch_and_podium_no_false_positives() -> void:
+	for label_pos in [["Tòa E SW podium", TOA_E_SW_PODIUM], ["Tòa D porch entrance", TOA_D_PORCH_FRONT]]:
+		player.global_position = label_pos[1]
+		await ticks(FADE_TICKS)
+		check(not controller.is_occluded(), "Not occluded at %s" % label_pos[0])
+		check(not silhouette.visible, "Silhouette hidden at %s" % label_pos[0])
+		for i in controller.building_count():
+			check(is_equal_approx(controller.building_fade(i), 0.0),
+					"%s fade stays 0 at %s (got %.3f)" % [controller.building_name(i), label_pos[0], controller.building_fade(i)])
+	# The roof covers both points, but the wall strips behind the player must not.
+	var boundary := Vector2(157, -2498)
+	for ground: Vector2 in [TOA_D_UNDER_PORCH, boundary]:
+		player.global_position = ground
+		await ticks(FADE_TICKS)
+		check(controller.building_occluded(_building_index("ToaD")), "The porch covers the player at %s" % ground)
+		check(silhouette.visible, "The silhouette stays visible under the porch at %s" % ground)
+	for strip: String in ["UpperS05", "UpperS06"]:
+		var wall := main.get_node("World/ToaD/" + strip) as Sprite2D
+		check(wall.global_position.y < boundary.y, "%s sorts behind the player at the porch boundary" % strip)
+	player.global_position = Vector2(-114, -1280)
+	await ticks(FADE_TICKS)
+	check(not controller.is_occluded(), "Not occluded at the Tòa E S01/S02 boundary")
+	check(not silhouette.visible, "Silhouette hidden at the Tòa E S01/S02 boundary")
+	# Behind adjusted ToaD (north of UpperS05..S16) and ToaE (north of UpperS01..S02): still occludes, fades and shows silhouette.
+	var toa_d_index := _building_index("ToaD")
+	var toa_e_index := _building_index("ToaE")
+	var toa_d_behind_pos := Vector2(104, -2560)
+	player.global_position = toa_d_behind_pos
+	await ticks(FADE_TICKS)
+	check(controller.building_occluded(toa_d_index), "Standing behind adjusted ToaD strips triggers occlusion")
+	check(controller.building_fade(toa_d_index) > 0.9, "ToaD fades behind adjusted strips (got %.3f)" % controller.building_fade(toa_d_index))
+	check(silhouette.visible, "PlayerSilhouette visible behind adjusted ToaD strips")
+	var toa_d_strip := main.get_node("World/ToaD/UpperS09") as Sprite2D
+	check(toa_d_strip.position.y > toa_d_behind_pos.y, "Adjusted ToaD/UpperS09 pivot stays south of player behind wall")
+	var toa_e_behind_strip := Vector2(-114, -1330)
+	player.global_position = toa_e_behind_strip
+	await ticks(FADE_TICKS)
+	check(controller.building_occluded(toa_e_index), "Standing behind adjusted ToaE strips triggers occlusion")
+	check(controller.building_fade(toa_e_index) > 0.9, "ToaE fades behind adjusted strips (got %.3f)" % controller.building_fade(toa_e_index))
+	check(silhouette.visible, "PlayerSilhouette visible behind adjusted ToaE strips")
+	var toa_e_strip := main.get_node("World/ToaE/UpperS02") as Sprite2D
+	check(toa_e_strip.position.y > toa_e_behind_strip.y, "Adjusted ToaE/UpperS02 pivot stays south of player behind wall")
+	# Exact region_rect split coverage checks for ToaC/UpperS54+UpperS54East and ToaD/UpperS00+UpperS00East.
+	var c_w := main.get_node("World/ToaC/UpperS54") as Sprite2D
+	var c_e := main.get_node("World/ToaC/UpperS54East") as Sprite2D
+	check_eq(c_w.texture, c_e.texture, "ToaC UpperS54 split shares source texture")
+	check_eq(c_w.region_rect, Rect2(1267, 0, 16, 260), "ToaC UpperS54 west region exact")
+	check_eq(c_e.region_rect, Rect2(1283, 0, 153, 260), "ToaC UpperS54East region exact")
+	check_eq(c_w.region_rect.size.x + c_e.region_rect.size.x, 169.0, "ToaC UpperS54 split preserves exact 169 px width")
+	check_eq(c_w.position + c_w.offset, Vector2(-273, -2211), "ToaC UpperS54 west top-left world pos unchanged")
+	check_eq(c_e.position + c_e.offset, Vector2(-257, -2211), "ToaC UpperS54East joins west edge seamlessly")
+	var d_w := main.get_node("World/ToaD/UpperS00") as Sprite2D
+	var d_e := main.get_node("World/ToaD/UpperS00East") as Sprite2D
+	check_eq(d_w.texture, d_e.texture, "ToaD UpperS00 split shares source texture")
+	check_eq(d_w.region_rect, Rect2(184, 399, 12, 144), "ToaD UpperS00 west region exact")
+	check_eq(d_e.region_rect, Rect2(196, 399, 46, 144), "ToaD UpperS00East region exact")
+	check_eq(d_w.region_rect.size.x + d_e.region_rect.size.x, 58.0, "ToaD UpperS00 split preserves exact 58 px width")
+	check_eq(d_w.position + d_w.offset, Vector2(224, -2629), "ToaD UpperS00 west top-left world pos unchanged")
+	check_eq(d_e.position + d_e.offset, Vector2(236, -2629), "ToaD UpperS00East joins west edge seamlessly")
+	# Behavior check at split points: ToaC UpperS54 pivot is north of (-272,-1957); ToaD UpperS00 pivot is north of (225,-2471).
+	check(c_w.position.y < -1957.0, "ToaC/UpperS54 pivot stays north of player at (-272,-1957)")
+	check(d_w.position.y < -2471.0, "ToaD/UpperS00 pivot stays north of player at (225,-2471)")
+	player.global_position = SPAWN
+	await ticks(FADE_TICKS)
 
 
 func _test_behind_toa_e_and_exit() -> void:

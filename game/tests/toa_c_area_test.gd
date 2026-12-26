@@ -17,7 +17,7 @@ const PLAYER_BOX := Vector2(13, 14)
 const PIVOT := Vector2(43, -1375)
 const LONG_AXIS := Vector2(-0.72345, -0.69038)
 const FRONT_NORMAL := Vector2(-0.69038, 0.72345)
-const STRIPS := 70
+const STRIPS := 71  # UpperS54 is split into two independently sorted regions.
 const WEST_ROWS := 8
 ## v (along FRONT_NORMAL) of the lobby's north face, where the entrance openings are.
 const LOBBY_FRONT_V := -1238.0
