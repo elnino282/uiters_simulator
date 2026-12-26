@@ -72,7 +72,9 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		_db = null
 		return false
 	_exec("PRAGMA busy_timeout = %d" % BUSY_TIMEOUT_MS)
-	_exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+	if not _exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)"):
+		close()
+		return false
 	# DATA-04: deleted rows (a deleted account, an old letter or session) are overwritten with zeros in the file.
 	_exec("PRAGMA secure_delete = ON")
 	_exec("""CREATE TABLE IF NOT EXISTS players (
@@ -236,7 +238,25 @@ func open(path: String = DEFAULT_PATH) -> bool:
 	_exec("UPDATE players SET created_at = '' WHERE created_at != '' AND google_sub LIKE ?", [DELETED + "%"])
 	# The same for the days of an account a server older than schema 13 deleted.
 	_exec("DELETE FROM player_days WHERE player_id IN (SELECT id FROM players WHERE google_sub LIKE ?)", [DELETED + "%"])
+	if not _verify_usable():
+		close()
+		return false
 	return true
+
+
+## Confirms the opened database can read its schema version and players table and can write without leaving rows or
+## consuming account IDs (TB-02). Any pending transaction from the probe is always rolled back.
+func _verify_usable() -> bool:
+	var ver: Variant = read("SELECT value FROM meta WHERE key = 'schema_version'")
+	if ver == null or (ver as Array).is_empty() or int((ver as Array)[0].value) != SCHEMA_VERSION:
+		return false
+	if read("SELECT 1 FROM players LIMIT 1") == null:
+		return false
+	if not _exec("BEGIN IMMEDIATE"):
+		return false
+	var write_ok := _exec("INSERT OR REPLACE INTO meta (key, value) VALUES ('_open_probe', '1')")
+	var rollback_ok := _exec("ROLLBACK")
+	return write_ok and rollback_ok
 
 
 ## Schema 13: the days each account is known to have played, from what the tables hold about it. Runs again after a

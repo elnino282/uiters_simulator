@@ -27,7 +27,10 @@ func run_tests() -> void:
 	await _test_returning_player_while_locked()
 	await _test_session_while_locked()
 	for file in DirAccess.get_files_at(_dir):
-		AccountDb.remove(_dir.path_join(file))
+		var full_path := _dir.path_join(file)
+		if OS.get_name() == "Windows":
+			FileAccess.set_read_only_attribute(full_path, false)
+		AccountDb.remove(full_path)
 	DirAccess.remove_absolute(_dir)
 
 
@@ -36,6 +39,7 @@ func _test_unusable_files() -> void:
 	check(not missing.open(_dir.path_join("no_such_folder/x.db")) and not missing.is_open(), "A file in a folder that is not there does not open")
 	var healthy := AccountStore.new()
 	check(healthy.open(_players_file("healthy.db")) and healthy.count() == NAMES.size(), "A sound file opens")
+	check(healthy.meta_get("_open_probe").is_empty(), "The open() write probe leaves no _open_probe row in meta")
 	healthy.close()
 
 	var path := _players_file("text.db")
@@ -60,8 +64,12 @@ func _test_unusable_files() -> void:
 
 	path = _players_file("read_only.db")
 	FileAccess.set_unix_permissions(path, FileAccess.UNIX_READ_OWNER)
+	if OS.get_name() == "Windows":
+		FileAccess.set_read_only_attribute(path, true)
 	check(FileAccess.open(path, FileAccess.READ_WRITE) == null, "The read-only file cannot be written (this suite does not run as root)")
 	_check_refused(path, "a read-only file")
+	if OS.get_name() == "Windows":
+		FileAccess.set_read_only_attribute(path, false)
 
 	path = _players_file("locked.db")
 	var holder := _hold(path, "BEGIN EXCLUSIVE")
@@ -77,8 +85,7 @@ func _check_refused(path: String, what: String) -> void:
 	var before := FileAccess.get_md5(path)
 	var store := AccountStore.new()
 	var opened := store.open(path)
-	known_bug("TB-02", not opened and not store.is_open(), "open() says true for %s (schema %d, %d players, a new account gets ID %d)" % ([what,
-			store.schema_version(), store.count(), int(store.find_or_create("dev:x", "X").get("id", -1))] if store.is_open() else [what, 0, 0, 0]))
+	check(not opened and not store.is_open(), "open() refuses %s and closes cleanly" % what)
 	store.close()
 	check_eq(FileAccess.get_md5(path), before, "Trying does not change %s" % what)
 
@@ -128,7 +135,8 @@ func _test_server_on_a_damaged_file() -> void:
 		var answer := await AccountServer.answer(self, net, net.login_dev.bind(name))
 		got.append([name, "refused %d" % answer.refusal if not answer.in else "in", server.login.account_of(net.api.get_unique_id())])
 	var refused := "refused %d" % LoginRules.Refusal.NO_DATABASE
-	known_bug("TB-02", got.all(func(each: Array) -> bool: return each[1] == refused), "A server on a damaged database lets players in, all on account 0: %s" % [got])
+	check(got.all(func(each: Array) -> bool: return each[1] == refused and int(each[2]) == 0),
+			"A server on a damaged database refuses every player with NO_DATABASE: %s" % [got])
 	NetTestSupport.cleanup(server, clients)
 	await ticks(2)
 

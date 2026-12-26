@@ -2,24 +2,6 @@
 	"about": "Bugs of the game that a test proves are still there. The test calls known_bug(\"TB-nn\", …): it stays green while the bug is there and FAILS once it is fixed, so the fix turns it into a normal check and removes the entry. tests/test_known_bugs.py keeps this file and the tests equal.",
 	"bugs": [
 		{
-			"id": "TB-01",
-			"title": "A login can be given another player's account when the database cannot be written or read",
-			"severity": "critical",
-			"source": "game/scripts/net/account_store.gd:326",
-			"evidence": "find_or_create ignores the failed INSERT and returns last_insert_rowid. Real server: with another connection holding BEGIN IMMEDIATE, the new player 'Ke La' got account 2 of Trần Hai, whose name then became 'Ke La'; with a reader holding the file, account 6, which has no row; with an exclusive lock the returning player of account 3 got account 1. On a full disk 145 of 200 new players got an account that is not theirs.",
-			"test": "game/tests/account_faults_test.gd",
-			"fix_hint": "Return {} when the SELECT or the INSERT failed and refuse the login with NO_DATABASE (server_login.gd:163); done in the production-readiness branch."
-		},
-		{
-			"id": "TB-02",
-			"title": "open() reports success on a database that cannot be used",
-			"severity": "high",
-			"source": "game/scripts/net/account_store.gd:71",
-			"evidence": "open() is true for a text file, a file cut in half, a file with damaged pages, a read-only file and a locked file. A real server on such a file lets both test players in, both on account 0, and saves nothing.",
-			"test": "game/tests/account_faults_test.gd",
-			"fix_hint": "After the migration check the schema version, a read and a write, else close and return false; done in the production-readiness branch."
-		},
-		{
 			"id": "TB-03",
 			"title": "A migration step that fails once is never repaired",
 			"severity": "high",
