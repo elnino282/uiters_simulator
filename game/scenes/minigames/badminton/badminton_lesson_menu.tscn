@@ -1,0 +1,177 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/badminton/view/badminton_lesson_menu.gd" id="1_view"]
+[ext_resource type="Script" path="res://scripts/minigames/badminton/view/badminton_court_view.gd" id="2_court"]
+[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
+
+[node name="BadmintonLessonMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_view")
+
+[node name="CourtBack" type="Node2D" parent="."]
+script = ExtResource("2_court")
+standalone = true
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.133333, 0.12549, 0.203922, 0.45)
+
+[node name="BackPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 106.0
+offset_bottom = 45.0
+theme_type_variation = &"OnlineTitlePanel"
+
+[node name="Row" type="HBoxContainer" parent="BackPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiHStackTight"
+alignment = 1
+
+[node name="EscKey" type="Control" parent="BackPanel/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "Esc"
+
+[node name="BackLabel" type="Label" parent="BackPanel/Row"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Quay lại"
+
+[node name="Back" type="Button" parent="BackPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+flat = true
+
+[node name="TitleFrame" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -100.0
+offset_top = 8.0
+offset_right = 100.0
+grow_horizontal = 2
+theme_type_variation = &"OnlineTitlePanel"
+
+[node name="Heading" type="Label" parent="TitleFrame"]
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Tập trả cầu"
+horizontal_alignment = 1
+
+[node name="Cards" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 65.0
+offset_top = 64.0
+offset_right = 575.0
+offset_bottom = 64.0
+mouse_filter = 2
+theme_type_variation = &"UiVStackLoose"
+
+[node name="Lesson1Card" type="PanelContainer" parent="Cards"]
+layout_mode = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Row" type="HBoxContainer" parent="Cards/Lesson1Card"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Text" type="VBoxContainer" parent="Cards/Lesson1Card/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackTight"
+
+[node name="Title" type="Label" parent="Cards/Lesson1Card/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Bài 1 · Di chuyển và trả cầu"
+
+[node name="Line1" type="Label" parent="Cards/Lesson1Card/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Đứng tại chỗ, chạy tới cầu và căn nhịp đánh"
+
+[node name="Lesson1" type="Button" parent="Cards/Lesson1Card/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 33)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlinePrimary"
+text = "Vào bài"
+
+[node name="Lesson2Card" type="PanelContainer" parent="Cards"]
+layout_mode = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Row" type="HBoxContainer" parent="Cards/Lesson2Card"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Text" type="VBoxContainer" parent="Cards/Lesson2Card/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackTight"
+
+[node name="Title" type="Label" parent="Cards/Lesson2Card/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Bài 2 · Bỏ nhỏ và phông cầu"
+
+[node name="Line1" type="Label" parent="Cards/Lesson2Card/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Giữ hướng về lưới hoặc ra sau khi đánh"
+
+[node name="Lesson2" type="Button" parent="Cards/Lesson2Card/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 33)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineButton"
+text = "Vào bài"
+
+[node name="Lesson3Card" type="PanelContainer" parent="Cards"]
+layout_mode = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Row" type="HBoxContainer" parent="Cards/Lesson3Card"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Text" type="VBoxContainer" parent="Cards/Lesson3Card/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackTight"
+
+[node name="Title" type="Label" parent="Cards/Lesson3Card/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Bài 3 · Trượt cứu cầu"
+
+[node name="Line1" type="Label" parent="Cards/Lesson3Card/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Giữ hướng rồi bấm Shift để cứu cầu thấp"
+
+[node name="Lesson3" type="Button" parent="Cards/Lesson3Card/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 33)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineButton"
+text = "Vào bài"
