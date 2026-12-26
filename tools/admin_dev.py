@@ -67,7 +67,7 @@ class Handler(SimpleHTTPRequestHandler):
         finally:
             connection.close()
         self.send_response(answer.status)
-        self.send_header("Content-Type", answer.getheader("Content-Type", "text/plain"))
+        self.send_header("Content-Type", "application/json; charset=utf-8")  # What AdminHttpServer always answers.
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
