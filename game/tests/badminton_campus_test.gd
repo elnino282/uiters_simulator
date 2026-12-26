@@ -50,6 +50,8 @@ func run_tests() -> void:
 	await _test_keys_idle()
 	await _test_drill()
 	await _test_drill_keyboard()
+	await _test_lesson_two_keyboard()
+	await _test_lesson_three_keyboard()
 	await _test_flow()
 	await _test_match()
 	await _test_saving()
@@ -136,14 +138,42 @@ func _open_court(index: int = 0) -> VersusModeMenu:
 	return badminton.screen as VersusModeMenu
 
 
-## Tập trả cầu: from its button in Vào trận, missed shuttles come again, the second one lands aside, and after it the card
-## leads on. The server hears of none of it and nothing is kept on the device.
+func _open_lesson(lesson_id: int = BadmintonDrillScreen.Lesson.RETURN, court_index: int = 0) -> BadmintonDrillScreen:
+	var menu := await _open_court(court_index) as VersusModeMenu
+	if menu == null:
+		return null
+	await _press(menu.get_node("%Drill"))
+	var picker := badminton.screen as BadmintonLessonMenu
+	if picker == null:
+		return null
+	await _press(picker.get_node(BadmintonLessonMenu.LESSON_BUTTONS[lesson_id]))
+	return badminton.screen as BadmintonDrillScreen
+
+
+## Tập trả cầu: from its button in Vào trận it opens the 3-lesson picker; in Bài 1, missed shuttles come again, the
+## second one lands aside, and after it the card leads on. The server hears of none of it and nothing is kept.
 func _test_drill() -> void:
 	var menu := await _open_court() as VersusModeMenu
 	check(menu != null and (menu.get_node("%Drill") as Button).text == "Tập trả cầu", "Vào trận offers Tập trả cầu")
 	if menu == null:
 		return
 	await _press(menu.get_node("%Drill"))
+	var picker := badminton.screen as BadmintonLessonMenu
+	check(picker != null, "Tập trả cầu opens the lesson picker")
+	if picker == null:
+		return
+	for idx in 3:
+		var btn := picker.get_node(BadmintonLessonMenu.LESSON_BUTTONS[idx]) as Control
+		check(Rect2(0, 0, 640, 360).encloses(btn.get_global_rect()), "Lesson %d button fits 640x360" % (idx + 1))
+	check((picker.get_node("Cards/Lesson1Card/Row/Text/Title") as Label).text.contains("Di chuyển và trả cầu")
+			and (picker.get_node("Cards/Lesson2Card/Row/Text/Title") as Label).text.contains("Bỏ nhỏ và phông cầu")
+			and (picker.get_node("Cards/Lesson3Card/Row/Text/Title") as Label).text.contains("Trượt cứu cầu"),
+			"Lesson picker lists all three lessons")
+	await tap_action(&"pause")
+	check(badminton.screen is VersusModeMenu, "Esc on lesson picker goes back to the court menu")
+	await _press((badminton.screen as Control).get_node("%Drill"))
+	picker = badminton.screen as BadmintonLessonMenu
+	await _press(picker.get_node("%Lesson1"))
 	var drill := badminton.screen as BadmintonDrillScreen
 	check(drill != null and drill.page == Page.LIVE and drill.ai == null and drill.level == null, "It opens the drill, with nobody playing against")
 	if drill == null:
@@ -216,15 +246,15 @@ func _test_drill() -> void:
 	check(drill.page == Page.LIVE and drill.shuttle_index == 0 and not (drill.get_node("%Shade") as Control).visible, "Tập lại starts over")
 	drill._finish()
 	await tap_action(&"pause")
-	check(badminton.screen is VersusModeMenu, "Esc on the card goes back to Kiểu đấu")
-	await _press((badminton.screen as Control).get_node("%Drill"))
+	check(badminton.screen is BadmintonLessonMenu, "Esc on the card goes back to the lesson picker")
+	await _press((badminton.screen as Control).get_node("%Lesson1"))
 	drill = badminton.screen as BadmintonDrillScreen
-	check(drill != null, "Kiểu đấu has Tập trả cầu too")
+	check(drill != null, "Lesson picker opens Bài 1 again")
 	await tap_action(&"pause")
 	await _press(drill.get_node("VersusPause").get_node("%Leave"))
-	check(badminton.screen is VersusModeMenu, "The drill can be left at any time")
+	check(badminton.screen is BadmintonLessonMenu, "Leaving mid-drill returns to the lesson picker")
 	# Leaving mid-drill from shuttle 2 and re-entering from court 2 restarts at shuttle 1.
-	await _press((badminton.screen as Control).get_node("%Drill"))
+	await _press((badminton.screen as Control).get_node("%Lesson1"))
 	drill = badminton.screen as BadmintonDrillScreen
 	drill.shuttle_index = 1
 	drill._set_up()
@@ -234,6 +264,9 @@ func _test_drill() -> void:
 	var menu2 := await _open_court(1) as VersusModeMenu
 	check(menu2 != null and (menu2.get_node("%Drill") as Button).text == "Tập trả cầu", "Court 2 also offers Tập trả cầu")
 	await _press(menu2.get_node("%Drill"))
+	var picker2 := badminton.screen as BadmintonLessonMenu
+	check(picker2 != null, "Court 2 opens the 3-lesson picker")
+	await _press(picker2.get_node("%Lesson1"))
 	drill = badminton.screen as BadmintonDrillScreen
 	check(drill != null and drill.shuttle_index == 0 and drill.court.show_reach,
 			"Re-entering from court 2 after leaving mid-drill restarts at shuttle 1")
@@ -255,6 +288,11 @@ func _test_drill_keyboard() -> void:
 	if menu == null:
 		return
 	await _press(menu.get_node("%Drill"))
+	var picker := badminton.screen as BadmintonLessonMenu
+	check(picker != null, "Keyboard drill: opens lesson picker")
+	if picker == null:
+		return
+	await _press(picker.get_node("%Lesson1"))
 	var drill := badminton.screen as BadmintonDrillScreen
 	check(drill != null and drill.page == Page.LIVE and not drill.touch_enabled and drill.shuttle_index == 0
 			and (drill.get_node("%Score") as Label).text == "Quả 1 / 2",
@@ -364,6 +402,171 @@ func _set_key(held: Dictionary, key: Key, pressed: bool) -> void:
 func _release_keys(held: Dictionary) -> void:
 	for key: Key in held.keys():
 		_set_key(held, key, false)
+
+
+func _wait_in_reach(drill: BadmintonDrillScreen, sim_ref: BadmintonMatch, max_ticks: int = 600) -> bool:
+	var count := 0
+	while drill.page == Page.LIVE and drill.sim == sim_ref and count < max_ticks:
+		var pts: PackedVector2Array = drill.sim.forecast().points
+		for i in range(drill.sim.params.windup_ticks, mini(drill.sim.params.windup_ticks + drill.sim.params.active_ticks, pts.size())):
+			if drill.sim.in_reach(0, pts[i]):
+				return true
+		await physics_frame
+		count += 1
+	return false
+
+
+func _swing_with_direction(held: Dictionary, drill: BadmintonDrillScreen, sim_ref: BadmintonMatch, dir_key: Key, delay_ticks: int) -> void:
+	for _i in delay_ticks:
+		if drill.page != Page.LIVE or drill.sim != sim_ref:
+			return
+		await physics_frame
+	if dir_key != KEY_NONE:
+		_set_key(held, dir_key, true)
+	_set_key(held, KEY_J, true)
+	await physics_frame
+	_set_key(held, KEY_J, false)
+	var count := 0
+	while drill.page == Page.LIVE and drill.sim == sim_ref and count < 600:
+		await physics_frame
+		count += 1
+	if dir_key != KEY_NONE:
+		_set_key(held, dir_key, false)
+
+
+## Lesson 2 (Bỏ nhỏ và phông cầu): neutral J fails step 0; holding D+J drops into DROP_ZONE and advances; holding A+J
+## clears into CLEAR_ZONE and finishes; Tập lại restarts lesson 2.
+func _test_lesson_two_keyboard() -> void:
+	var held: Dictionary = {}
+	var drill := await _open_lesson(BadmintonDrillScreen.Lesson.PLACE, 0)
+	check(drill != null and drill.lesson == BadmintonDrillScreen.Lesson.PLACE and drill.court.target_zone == BadmintonDrillScreen.DROP_ZONE,
+			"Lesson 2: opens from lesson picker with drop target zone")
+	if drill == null:
+		return
+	check((drill.get_node("%Level") as Label).text == BadmintonDrillScreen.PLACE_TITLE
+			and (drill.get_node("%Score") as Label).text == "Quả 1 / 2",
+			"Lesson 2: strip shows title and Quả 1 / 2")
+	# Wrong shot: neutral J does not pass step 0 (drop shot required).
+	var wrong_sim := drill.sim
+	check(await _wait_in_reach(drill, wrong_sim), "Lesson 2: shuttle enters reach for neutral swing check")
+	await _swing_with_direction(held, drill, wrong_sim, KEY_NONE, 4)
+	await ticks(2)
+	check(drill.shuttle_index == 0 and drill.page == Page.LIVE and (drill.get_node("%Status") as Label).text.contains("Chưa đúng cú bỏ nhỏ"),
+			"Lesson 2: neutral swing replays step 0 with drop feedback")
+	# Correct step 0: hold D (toward net) + J simultaneously.
+	var drop_sim := drill.sim
+	check(await _wait_in_reach(drill, drop_sim), "Lesson 2: shuttle enters reach for drop shot")
+	await _swing_with_direction(held, drill, drop_sim, KEY_D, 4)
+	await ticks(2)
+	check(drill.shuttle_index == 1 and drill.page == Page.LIVE
+			and drill.court.target_zone == BadmintonDrillScreen.CLEAR_ZONE
+			and (drill.get_node("%Score") as Label).text == "Quả 2 / 2",
+			"Lesson 2: D+J drops into near zone and advances to Quả 2 / 2 with clear zone")
+	# Correct step 1: hold A (away from net) + J simultaneously at Good/Perfect window (delay 10 ticks).
+	var clear_sim := drill.sim
+	check(await _wait_in_reach(drill, clear_sim), "Lesson 2: shuttle enters reach for clear shot")
+	await _swing_with_direction(held, drill, clear_sim, KEY_A, 10)
+	await ticks(2)
+	check(drill.page == Page.RESULT and (drill.get_node("%BreakHeading") as Label).text == BadmintonDrillScreen.PLACE_DONE,
+			"Lesson 2: A+J clears into deep zone and finishes")
+	check(drill.court.target_zone.x < 0.0, "Lesson 2: hides target zone on completion card")
+	await _press(drill.get_node("%Replay"))
+	check(drill.page == Page.LIVE and drill.lesson == BadmintonDrillScreen.Lesson.PLACE and drill.shuttle_index == 0,
+			"Lesson 2: Tập lại replays lesson 2 from step 0")
+	_release_keys(held)
+	await ticks(1)
+	check(not Input.is_action_pressed(&"bd_left") and not Input.is_action_pressed(&"bd_right")
+			and not Input.is_action_pressed(&"bd_swing"),
+			"Lesson 2: releases all A/D/J keys")
+	check(_reports.is_empty(), "Lesson 2: reports nothing to server")
+	badminton.close()
+	await ticks(2)
+
+
+## Lesson 3 (Trượt cứu cầu): standing J misses, slide-only miss replays with full stamina, and D+Shift saves validly.
+func _test_lesson_three_keyboard() -> void:
+	var held: Dictionary = {}
+	var drill := await _open_lesson(BadmintonDrillScreen.Lesson.SAVE, 1)
+	check(drill != null and drill.lesson == BadmintonDrillScreen.Lesson.SAVE and drill.page == Page.LIVE,
+			"Lesson 3: opens directly from court 2 lesson picker")
+	if drill == null:
+		return
+	check((drill.get_node("%Level") as Label).text == BadmintonDrillScreen.SAVE_TITLE
+			and (drill.get_node("%Score") as Label).text == "Quả 1 / 1"
+			and not drill.court.show_reach,
+			"Lesson 3: strip shows title, Quả 1 / 1 and hides normal reach ring")
+	# Attempt 1: standing still and pressing J across the feed cannot save it.
+	var swing_sim := drill.sim
+	var count := 0
+	while drill.page == Page.LIVE and drill.sim == swing_sim and drill.sim.phase == BadmintonMatch.Phase.SERVE and count < 120:
+		await physics_frame
+		count += 1
+	count = 0
+	while drill.page == Page.LIVE and drill.sim == swing_sim and count < 200:
+		if count in [12, 24]:
+			_set_key(held, KEY_J, true)
+		elif count in [14, 26]:
+			_set_key(held, KEY_J, false)
+		await physics_frame
+		count += 1
+	_release_keys(held)
+	await ticks(2)
+	check(drill.page == Page.LIVE and drill.sim != swing_sim and drill.shuttle_index == 0,
+			"Lesson 3: standing J-only attempt misses and replays")
+	check_eq(drill.sim.players[0].stamina, drill.sim.params.stamina_max,
+			"Lesson 3: retry restores full stamina")
+	# Attempt 2: sliding too early (before the feed starts) misses, spends stamina, then retry restores full stamina.
+	var miss_sim := drill.sim
+	count = 0
+	while drill.page == Page.LIVE and drill.sim == miss_sim and drill.sim.phase == BadmintonMatch.Phase.SERVE and count < 120:
+		await physics_frame
+		count += 1
+	var stam_before_miss := drill.sim.players[0].stamina
+	# Slide backward (A+Shift) so it misses completely.
+	_set_key(held, KEY_A, true)
+	_set_key(held, KEY_SHIFT, true)
+	await ticks(2)
+	_set_key(held, KEY_SHIFT, false)
+	_set_key(held, KEY_A, false)
+	check(drill.sim.players[0].stamina < stam_before_miss, "Lesson 3: slide still spends real stamina inside simulation")
+	count = 0
+	while drill.page == Page.LIVE and drill.sim == miss_sim and count < 240:
+		await physics_frame
+		count += 1
+	await ticks(2)
+	check(drill.page == Page.LIVE and drill.sim != miss_sim and drill.sim.players[0].stamina == drill.sim.params.stamina_max,
+			"Lesson 3: missed slide replays with stamina restored to max")
+	# Attempt 3: hold D + press Shift at the low feed window -> saves and completes Lesson 3.
+	var save_sim := drill.sim
+	count = 0
+	while drill.page == Page.LIVE and drill.sim == save_sim and drill.sim.phase == BadmintonMatch.Phase.SERVE and count < 120:
+		await physics_frame
+		count += 1
+	count = 0
+	while drill.page == Page.LIVE and drill.sim == save_sim and count < 240:
+		if count == 12:
+			_set_key(held, KEY_D, true)
+			_set_key(held, KEY_SHIFT, true)
+		elif count == 14:
+			_set_key(held, KEY_SHIFT, false)
+			_set_key(held, KEY_D, false)
+		await physics_frame
+		count += 1
+	_release_keys(held)
+	await ticks(2)
+	check(drill.page == Page.RESULT and (drill.get_node("%BreakHeading") as Label).text == BadmintonDrillScreen.SAVE_DONE,
+			"Lesson 3: D+Shift slide save returns shuttle and finishes")
+	await _press(drill.get_node("%Replay"))
+	check(drill.page == Page.LIVE and drill.lesson == BadmintonDrillScreen.Lesson.SAVE and drill.shuttle_index == 0,
+			"Lesson 3: Tập lại replays lesson 3")
+	_release_keys(held)
+	await ticks(1)
+	check(not Input.is_action_pressed(&"bd_left") and not Input.is_action_pressed(&"bd_right")
+			and not Input.is_action_pressed(&"bd_swing") and not Input.is_action_pressed(&"bd_dash"),
+			"Lesson 3: releases all A/D/J/Shift keys")
+	check(_reports.is_empty(), "Lesson 3: reports nothing to server")
+	badminton.close()
+	await ticks(2)
 
 
 ## The result page says what is known of the saving, and never holds Đấu lại back.
