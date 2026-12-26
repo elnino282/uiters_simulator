@@ -594,7 +594,8 @@ func _clean_up(peer_id: int) -> void:
 	_leave(peer_id, true)
 	_names.erase(peer_id)
 	login.forget(peer_id)
-	friends.presence_changed(account)
+	if account != 0:
+		friends.presence_changed(account)
 	moderation.forget(account)
 	piano_mail.forget(peer_id)
 	scores.forget(peer_id)
