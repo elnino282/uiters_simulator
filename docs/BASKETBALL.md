@@ -129,8 +129,8 @@ chờ khi chơi với người → Kết quả. Trận đầu có từng câu nh
 ### 4.1 Luật trận
 - 1v1 nhìn ngang, mỗi người tấn công rổ của đối thủ; Đỏ (ghế 0) tấn công rổ phải. Sàn từ x 20 tới 620, vành ở x 58 và
   582. Camera đứng yên, thấy cả sân.
-- Trận **60 giây** (`match_seconds`). Hết giờ, ai nhiều điểm hơn thắng; hòa thì **hiệp phụ 15 giây**, lặp lại tới khi
-  có người dẫn. Như nhau ở offline và online.
+- Trận **60 giây** (`match_seconds`). Hết giờ, ai nhiều điểm hơn thắng; hòa thì **hiệp phụ 15 giây**, tối đa 3 hiệp phụ;
+  hết 3 hiệp phụ vẫn hòa thì tính hòa. Như nhau ở offline và online.
 - **2 điểm** trong vạch, **3 điểm** khi cách vành từ 190 px trở lên (theo chiều ngang, tính ở chỗ đứng lúc ném). Úp
   rổ 2 điểm. Siêu ném tính theo vạch như ném thường.
 - **Tung bóng** ở giữa sân đầu trận và đầu mỗi hiệp phụ (bóng lên cao 90, tốc 330; hai người đứng cách giữa 30 px).
@@ -362,7 +362,7 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
   dải phím ở y 336–360, "Esc Tạm dừng" góc phải dưới. Đếm 3-2-1 trong lần giao bóng đầu, rồi "Bắt đầu!"; "Hiệp phụ!";
   "Hết giờ!". Bảng tỉ số cao 40 px (Figma 36) để vừa hai dòng chữ Uiters Pixel 16 px.
 - **Hết trận:** đoạn kết chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết trận") dưới chữ "Hết giờ!", "Sát nút!" khi hơn 1 điểm hoặc
-  có hiệp phụ; người xem thấy "HẾT TRẬN".
+  có hiệp phụ; trận hòa sau 3 hiệp phụ hiện "HÒA" cho cả người chơi lẫn người xem (không hiện "Sát nút!"); người xem trận có đội thắng thấy "HẾT TRẬN".
 - **Chữ nổi:** CHẶN!, CƯỚP!, ÚP RỔ!, SIÊU NÉM!, +2 / +3, HOÀN HẢO!, SÁT GIỜ!, HỤT!, CHẶN GHI ĐIỂM!, CHẶN ÚP RỔ!,
   CƯỚP TRÊN KHÔNG!, ĐÂM ĐỔ!, BẮT BÀI!, SIÊU ÚP!; màu nhạt hơn cho đòn hỏng: CƯỚP HỤT!, BỊ BẮT BÀI!. HOÀN HẢO! chỉ hiện cho cú ném của người chơi (người xem thấy cả hai bên).
 - **Âm thanh** (S1, PD-060; `VersusAudio`, `versus_sounds.tres`, 18 âm tự tổng hợp bằng `tools/audio/make_bb_sfx.py`):

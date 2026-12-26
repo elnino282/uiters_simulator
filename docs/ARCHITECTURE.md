@@ -445,9 +445,9 @@ sequenceDiagram
   PKCE: Discord answers `invalid_scope` to the badge scope with a `code_challenge`. If it still answers `invalid_scope`,
   the callback answers 303 to a new authorize URL for `identify` alone (with PKCE, same cookie) and the link goes on
   without badges. The badges end with Ngắt kết nối, and a player linked before gets
-  them by linking again. `_discord_roles(on)` stays on the wire for apps from before 2026-12-17, whose Bật ran the same
-  transaction with `badges_only` (the callback must bring the linked Discord account, else `WRONG_ACCOUNT`). The version
-  check now refuses those apps, so only the tests send it; removing it needs a `NetProtocol.VERSION` bump (PD-082).
+  them by linking again. The old `_discord_roles(on)` RPC was removed in `NetProtocol.VERSION` 35 (PD-082);
+  `ServerDiscord.request_roles()` remains only as an internal helper for tests (`badges_only`: the callback must bring
+  the linked Discord account, else `WRONG_ACCOUNT`).
   The refresh token is not revoked: `ServerDiscordRoles` seals it (`DiscordTokenVault`:
   AES-256-CBC + HMAC-SHA256 under keys derived from the env key, `key_id` names the key) into `discord_role_sync` and
   pushes at once. Every 60 s it reads up to 20 rows not looked at for 10 minutes (`checked_at`) and pushes those whose
