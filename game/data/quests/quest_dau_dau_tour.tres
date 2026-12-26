@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quest_objective.gd" id="1_objective"]
+[ext_resource type="Script" path="res://scripts/data/quest_definition.gd" id="2_quest"]
+[ext_resource type="Resource" path="res://data/dialogue/dau_dau_offer.tres" id="3_offer"]
+[ext_resource type="Resource" path="res://data/dialogue/dau_dau_done.tres" id="4_done"]
+
+[sub_resource type="Resource" id="Objective_toa_a"]
+script = ExtResource("1_objective")
+kind = 1
+target_id = &"loc_toa_a_front"
+description = "Ghé trước sảnh Tòa A"
+
+[sub_resource type="Resource" id="Objective_binh"]
+script = ExtResource("1_objective")
+target_id = &"npc_student_binh"
+description = "Trò chuyện với Bình trước căn tin"
+
+[resource]
+script = ExtResource("2_quest")
+quest_id = &"quest_dau_dau_tour"
+title = "Làm quen khuôn viên UIT"
+giver_id = &"npc_dau_dau"
+auto_start = false
+offer_dialogue = ExtResource("3_offer")
+completed_dialogue = ExtResource("4_done")
+objectives = Array[ExtResource("1_objective")]([SubResource("Objective_toa_a"), SubResource("Objective_binh")])
