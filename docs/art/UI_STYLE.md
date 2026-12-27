@@ -213,9 +213,9 @@ dấu tiếng Việt của nó khó đọc (chủ dự án). Chữ nổi trên s
 - Không có server mà người chơi chọn xem thử: bảng phòng ghi "Ngoại tuyến" và "Không lưu tiến độ".
 - Trên cảm ứng, nút Menu nằm cạnh đồng hồ ở góc trên phải. Dưới màn hình là cần gạt tròn bên trái và nút Tương tác
   hình bàn tay bên phải, với Chat nằm liền bên trái nút Tương tác khi vào phòng. Mở Bản đồ từ Menu.
-- Khi đến gần cửa cạnh thang B ở tầng 1 Tòa C, cụm Tương tác, Nhảy và Chat dịch sang trái để chừa lối ra ở góc phải.
-  Nếu dùng bàn phím, thanh phím tắt cũng dịch sang trái. Nhãn "Ra ngoài" nằm bên trái cửa. Các nút giữ nguyên
-  kích thước và trở về chỗ cũ khi người chơi đi xa hoặc chuyển cảnh.
+- Khi đến gần cửa cạnh thang B ở tầng 1 Tòa C, cụm Tương tác, Nhảy và Chat vẫn ở góc dưới phải.
+  Nút Tương tác đổi nhãn thành "Lên" ở cầu thang và "Ra" ở cửa. Nhãn "Ra ngoài" nằm bên trái cửa.
+  Nếu dùng bàn phím, thanh phím tắt dịch sang trái khi đến gần cửa và trở về chỗ cũ khi đi xa hoặc chuyển cảnh.
 
 ### Mất kết nối (24/11/2026, không có frame Figma)
 

@@ -1252,8 +1252,9 @@ while `transition_locked`), `VersusTouchHud`, `FootballTouchHud` (synced on `Foo
 Football and basketball show latency on the left. Pool places pause below the player strip, above spin and
 turn controls. Piano moves the score and spectators below pause when the inset changes.
 When a level exposes a `corner_exit` (Tòa C, T1 at stair B), `ShellHudWiring`
-uses the hint sensor to move the touch action buttons and desktop key strip left before the door gains focus.
-Leaving hint range or changing levels restores their anchors. Only the exploration HUD enables the floating stick. The home pad accepts presses directly. Elsewhere in the
+uses the hint sensor to move the desktop key strip left before the door gains focus.
+Leaving hint range or changing levels restores the strip. Touch buttons stay anchored to the safe area.
+Only the exploration HUD enables the floating stick. The home pad accepts presses directly. Elsewhere in the
 lower 45% of the safe area's left half, the stick takes unhandled presses after UI controls. The initial press
 sets a neutral origin in window pixels. Beyond one radius the origin follows the thumb. The floating stick sends
 a unit direction from 14% travel while the knob tracks the actual drag. Fixed sticks keep proportional input and

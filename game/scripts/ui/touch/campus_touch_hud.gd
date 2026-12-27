@@ -3,7 +3,7 @@ extends Control
 ## Touch overlay for campus/interior exploration (PD-068): VirtualStick on the bottom-left and action buttons
 ## (Interact/Sprint, Jump and Chat) on the bottom-right and Menu beside the clock.
 
-## The shell moves the whole cluster together when a door occupies this corner.
+## The action cluster stays anchored to the safe area's bottom right, even beside a door.
 @onready var right_buttons: Control = $RightButtons
 @onready var _stick: VirtualStick = %Stick
 @onready var _interact: TouchActionButton = %InteractBtn
