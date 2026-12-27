@@ -764,6 +764,18 @@ func _overlay(w: float, h: float) -> void:
 	var shield := ColorRect.new()
 	shield.color = Color(INK, 0.86)
 	_put(shield, Rect2(0, 0, w, h))
+	if _menu == "withdraw":
+		var width := minf(w - 8, 328)
+		var origin := Vector2((w - width) / 2, (h - 144) / 2).floor()
+		_panel(Rect2(origin, Vector2(width, 144)))
+		_text("Rút khỏi trận này?", Rect2(origin + Vector2(16, 12), Vector2(width - 32, 30)), &"OnlineSubheading")
+		_text("Bạn sẽ về sảnh lớp và không thể vào lại trận đang chơi.",
+				Rect2(origin + Vector2(16, 42), Vector2(width - 32, 34)))
+		var action := Rect2(origin + Vector2(16, 84), Vector2((width - 40) / 2, 44))
+		_button("Quay lại", action, _open.bind(""))
+		action.position.x += action.size.x + 8
+		_button("Xác nhận dừng", action, _race_act.bind(A.RACE_LEAVE), &"OnlinePrimary")
+		return
 	var card := Rect2(maxf(4, w / 2 - 220), 4, minf(w - 8, 440), h - 8)
 	var mid := card.get_center().x
 	if _menu == "ladder":
@@ -774,13 +786,7 @@ func _overlay(w: float, h: float) -> void:
 	_panel(card)
 	_button("Quay lại", Rect2(card.end.x - 108, 10, 100, 44), _open.bind(""))
 	var inner := Rect2(card.position.x + 12, 58, card.size.x - 24, h - 74)
-	if _menu == "withdraw":
-		_text("Rút khỏi trận này?", Rect2(inner.position, Vector2(inner.size.x, 56)), &"OnlineSubheading")
-		_text("Bạn sẽ về sảnh lớp và không thể vào lại trận đang chơi.",
-				Rect2(inner.position + Vector2(0, 56), Vector2(inner.size.x, 52)))
-		_button("Xác nhận dừng", Rect2(mid - 90, inner.position.y + 118, 180, 48), _race_act.bind(A.RACE_LEAVE),
-				&"OnlinePrimary")
-	elif _menu in ["leave", "stop"]:
+	if _menu in ["leave", "stop"]:
 		var stop := _menu == "stop"
 		_clock = _text("", Rect2(card.position.x + 8, 10, 90, 44), &"OnlineSubheading", INK)
 		_clock_ink = INK

@@ -113,10 +113,23 @@ func _withdraw() -> void:
 	_show()
 	await tap_action(&"pause")
 	check_eq(ui._menu, "withdraw", "Back offers withdrawal")
+	await ticks(2)
+	var card := ui._body.find_children("*", "PanelContainer", false, false).back() as Control
+	var back := (_buttons("Quay lại")[0] as Button).get_rect()
+	var confirm := (_buttons("Xác nhận dừng")[0] as Button).get_rect()
+	check(card.size.x <= 340 and card.size.y <= 160 and card.get_rect().get_center() == ui._body.size / 2,
+			"Withdrawal uses a compact, centred card")
+	check(back.size == confirm.size and back.size.y >= 44 and back.position.y == confirm.position.y
+			and back.end.x < confirm.position.x, "Separate equal-sized touch actions share the bottom row")
+	check(card.get_rect().grow(-10).encloses(back) and card.get_rect().grow(-10).encloses(confirm),
+			"Both actions clear the frame")
 	await tap_action(&"cl_answer_1")
 	check(sent.is_empty(), "No input behind the confirmation")
 	await tap_action(&"pause")
 	check_eq(ui._menu, "", "Back cancels")
+	await tap_gui((_buttons("Xin dừng")[0] as Button).get_global_rect().get_center())
+	await tap_gui((_buttons("Quay lại")[0] as Button).get_global_rect().get_center())
+	check(ui._menu == "" and sent.is_empty(), "Quay lại resumes without withdrawing")
 	await tap_gui((_buttons("Xin dừng")[0] as Button).get_global_rect().get_center())
 	race.tick(race.deadline, rng)
 	_show()
