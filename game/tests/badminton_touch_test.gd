@@ -283,6 +283,21 @@ func _test_drill_touch() -> void:
 	await ticks(1)
 	(wiring.screen as Control).get_node("%Drill").pressed.emit()
 	await ticks(2)
+	var picker := wiring.screen as BadmintonLessonMenu
+	check(picker != null, "BadmintonWiring opens BadmintonLessonMenu from Tập trả cầu on touch")
+	for path: String in ["%Lesson1", "%Lesson2", "%Lesson3"]:
+		var lbtn := picker.get_node(path) as Button
+		check(lbtn.size.y >= 44.0 and Rect2(0, 0, 640, 360).encloses(lbtn.get_global_rect()),
+				"Lesson picker %s is >= 44 px tall and inside 640x360 on touch (%s)" % [path, lbtn.get_global_rect()])
+	var cards_rect := (picker.get_node("Cards") as Control).get_global_rect()
+	var back_rect := (picker.get_node("BackPanel") as Control).get_global_rect()
+	var title_rect := (picker.get_node("TitleFrame") as Control).get_global_rect()
+	check(Rect2(0, 0, 640, 360).encloses(cards_rect) and not cards_rect.intersects(back_rect) and not cards_rect.intersects(title_rect),
+			"Lesson picker cards fit 640x360 clear of Back and Title on touch")
+	check((picker.get_node("Cards/Lesson3Card/Row/Text/Line1") as Label).text == BadmintonLessonMenu.LESSON_3_DESC_TOUCH,
+			"Lesson picker mentions Trượt instead of Shift on touch")
+	(picker.get_node("%Lesson1") as Button).pressed.emit()
+	await ticks(2)
 	var drill := wiring.screen as BadmintonDrillScreen
 	check(drill != null and drill.page == BadmintonScreen.Page.LIVE, "BadmintonWiring opens BadmintonDrillScreen from Tập trả cầu")
 	var touch_hud := drill.get_node("%TouchHud") as BadmintonTouchHud
@@ -364,6 +379,8 @@ func _test_drill_touch() -> void:
 	await ticks(1)
 	(wiring.screen as Control).get_node("%Drill").pressed.emit()
 	await ticks(2)
+	((wiring.screen as BadmintonLessonMenu).get_node("%Lesson1") as Button).pressed.emit()
+	await ticks(2)
 	var drill2 := wiring.screen as BadmintonDrillScreen
 	var hud2 := drill2.get_node("%TouchHud") as BadmintonTouchHud
 	_touch_btn(hud2.get_node("%RightBtn") as TouchActionButton, true, 0)
@@ -372,11 +389,107 @@ func _test_drill_touch() -> void:
 	check(Input.is_action_pressed(&"bd_right") and Input.is_action_pressed(&"bd_swing"), "Both touch buttons held before leaving drill")
 	drill2.leave_requested.emit()
 	await ticks(2)
-	check(not Input.is_action_pressed(&"bd_right") and not Input.is_action_pressed(&"bd_swing"),
-			"Leaving drill mid-play releases held bd_right and bd_swing")
+	check(wiring.screen is BadmintonLessonMenu and not Input.is_action_pressed(&"bd_right") and not Input.is_action_pressed(&"bd_swing"),
+			"Leaving drill mid-play returns to lesson picker and releases held bd_right and bd_swing")
+	# Lesson 2 touch completion: RightBtn + SwingBtn drop, then LeftBtn + SwingBtn clear.
+	((wiring.screen as BadmintonLessonMenu).get_node("%Lesson2") as Button).pressed.emit()
+	await ticks(2)
+	var drill_l2 := wiring.screen as BadmintonDrillScreen
+	var hud_l2 := drill_l2.get_node("%TouchHud") as BadmintonTouchHud
+	var r2 := hud_l2.get_node("%RightBtn") as TouchActionButton
+	var l2 := hud_l2.get_node("%LeftBtn") as TouchActionButton
+	var s2 := hud_l2.get_node("%SwingBtn") as TouchActionButton
+	check((drill_l2.get_node("%Status") as Label).text.contains("Phải") and (drill_l2.get_node("%Status") as Label).text.contains("Đánh"),
+			"Lesson 2 touch hint names Phải and Đánh")
+	var drop_sim := drill_l2.sim
+	await _wait_and_touch_combo(drill_l2, drop_sim, r2, s2, 4)
+	check_eq(drill_l2.shuttle_index, 1, "Lesson 2 multi-touch RightBtn + SwingBtn drops into near zone")
+	var clear_sim := drill_l2.sim
+	await _wait_and_touch_combo(drill_l2, clear_sim, l2, s2, 10)
+	check(drill_l2.page == BadmintonScreen.Page.RESULT and not hud_l2.visible,
+			"Lesson 2 multi-touch LeftBtn + SwingBtn clears into deep zone and hides TouchHud")
+	check_eq((drill_l2.get_node("%Stats") as Label).text, BadmintonDrillScreen.PLACE_DONE_LINE_TOUCH,
+			"Lesson 2 Done card uses touch wording")
+	# Lesson 3 touch completion + pause/leave button release for DashBtn.
+	drill_l2.leave_requested.emit()
+	await ticks(2)
+	((wiring.screen as BadmintonLessonMenu).get_node("%Lesson3") as Button).pressed.emit()
+	await ticks(2)
+	var drill_l3 := wiring.screen as BadmintonDrillScreen
+	var hud_l3 := drill_l3.get_node("%TouchHud") as BadmintonTouchHud
+	var r3 := hud_l3.get_node("%RightBtn") as TouchActionButton
+	var d3 := hud_l3.get_node("%DashBtn") as TouchActionButton
+	check((drill_l3.get_node("%Status") as Label).text.contains("Phải") and (drill_l3.get_node("%Status") as Label).text.contains("Trượt"),
+			"Lesson 3 touch hint names Phải and Trượt")
+	# Pause while holding RightBtn + DashBtn releases both.
+	_touch_btn(r3, true, 0)
+	_touch_btn(d3, true, 1)
+	await ticks(1)
+	drill_l3._pause()
+	await ticks(1)
+	check(not hud_l3.visible and not Input.is_action_pressed(&"bd_right") and not Input.is_action_pressed(&"bd_dash"),
+			"Lesson 3 pause hides TouchHud and releases held RightBtn + DashBtn")
+	_touch_btn(r3, false, 0)
+	_touch_btn(d3, false, 1)
+	drill_l3.start()
+	await ticks(1)
+	var save_sim := drill_l3.sim
+	limit = 0
+	while drill_l3.page == BadmintonScreen.Page.LIVE and drill_l3.sim == save_sim and drill_l3.sim.phase == BadmintonMatch.Phase.SERVE and limit < 120:
+		await ticks(1)
+		limit += 1
+	limit = 0
+	while drill_l3.page == BadmintonScreen.Page.LIVE and drill_l3.sim == save_sim and limit < 240:
+		if limit == 12:
+			_touch_btn(r3, true, 0)
+			_touch_btn(d3, true, 1)
+		elif limit == 14:
+			_touch_btn(d3, false, 1)
+			_touch_btn(r3, false, 0)
+		await ticks(1)
+		limit += 1
+	_touch_btn(d3, false, 1)
+	_touch_btn(r3, false, 0)
+	await ticks(2)
+	check(drill_l3.page == BadmintonScreen.Page.RESULT and not hud_l3.visible
+			and not Input.is_action_pressed(&"bd_right") and not Input.is_action_pressed(&"bd_dash"),
+			"Lesson 3 multi-touch RightBtn + DashBtn saves shuttle, finishes and releases buttons")
+	check_eq((drill_l3.get_node("%Stats") as Label).text, BadmintonDrillScreen.SAVE_DONE_LINE_TOUCH,
+			"Lesson 3 Done card uses touch wording")
 	wiring.close()
 	host.queue_free()
 	await ticks(1)
+
+
+func _wait_and_touch_combo(drill: BadmintonDrillScreen, sim_ref: BadmintonMatch, dir_btn: TouchActionButton, swing_btn: TouchActionButton, delay_ticks: int) -> void:
+	var count := 0
+	var hit_window := false
+	while drill.page == BadmintonScreen.Page.LIVE and drill.sim == sim_ref and count < 600:
+		var pts: PackedVector2Array = drill.sim.forecast().points
+		for i in range(drill.sim.params.windup_ticks, mini(drill.sim.params.windup_ticks + drill.sim.params.active_ticks, pts.size())):
+			if drill.sim.in_reach(0, pts[i]):
+				hit_window = true
+				break
+		if hit_window:
+			break
+		await ticks(1)
+		count += 1
+	if not hit_window:
+		return
+	for _d in delay_ticks:
+		if drill.page != BadmintonScreen.Page.LIVE or drill.sim != sim_ref:
+			return
+		await ticks(1)
+	_touch_btn(dir_btn, true, 0)
+	_touch_btn(swing_btn, true, 1)
+	await ticks(1)
+	_touch_btn(swing_btn, false, 1)
+	count = 0
+	while drill.page == BadmintonScreen.Page.LIVE and drill.sim == sim_ref and count < 600:
+		await ticks(1)
+		count += 1
+	_touch_btn(dir_btn, false, 0)
+	await ticks(2)
 
 
 func _test_safe_area_non_cumulative() -> void:

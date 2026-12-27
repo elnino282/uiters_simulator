@@ -276,12 +276,22 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
   chuyển app thì trận tự tạm dừng và nhả mọi phím. Esc trong trận mở màn tạm dừng dùng chung.
   Các màn kế thừa khung đối kháng (`versus_*`), nền là sân cầu lông. Màn **Sân cầu lông** có ba hàng cho đấu với máy,
   chơi với người và hướng dẫn. Hai nút **Tập trả cầu** và **Cách chơi** nằm cạnh nhau ở hàng cuối.
-- **Bài 1 · Di chuyển và trả cầu** (`BadmintonDrillScreen`, mở từ nút **Tập trả cầu** trên thẻ Cách chơi ở cả hai sân):
-  hiển thị tiến độ `Quả 1 / 2` và `Quả 2 / 2` cùng chỉ dẫn ngắn theo thiết bị (bàn phím hoặc nút chạm `BadmintonTouchHud`).
-  Quả 1 rơi trong tầm đứng tại chỗ kèm vòng vàng quanh cầu khi bấm là trúng; quả 2 rơi lệch vài bước, bỏ vòng vàng và nhắc
-  tự chạy tới rồi căn nhịp đánh. Đánh hụt hoặc không qua lưới thì phát lại đúng quả và giữ phản hồi lý do hụt. Hoàn thành
-  mở thẻ **Vào trận máy Dễ** / **Tập lại** / **Quay lại**; thoát giữa bài bằng Esc/Tạm dừng nhả toàn bộ nút chạm và vào lại
-  bắt đầu từ quả 1. Chạy offline: không mở lượt trên server, không ĐRL, không lưu sao.
+- **Menu chọn bài tập** (`BadmintonLessonMenu`, mở từ nút **Tập trả cầu** ở cả hai sân; nút **Cách chơi** vẫn giữ riêng
+  trên màn Sân cầu lông): chọn tự do bất kỳ bài nào trong 3 bài offline (không mở lượt trên server, không ĐRL, không lưu
+  sao). **Tập lại** mở lại đúng bài hiện tại; **Quay lại** hoặc Esc/thoát giữa bài về menu chọn bài; nút Back/Esc ở menu
+  chọn bài về menu sân; hoàn tất vẫn có **Vào trận máy Dễ**.
+  - **Bài 1 · Di chuyển và trả cầu:** tiến độ `Quả 1 / 2` và `Quả 2 / 2` cùng chỉ dẫn ngắn theo thiết bị (bàn phím hoặc
+    `BadmintonTouchHud`). Quả 1 rơi trong tầm đứng tại chỗ kèm vòng vàng quanh cầu; quả 2 rơi lệch vài bước, bỏ vòng vàng
+    và nhắc tự chạy tới rồi căn nhịp đánh. Hụt hoặc không qua lưới thì phát lại đúng quả và giữ phản hồi lý do hụt.
+  - **Bài 2 · Bỏ nhỏ và phông cầu:** bước 1 tập giữ hướng về lưới (`D` / `Phải`) khi đánh để bỏ nhỏ vào vùng mục tiêu gần
+    lưới (`x = 320–460`); bước 2 tập giữ hướng ra sau (`A` / `Trái`) khi đánh để phông cầu vào vùng cuối sân (`x = 465–576`).
+    Vùng mục tiêu và nhãn được vẽ trên sân (đặt cao hơn cụm nút cảm ứng mobile). Chỉ qua bước khi mô phỏng ghi nhận đúng
+    kiểu cú (`drop`/`net_shot` cho bước 1, `clear` cho bước 2) và cầu qua lưới rơi trong vùng mục tiêu; đánh thường, hụt
+    hoặc sai vùng thì hiện phản hồi ngắn và phát lại bước đó.
+  - **Bài 3 · Trượt cứu cầu:** quả phát thấp lặp lại (`put_in_play`, `(360, 220)`, `(-340, 80)`), ngoài tầm vung vợt đứng
+    tại chỗ nhưng cứu được bằng cú trượt. Chỉ qua bài khi mô phỏng ghi nhận cú trượt cứu cầu (`save`) và trả qua lưới hợp
+    lệ; đánh thường, trượt hụt hoặc không chạm cầu đều phát lại. Mỗi lần thử lại đưa thể lực về mức khởi đầu để không phải
+    đứng chờ, còn chi phí trượt trong mô phỏng và trận đấu thường giữ nguyên.
 - **Mã:** `BadmintonWiring` (điều phối, như `FootballWiring`), `BadmintonVersusScreen` (màn trận, kế thừa màn chơi
   thử), nhánh `&"badminton"` trong `GameShell`.
 - **Lưu kết quả:** khi online, mỗi trận gửi lên server là `badminton_npc` (`BadmintonScoreGame`): người chơi phải
@@ -353,7 +363,7 @@ chế độ tại cùng sân trong cùng phòng. Trận riêng và trận xếp 
 ## 8. Chưa có và việc tiếp theo
 
 - Chưa mở khóa đối thủ theo sao: cả ba mức mở sẵn.
-- Chưa có: Học chơi từng bài (hiện có trang Cách chơi và Tập trả cầu).
+- Chưa có: thêm bài tập nâng cao ngoài 3 bài hiện có (menu chọn bài gồm 3 bài đã sẵn sàng).
 - Online (mục 7d) chưa có chế độ xem trận.
 - Art mới ở mức bản nháp (mục 7b): chờ chủ dự án xem, rồi mới chỉnh tay và đổi manifest sang `approved`.
 
@@ -365,8 +375,8 @@ chế độ tại cùng sân trong cùng phòng. Trận riêng và trận xếp 
 | `badminton_ai_test` | Ba mức, cùng seed cùng trận, trả giao cầu ở cả hai ghế, chọn cú đánh, bỏ cầu ra ngoài và cầu mắc lưới, dự báo khớp đường bay, mức cao hơn thắng |
 | `badminton_balance_test` | Độ dài rally, tỉ lệ cú đánh, cách kết thúc điểm, mọi trận đều kết thúc, máy có trượt cứu cầu, bấm loạn thua đánh đúng nhịp, không lối chơi nào áp đảo |
 | `badminton_prototype_test` | Phím (năm action), bảng art khớp với số liệu trận, tư thế và vợt theo từng cú đánh, cú trượt, thanh thể lực, tiếng hụt và mệt, lưới rung, luồng chọn → trận → tạm dừng → kết quả → đấu lại, lưu sao, lời hô và lời nhắc, vợt tới đúng cầu ở mọi chỗ chạm, cú đập không nhảy cóc sau hit-stop, bấm lại trong một tick, rời cửa sổ, phần hình không đổi trận đấu |
-| `badminton_campus_test` | Hai điểm vào trên campus, luồng menu dùng chung, Tập trả cầu, trận, tạm dừng, kết quả, trạng thái lưu, báo cáo trận, luật lưu điểm của server |
-| `badminton_touch_test` | `BadmintonTouchHud` (←/→/Đánh/Nhảy/Trượt/II), điều khiển `bd_*` thật, chống kẹt nút khi pause/kết thúc/rời app, `BadmintonHowTo` chạm, safe-area và giữ nguyên bản PC |
+| `badminton_campus_test` | Hai điểm vào trên campus, luồng menu dùng chung, menu chọn bài và cả 3 bài tập offline (thử sai/đúng, bàn phím A/D/J/Shift qua InputMap), trận, tạm dừng, kết quả, trạng thái lưu, báo cáo trận, luật lưu điểm của server |
+| `badminton_touch_test` | `BadmintonTouchHud` (←/→/Đánh/Nhảy/Trượt/II), điều khiển `bd_*` thật, menu chọn bài trên mobile và hoàn thành cả 3 bài bằng multi-touch, chống kẹt nút khi pause/kết thúc/thoát bài/rời app, `BadmintonHowTo` chạm, safe-area và giữ nguyên bản PC |
 | `badminton_netcode_test` | Snapshot khôi phục trận đúng từng bit, bỏ cuộc, phòng chờ, client khớp server từng tick trên mạng sạch, dự đoán với trễ 100/200 ms và mất gói, cả trận do hai máy đấu qua đường truyền giả, cầu và đối thủ không nhảy sau cú đánh của đối thủ và chip đo đúng độ trễ ở 150/300 ms, rời trận là thua, giữ ghế khi rớt mạng (trận đứng yên, vào lại, đếm trước khi đánh tiếp, hết giờ một lần hay cộng dồn thì thua, cả hai vắng thì đợi, cả hai hết giờ mới hủy), phím tới trễ chỉ kể một lần, cân bằng độ trễ, không đứng hình khi chờ điểm, hàng đợi phím, mạng đứng |
 | `badminton_online_test` | Server thật: mở phòng chờ ở sân, bắt đầu, phím tới server, lưu trận `badminton`, ĐRL, rời trận là thua, rớt mạng giữ ghế và vào lại trận, lưu hỏng; trong shell: thẻ Bạn bè 1v1, phòng chờ, trận, tạm dừng không dừng trận, kết quả, Đấu lại, mất kết nối rồi vào lại trận |
 | `tests/test_side_view_art.py` (Python) | Sprite trên đĩa đúng với script vẽ, bảng sân và bảng khung nhân vật đúng bố cục |

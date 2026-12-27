@@ -93,6 +93,9 @@ var practice: bool = false
 ## Whether the ring and the touch's word are on show.
 var in_reach: bool = false
 var touch_cue: bool = false
+## Optional floor target zone [from_x, to_x] on the far half for practice drills (hidden when x < 0).
+var target_zone := Vector2(-1.0, -1.0)
+var target_label: String = ""
 ## Draw-only shifts of the shuttle and of each seat's athlete from where the match has them (an online match fades a
 ## late snapshot's correction with them, NET-05); zero otherwise.
 var shuttle_offset := Vector2.ZERO
@@ -511,6 +514,15 @@ func _draw() -> void:
 	draw_texture_rect_region(art.part_texture("net_back"), Rect2(VersusArt.vector(net.get("position", [0, 0])), net_region.size), net_region)
 	if sim == null:
 		return
+	if target_zone.x >= 0.0 and target_zone.y > target_zone.x:
+		var z_x := roundf(target_zone.x)
+		var z_w := roundf(target_zone.y - target_zone.x)
+		draw_rect(Rect2(z_x, BadmintonMatch.FLOOR - 4.0, z_w, 8.0), Color(GOLD, 0.28))
+		draw_rect(Rect2(z_x, BadmintonMatch.FLOOR - 4.0, z_w, 2.0), GOLD)
+		draw_rect(Rect2(z_x, BadmintonMatch.FLOOR - 10.0, 2.0, 14.0), GOLD)
+		draw_rect(Rect2(z_x + z_w - 2.0, BadmintonMatch.FLOOR - 10.0, 2.0, 14.0), GOLD)
+		draw_line(Vector2(z_x + 1.0, 246.0), Vector2(z_x + 1.0, BadmintonMatch.FLOOR - 10.0), Color(GOLD, 0.45), 1.0)
+		draw_line(Vector2(z_x + z_w - 1.0, 246.0), Vector2(z_x + z_w - 1.0, BadmintonMatch.FLOOR - 10.0), Color(GOLD, 0.45), 1.0)
 	for athlete in athletes:
 		art.draw_part(self, "athlete_shadow", 0, Vector2(athlete.position.x, BadmintonMatch.FLOOR))
 	if sim.phase == Phase.RALLY:
@@ -561,6 +573,12 @@ func _draw_fx() -> void:
 	var theme := ThemeDB.get_project_theme()
 	if theme != null and theme.default_font != null:
 		font = theme.default_font
+	if target_zone.x >= 0.0 and not target_label.is_empty():
+		var z_w := font.get_string_size(target_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var z_cx := clampf((target_zone.x + target_zone.y) * 0.5, z_w * 0.5 + 8.0, BadmintonMatch.WIDTH - z_w * 0.5 - 8.0)
+		var z_at := Vector2(z_cx - z_w * 0.5, 240.0).round()
+		fx_node.draw_string_outline(font, z_at, target_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 4, INK)
+		fx_node.draw_string(font, z_at, target_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, GOLD)
 	if touch_cue and callout_age >= CALLOUT_TICKS / 2:
 		var cue_width := font.get_string_size(TOUCH_CUE, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		var cue_at := (sim.players[coached_seat].chest() - Vector2(cue_width * 0.5, TOUCH_CUE_LIFT)).round()

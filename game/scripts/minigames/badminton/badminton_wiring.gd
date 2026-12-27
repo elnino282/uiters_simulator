@@ -24,6 +24,7 @@ signal notice(text: String)
 const SCENE_DIR := "res://scenes/minigames/badminton/"
 const MODE_MENU := SCENE_DIR + "badminton_mode_menu.tscn"
 const HOW_TO := SCENE_DIR + "badminton_how_to.tscn"
+const LESSON_MENU := SCENE_DIR + "badminton_lesson_menu.tscn"
 const DRILL := SCENE_DIR + "badminton_drill.tscn"
 const MATCH := SCENE_DIR + "badminton_versus.tscn"
 const RESULT := SCENE_DIR + "badminton_result.tscn"
@@ -126,8 +127,16 @@ func _show_modes() -> void:
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", close)
 	menu.connect(&"tutorial_chosen", _read_how_to)
-	menu.connect(&"drill_chosen", _start_drill)
+	menu.connect(&"drill_chosen", _show_lessons)
 	menu.call(&"focus_default")
+
+
+## Lesson picker opened from Tập trả cầu on both courts; back returns to the court's mode menu.
+func _show_lessons() -> void:
+	var picker := _show(LESSON_MENU) as BadmintonLessonMenu
+	picker.lesson_chosen.connect(_start_drill)
+	picker.back_requested.connect(_show_modes)
+	picker.focus_default()
 
 
 ## Cách chơi from its card: the page to read, with only the way back.
@@ -153,12 +162,12 @@ func _play(level: StringName) -> void:
 	_start_match()
 
 
-## Tập trả cầu: two shuttles to send back; then the Dễ computer, again, or back to Kiểu đấu. No round is opened.
-func _start_drill() -> void:
+## Offline practice lessons: replay stays on the same lesson, leave returns to the lesson picker, Continue starts Dễ.
+func _start_drill(lesson_id: int = BadmintonDrillScreen.Lesson.RETURN) -> void:
 	var drill := _open_court(DRILL) as BadmintonDrillScreen
 	drill.match_requested.connect(_play.bind(&"easy"))
-	drill.leave_requested.connect(_show_modes)
-	drill.begin_drill()
+	drill.leave_requested.connect(_show_lessons)
+	drill.begin_drill(lesson_id)
 
 
 ## A match or drill screen on show, with this device's settings and the player's look.
@@ -200,7 +209,7 @@ func _show_result(summary: Dictionary) -> void:
 	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", close)
-	MatchEntry.offer_next(result, SETTINGS_SECTION, summary, report, _play, _start_drill, "Tập trả cầu")
+	MatchEntry.offer_next(result, SETTINGS_SECTION, summary, report, _play, _show_lessons, "Tập trả cầu")
 	result.call(&"focus_default")
 
 
