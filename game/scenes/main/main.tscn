@@ -2557,7 +2557,7 @@ metadata/asset_id = "c_e_link_props_v01:bed_0"
 metadata/note = "Sort the southeast retaining wall along its diagonal, independently of the north bed. All pieces keep the original bed_0 atlas placement and footprint."
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed0"]
-z_index = -1
+z_index = -2
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-5, -395)
@@ -2873,7 +2873,7 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:bed_2"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed2"]
-z_index = -1
+z_index = -2
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-20, -44)
@@ -2890,7 +2890,7 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:bed_3"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed3"]
-z_index = -1
+z_index = -2
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-13, -34)
@@ -2907,7 +2907,7 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:bed_4"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed4"]
-z_index = -1
+z_index = -2
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-12, -33)
@@ -2924,7 +2924,7 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:bed_5"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed5"]
-z_index = -1
+z_index = -2
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-12, -33)
@@ -3017,7 +3017,7 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:planter_3"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Planter3"]
-z_index = -1
+z_index = -2
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-60, -76)

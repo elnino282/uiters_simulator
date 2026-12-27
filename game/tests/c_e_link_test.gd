@@ -111,6 +111,17 @@ func _test_plaza_depth() -> void:
 		var bed := _link().get_node(id) as StaticBody2D
 		var sprite := bed.get_node("Sprite2D") as Sprite2D
 		check(bed.z_index + sprite.z_index < player.z_index, "%s leaves the player visible on the plaza" % id)
+	# Both the planter rim and the long diagonal border used to cut through these trees.
+	var beds := {
+		"Bed2": "9256628f", "Bed3": "732e0da8", "Bed4": "df3fc7d1",
+		"Bed5": "5b086c25", "Planter3": "78f3515c",
+	}
+	var border := _link().get_node("Bed0/Sprite2D") as Sprite2D
+	for id: String in beds:
+		var tree := main.get_node("World/Trees/Tree_tree_" + beds[id]) as Node2D
+		var bed := _link().get_node(id + "/Sprite2D") as Sprite2D
+		check(tree.z_index > maxi(bed.z_index, border.z_index) and tree.z_index < player.z_index,
+				"%s draws above the planters and behind the player" % tree.name)
 
 
 ## The grass side by the lamp and the terrace side must see opposite faces of the same diagonal.
