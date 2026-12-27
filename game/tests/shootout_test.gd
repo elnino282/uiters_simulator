@@ -27,11 +27,11 @@ const COURTS := {
 	&"loc_basketball_court_3": Rect2(-1866, -2142, 253, 247),
 }
 const MENU_TEXT := {
-	"BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Sân bóng rổ", "ShootoutCard/Rows/Title": "Ném bóng",
-	"ShootoutCard/Rows/Line1": "Kéo lên phía rổ · thả để ném", "ShootoutCard/Rows/Line2": "Từ giây 20 rổ di động · thêm +1",
-	"%PlayShootout": "Arcade · 60 giây", "%PlayPractice": "Luyện tập", "VersusCard/Rows/Title": "Đối kháng",
-	"VersusCard/Rows/Line1": "1v1 · nhìn ngang · 2 rổ", "VersusCard/Rows/Line2": "60 giây · 2/3 điểm · Siêu ném",
-	"VersusCard/Rows/Line3": "Đấu NPC hoặc người trong phòng", "%PlayVersus": "Chọn mức, chơi với người",
+	"BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Sân bóng rổ", "Cards/ShootoutCard/Rows/Title": "Ném bóng",
+	"Cards/ShootoutCard/Rows/Line1": "Kéo lên phía rổ · thả để ném", "Cards/ShootoutCard/Rows/Line2": "Từ giây 20 rổ di động · thêm +1",
+	"%PlayShootout": "Arcade · 60 giây", "%PlayPractice": "Luyện tập", "Cards/VersusCard/Rows/Title": "Đối kháng",
+	"Cards/VersusCard/Rows/Line1": "1v1 · nhìn ngang · 2 rổ", "Cards/VersusCard/Rows/Line2": "60 giây · 2/3 điểm · Siêu ném",
+	"Cards/VersusCard/Rows/Line3": "Đấu NPC hoặc người trong phòng", "%PlayVersus": "Chọn mức, chơi với người",
 }
 const HUD_TEXT := {"%Score": "0", "%Caption": "Kỷ lục —", "%Clock": "1:00"}
 const PAUSE_TEXT := {"Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%Replay": "Chơi lại", "%Leave": "Rời sân",
@@ -795,7 +795,7 @@ func _test_daily() -> void:
 	menu.set_touch_enabled(true)
 	await ticks(1)
 	_check_screen(menu, {}, "Menu, touch")
-	check(menu.get_node("ShootoutCard").size.y <= 244.0, "and the card keeps its size (%s)" % menu.get_node("ShootoutCard").size)
+	check(menu.get_node("Cards/ShootoutCard").size.y <= 244.0, "and the card keeps its size (%s)" % menu.get_node("Cards/ShootoutCard").size)
 	basketball.close()
 	day[0] = 20446
 	menu = await _open_menu()

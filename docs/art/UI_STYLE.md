@@ -336,6 +336,7 @@ Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đa
   `ScoreChip` ("Kỷ lục: 41 điểm", "Sắp có"), nút ở đáy. Thẻ Ném bóng có thêm "Top tuần: tên · N điểm" và "Đang xem: N
   người" (`OnlineMeta`, G6b; offline "Ngoại tuyến · điểm không lưu"), "Arcade · 60 giây" (`OnlinePrimary`) và "Luyện tập"
   (`OnlineButton`). Đối kháng khóa đến G8.
+  Hai thẻ luôn cao bằng nhau: khi nút cảm ứng 44 px cần thêm chỗ, cả hai cùng giãn lên trên, đáy giữ ở y 320.
 - **Ném bóng** (17:38): góc nhìn ném kiểu Basketball FRVR, theo ảnh sân bóng rổ sau Tòa C (chủ dự án gửi 16/11).
   - **Khung hình:** đường chân trời y 120; bóng to (bán kính khoảng 25 px) ở giữa đáy, y khoảng 290; rổ ở khoảng
     y 125, lệch sang bên theo vị trí ném (camera chỉ trượt, không xoay, nên biên cuối sân, lối đi, bảng rổ và chân tòa

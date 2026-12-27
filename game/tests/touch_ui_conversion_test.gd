@@ -817,6 +817,37 @@ func _check_touch_back_center(menu: Control) -> void:
 	check(absf(delta.x) <= 0.5 and absf(delta.y) <= 0.5, "%s centers the touch back label (offset %s)" % [menu.name, delta])
 
 
+## Sân bóng rổ: the cards end together and their buttons line up, also online, where Ném bóng has one more line than
+## Đối kháng and the taller touch buttons need more than the desktop card.
+func _test_court_menu_cards(court: CourtMenu) -> void:
+	var play := court.get_node("%PlayShootout") as Control
+	var left := play.get_node("../..") as Control
+	var right := court.get_node("%PlayNow/../..") as Control
+	court.show_elo(1200)
+	court.show_board({"week": {"top": [{"name": "Mo Quynh", "score": 35}]}, "watching": 0})
+	for online: bool in [true, false]:
+		court.show_online(online)
+		for touch: bool in [true, false]:
+			court.set_touch_enabled(touch)
+			await ticks(2)
+			var what := "Court menu (%s, %s)" % ["touch" if touch else "desktop", "online" if online else "offline"]
+			var a := left.get_global_rect()
+			var b := right.get_global_rect()
+			check(a.position.y == b.position.y and a.end.y == b.end.y, "%s: both cards have the same top and bottom (%s, %s)" % [what, a, b])
+			check_eq(a.end.y, 320.0, "%s: the cards end above the court's line" % what)
+			for row: Array in [["%PlayShootout", "%PlayNow"], ["%PlayDaily", "%PlayVersus"], ["%PlayPractice", "%PlayVersus"]]:
+				var first := (court.get_node(row[0]) as Control).get_global_rect()
+				var second := (court.get_node(row[1]) as Control).get_global_rect()
+				check(first.position.y == second.position.y and first.end.y == second.end.y,
+						"%s: %s lines up with %s (%s, %s)" % [what, row[0], row[1], first, second])
+				check_eq(first.size.y, 44.0 if touch else 33.0, "%s: height of %s" % [what, row[0]])
+			for path: String in ["BackPanel", "TitleFrame"]:
+				var top := (court.get_node(path) as Control).get_global_rect()
+				check(not top.intersects(a) and not top.intersects(b), "%s: the cards stay clear of %s" % [what, path])
+			if not touch:
+				check_eq([a, b], [Rect2(77, 78, 234, 242), Rect2(328, 78, 234, 242)], "%s: the cards of Figma 61:49" % what)
+
+
 func _test_shootout_and_versus_menus() -> void:
 	var local := LocalSettings.new(TEST_SETTINGS)
 	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
@@ -825,6 +856,7 @@ func _test_shootout_and_versus_menus() -> void:
 	court.set_touch_enabled(true)
 	await ticks(1)
 	_check_touch_back_center(court)
+	await _test_court_menu_cards(court)
 	court.get_parent().free()
 
 	var shootout := (load("res://scenes/minigames/basketball/shootout.tscn") as PackedScene).instantiate() as ShootoutScreen
