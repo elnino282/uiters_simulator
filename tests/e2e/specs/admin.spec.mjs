@@ -26,7 +26,7 @@ test('the owner logs in to the admin page and finds a player', { tag: '@nightly'
 		await expect(owner.page.locator('#app')).toBeVisible();
 		await expect(owner.page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible();
 
-		await owner.page.getByRole('link', { name: 'Người chơi' }).click();
+		await owner.page.getByRole('link', { name: 'Người chơi', exact: true }).click();
 		const found = owner.page.locator('[data-scroll=players] a.item .title');
 		await expect(found).toHaveCount(2);
 		await owner.page.getByRole('searchbox').fill('nguoi');
