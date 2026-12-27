@@ -104,14 +104,20 @@ func _test_props() -> void:
 	check(hidden > 0, "Parts hidden behind Tòa E keep their collision without a sprite")
 
 
-## Low beds and the two umbrellas bordering the narrow path must leave the player visible.
+## The plaza's overhead parts cover the player. Pots, trunks and poles sort at ground level.
 func _test_plaza_depth() -> void:
 	var player := main.get_node("World/Player") as Node2D
-	for id: String in ["Bed0", "Bed2", "Bed3", "Bed4", "Bed5", "Bed6", "Planter2", "Planter3", "Umbrella0", "Umbrella1"]:
+	for id: String in ["Bed0", "Planter2", "Planter3"]:
 		var bed := _link().get_node(id) as StaticBody2D
 		var sprite := bed.get_node("Sprite2D") as Sprite2D
 		check(bed.z_index + sprite.z_index < player.z_index, "%s leaves the player visible on the plaza" % id)
-	# Both the planter rim and the long diagonal border used to cut through these trees.
+	check(main.get_node("World").y_sort_enabled and main.get_node("World/Trees").y_sort_enabled,
+			"The plaza trees sort with actors")
+	for i in 6:
+		_check_overhead(_link().get_node("Umbrella%d" % i), player, "Pole")
+	var low := _link().get_node("Bed6") as StaticBody2D
+	check(low.z_index + low.get_node("Sprite2D").z_index == player.z_index,
+			"The planter beside the west umbrella covers feet behind its rim")
 	var beds := {
 		"Bed2": "9256628f", "Bed3": "732e0da8", "Bed4": "df3fc7d1",
 		"Bed5": "5b086c25", "Planter3": "78f3515c",
@@ -119,9 +125,32 @@ func _test_plaza_depth() -> void:
 	var border := _link().get_node("Bed0/Sprite2D") as Sprite2D
 	for id: String in beds:
 		var tree := main.get_node("World/Trees/Tree_tree_" + beds[id]) as Node2D
+		_check_overhead(tree, player, "Trunk")
 		var bed := _link().get_node(id + "/Sprite2D") as Sprite2D
-		check(tree.z_index > maxi(bed.z_index, border.z_index) and tree.z_index < player.z_index,
-				"%s draws above the planters and behind the player" % tree.name)
+		check(tree.z_index > border.z_index and (bed.z_index < tree.z_index or bed.global_position.y < tree.global_position.y),
+				"%s keeps the trunk above the planter and the diagonal border" % tree.name)
+		if id != "Planter3":
+			var pot := bed.get_parent() as StaticBody2D
+			var footprint := pot.get_node("Footprint") as CollisionPolygon2D
+			check(pot.y_sort_enabled and pot.z_index + bed.z_index == player.z_index
+					and Geometry2D.is_point_in_polygon(footprint.to_local(bed.global_position), footprint.polygon),
+					"%s changes depth inside its footprint, away from the path" % id)
+			check(Geometry2D.is_point_in_polygon(footprint.to_local(tree.global_position), footprint.polygon)
+					and not AreaChecks.is_free(main.get_world_2d().direct_space_state, tree.global_position),
+					"%s blocks the ground at the foot of the tree" % id)
+
+
+func _check_overhead(body: Node2D, player: Node2D, support: String) -> void:
+	var top := body.get_node("Sprite2D") as Sprite2D
+	var base := body.get_node_or_null(support) as Sprite2D
+	check(body.z_index + top.z_index > player.z_index, "%s covers the player from above" % body.name)
+	check(base != null and body.z_index + base.z_index == player.z_index, "%s sorts its support with actors" % body.name)
+	if base != null:
+		check(top.texture == base.texture and top.region_enabled and base.region_enabled
+				and base.region_rect.position == top.region_rect.position + Vector2(0, top.region_rect.size.y)
+				and base.region_rect.size.x == top.region_rect.size.x and base.offset.y + base.region_rect.size.y == 0
+				and base.offset == top.offset + Vector2(0, top.region_rect.size.y),
+				"%s has no gap between its top and support" % body.name)
 
 
 ## The grass side by the lamp and the terrace side must see opposite faces of the same diagonal.

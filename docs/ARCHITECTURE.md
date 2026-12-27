@@ -739,8 +739,10 @@ along each cross-section. The stage's planted rim
 wraps around its north and east sides and uses a separate collision footprint.
 The nine benches flank the north-east walkway mouth along the circular paving edge (`r ~ 113 px`) and use the campus `BenchSeats` wiring (PD-087).
 
-**Y-sort and occlusion.** `World` is Y-sorted; the player, NPCs, trees, props and building uppers sort against each
-other. Buildings are split into a base layer under the player and Y-sorted upper slices (PD-024…PD-030, PD-118). Walk-under
+**Y-sort and occlusion.** `World` sorts the player, NPCs, trees, props and building uppers by Y.
+On the C–E terrace, umbrella tops and the five planter tree crowns draw above actors. Poles, trunks and the
+individual pots sort with actors, with each pot's sprite pivot just behind its trunk inside the existing footprint.
+Buildings are split into a base layer under the player and Y-sorted upper slices (PD-024…PD-030, PD-118). Walk-under
 roofs sit at `z_index = 1` and fade through `CanopyFade` (PD-027). `BuildingOcclusionController`
 (`scripts/world/building_occlusion_controller.gd`) opens a dithered pixel window in building uppers that cover the
 player, and `PlayerSilhouette` draws a rim over occluders (PD-073). It tests the opaque pixels of a sprite's picture,
