@@ -3,7 +3,7 @@ extends RefCounted
 ## The online screens before and between rooms (G3, PD-088), created by the shell. Once the client connects the login
 ## screen holds the controls (MENU), unless a saved session or a lost connection being picked up logs in by itself;
 ## the room screen follows until a room is joined. Đăng xuất (room screen, Cài đặt) ends the session and goes to the
-## title screen; Đổi phòng (Cài đặt) opens the room screen over the game, with Quay lại. The shell keeps the account's
+## login screen. Đổi phòng (Cài đặt) opens the room screen over the game, with Quay lại. The shell keeps the account's
 ## look and the character creator, and goes on through enter() or enter_first_room().
 ## Fewer presses into the game (ONB-02, owner 2026-12-11): a new account goes from the character creator straight into
 ## the shared room, and a remembered login straight back into its last room (SessionWiring.last_room); a refused join
@@ -15,6 +15,9 @@ extends RefCounted
 ## later still counts. A locked account (NetClient.account_locked, OPS-02) gets LockedScreen over everything, however it
 ## was found out: at the login, a saved session, a lost connection being picked up or in the middle of a game. The
 ## remembered login is forgotten, so that another account can log in from there. Cài đặt on the login and room screens opens the settings page over them (MENU-03).
+
+signal login_requested
+signal title_requested
 
 enum Wait { NONE, LOGIN, SESSION, ROOM, PROFILE }
 
@@ -36,8 +39,6 @@ var connection: ConnectionWiring
 var in_room: Callable
 ## Updates the bottom HUD after the room screen opens or closes over the game: () -> void.
 var refresh_hud: Callable
-## Where Đăng xuất goes; tests clear it to stay in the shell.
-var logout_scene: String = PauseMenu.TITLE_SCENE
 ## The account's display name: the room screen opens with it and a join or a new room sends it.
 var display_name: String = ""
 ## The character creator (set by the shell through bind_character()).
@@ -243,20 +244,23 @@ func _on_join_refused(reason: RoomRules.Refusal) -> void:
 	room_screen.show_refusal(reason)
 
 
-## Đăng xuất (Cài đặt or the room screen): the session ends on the server and on this device (PD-088), then the title
+## Đăng xuất (Cài đặt or the room screen): the session ends on the server and on this device (PD-088), then the login
 ## screen (there is no local save, PD-048). The server closes the connection; after LOGOUT_WAIT this closes it anyway.
 func logout() -> void:
 	await _leave_for_good(net.logout)
+	login_requested.emit()
 
 
 ## Đăng xuất mọi nơi (Cài đặt, SEC-L2): the server ends every session of the account, then as a logout.
 func logout_everywhere() -> void:
 	await _leave_for_good(net.logout_everywhere)
+	login_requested.emit()
 
 
-## Xóa tài khoản (Cài đặt, PD-100): the server erases the account, then as a logout.
+## Xóa tài khoản (Cài đặt, PD-100): the server erases the account, then return to the title.
 func delete_account() -> void:
 	await _leave_for_good(net.delete_account)
+	title_requested.emit()
 
 
 func _leave_for_good(ask_server: Callable) -> void:
@@ -268,8 +272,6 @@ func _leave_for_good(ask_server: Callable) -> void:
 	while net.is_online() and Time.get_ticks_msec() < deadline:
 		await tree.process_frame
 	net.disconnect_from_server()
-	if not logout_scene.is_empty():
-		tree.change_scene_to_file(logout_scene)
 
 
 ## Forgets the remembered login on this device; the next one asks which account.

@@ -115,8 +115,6 @@ var welcome: WelcomeWiring
 var returning: ReturnWiring
 ## Top/bottom HUD visibility, touch UI sync and safe-area positioning (PD-018, PD-068).
 var hud: ShellHudWiring
-## Where Đăng xuất goes; tests clear it to stay in the shell (read once, when the shell is ready).
-var logout_scene: String = PauseMenu.TITLE_SCENE
 var player_card: PlayerCardWiring
 ## Chào with one press to whoever stands near (PX-27).
 var greet: GreetWiring
@@ -154,7 +152,9 @@ func _ready() -> void:
 	net.logged_in.connect(_on_logged_in)
 	session = SessionWiring.new(net, LocalSettings.new(settings_path), persist_session, AndroidSignIn.find())
 	online = OnlineScreensWiring.new(net, session, login_screen, room_screen, gameplay.modes, settings_path)
-	online.logout_scene = logout_scene
+	online.login_requested.connect(_on_login_again)
+	online.title_requested.connect(_return_to_title)
+	login_screen.back_requested.connect(handle_back_request)
 	online.room_link = WebShare.code_from(WebShare.fragment(), WebShare.ROOM)
 	online.to_match = not _match_link.is_empty()
 	online.in_room = func() -> bool: return _in_room
@@ -361,9 +361,8 @@ func _on_locked_screen_shown() -> void:
 		covered.process_mode = Node.PROCESS_MODE_DISABLED
 
 
-## The lock is over: a new shell, as from the title screen, with nothing left of the game the lock ended.
+## After logout or an expired lock, start a fresh shell without the previous account's state.
 func _on_login_again() -> void:
-	back_to_title_requested.emit()
 	if handle_navigation:
 		TitleScreen.enter_game(get_tree())
 
@@ -443,6 +442,10 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if login_screen.visible and event.is_action_pressed(&"pause") and not online.is_settings_open():
+		get_viewport().set_input_as_handled()
+		handle_back_request()
+		return
 	if hud != null:
 		hud.note_touch_event(event, _in_room, _room_shown, _chat_holds_menu)
 
@@ -498,6 +501,8 @@ func _travel_now(target: StringName, open_game: bool, first: bool) -> void:
 
 
 func _return_to_title() -> void:
+	if login_screen.visible:
+		login_screen.close()
 	net.disconnect_from_server()
 	back_to_title_requested.emit()
 	if handle_navigation:

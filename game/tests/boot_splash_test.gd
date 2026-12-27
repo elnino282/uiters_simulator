@@ -359,7 +359,7 @@ func _test_title_and_music() -> void:
 	_unmount(splash)
 
 
-## Coming back from the game in the same run (Đăng xuất): no press, no voice, the title with its music.
+## Coming back from the game in the same run (Quay lại): no press, no voice, the title with its music.
 func _test_return_in_the_same_run() -> void:
 	_forget()
 	BootSplash.intro_played = true

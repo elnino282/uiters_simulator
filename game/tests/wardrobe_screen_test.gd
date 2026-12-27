@@ -362,7 +362,7 @@ func _test_shell_offline() -> void:
 
 func _join_uit(server: NetServer) -> GameShell:
 	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
-	game.logout_scene = ""
+	game.handle_navigation = false
 	game.settings_path = TEST_SETTINGS
 	game.net.server_url = NetTestSupport.url(server)
 	root.add_child(game)

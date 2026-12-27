@@ -168,7 +168,6 @@ func _start(server: NetServer, persist: bool = false) -> GameShell:
 	game.settings_path = TEST_SETTINGS
 	game.persist_session = persist
 	game.handle_navigation = false
-	game.logout_scene = ""
 	game.net.server_url = NetTestSupport.url(server)
 	root.add_child(game)
 	current_scene = game

@@ -363,6 +363,19 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.0588, 0.1725, 0.5882, 1)
 text = "Quyền riêng tư"
 
+[node name="Back" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -45.0
+offset_right = 77.0
+offset_bottom = -15.0
+grow_vertical = 0
+theme_type_variation = &"OnlineButton"
+text = "Quay lại"
+
 [node name="Settings" type="Button" parent="."]
 layout_mode = 1
 anchors_preset = 3

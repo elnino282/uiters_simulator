@@ -375,14 +375,15 @@ the server deletes the session, takes the player out of its room as a leave (not
 connection. Đăng xuất mọi nơi (Cài đặt → Quyền riêng tư, two presses) sends `_logout_everywhere`, which deletes every
 session of the account (`ServerLogin.logout_everywhere`) and then logs out the same way. The client does not treat
 either as a lost connection, signs Google out
-(`GoogleSignInWeb.sign_out`, `AndroidSignIn.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
+(`GoogleSignInWeb.sign_out`, `AndroidSignIn.sign_out`) and starts a fresh shell via `TitleScreen.enter_game` for login.
+Đổi phòng opens the `RoomScreen` over the game with
 Quay lại. The server leaves the old room once it accepts the join. The player appears in the next room at the last
 position the server accepted, with an empty movement budget and no new first placement (`NetServer._hold_position`,
 [NETWORK_DEV.md](NETWORK_DEV.md) §1), so somebody at a court stays there.
 
 **Account deletion (PD-100).** Xóa tài khoản in Cài đặt (asked twice) sends `_delete_account`: `NetServer` takes the
 player out and calls `AccountStore.delete_account`, which erases the account's rows in one transaction and empties its
-`players` row, kept so that other people's matches and the reports still resolve. The client then leaves as on a logout.
+`players` row, kept so that other people's matches and the reports still resolve. The client then returns to the title.
 `DeletedAccounts` appends the deletion (account id, SHA-256 of the google_sub, time) to `deleted_accounts.txt` beside the
 database; at every start `NetServer` deletes again an account of that file that a restored backup brought back with the
 same google_sub (SEC-L6, PD-110).
@@ -1158,7 +1159,7 @@ variation); only the logo (`OnlineLogo`) uses the Uiters Pixel bitmap fonts (`ui
 [art/UI_STYLE.md](art/UI_STYLE.md).
 
 **Screen flow.** Boot splash → the shell; `TitleScreen` shows between them only on a desktop build, after Esc or Back
-during the intro, and after Đăng xuất (ONB-02). At startup with a server URL, `ConnectionWiring` takes `MENU` before
+during the intro, and on returning from login via Quay lại, Esc or Back. At startup with a server URL, `ConnectionWiring` takes `MENU` before
 the first level loads and `ConnectionScreen` covers the campus until the server sends the login options or the
 connection fails. `ConnectionWiring` also reconnects and rejoins the room after a connection drops.
 In the shell, `ConnectionScreen`,
@@ -1392,7 +1393,7 @@ Android Hosted keeps the white system splash during engine initialization.
 The USB debug preset uses Godot's static UIT emblem on white. The Android intro starts the slogan as soon as it
 shows the complete logo and loads the other scenes on entry. Android displays “Đang tải game…” before loading the shell. Threaded loading
 failed to resolve classes. A short probe connection warms up the server route.
-Đăng xuất returns to the splash, which then skips the intro (`intro_played`).
+Quay lại from login returns to the splash, which then skips the intro (`intro_played`).
 
 **Into the game.** `TitleScreen.enter_game` instantiates `game.tscn`, gives its `NetClient` the server URL and changes to it;
 `GameShell` loads the campus through `LevelHost`.

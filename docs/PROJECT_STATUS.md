@@ -96,7 +96,8 @@ tốt nghiệp, ĐRL, Elo cao nhất và ngày bắt đầu chơi (Linked Roles)
 giá trị đổi; Ngắt kết nối hay xóa tài khoản là xóa và thu hồi. Khóa `DISCORD_TOKEN_KEY` đã đặt trên VPS, nhưng trên server Discord thật chưa ai nhận được vai trò (việc 9 bên dưới). Nút "Discord" (logo kèm chữ) ở hàng nút màn hình chính, nút Tham gia ở Cài đặt và Mở
 Discord ở tab Bạn bè đều mở link cộng đồng, không liên kết tài khoản. Đã bật trên bản public. Tên Google hiện họ trước. Bản Web nhớ
 đăng nhập 30 ngày, tự gia hạn khi chơi (PD-088): chạm màn logo là vào thẳng phòng gần nhất (phòng đó đã đóng thì mở màn Chọn phòng kèm lý do). Đăng xuất (ở Cài đặt, hỏi lại
-một lần, hoặc ở màn Chọn phòng) xóa phiên ở cả trình duyệt lẫn server rồi về màn tiêu đề. Ngoài phiên này và cài đặt,
+một lần, hoặc ở màn Chọn phòng) xóa phiên ở cả thiết bị lẫn server rồi về màn đăng nhập. Đăng xuất mọi nơi cũng về
+màn đăng nhập. Từ đây, bấm Quay lại, Esc hoặc Back để về màn tiêu đề. Ngoài phiên này và cài đặt,
 máy người chơi không lưu gì.
 Người có thẻ sinh viên tới gần cổng là tự quẹt thẻ, bảo vệ chào tên; mỗi ngày một lần có thẻ "Chơi tiếp" dẫn về trò chơi lần trước.
 

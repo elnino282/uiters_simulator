@@ -25,6 +25,7 @@ const UIT_BLUE := "0954d3"
 
 func run_tests() -> void:
 	await _test_screen()
+	await _test_back()
 	await _test_shell_flow()
 	await _test_no_answer_and_settings()
 	await _test_connected_in_dialogue()
@@ -79,6 +80,7 @@ func _test_screen() -> void:
 	check(screen.get_node_or_null("Version") == null, "No version tag on the production screen")
 	check(screen.get_node_or_null(CARD + "Guest") == null, "No guest button (guest mode is postponed)")
 	var settings_button := screen.get_node("Settings") as Button
+	var back := screen.get_node("Back") as Button
 	var settings_asked := record(screen.settings_requested)
 	var devs := record(screen.dev_login_requested)
 
@@ -113,6 +115,8 @@ func _test_screen() -> void:
 	_check_about(screen, panel)
 	check(settings_button.is_visible_in_tree() and SAFE.encloses(settings_button.get_global_rect())
 			and not settings_button.get_global_rect().intersects(panel), "Cài đặt shows beside the card (MENU-03)")
+	check(back.size == settings_button.size and back.position.y == settings_button.position.y
+			and back.position.x == screen.size.x - settings_button.get_rect().end.x, "Quay lại mirrors Cài đặt")
 	settings_button.pressed.emit()
 	check_eq(settings_asked.size(), 1, "and asks for the settings")
 	dev_name.text = "x"
@@ -155,6 +159,8 @@ func _test_screen() -> void:
 	await ticks(2)
 	check(SAFE.encloses(card_panel.get_global_rect()) and not settings_button.get_global_rect().intersects(card_panel.get_global_rect()),
 			"With a phone's taller buttons and a status line the card still fits, clear of Cài đặt (%s)" % card_panel.get_global_rect())
+	check(back.size == settings_button.size and back.size.y >= 44 and SAFE.encloses(back.get_global_rect())
+			and not back.get_global_rect().intersects(card_panel.get_global_rect()), "Touch Back fits beside the card")
 	screen.set_touch_enabled(false)
 	# WEB-01: a click lands on Google's own button, so a press of the slot comes from a key: it asks the page for Google's
 	# account chooser.
@@ -256,6 +262,32 @@ func _test_no_answer_and_settings() -> void:
 	go_on.pressed.emit()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return game.net.room_code == RoomRules.PUBLIC_CODE),
 			"and pressed again it goes into UIT (ONB-02)")
+	game.queue_free()
+	server.stop()
+	server.queue_free()
+	await ticks(2)
+
+
+func _test_back() -> void:
+	var server := NetTestSupport.start_server(self)
+	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	game.handle_navigation = false
+	game.net.server_url = NetTestSupport.url(server)
+	root.add_child(game)
+	var titles := record(game.back_to_title_requested)
+	var login := game.login_screen
+	check(await NetTestSupport.wait_until(self, func() -> bool: return login.visible), "Back starts on a connected login")
+	var lost := record(game.net.connection_lost)
+	var old_api := game.net.api
+	await ticks(2)
+	await tap_gui((login.get_node("Back") as Button).get_global_rect().get_center())
+	check(titles.size() == 1 and not login.visible, "Quay lại leaves login for the title")
+	old_api.server_disconnected.emit()
+	check(lost.is_empty() and not game.net.is_online(), "Late disconnect after Back cannot start recovery")
+	login.open(true, "", "")
+	await tap_action(&"pause")
+	check(titles.size() == 2 and not login.visible, "Esc follows Back even with the dev field focused")
 	game.queue_free()
 	server.stop()
 	server.queue_free()

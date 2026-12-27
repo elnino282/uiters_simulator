@@ -11,6 +11,7 @@ extends Control
 signal dev_login_requested(display_name: String)
 signal token_received(token: String)
 signal offline_requested
+signal back_requested
 signal settings_requested
 
 const WAITING := "Đang đăng nhập…"
@@ -48,6 +49,7 @@ var _covered_by_settings: bool = false
 @onready var _offline: Button = %Offline
 @onready var _sign_in: GoogleSignInWeb = %SignIn
 @onready var _settings: Button = $Settings
+@onready var _back: Button = $Back
 
 
 func _ready() -> void:
@@ -60,6 +62,7 @@ func _ready() -> void:
 	_dev_button.pressed.connect(_submit_dev)
 	_dev_name.text_submitted.connect(func(_text: String) -> void: _submit_dev())
 	_offline.pressed.connect(offline_requested.emit)
+	_back.pressed.connect(back_requested.emit)
 	_settings.pressed.connect(_on_settings_pressed)
 	(%Privacy as LinkButton).pressed.connect(PrivacyPage.open)
 	_sign_in.token_received.connect(_on_token)
@@ -117,10 +120,10 @@ func set_touch_enabled(on: bool) -> void:
 		TouchUi.apply_min_height(_dev_button, _touch_enabled)
 	if _offline != null:
 		TouchUi.apply_min_height(_offline, _touch_enabled)
-	if _settings != null:
-		TouchUi.apply_min_height(_settings, _touch_enabled)
-		# Taller on touch, it grows upwards and keeps its bottom edge.
-		_settings.offset_top = 301.0 if on else 315.0
+	for button: Button in [_back, _settings]:
+		if button != null:
+			TouchUi.apply_min_height(button, on)
+			button.offset_top = -59.0 if on else -45.0
 
 
 func close() -> void:

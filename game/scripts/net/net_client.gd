@@ -570,8 +570,8 @@ func disconnect_from_server() -> void:
 	_forget_ping()
 	if api == null:
 		return
-	# The branch keeps this API registered (SceneTree has no unregister); a closed peer makes it inert, and the next
-	# connect_to() replaces it.
+	# SceneTree can still poll the old API after Back removes the shell. Its deliberate close is not a lost link.
+	api.server_disconnected.disconnect(_on_lost)
 	if api.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
 		drop()  # tells the server that it is on purpose; close() alone looks like a lost connection there
 		api.multiplayer_peer.close()

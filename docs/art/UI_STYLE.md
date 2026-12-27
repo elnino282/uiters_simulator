@@ -31,7 +31,7 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 >   trắng và "THẺ SINH VIÊN"; ô ảnh thẻ là chân dung linh vật **Đậu Đậu** 88×88 đúng từng pixel
 >   (`ui_portrait_dau_dau_v01`, đang chờ duyệt), dòng tên là "ĐẬU ĐẬU"; Khoá, ngành và MSSV để trống. Dưới thẻ: nút
 >   "Đăng nhập bằng Google" (ô 296×30, căn giữa; trên Web nút của Google có khung riêng nên ô không vẽ khung, trừ lúc đang chờ đăng nhập) và liên
->   kết "Quyền riêng tư" căn giữa.
+>   kết "Quyền riêng tư" căn giữa. Nút "Quay lại" ở góc dưới trái đối xứng với "Cài đặt" ở góc dưới phải.
 >   Phần giới thiệu để người lạ biết ngay đây là gì, căn trái (`UiVStackLoose`): tên "UITERS SIMULATOR"
 >   (`OnlineHeading`, 20 px) và câu "Đi học ở UIT, phiên bản pixel"; dưới là ba ô ảnh 64×48 bằng nhau, cách 4 px, viền
 >   mực 1 px (`UiOutline`), nhãn `OnlineTitle` căn giữa: "Chơi bóng", "Đánh đàn", "Gặp bạn". Ảnh cắt từ cảnh thật trong
@@ -667,7 +667,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   Ví dụ ở 1366×768, khuôn viên hiện 682×384 ở 2×. Khi vào nhà, mở menu hoặc chơi minigame, khung trở về
   640×360 ở 2×, căn giữa và chừa viền đen. Mọi người chơi đối kháng thấy cùng một sân.
   Cần ít nhất 640×360 pixel thiết bị. Nếu thiếu, bản Web nhắc mở rộng cửa sổ hoặc bật toàn màn hình.
-- Đăng xuất (Cài đặt hoặc màn Chọn phòng) quay về màn này.
+- Từ màn đăng nhập, bấm Quay lại, Esc hoặc Back để về màn này. Đăng xuất đưa người chơi đến màn đăng nhập.
 
 ### Menu tạm dừng (không còn trong luồng chơi; Esc mở menu sáu tab)
 
