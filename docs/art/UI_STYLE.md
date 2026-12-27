@@ -667,7 +667,8 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   Ví dụ ở 1366×768, khuôn viên hiện 682×384 ở 2×. Khi vào nhà, mở menu hoặc chơi minigame, khung trở về
   640×360 ở 2×, căn giữa và chừa viền đen. Mọi người chơi đối kháng thấy cùng một sân.
   Cần ít nhất 640×360 pixel thiết bị. Nếu thiếu, bản Web nhắc mở rộng cửa sổ hoặc bật toàn màn hình.
-- Từ màn đăng nhập, bấm Quay lại, Esc hoặc Back để về màn này. Đăng xuất đưa người chơi đến màn đăng nhập.
+- Từ màn đăng nhập, bấm Quay lại, Esc hoặc Back để về màn này. Đăng xuất khi xem thử trường cũng về thẳng
+  màn này. Đăng xuất tài khoản đưa người chơi đến màn đăng nhập.
 
 ### Menu tạm dừng (không còn trong luồng chơi; Esc mở menu sáu tab)
 

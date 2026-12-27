@@ -97,7 +97,8 @@ giá trị đổi; Ngắt kết nối hay xóa tài khoản là xóa và thu h�
 Discord ở tab Bạn bè đều mở link cộng đồng, không liên kết tài khoản. Đã bật trên bản public. Tên Google hiện họ trước. Bản Web nhớ
 đăng nhập 30 ngày, tự gia hạn khi chơi (PD-088): chạm màn logo là vào thẳng phòng gần nhất (phòng đó đã đóng thì mở màn Chọn phòng kèm lý do). Đăng xuất (ở Cài đặt, hỏi lại
 một lần, hoặc ở màn Chọn phòng) xóa phiên ở cả thiết bị lẫn server rồi về màn đăng nhập. Đăng xuất mọi nơi cũng về
-màn đăng nhập. Từ đây, bấm Quay lại, Esc hoặc Back để về màn tiêu đề. Ngoài phiên này và cài đặt,
+màn đăng nhập. Từ đây, bấm Quay lại, Esc hoặc Back để về màn tiêu đề. Trong chế độ Xem thử trường (không lưu),
+xác nhận Đăng xuất sẽ về thẳng màn tiêu đề. Ngoài phiên này và cài đặt,
 máy người chơi không lưu gì.
 Người có thẻ sinh viên tới gần cổng là tự quẹt thẻ, bảo vệ chào tên; mỗi ngày một lần có thẻ "Chơi tiếp" dẫn về trò chơi lần trước.
 

@@ -15,6 +15,7 @@ func run_tests() -> void:
 	await _test_title_and_settings_platform()
 	await _test_login_screen_android()
 	await _test_android_google_sign_in()
+	await _test_offline_logout()
 	await _test_shell_back_navigation()
 	await _test_shell_touch_focus_reset()
 	TouchSettings.reset_session_touch()
@@ -263,6 +264,32 @@ func _test_android_google_sign_in() -> void:
 	login.open(false, "client-id", "", "", false, false)
 	check(not google.visible, "The plugin changes nothing off Android")
 	login.get_parent().free()
+
+
+func _test_offline_logout() -> void:
+	var game := (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	game.handle_navigation = false
+	root.add_child(game)
+	await ticks(3)
+	game.login_screen.open(false, "client-id", "", "", false, true)
+	(game.login_screen.get_node("%Offline") as Button).pressed.emit()
+	await ticks(2)
+	check(game.net.offline and game.menu.open(GameMenu.Tab.SETTINGS), "Open settings while exploring without saving")
+	await ticks(1)
+	var titles := record(game.back_to_title_requested)
+	var logins := record(game.online.login_requested)
+	var logout := game.game_menu.page(GameMenu.Tab.SETTINGS).get_node("%Logout") as Button
+	check(logout.is_visible_in_tree(), "Offline exploration offers logout")
+	logout.pressed.emit()
+	check(logout.text == SettingsPage.LOGOUT_CONFIRM and titles.is_empty() and logins.is_empty(),
+			"The first press only asks for confirmation")
+	logout.pressed.emit()
+	await ticks(1)
+	check(titles.size() == 1 and logins.is_empty() and not game.game_menu.visible,
+			"Confirmed offline logout returns directly to the title")
+	game.queue_free()
+	await ticks(2)
 
 
 func _test_shell_back_navigation() -> void:

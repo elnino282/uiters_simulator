@@ -1166,7 +1166,8 @@ the first level loads and `ConnectionScreen` covers the campus until the server 
 connection fails. `ConnectionWiring` also reconnects and rejoins the room after a connection drops.
 In the shell, `ConnectionScreen`,
 `LoginScreen`, `CharacterScreen` (new accounts) and `RoomScreen` hold `MENU` in turn until a room is joined; offline
-"Xem thử trường" walks the campus without saving. In a room, `RoomPanel`, `ChatPanel`, `QuestHud`, `ClockPanel`
+"Xem thử trường" walks the campus without saving. Confirming Đăng xuất during this preview (`NetClient.offline`)
+returns directly to the title. In a room, `RoomPanel`, `ChatPanel`, `QuestHud`, `ClockPanel`
 and `KeyHints` form the HUD. `QuestHud` folds or opens its card on Tab, a tap or a click. Its compact chip accepts touches
 in a region at least 44 px tall and discards the mouse duplicate of a touch. `ClockPanel` shows Vietnam
 time from `WallClock` on one line; the period and the explored share take a second line for a few seconds after either

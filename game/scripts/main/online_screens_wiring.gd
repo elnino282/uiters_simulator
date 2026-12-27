@@ -3,8 +3,8 @@ extends RefCounted
 ## The online screens before and between rooms (G3, PD-088), created by the shell. Once the client connects the login
 ## screen holds the controls (MENU), unless a saved session or a lost connection being picked up logs in by itself;
 ## the room screen follows until a room is joined. Đăng xuất (room screen, Cài đặt) ends the session and goes to the
-## login screen. Đổi phòng (Cài đặt) opens the room screen over the game, with Quay lại. The shell keeps the account's
-## look and the character creator, and goes on through enter() or enter_first_room().
+## login screen, or to the title after offline exploration. Đổi phòng (Cài đặt) opens the room screen over the game,
+## with Quay lại. The shell keeps the account's look and the character creator, and goes on through enter() or enter_first_room().
 ## Fewer presses into the game (ONB-02, owner 2026-12-11): a new account goes from the character creator straight into
 ## the shared room, and a remembered login straight back into its last room (SessionWiring.last_room); a refused join
 ## opens the room screen with the reason, and so does one with no answer within ANSWER_SECONDS, so the player can try
@@ -244,11 +244,13 @@ func _on_join_refused(reason: RoomRules.Refusal) -> void:
 	room_screen.show_refusal(reason)
 
 
-## Đăng xuất (Cài đặt or the room screen): the session ends on the server and on this device (PD-088), then the login
-## screen (there is no local save, PD-048). The server closes the connection; after LOGOUT_WAIT this closes it anyway.
+## Only an explicit offline preview goes back to the title. A dropped connection still belongs to an account.
 func logout() -> void:
 	await _leave_for_good(net.logout)
-	login_requested.emit()
+	if net.offline:
+		title_requested.emit()
+	else:
+		login_requested.emit()
 
 
 ## Đăng xuất mọi nơi (Cài đặt, SEC-L2): the server ends every session of the account, then as a logout.
@@ -263,6 +265,7 @@ func delete_account() -> void:
 	title_requested.emit()
 
 
+## The server closes the connection. After LOGOUT_WAIT the client closes it anyway (PD-088).
 func _leave_for_good(ask_server: Callable) -> void:
 	menu.close()
 	_forget_login()
