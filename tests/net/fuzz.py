@@ -23,6 +23,8 @@ HANDSHAKE_SECONDS = 20
 ## The packets of mutated_packets, one a line: the number of the connection, how it was sent ("enter" as it was recorded,
 ## "changed"), its bytes.
 SENT = "sent.txt"
+## ChatRules.RATE_PER_SECOND: a player who talks faster than one line a second is refused.
+LINE_SECONDS = 1.1
 RSS_GROWTH_MB = 128
 LOG_LIMIT_MB = 30
 
@@ -39,11 +41,15 @@ class Witnesses:
         time.sleep(PING_BASE_SECONDS)
         self.pings = {name: state["pings"] for name, state in self.bots.state().items()}
         self.lines = 0
+        self.spoke = dict.fromkeys(WITNESSES, 0.0)
         self.sockets = server.sockets()
         self.rss = server.rss_mb()
 
     def talk(self) -> None:
-        self.bots.do("say", WITNESSES[self.lines % 2], text=f"witness line {self.lines}")
+        name = WITNESSES[self.lines % 2]
+        time.sleep(max(0.0, self.spoke[name] + LINE_SECONDS - time.monotonic()))
+        self.spoke[name] = time.monotonic()
+        self.bots.do("say", name, text=f"witness line {self.lines}")
         self.lines += 1
 
     def verdict(self, message: str) -> None:
@@ -54,6 +60,7 @@ class Witnesses:
         for name in WITNESSES:
             case.until(lambda name=name: len({e["text"] for e in self.bots.heard("chat", name) if e["text"].startswith("witness")}) == self.lines,
                        10, f"{message}: {name} heard the {self.lines} lines of the two")
+        case.equal(self.bots.heard("chat_refused")[:1], [], f"{message}: no line of theirs was refused")
         pings = [ping for name, state in states.items() for ping in state["pings"][len(self.pings[name]):]]
         base = statistics.median([ping for before in self.pings.values() for ping in before] or [0])
         median, limit = statistics.median(pings) if pings else 1e9, max(150, 2 * base + 50)
