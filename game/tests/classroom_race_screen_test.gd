@@ -19,6 +19,7 @@ func run_tests() -> void:
 	await _waiting()
 	await _immediate()
 	await _touch()
+	_all_wrong()
 	await _withdraw()
 	await _watch()
 	await _result()
@@ -108,6 +109,27 @@ func _touch() -> void:
 	TouchSettings.reset_session_touch()
 
 
+func _all_wrong() -> void:
+	_play()
+	var correct := race.current_question().answer
+	var wrong := (correct + 1) % 4
+	var now := race.deadline - 8000
+	for seat in 3:
+		race.answer(seat, wrong, now)
+	_show()
+	check(ui._clock != null and ui._bar != null and not ui.state.race.has("answer"), "Last player still has time")
+	race.answer(3, wrong, now)
+	_show()
+	check(ui._clock == null and ui._bar == null, "No thinking timer during the solution")
+	check(ui._tiles[correct].text.begins_with("Đúng") and ui._tiles[wrong].text.begins_with("Sai"),
+			"The last miss reveals the solution and marks my mistake")
+	check((ui._body.get_node_or_null("RaceAnswer") as Label) != null
+			and ui._body.get_node("RaceAnswer").text == "Đáp án " + "ABCD"[correct], "The answer replaces the clock")
+	race.tick(race.deadline, rng)
+	_show()
+	check(ui._clock != null and ui._bar != null and not ui.state.race.has("answer"), "Next question has its own timer")
+
+
 func _withdraw() -> void:
 	_play()
 	_show()
@@ -158,6 +180,14 @@ func _watch() -> void:
 	check(sent.is_empty(), "Spectator cannot buzz in")
 	_show(1)
 	check(not ui._tiles[0].disabled, "Leader may play")
+	var wrong := (race.current_question().answer + 1) % 4
+	var now := race.deadline - 25000
+	race.answer(0, wrong, now)
+	race.answer(1, wrong, now)
+	_show(3)
+	check(ui._clock == null and ui._tiles[race.current_question().answer].text.begins_with("Đúng"),
+			"Two misses end the playoff question without waiting for spectators")
+	race.tick(race.deadline, rng)
 	var correct := race.current_question().answer
 	race.answer(1, correct, race.deadline - 1)
 	_show(3)

@@ -13,6 +13,7 @@ func run_tests() -> void:
 	_no_aids()
 	_tags()
 	_relay()
+	_all_wrong()
 	_parallel()
 	_held()
 	_maintenance()
@@ -105,6 +106,20 @@ func _relay() -> void:
 	_send(3, A.RACE_ANSWER, right, now + 1)
 	check_eq(states[1].race.scorer, "SV 3", "Group sees scorer")
 	check_eq(states[2].race.answer, right, "Group sees answer")
+
+
+func _all_wrong() -> void:
+	_start(4)
+	var now := game.race.deadline - 8000
+	var right := game.race.current_question().answer
+	for peer in range(1, 4):
+		_send(peer, A.RACE_ANSWER, (right + 1) % 4, now)
+	check(states[4].race.can_answer and not states[4].race.has("answer"), "No early solution")
+	_send(4, A.RACE_ANSWER, (right + 2) % 4, now)
+	for peer in range(1, 5):
+		var view: Dictionary = states[peer].race
+		check(view.phase == "reveal" and view.answer == right and view.scorer == "",
+				"Peer %d sees the solution on the last miss without a clock tick" % peer)
 
 
 func _parallel() -> void:

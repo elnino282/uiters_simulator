@@ -121,8 +121,11 @@ static func render(ui: ClassroomScreen, race: Dictionary, w: float, h: float) ->
 		ui._button("Rời nhóm", Rect2(w - 106, 1, 102, 44), ui._race_act.bind(A.RACE_LEAVE))
 	elif race.phase != "result":
 		ui._button("Xin dừng", Rect2(w - 106, 1, 102, 44), ui._open.bind("withdraw"))
-	if playing or race.phase == "intro":
-		ui._clock = ui._text("", Rect2(w - 174, 0, 66, 46), &"OnlineSubheading", PAPER)
+	var clock_rect := Rect2(w - 174, 0, 66, 46)
+	if race.phase == "reveal" and race.scorer == "":
+		ui._text("Đáp án " + "ABCD"[int(race.answer)], clock_rect, &"OnlineTitle", GOLD).name = "RaceAnswer"
+	elif playing or race.phase == "intro":
+		ui._clock = ui._text("", clock_rect, &"OnlineSubheading", PAPER)
 	if playing:
 		_round(ui, race, w, h)
 	else:
