@@ -758,23 +758,41 @@ func _command(command: int) -> void:
 			_act(command)
 
 
-## A card over the dimmed stage: the ladder (narrow), the two confirmations, the boards, the review and the friends.
+func _confirmation(w: float, h: float) -> void:
+	var width := minf(w - 8, 328)
+	var origin := Vector2((w - width) / 2, (h - 144) / 2).floor()
+	_panel(Rect2(origin, Vector2(width, 144)))
+	var title := "Bỏ lượt và rời lớp?"
+	var confirm := "Xác nhận"
+	var callback := leave_requested.emit
+	if _menu == "withdraw":
+		title = "Rút khỏi trận này?"
+		confirm = "Xác nhận dừng"
+		callback = _race_act.bind(A.RACE_LEAVE)
+	elif _menu == "stop":
+		title = "Dừng và nhận %s điểm?" % ClassRules.points(number - 1)
+		callback = _act.bind(A.STOP)
+	_text(title, Rect2(origin + Vector2(16, 12), Vector2(width - 32, 30)), &"OnlineSubheading")
+	var detail := Rect2(origin + Vector2(16, 42), Vector2(width - 32, 34))
+	if _menu == "withdraw":
+		_text("Bạn sẽ về sảnh lớp và không thể vào lại trận đang chơi.", detail)
+	else:
+		_clock = _text("", detail, &"OnlineSubheading", INK)
+		_clock_ink = INK
+	var action := Rect2(origin + Vector2(16, 84), Vector2((width - 40) / 2, 44))
+	_button("Quay lại", action, _open.bind(""))
+	action.position.x += action.size.x + 8
+	_button(confirm, action, callback, &"OnlinePrimary")
+
+
+## A card over the dimmed stage: the ladder (narrow), confirmations, boards, review and friends.
 func _overlay(w: float, h: float) -> void:
 	_buttons.clear()
 	var shield := ColorRect.new()
 	shield.color = Color(INK, 0.86)
 	_put(shield, Rect2(0, 0, w, h))
-	if _menu == "withdraw":
-		var width := minf(w - 8, 328)
-		var origin := Vector2((w - width) / 2, (h - 144) / 2).floor()
-		_panel(Rect2(origin, Vector2(width, 144)))
-		_text("Rút khỏi trận này?", Rect2(origin + Vector2(16, 12), Vector2(width - 32, 30)), &"OnlineSubheading")
-		_text("Bạn sẽ về sảnh lớp và không thể vào lại trận đang chơi.",
-				Rect2(origin + Vector2(16, 42), Vector2(width - 32, 34)))
-		var action := Rect2(origin + Vector2(16, 84), Vector2((width - 40) / 2, 44))
-		_button("Quay lại", action, _open.bind(""))
-		action.position.x += action.size.x + 8
-		_button("Xác nhận dừng", action, _race_act.bind(A.RACE_LEAVE), &"OnlinePrimary")
+	if _menu in ["withdraw", "leave", "stop"]:
+		_confirmation(w, h)
 		return
 	var card := Rect2(maxf(4, w / 2 - 220), 4, minf(w - 8, 440), h - 8)
 	var mid := card.get_center().x
@@ -786,15 +804,7 @@ func _overlay(w: float, h: float) -> void:
 	_panel(card)
 	_button("Quay lại", Rect2(card.end.x - 108, 10, 100, 44), _open.bind(""))
 	var inner := Rect2(card.position.x + 12, 58, card.size.x - 24, h - 74)
-	if _menu in ["leave", "stop"]:
-		var stop := _menu == "stop"
-		_clock = _text("", Rect2(card.position.x + 8, 10, 90, 44), &"OnlineSubheading", INK)
-		_clock_ink = INK
-		_text("Dừng và nhận %s điểm?" % ClassRules.points(number - 1) if stop else "Bỏ lượt và rời lớp?",
-				Rect2(inner.position, Vector2(inner.size.x, 70)), &"OnlineSubheading")
-		_button("Xác nhận", Rect2(mid - 90, inner.position.y + 84, 180, 48), _act.bind(A.STOP) if stop else leave_requested.emit,
-				&"OnlinePrimary")
-	elif _menu == "guide":
+	if _menu == "guide":
 		_text("Cách chơi", Rect2(card.position.x + 8, 10, 160, 44), &"OnlineSubheading")
 		_text(_guide(), inner, &"OnlineTitle").name = "Guide"
 	elif _menu in ["week", "all"]:

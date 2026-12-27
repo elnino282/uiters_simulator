@@ -65,12 +65,43 @@ func run_tests() -> void:
 			"and the lifelines are a row over the answers")
 	var question := screen._body.get_node("Question") as Label
 	check(question.get_line_count() <= question.get_visible_line_count(), "The longest question shows whole (%d lines)" % question.get_line_count())
+	await _confirmations(screen)
 	await _explains(screen)
 	await _lifelines(screen)
 	await _cards(screen)
 	await _touch_lobby(screen)
 	screen.queue_free()
 	await ticks(1)
+
+
+func _confirmations(screen: ClassroomScreen) -> void:
+	screen.show_state(QUESTION.merged({"number": 15}, true))
+	for menu: String in ["stop", "leave"]:
+		var actions := record(screen.action)
+		var leaves := record(screen.leave_requested)
+		screen._open(menu)
+		await ticks(2)
+		var card := screen._body.find_children("*", "PanelContainer", false, false).back() as Control
+		var buttons := screen._body.find_children("*", "Button", false, false)
+		var back := buttons[-2] as Button
+		var confirm := buttons[-1] as Button
+		check(card.size.y <= 150 and card.size.x <= 336 and card.get_rect().get_center() == screen._body.size / 2,
+				"Compact confirmation centred in the safe area")
+		check(back.size == confirm.size and back.size.y >= 44 and back.position.y == confirm.position.y
+				and back.get_rect().end.x < confirm.position.x, "Equal-sized actions in one row")
+		check(screen._clock.text.ends_with(" s") and screen._clock.get_rect().end.y <= back.position.y,
+				"Countdown stays visible above the actions")
+		var confirm_at := confirm.get_global_rect().get_center()
+		await tap_gui(back.get_global_rect().get_center())
+		check(screen._menu == "" and leaves.is_empty() and actions.is_empty(), "Back cancels the confirmation")
+		screen._open(menu)
+		await tap_gui(confirm_at)
+		if menu == "stop":
+			check(actions == [[1, 15, A.STOP, -1]] and leaves.is_empty(), "Confirm keeps the score")
+		else:
+			check(leaves.size() == 1 and actions.is_empty(), "Confirm leaves the classroom")
+	screen._open("")
+	screen.show_state(QUESTION)
 
 
 func _mc(screen: ClassroomScreen) -> TextureRect:
