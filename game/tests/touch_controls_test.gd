@@ -311,6 +311,8 @@ func _test_running_jump() -> void:
 	var tap := hand.get_global_rect().get_center()
 	var jump := hud.get_node("%JumpBtn") as TouchActionButton
 	var up := jump.get_global_rect()
+	check(is_equal_approx(jump.skin_tint.a, VirtualStick.IDLE_ALPHA)
+			and is_equal_approx(hand.skin_tint.a, VirtualStick.IDLE_ALPHA), "Both action buttons match the idle stick opacity")
 	check(hud.right_buttons.get_global_rect().encloses(up), "The quest arrow avoids the entire jump button")
 	check(up.size == Vector2(48, 48) and jump.skin_texture != null and up.end.y < hand.get_global_rect().position.y,
 			"The jump arrow has its own touch area above the hand")
@@ -336,6 +338,7 @@ func _test_running_jump() -> void:
 	await ticks(5)
 	check_eq(player.velocity, Vector2.RIGHT * player.move_speed, "Start walking while the tap is undecided")
 	hud.set_has_focus(true, &"interact_alt", "Ra sân")
+	check(is_equal_approx(hand.skin_tint.a, VirtualStick.IDLE_ALPHA), "Interaction focus preserves the hand opacity")
 	await ticks(12)
 	check(player.velocity.x > player.move_speed and player.stamina.fraction < 1.0, "Holding through a focus change sprints")
 	_finger(3, true, up.get_center())

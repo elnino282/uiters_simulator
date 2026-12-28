@@ -14,6 +14,8 @@ extends Control
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_jump.skin_tint.a = VirtualStick.IDLE_ALPHA
+	_interact.skin_tint.a = VirtualStick.IDLE_ALPHA
 
 
 func _notification(what: int) -> void:
@@ -32,7 +34,8 @@ func release_all() -> void:
 
 func set_has_focus(has_focus: bool, action: StringName = &"interact", prompt: String = "") -> void:
 	_interact.accent = has_focus
-	_interact.skin_tint = Color.WHITE if has_focus else Color(0.82, 0.82, 0.82)
+	var brightness := 1.0 if has_focus else 0.82
+	_interact.skin_tint = Color(brightness, brightness, brightness, VirtualStick.IDLE_ALPHA)
 	_interact.cancel_tap()
 	_interact.action = action if has_focus and not action.is_empty() else &"interact"
 	var verb := prompt.get_slice(" ", 0)
