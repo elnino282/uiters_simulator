@@ -805,7 +805,9 @@ func _overlay(w: float, h: float) -> void:
 	_button("Quay lại", Rect2(card.end.x - 108, 10, 100, 44), _open.bind(""))
 	var inner := Rect2(card.position.x + 12, 58, card.size.x - 24, h - 74)
 	if _menu == "guide":
-		_text("Cách chơi", Rect2(card.position.x + 8, 10, 160, 44), &"OnlineSubheading")
+		var title := _text("Cách chơi", Rect2(inner.position.x, card.position.y + 12, 160, 32), &"OnlineSubheading")
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		title.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		_text(_guide(), inner, &"OnlineTitle").name = "Guide"
 	elif _menu in ["week", "all"]:
 		for i in 2:
