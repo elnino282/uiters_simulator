@@ -174,7 +174,7 @@ Bản server và bản Web phải dùng cùng `NetProtocol.VERSION` khi phát h�
   chạy** (`PoolTableView`, `PoolBallArt`, `PoolFx`, `PoolHud`); chưa có file art nào trong `game/assets/`.
 - Bố cục màn trận (640×360): dải trên cao 24 px chỉ có đầu, tên, khay bi và đồng hồ; mặt bàn 464×232 px ở
   tỉ lệ 1×, cả khung là 496×264 px; thanh lực sát mép trái, bảng xoáy và các nút cảm ứng sát mép phải; hàng
-  dưới có nút Xếp lại bàn (chỉ khi luyện tập), dòng thông báo và nút Dừng. Dòng thông báo chỉ hiện khi có việc: lỗi,
+  dưới có nút Xếp lại bàn (chỉ khi luyện tập), dòng thông báo và nút II. Dòng thông báo chỉ hiện khi có việc: lỗi,
   chia nhóm, bi cái trong tay, đối thủ đang ngắm, mất kết nối, chờ bi dừng (luyện tập); không còn chú giải điều khiển.
 - Bi đường kính 12 px, không ghi số. Bi trơn có chấm trắng rộng khoảng 3 px khi nhìn thẳng, bi sọc có hai đầu trắng
   và dải màu ở giữa. Bi 8 màu đen có chấm trắng lớn hơn trên bàn. Khay bi hiển thị từng nhóm và làm mờ bi đã vào lỗ.

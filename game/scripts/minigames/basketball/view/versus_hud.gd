@@ -43,9 +43,9 @@ const CHIP_COLOURS: Array[Color] = [Color("914b4b"), Color("365b3d")]
 ## The Siêu ném panels: the fill's size, the panel's height (bottom-aligned with the scoreboard), its padding and the
 ## bar's top inside it.
 const BAR_SIZE := Vector2(96, 6)
-const PANEL_HEIGHT := 23.0
+const PANEL_HEIGHT := 30.0
 const PANEL_PADDING := 4.0
-const BAR_TOP := 15.0
+const BAR_TOP := 21.0
 ## The glow round a full bar pulses over this many ticks.
 const GLOW_TICKS := 30
 ## The shot meter, and how far above the top of the player's name tag its middle sits.

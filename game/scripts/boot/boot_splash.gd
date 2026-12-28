@@ -15,7 +15,7 @@ extends Control
 ## Later desktop launches open on the title.
 ## The title screen is not changed: it is loaded here and added under TitleHost, so the music this scene owns plays
 ## on over it without an autoload. Bắt đầu on the title takes the music down; the title then changes the scene and
-## this one goes with it. Coming back in the same run (Đăng xuất) skips the press and the intro.
+## this one goes with it. Coming back in the same run (Quay lại) skips the press and the intro.
 ## Web and desktop load the title and the game shell before the intro, after this screen's first frame: the load holds
 ## the main thread for seconds. Android loads each scene when entering it
 ## so the logo and voice can start while the heavier scenes are still unloaded. The splash also opens a short

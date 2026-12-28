@@ -132,12 +132,10 @@ func _on_corner_range(target: Interactable, corner: LevelExit, nearby: bool) -> 
 		_clear_exit_corner(nearby)
 
 
-## Move the controls at hint range so they stay put while the player chooses an action.
+## Only the desktop key strip moves aside. Touch targets stay under the player's thumb.
 func _clear_exit_corner(nearby: bool) -> void:
 	var inset := {"right": EXIT_CLEARANCE if nearby else 0.0}
 	MobilePlatform.apply_anchored_safe_area(key_hints, inset, -1, 0)
-	if touch_hud != null:
-		MobilePlatform.apply_anchored_safe_area(touch_hud.right_buttons, inset, -1, 0)
 
 
 ## Counts the distance actually walked (a spawn step aside does not count); far enough, the move hint goes.

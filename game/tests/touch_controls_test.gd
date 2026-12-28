@@ -311,6 +311,8 @@ func _test_running_jump() -> void:
 	var tap := hand.get_global_rect().get_center()
 	var jump := hud.get_node("%JumpBtn") as TouchActionButton
 	var up := jump.get_global_rect()
+	check(is_equal_approx(jump.skin_tint.a, VirtualStick.IDLE_ALPHA)
+			and is_equal_approx(hand.skin_tint.a, VirtualStick.IDLE_ALPHA), "Both action buttons match the idle stick opacity")
 	check(hud.right_buttons.get_global_rect().encloses(up), "The quest arrow avoids the entire jump button")
 	check(up.size == Vector2(48, 48) and jump.skin_texture != null and up.end.y < hand.get_global_rect().position.y,
 			"The jump arrow has its own touch area above the hand")
@@ -336,6 +338,7 @@ func _test_running_jump() -> void:
 	await ticks(5)
 	check_eq(player.velocity, Vector2.RIGHT * player.move_speed, "Start walking while the tap is undecided")
 	hud.set_has_focus(true, &"interact_alt", "Ra sân")
+	check(is_equal_approx(hand.skin_tint.a, VirtualStick.IDLE_ALPHA), "Interaction focus preserves the hand opacity")
 	await ticks(12)
 	check(player.velocity.x > player.move_speed and player.stamina.fraction < 1.0, "Holding through a focus change sprints")
 	_finger(3, true, up.get_center())
@@ -601,6 +604,9 @@ func _test_tower_b_exit(game: GameShell) -> void:
 	var chat := hud.get_node("%ChatBtn") as Control
 	var jump := hud.get_node("%JumpBtn") as Control
 	var home := button.get_global_rect()
+	var cluster := hud.right_buttons.get_global_rect()
+	var chat_home := chat.get_global_rect()
+	var jump_home := jump.get_global_rect()
 	var keys_right := game.key_hints.offset_right
 	var campus := game.level_host.facade()
 	campus.player.global_position = Vector2(317, -1454)
@@ -621,16 +627,18 @@ func _test_tower_b_exit(game: GameShell) -> void:
 		return
 	check(floor.player.stamina == stamina, "The door keeps the same stamina pool")
 	check(floor.detector.focus == null, "Arrival triggers neither the stair nor the street door")
-	var shifted := button.get_global_rect()
-	check(shifted.end.x < home.position.x and shifted.size == home.size, "The full-size action button moves before the exit gains focus")
-	check(game.key_hints.offset_right < keys_right, "The desktop key strip also clears the doorway")
+	check(hud.right_buttons.get_global_rect() == cluster and button.get_global_rect() == home,
+			"Entering beside stair B keeps the touch cluster in place")
+	check(game.key_hints.offset_right < keys_right, "The desktop key strip clears the doorway")
 	floor.player.global_position = Vector2(1450, 320)
 	await ticks(5)
-	check_eq(button.get_global_rect(), home, "Leaving the corner restores the buttons")
+	check_eq(hud.right_buttons.get_global_rect(), cluster, "Walking into the corridor keeps the touch cluster in place")
 	check_eq(game.key_hints.offset_right, keys_right, "The desktop strip returns to the corner")
 	floor.player.global_position = Vector2(1598, 280)
 	await ticks(5)
-	check(button.label_text == "Lên" and button.get_global_rect() == shifted, "The stair keeps its own action")
+	check(button.label_text == "Lên" and button.get_global_rect() == home, "The stair changes the action without moving it")
+	var stair_hit := prompt.get_global_transform_with_canvas() * prompt.touch_hit_rect()
+	check(prompt.is_visible_in_tree() and not stair_hit.intersects(jump_home), "The stair prompt clears Jump")
 	floor.player.global_position = Vector2(1600, 336)
 	await ticks(8)
 	hud.configure(true, true, true)
@@ -639,9 +647,11 @@ func _test_tower_b_exit(game: GameShell) -> void:
 	var player_rect := Rect2(feet - Vector2(8, 24), Vector2(16, 32))
 	var hit := prompt.get_global_transform_with_canvas() * prompt.touch_hit_rect()
 	check(prompt.is_visible_in_tree() and prompt.text.contains("Ra ngoài") and not hit.intersects(player_rect), "The exit prompt clears the player")
+	check_eq(button.get_global_rect(), home, "Ra stays at the normal interaction position")
+	check_eq(chat.get_global_rect(), chat_home, "Chat stays in place at the exit")
+	check_eq(jump.get_global_rect(), jump_home, "Jump stays in place at the exit")
 	for control: Control in [button, chat, jump]:
-		var rect := control.get_global_rect()
-		check(not rect.intersects(player_rect) and not rect.intersects(hit) and not rect.has_point(floor.corner_exit.get_global_transform_with_canvas().origin), "The exit, prompt and player stay clear of " + control.name)
+		check(not control.get_global_rect().intersects(hit), "The exit prompt remains tappable beside " + control.name)
 	var tap := button.get_global_rect().get_center()
 	for down in [true, false]:
 		var event := InputEventScreenTouch.new()
@@ -651,7 +661,7 @@ func _test_tower_b_exit(game: GameShell) -> void:
 		await ticks(2)
 	await through_door(game.scene_transition)
 	check(game.level_host.facade() == campus and campus.player.global_position == campus.spawn_point(&"toa_c_tower_b_door").global_position, "A tap returns to the matching campus door")
-	check(button.get_global_rect() == home and not button.is_pressed(), "Switching levels restores the button and releases the tap")
+	check(button.get_global_rect() == home and not button.is_pressed(), "Switching levels keeps the button in place and releases the tap")
 
 
 func _tap_seat(game: GameShell, id: String) -> void:

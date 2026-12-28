@@ -77,10 +77,10 @@ func _draw_mini_layout() -> void:
 	var r := Rect2(Vector2.ZERO, _mini_layout.size)
 	_mini_layout.draw_rect(r, INK)
 	_mini_layout.draw_rect(r.grow(-1), COURT_GREEN)
-	var font := _mini_layout.get_theme_default_font()
-	var fsize := 16
-	_mini_box(_mini_layout, Rect2(r.size.x - 18, 4, 14, 14), BTN_FACE)
-	_mini_layout.draw_string(font, Vector2(r.size.x - 16, 16), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
+	var pause := Rect2(r.size.x - 18, 4, 14, 14)
+	_mini_box(_mini_layout, pause, BTN_FACE)
+	_mini_layout.draw_rect(Rect2(pause.position + Vector2(4, 4), Vector2(2, 6)), INK)
+	_mini_layout.draw_rect(Rect2(pause.position + Vector2(8, 4), Vector2(2, 6)), INK)
 	if layout_kind == LayoutKind.POOL:
 		# Spin and the two turns sit below pause.
 		_mini_box(_mini_layout, Rect2(26, 22, r.size.x - 52, r.size.y - 44), INK)
@@ -90,6 +90,7 @@ func _draw_mini_layout() -> void:
 		_mini_box(_mini_layout, Rect2(r.size.x - 18, 58, 14, 14), BTN_FACE)
 		return
 	if layout_kind == LayoutKind.FIVES:
+		var font := _mini_layout.get_theme_default_font()
 		var stick := Vector2(19, r.size.y - 21)
 		_mini_layout.draw_circle(stick, 16, INK)
 		_mini_layout.draw_circle(stick, 15, BTN_FACE)

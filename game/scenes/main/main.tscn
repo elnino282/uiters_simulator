@@ -39,6 +39,8 @@
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_shrub_bed.tscn" id="27_shrub_bed"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_round.tscn" id="28_tree_round"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_tall.tscn" id="29_tree_tall"]
+[ext_resource type="Texture2D" path="res://assets/campus/gate_demo/uit_tree_round_v01.png" id="tree_round_art"]
+[ext_resource type="Texture2D" path="res://assets/campus/gate_demo/uit_tree_tall_v01.png" id="tree_tall_art"]
 [ext_resource type="Texture2D" path="res://assets/campus/buildings/uit_building_b_v03.png" id="40_toa_b"]
 [ext_resource type="Texture2D" path="res://assets/campus/toa_b/uit_building_b_props_v02.png" id="41_toa_b_props"]
 [ext_resource type="Texture2D" path="res://assets/campus/toa_b/uit_motorbike_v01.png" id="42_motorbike"]
@@ -393,6 +395,66 @@ metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the sp
 visible = false
 process_mode = 4
 metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Sprite2D" parent="World/Trees/Tree_tree_5b086c25"]
+z_index = 1
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 31)
+
+[node name="Trunk" type="Sprite2D" parent="World/Trees/Tree_tree_5b086c25"]
+texture = ExtResource("tree_tall_art")
+centered = false
+offset = Vector2(-16, -17)
+region_enabled = true
+region_rect = Rect2(0, 31, 32, 17)
+
+[node name="Sprite2D" parent="World/Trees/Tree_tree_732e0da8"]
+z_index = 1
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 32)
+
+[node name="Trunk" type="Sprite2D" parent="World/Trees/Tree_tree_732e0da8"]
+texture = ExtResource("tree_round_art")
+centered = false
+offset = Vector2(-16, -16)
+region_enabled = true
+region_rect = Rect2(0, 32, 32, 16)
+
+[node name="Sprite2D" parent="World/Trees/Tree_tree_78f3515c"]
+z_index = 1
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 32)
+
+[node name="Trunk" type="Sprite2D" parent="World/Trees/Tree_tree_78f3515c"]
+texture = ExtResource("tree_round_art")
+centered = false
+offset = Vector2(-16, -16)
+region_enabled = true
+region_rect = Rect2(0, 32, 32, 16)
+
+[node name="Sprite2D" parent="World/Trees/Tree_tree_9256628f"]
+z_index = 1
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 32)
+
+[node name="Trunk" type="Sprite2D" parent="World/Trees/Tree_tree_9256628f"]
+texture = ExtResource("tree_round_art")
+centered = false
+offset = Vector2(-16, -16)
+region_enabled = true
+region_rect = Rect2(0, 32, 32, 16)
+
+[node name="Sprite2D" parent="World/Trees/Tree_tree_df3fc7d1"]
+z_index = 1
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 32)
+
+[node name="Trunk" type="Sprite2D" parent="World/Trees/Tree_tree_df3fc7d1"]
+texture = ExtResource("tree_round_art")
+centered = false
+offset = Vector2(-16, -16)
+region_enabled = true
+region_rect = Rect2(0, 32, 32, 16)
 
 [node name="Tree_tree_d2f24d55" parent="World/Trees"]
 visible = false
@@ -1236,6 +1298,7 @@ region_rect = Rect2(0, 816, 217, 296)
 metadata/block = 6
 
 [node name="PlanterRight" type="StaticBody2D" parent="World/ToaB"]
+z_index = -1
 position = Vector2(-702, -1446)
 collision_layer = 2
 collision_mask = 0
@@ -2541,6 +2604,7 @@ metadata/asset_id = "c_e_link_props_v01:bed_0"
 metadata/note = "Sort the southeast retaining wall along its diagonal, independently of the north bed. All pieces keep the original bed_0 atlas placement and footprint."
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed0"]
+z_index = -2
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-5, -395)
@@ -2850,15 +2914,17 @@ region_rect = Rect2(365, 118, 16, 24)
 polygon = PackedVector2Array(-115.2, -132.9, -118, -132.9, -125, -128.5, -114.7, -113.1, -112.5, -106.8, -0.3, 0.2, 5.9, -7.7, -1.4, -14.7, -7.6, -9.6, -33.7, -34.4, -28.9, -40.9, -57.1, -67.8, -63.3, -62.7, -89.4, -87.6, -84.6, -94, -104.8, -113.4)
 
 [node name="Bed2" type="StaticBody2D" parent="World/LinkCE"]
+y_sort_enabled = true
 position = Vector2(-222, -1588)
 collision_layer = 2
 collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:bed_2"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed2"]
+position = Vector2(0, -21)
 texture = ExtResource("53_link_props")
 centered = false
-offset = Vector2(-20, -44)
+offset = Vector2(-20, -23)
 region_enabled = true
 region_rect = Rect2(416, 398, 39, 45)
 
@@ -2866,15 +2932,17 @@ region_rect = Rect2(416, 398, 39, 45)
 polygon = PackedVector2Array(18.2, -18.5, 0.1, -35.7, -17.8, -16.9, 0.3, 0.3)
 
 [node name="Bed3" type="StaticBody2D" parent="World/LinkCE"]
+y_sort_enabled = true
 position = Vector2(-346, -1709)
 collision_layer = 2
 collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:bed_3"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed3"]
+position = Vector2(0, -17)
 texture = ExtResource("53_link_props")
 centered = false
-offset = Vector2(-13, -34)
+offset = Vector2(-13, -17)
 region_enabled = true
 region_rect = Rect2(457, 398, 29, 35)
 
@@ -2882,15 +2950,17 @@ region_rect = Rect2(457, 398, 29, 35)
 polygon = PackedVector2Array(11.3, -22.4, 2, -25.7, -6.4, -22.7, -10.5, -15.6, -8.9, -5.7, -6.7, -3.6, -0.2, -0.2, 8.9, -1.2, 13.8, -6.2, 15, -11.9, 14.9, -16.1)
 
 [node name="Bed4" type="StaticBody2D" parent="World/LinkCE"]
+y_sort_enabled = true
 position = Vector2(-265, -1632)
 collision_layer = 2
 collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:bed_4"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed4"]
+position = Vector2(0, -14)
 texture = ExtResource("53_link_props")
 centered = false
-offset = Vector2(-12, -33)
+offset = Vector2(-12, -19)
 region_enabled = true
 region_rect = Rect2(0, 477, 28, 34)
 
@@ -2898,15 +2968,17 @@ region_rect = Rect2(0, 477, 28, 34)
 polygon = PackedVector2Array(11.3, -22.1, 2, -25.4, -3.6, -23.9, -10.5, -15.2, -8.8, -5.4, -6.7, -3.3, -3.8, -0.5, -0.2, 0.1, 9, -0.8, 13.8, -5.9, 15.1, -11.6, 15, -15.8)
 
 [node name="Bed5" type="StaticBody2D" parent="World/LinkCE"]
+y_sort_enabled = true
 position = Vector2(-306, -1671)
 collision_layer = 2
 collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:bed_5"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed5"]
+position = Vector2(0, -13)
 texture = ExtResource("53_link_props")
 centered = false
-offset = Vector2(-12, -33)
+offset = Vector2(-12, -20)
 region_enabled = true
 region_rect = Rect2(30, 477, 29, 34)
 
@@ -2978,6 +3050,7 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:planter_2"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Planter2"]
+z_index = -1
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-59, -103)
@@ -2994,6 +3067,7 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:planter_3"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Planter3"]
+z_index = -2
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-60, -76)
@@ -3264,11 +3338,19 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:umbrella_0"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Umbrella0"]
+z_index = 1
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-20, -50)
 region_enabled = true
-region_rect = Rect2(157, 398, 39, 50)
+region_rect = Rect2(157, 398, 39, 43)
+
+[node name="Pole" type="Sprite2D" parent="World/LinkCE/Umbrella0"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-20, -7)
+region_enabled = true
+region_rect = Rect2(157, 441, 39, 7)
 
 [node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Umbrella0"]
 polygon = PackedVector2Array(-2.1, -4.2, 1.9, -4.2, 1.9, -0.2, -2.1, -0.2)
@@ -3280,11 +3362,19 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:umbrella_1"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Umbrella1"]
+z_index = 1
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-20, -51)
 region_enabled = true
-region_rect = Rect2(74, 398, 39, 51)
+region_rect = Rect2(74, 398, 39, 43)
+
+[node name="Pole" type="Sprite2D" parent="World/LinkCE/Umbrella1"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-20, -8)
+region_enabled = true
+region_rect = Rect2(74, 441, 39, 8)
 
 [node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Umbrella1"]
 polygon = PackedVector2Array(-1.7, -4.4, 2.3, -4.4, 2.3, -0.4, -1.7, -0.4)
@@ -3296,11 +3386,19 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:umbrella_2"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Umbrella2"]
+z_index = 1
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-20, -50)
 region_enabled = true
-region_rect = Rect2(198, 398, 39, 50)
+region_rect = Rect2(198, 398, 39, 43)
+
+[node name="Pole" type="Sprite2D" parent="World/LinkCE/Umbrella2"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-20, -7)
+region_enabled = true
+region_rect = Rect2(198, 441, 39, 7)
 
 [node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Umbrella2"]
 polygon = PackedVector2Array(-2.2, -3.7, 1.8, -3.7, 1.8, 0.3, -2.2, 0.3)
@@ -3312,11 +3410,19 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:umbrella_3"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Umbrella3"]
+z_index = 1
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-21, -51)
 region_enabled = true
-region_rect = Rect2(115, 398, 40, 51)
+region_rect = Rect2(115, 398, 40, 43)
+
+[node name="Pole" type="Sprite2D" parent="World/LinkCE/Umbrella3"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-21, -8)
+region_enabled = true
+region_rect = Rect2(115, 441, 40, 8)
 
 [node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Umbrella3"]
 polygon = PackedVector2Array(-2.4, -4.3, 1.6, -4.3, 1.6, -0.3, -2.4, -0.3)
@@ -3328,11 +3434,19 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:umbrella_4"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Umbrella4"]
+z_index = 1
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-20, -50)
 region_enabled = true
-region_rect = Rect2(239, 398, 39, 50)
+region_rect = Rect2(239, 398, 39, 42)
+
+[node name="Pole" type="Sprite2D" parent="World/LinkCE/Umbrella4"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-20, -8)
+region_enabled = true
+region_rect = Rect2(239, 440, 39, 8)
 
 [node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Umbrella4"]
 polygon = PackedVector2Array(-1.9, -4.3, 2.1, -4.3, 2.1, -0.3, -1.9, -0.3)
@@ -3344,11 +3458,19 @@ collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:umbrella_5"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Umbrella5"]
+z_index = 1
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-20, -50)
 region_enabled = true
-region_rect = Rect2(280, 398, 39, 50)
+region_rect = Rect2(280, 398, 39, 42)
+
+[node name="Pole" type="Sprite2D" parent="World/LinkCE/Umbrella5"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-20, -8)
+region_enabled = true
+region_rect = Rect2(280, 440, 39, 8)
 
 [node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Umbrella5"]
 polygon = PackedVector2Array(-2.2, -4.4, 1.8, -4.4, 1.8, -0.4, -2.2, -0.4)
@@ -3635,12 +3757,6 @@ centered = false
 offset = Vector2(-14, -156)
 region_enabled = true
 region_rect = Rect2(125, 399, 57, 146)
-
-[node name="ShrubBed0" parent="World/ToaD" instance=ExtResource("27_shrub_bed")]
-position = Vector2(225, -2456)
-
-[node name="ShrubBed1" parent="World/ToaD" instance=ExtResource("27_shrub_bed")]
-position = Vector2(69, -2509)
 
 [node name="Bench0" parent="World/ToaD" instance=ExtResource("39_bench")]
 position = Vector2(99, -2490)
@@ -9957,6 +10073,11 @@ position = Vector2(-107, -2534)
 [editable path="Phase02/Fences/fence_a68e9c88"]
 [editable path="Phase02/Fences/fence_fa3dbe3f"]
 [editable path="World/GateAArtSet"]
+[editable path="World/Trees/Tree_tree_5b086c25"]
+[editable path="World/Trees/Tree_tree_732e0da8"]
+[editable path="World/Trees/Tree_tree_78f3515c"]
+[editable path="World/Trees/Tree_tree_9256628f"]
+[editable path="World/Trees/Tree_tree_df3fc7d1"]
 [editable path="CampusGroundV02"]
 
 [node name="BenchSeats" type="Node" parent="." node_paths=PackedStringArray("benches", "player", "bench_row")]

@@ -240,6 +240,7 @@ func _test_keepalive() -> void:
 	var heard_b := record(b.lobby.keepalive_received)
 	var left := record(server.peer_left)
 	var lost := record(net_a.connection_lost)
+	var closed := record(net_a.disconnected)
 	server_s[0] = 5.0
 	check(await _wait(func() -> bool: return heard_a.size() == 1), "5 s on, the logged-in player gets a keepalive")
 	server_s[0] = 9.9
@@ -253,6 +254,7 @@ func _test_keepalive() -> void:
 	client_s[0] = 116.0
 	check(await _wait(func() -> bool: return lost.size() == 1), "16 s: the client closes it and hears it as lost")
 	check(not net_a.is_online() and await _wait(func() -> bool: return left.size() == 1), "and the server sees it leave")
+	check_eq(closed.size(), 1, "A lost connection notifies listeners once, including deferred cleanup")
 	check((b.net as NetClient).is_online(), "The player on the login screen keeps its connection")
 	# A link that dies between the login and the first keepalive.
 	check(net_a.connect_to(NetTestSupport.url(server)) == OK and await _wait(net_a.is_online), "The first one connects again")
@@ -507,7 +509,14 @@ func _test_network() -> void:
 	check(a_seen_by_b.net_position.distance_to(before) < 100.0, "B never sees the teleport")
 
 	# Disconnect: A leaves; the server and B drop A's node.
+	var closed := record(a.net.disconnected)
+	var lost := record(a.net.connection_lost)
+	var old_api := a.net.api as SceneMultiplayer
 	a.net.disconnect_from_server()
+	a.net.disconnect_from_server()
+	old_api.server_disconnected.emit()
+	check_eq(closed.size(), 1, "Leaving notifies listeners once even if the old peer reports its close later")
+	check(lost.is_empty(), "Leaving deliberately does not trigger recovery")
 	check(await _wait(func() -> bool: return left.size() == 1), "The server sees A leave")
 	check_eq(left[0] if not left.is_empty() else [], [id_a], "with A's id")
 	check(await _wait(func() -> bool: return b.net.room.player_node(id_a) == null and server_room.player_node(id_a) == null),

@@ -60,6 +60,14 @@ func _test_scenes() -> void:
 				var game := node as GameShell
 				var modes := game.gameplay.modes
 				var level := game.level_host.current
+				var sign := level.get_node("World/FootballPitch/Sign") as MinigameSign
+				var tag := sign.find_child("Tag") as Label
+				var prompt := game.gameplay.prompt.get_node("%Tag") as Label
+				check(tag.get_canvas() != sign.get_canvas() and tag.get_theme_font(&"font") == prompt.get_theme_font(&"font")
+						and tag.get_theme_font_size(&"font_size") == prompt.get_theme_font_size(&"font_size"),
+						label + " renders the court name outside the pixel surface with the prompt font")
+				check(tag.get_global_transform_with_canvas().origin.is_equal_approx(sign.get_global_transform_with_canvas() * tag.position),
+						label + " keeps the title above the sign")
 				var surface := level.find_child("PixelSurface", true, false) as PixelSurface
 				check(surface != null, label + " attaches a world surface")
 				check_eq(surface.visible, scale > 1, label + " only renders a second pass above 1x")
@@ -69,11 +77,13 @@ func _test_scenes() -> void:
 					var buffer := surface.get_child(0) as SubViewport
 					check_eq(buffer.render_target_update_mode, SubViewport.UPDATE_ALWAYS, label + " renders buffer immediately when visible")
 					game.level_host.cover(true)
+					check(not tag.is_visible_in_tree(), label + " hides the court name with the campus")
 					check(not surface.is_visible_in_tree(), label + " stops rendering when covered")
 					check_eq(buffer.render_target_update_mode, SubViewport.UPDATE_DISABLED, label + " disables buffer updates when covered")
 					surface.call(&"_fit")
 					check_eq(buffer.render_target_update_mode, SubViewport.UPDATE_DISABLED, label + " keeps buffer disabled if resized while covered")
 					game.level_host.cover(false)
+					check(tag.is_visible_in_tree(), label + " restores the court name")
 					check(surface.is_visible_in_tree(), label + " restores the level")
 					check_eq(buffer.render_target_update_mode, SubViewport.UPDATE_ALWAYS, label + " re-enables buffer immediately on return")
 				check_eq(game.touch_hud.size, expected, label + " anchors touch controls to the viewport")

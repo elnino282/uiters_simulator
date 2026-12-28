@@ -58,7 +58,7 @@ text = "Giao bóng: quẹt vợt qua quả bóng đang chờ"
 visible = false
 
 [node name="Name" parent="Panel/Rows/Columns/Right/Super/Row"]
-text = "Esc hoặc nút Dừng: tạm dừng"
+text = "Esc hoặc nút II: tạm dừng"
 
 [node name="Move" parent="Panel/Rows/AndroidColumns/Left"]
 text = "Kéo ngón tay : Vợt nằm phía trên ngón tay"

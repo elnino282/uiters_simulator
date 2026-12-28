@@ -26,7 +26,8 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   logical-size SubViewport using RenderingServer. The nearest-filtered picture replaces only that draw subtree.
   LevelHost keeps the level under its original parent, preserving simulation, input and RPC paths. The buffer copies
   the window camera before drawing. Covered scenes and 1x windows bypass the pass. OverheadLabels stays on the
-  window canvas with the actor's global transform. Match names, cues and HUD use the native canvas. Piano and
+  window canvas with the actor's global transform. Court signs keep their boards on the pixel grid and their titles
+  on a camera-following CanvasLayer at window resolution. Match names, cues and HUD use the native canvas. Piano and
   classroom questions are UI. Table tennis renders its own 3D viewport at 640x360.
 - **Scenes.** The main scene is `scenes/boot/splash.tscn`. Feature-tag overrides start `scenes/net/server_main.tscn`
   on a dedicated server and the standalone playtest scenes
@@ -369,14 +370,15 @@ the server deletes the session, takes the player out of its room as a leave (not
 connection. Đăng xuất mọi nơi (Cài đặt → Quyền riêng tư, two presses) sends `_logout_everywhere`, which deletes every
 session of the account (`ServerLogin.logout_everywhere`) and then logs out the same way. The client does not treat
 either as a lost connection, signs Google out
-(`GoogleSignInWeb.sign_out`, `AndroidSignIn.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
+(`GoogleSignInWeb.sign_out`, `AndroidSignIn.sign_out`) and starts a fresh shell via `TitleScreen.enter_game` for login.
+Đổi phòng opens the `RoomScreen` over the game with
 Quay lại. The server leaves the old room once it accepts the join. The player appears in the next room at the last
 position the server accepted, with an empty movement budget and no new first placement (`NetServer._hold_position`,
 [NETWORK_DEV.md](NETWORK_DEV.md) §1), so somebody at a court stays there.
 
 **Account deletion (PD-100).** Xóa tài khoản in Cài đặt (asked twice) sends `_delete_account`: `NetServer` takes the
 player out and calls `AccountStore.delete_account`, which erases the account's rows in one transaction and empties its
-`players` row, kept so that other people's matches and the reports still resolve. The client then leaves as on a logout.
+`players` row, kept so that other people's matches and the reports still resolve. The client then returns to the title.
 `DeletedAccounts` appends the deletion (account id, SHA-256 of the google_sub, time) to `deleted_accounts.txt` beside the
 database; at every start `NetServer` deletes again an account of that file that a restored backup brought back with the
 same google_sub (SEC-L6, PD-110).
@@ -732,8 +734,10 @@ along each cross-section. The stage's planted rim
 wraps around its north and east sides and uses a separate collision footprint.
 The nine benches flank the north-east walkway mouth along the circular paving edge (`r ~ 113 px`) and use the campus `BenchSeats` wiring (PD-087).
 
-**Y-sort and occlusion.** `World` is Y-sorted; the player, NPCs, trees, props and building uppers sort against each
-other. Buildings are split into a base layer under the player and Y-sorted upper slices (PD-024…PD-030, PD-118). Walk-under
+**Y-sort and occlusion.** `World` sorts the player, NPCs, trees, props and building uppers by Y.
+On the C–E terrace, umbrella tops and the five planter tree crowns draw above actors. Poles, trunks and the
+individual pots sort with actors, with each pot's sprite pivot just behind its trunk inside the existing footprint.
+Buildings are split into a base layer under the player and Y-sorted upper slices (PD-024…PD-030, PD-118). Walk-under
 roofs sit at `z_index = 1` and fade through `CanopyFade` (PD-027). `BuildingOcclusionController`
 (`scripts/world/building_occlusion_controller.gd`) opens a dithered pixel window in building uppers that cover the
 player, and `PlayerSilhouette` draws a rim over occluders (PD-073). It tests the opaque pixels of a sprite's picture,
@@ -1037,7 +1041,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   with `PingpongCamera` a node-free pinhole camera that also maps the pointer to the paddle, so suites run headless;
   `PingpongScreen` (the match page: the pointer is the paddle, drawn each frame between ticks), `PingpongHud`,
   `PingpongBackdrop` (the room behind the menus), `PingpongHowTo`; sounds through the pool's `PoolAudio` with
-  `pingpong_sounds.tres`. The match uses a safe-area-adjusted 44 px pause target on touch, releases the held finger
+  `pingpong_sounds.tres`. The match uses a safe-area-adjusted 50 px pause target on touch, releases the held finger
   on pause, and opens the controls page from the shared pause. `PingpongWiring` updates the visible page when the
   shell refreshes touch settings. It runs the flow on the shared versus pages; a computer match is reported as
   `pingpong_npc` (`PingpongScoreGame`, place check by level: `pingpong_places.tres`). `PingpongPrototype` is the
@@ -1152,12 +1156,13 @@ variation); only the logo (`OnlineLogo`) uses the Uiters Pixel bitmap fonts (`ui
 [art/UI_STYLE.md](art/UI_STYLE.md).
 
 **Screen flow.** Boot splash → the shell; `TitleScreen` shows between them only on a desktop build, after Esc or Back
-during the intro, and after Đăng xuất (ONB-02). At startup with a server URL, `ConnectionWiring` takes `MENU` before
+during the intro, and on returning from login via Quay lại, Esc or Back. At startup with a server URL, `ConnectionWiring` takes `MENU` before
 the first level loads and `ConnectionScreen` covers the campus until the server sends the login options or the
 connection fails. `ConnectionWiring` also reconnects and rejoins the room after a connection drops.
 In the shell, `ConnectionScreen`,
 `LoginScreen`, `CharacterScreen` (new accounts) and `RoomScreen` hold `MENU` in turn until a room is joined; offline
-"Xem thử trường" walks the campus without saving. In a room, `RoomPanel`, `ChatPanel`, `QuestHud`, `ClockPanel`
+"Xem thử trường" walks the campus without saving. Confirming Đăng xuất during this preview (`NetClient.offline`)
+returns directly to the title. In a room, `RoomPanel`, `ChatPanel`, `QuestHud`, `ClockPanel`
 and `KeyHints` form the HUD. `QuestHud` folds or opens its card on Tab, a tap or a click. Its compact chip accepts touches
 in a region at least 44 px tall and discards the mouse duplicate of a touch. `ClockPanel` shows Vietnam
 time from `WallClock` on one line; the period and the explored share take a second line for a few seconds after either
@@ -1245,8 +1250,9 @@ while `transition_locked`), `VersusTouchHud`, `FootballTouchHud` (synced on `Foo
 Football and basketball show latency on the left. Pool places pause below the player strip, above spin and
 turn controls. Piano moves the score and spectators below pause when the inset changes.
 When a level exposes a `corner_exit` (Tòa C, T1 at stair B), `ShellHudWiring`
-uses the hint sensor to move the touch action buttons and desktop key strip left before the door gains focus.
-Leaving hint range or changing levels restores their anchors. Only the exploration HUD enables the floating stick. The home pad accepts presses directly. Elsewhere in the
+uses the hint sensor to move the desktop key strip left before the door gains focus.
+Leaving hint range or changing levels restores the strip. Touch buttons stay anchored to the safe area.
+Only the exploration HUD enables the floating stick. The home pad accepts presses directly. Elsewhere in the
 lower 45% of the safe area's left half, the stick takes unhandled presses after UI controls. The initial press
 sets a neutral origin in window pixels. Beyond one radius the origin follows the thumb. The floating stick sends
 a unit direction from 14% travel while the knob tracks the actual drag. Fixed sticks keep proportional input and
@@ -1262,7 +1268,7 @@ it steers from the stick's new place.
 beside the door while leaving its hint and interaction area in place. The football and badminton HUDs reuse the basketball movement and jump arrows
 and draw live captions on their own action button textures. Football selects the grey super texture when the local
 player's super is unavailable. `ShootoutScreen`
-handles direct `InputEventScreenTouch`/`Drag` (cancelling aim on touchcancel and pausing on focus loss) and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
+handles direct `InputEventScreenTouch`/`Drag` (cancelling aim on touchcancel and pausing on focus loss) and `ShootoutHud` keeps the pause key at 44×44 and expands `PrevSpot`/`NextSpot` to 44×44
 (and the Luyện tập `ArcadeHint` to 44 px high) on touch, `PianoResult` and `ShootoutResult` handle `&"pause"` Back, and `ClassroomScreen` adapts layout and safe area too. `ShellHudWiring` switches the shell's views and calls `PianoWiring.sync_touch()`. `web/shell.html`
 asks a phone held upright to rotate; its card has a **Chơi toàn màn hình** button where the browser can go fullscreen (a
 phone with its rotation locked) and a hint about the rotation lock on an iPhone.
@@ -1386,7 +1392,7 @@ Android Hosted keeps the white system splash during engine initialization.
 The USB debug preset uses Godot's static UIT emblem on white. The Android intro starts the slogan as soon as it
 shows the complete logo and loads the other scenes on entry. Android displays “Đang tải game…” before loading the shell. Threaded loading
 failed to resolve classes. A short probe connection warms up the server route.
-Đăng xuất returns to the splash, which then skips the intro (`intro_played`).
+Quay lại from login returns to the splash, which then skips the intro (`intro_played`).
 
 **Into the game.** `TitleScreen.enter_game` instantiates `game.tscn`, gives its `NetClient` the server URL and changes to it;
 `GameShell` loads the campus through `LevelHost`.

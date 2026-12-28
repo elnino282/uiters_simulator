@@ -10,4 +10,6 @@ extends Node2D
 
 
 func _ready() -> void:
-	($Tag as Label).text = title
+	# Keep the static sign's text on the window canvas like the interaction prompt (PD-124).
+	($TitleLayer as CanvasLayer).transform = global_transform
+	($TitleLayer/Tag as Label).text = title

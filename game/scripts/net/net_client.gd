@@ -565,13 +565,22 @@ func create_room(display_name: String, listed: bool) -> void:
 		lobby.request_create(display_name, listed)
 
 
+## A deliberate departure ends online play without asking ConnectionWiring to reconnect.
 func disconnect_from_server() -> void:
+	var was_online := is_online()
+	_close_connection()
+	if was_online:
+		disconnected.emit()
+
+
+## Transport cleanup only. A lost link or account lock has its own notification path.
+func _close_connection() -> void:
 	_heard_at = -1.0
 	_forget_ping()
 	if api == null:
 		return
-	# The branch keeps this API registered (SceneTree has no unregister); a closed peer makes it inert, and the next
-	# connect_to() replaces it.
+	# SceneTree can still poll the old API after Back removes the shell. Its deliberate close is not a lost link.
+	api.server_disconnected.disconnect(_on_lost)
 	if api.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
 		drop()  # tells the server that it is on purpose; close() alone looks like a lost connection there
 		api.multiplayer_peer.close()
@@ -648,7 +657,7 @@ func _on_web_hidden_timer() -> void:
 
 
 func _exit_tree() -> void:
-	disconnect_from_server()
+	_close_connection()
 
 
 func _process(delta: float) -> void:
@@ -771,7 +780,7 @@ func _leave_locked(locked_api: SceneMultiplayer) -> void:
 	if api != locked_api or api == null or lock == null:
 		return
 	forget_session()
-	disconnect_from_server()
+	_close_connection()
 	disconnected.emit()
 	account_locked.emit(lock)
 
@@ -808,7 +817,7 @@ func _on_connected() -> void:
 
 func _disconnect_if_same(target_api: SceneMultiplayer) -> void:
 	if api == target_api:
-		disconnect_from_server()
+		_close_connection()
 
 
 ## The server's hello (PD-082): the same version completes the connection; another one marks this build as outdated

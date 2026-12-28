@@ -320,7 +320,7 @@ func _test_round() -> void:
 	var pause_button := hud.pause_button().get_global_rect()
 	check(score.position.x <= 16 and score.position.y <= 8, "The score sits top left (%s)" % score)
 	check(absf(clock.get_center().x - 320.0) <= 1.0 and clock.position.y <= 8.0, "The clock sits top centre (%s)" % clock)
-	check(pause_button.end.x == 628.0 and pause_button.position.y == 8.0 and pause_button.size == Vector2(22, 22), "The pause button sits top right, 22×22 (%s)" % pause_button)
+	check(pause_button.end.x == 628.0 and pause_button.position.y == 8.0 and pause_button.size == Vector2(44, 44), "The pause button sits top right, 44×44 (%s)" % pause_button)
 	for rect: Rect2 in [score, clock, pause_button]:
 		check(rect.position == rect.position.round() and Rect2(4, 4, 632, 352).encloses(rect), "HUD on whole pixels inside the screen: %s" % rect)
 	check(hint.visible and hint.line().is_empty(), "The first ball shows the hand hint")

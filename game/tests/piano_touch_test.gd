@@ -238,6 +238,9 @@ func _test_piano_screens_touch() -> void:
 	root.push_input(first_touch, true)
 	await ticks(1)
 	check(tclose.visible, "PianoMenu enables touch UI on first screen touch in AUTO")
+	var play := menu.get_node("%Play") as Button
+	var duet := menu.get_node("%Duet") as Button
+	check_eq(play.size.x, duet.size.x, "Solo and duet share the action row equally")
 	(menu.get_node("%Listen") as Button).pressed.emit()
 	await ticks(1)
 	check((menu.get_node("%Preview") as PianoPreview).is_playing(), "Nghe thử starts PianoPreview")

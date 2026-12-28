@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/minigames/shared/minigame_pause_button.gd" id="pause_key"]
 [ext_resource type="Script" path="res://scripts/minigames/head_football/football_screen.gd" id="screen"]
 [ext_resource type="Script" path="res://scripts/minigames/head_football/football_pitch_view.gd" id="pitch"]
 
@@ -61,11 +62,13 @@ vertical_alignment = 1
 
 [node name="Pause" type="Button" parent="HUD"]
 unique_name_in_owner = true
-offset_left = 529.0
-offset_top = 3.0
-offset_right = 634.0
-offset_bottom = 29.0
-text = "Tạm dừng"
+offset_left = 588.0
+offset_top = 8.0
+offset_right = 632.0
+offset_bottom = 52.0
+tooltip_text = "Tạm dừng (Esc)"
+text = "II"
+script = ExtResource("pause_key")
 
 [node name="Banner" type="Label" parent="HUD"]
 unique_name_in_owner = true

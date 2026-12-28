@@ -27,7 +27,7 @@ static func problem(entry: MinigameEntry, title: String) -> String:
 	var sign := sign_of(entry)
 	if sign == null:
 		return "no sign at the entry"
-	var tag := sign.get_node("Tag") as Label
+	var tag := sign.get_node("TitleLayer/Tag") as Label
 	if sign.title != title or tag.text != title or not tag.is_visible_in_tree():
 		return "the tag reads '%s'" % tag.text
 	var tag_top := tag.position.y

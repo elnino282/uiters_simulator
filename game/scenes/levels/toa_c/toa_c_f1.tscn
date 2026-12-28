@@ -337,6 +337,7 @@ metadata/note = "Stair A beside the main entrance (owner, chat 2026-12-05): one 
 position = Vector2(1598, 262)
 subject_id = &"stair_toa_c_b"
 prompt = "Lên tầng 2"
+prompt_offset = Vector2(0, -24)
 target_level = &"level_toa_c_f2"
 target_spawn = &"stair_b"
 sound = &""
@@ -363,7 +364,7 @@ metadata/note = "The tower C door to the street, on the mat (owner, chat 2026-12
 position = Vector2(1600, 342)
 subject_id = &"door_toa_c_tower_b"
 prompt = "Ra ngoài"
-prompt_offset = Vector2(-80, 16)
+prompt_offset = Vector2(-80, -40)
 target_level = &"level_campus"
 target_spawn = &"toa_c_tower_b_door"
 

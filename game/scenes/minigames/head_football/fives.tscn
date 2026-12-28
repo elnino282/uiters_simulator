@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/minigames/shared/minigame_pause_button.gd" id="pause_key"]
 [ext_resource type="Script" path="res://scripts/minigames/head_football/view/fives_pitch.gd" id="1_field"]
 [ext_resource type="Script" path="res://scripts/minigames/head_football/view/fives_hud.gd" id="2_hud"]
 
@@ -43,8 +44,9 @@ offset_right = -8.0
 offset_bottom = 52.0
 grow_horizontal = 0
 focus_mode = 0
-theme_type_variation = &"OnlineButton"
+tooltip_text = "Tạm dừng (Esc)"
 text = "II"
+script = ExtResource("pause_key")
 
 [node name="Touch" type="Control" parent="."]
 visible = false

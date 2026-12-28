@@ -684,7 +684,7 @@ func _test_match() -> void:
 	var pause_rect := (live.get_node("%Pause") as Control).get_global_rect()
 	check_eq(strip, Rect2(0, 0, 640, 32), "The score strip spans the top of the screen")
 	check_eq(score, Rect2(0, 0, 640, 32), "The score is centred in the strip")
-	check_eq(pause_rect, Rect2(529, 3, 105, 26), "Tạm dừng sits at the strip's right end")
+	check_eq(pause_rect, Rect2(588, 8, 44, 44), "The square pause key sits in the top right corner")
 	check((live.get_node("%Score") as Label).text.begins_with("Bạn"), "The strip shows the score")
 	# Esc: the shared pause, Cách chơi and back.
 	var at := live.sim.ticks
@@ -795,7 +795,7 @@ func _test_exported_layout() -> void:
 		await ticks(2)
 		check_eq((live.get_node("%HUD/Strip") as Control).get_global_rect(), Rect2(0, 0, 640, 32), "Exported: the score strip spans the top")
 		check_eq((live.get_node("%Score") as Control).get_global_rect(), Rect2(0, 0, 640, 32), "Exported: the score is centred in the strip")
-		check_eq((live.get_node("%Pause") as Control).get_global_rect(), Rect2(529, 3, 105, 26), "Exported: Tạm dừng sits at the strip's right end")
+		check_eq((live.get_node("%Pause") as Control).get_global_rect(), Rect2(588, 8, 44, 44), "Exported: the square pause key sits in the top right corner")
 		check_eq((live.get_node("%Banner") as Control).get_global_rect().position, Vector2(0, 70), "Exported: the banner keeps its place")
 		live.free()
 

@@ -94,6 +94,8 @@ func _test_collision() -> void:
 			"The collision matches the Phase 01 footprint within 2 px (%s)" % box)
 	for planter in ["PlanterRight", "PlanterLeft"]:
 		var p := main.get_node("World/ToaB/" + planter) as StaticBody2D
+		check(p.z_index < (main.get_node("World/Player") as Node2D).z_index,
+				"%s stays behind the player along the curved pavement" % planter)
 		check_eq(p.collision_layer, WORLD_LAYER, "%s blocks the player" % planter)
 		check((p.get_node("Footprint") as CollisionPolygon2D).polygon.size() >= 3, "%s has a footprint" % planter)
 	for i in 4:

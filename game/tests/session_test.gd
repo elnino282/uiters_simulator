@@ -36,7 +36,7 @@ func _shell(server: NetServer) -> GameShell:
 	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
 	game.settings_path = TEST_SETTINGS
 	game.persist_session = true
-	game.logout_scene = ""
+	game.handle_navigation = false
 	game.net.server_url = NetTestSupport.url(server)
 	root.add_child(game)
 	return game
@@ -192,6 +192,7 @@ func _test_logout_everywhere(server: NetServer) -> void:
 	(settings.get_node("%Privacy") as Button).pressed.emit()
 	await ticks(1)
 	var everywhere := settings.get_node("%LogoutEverywhere") as Button
+	var logins := record(game.online.login_requested)
 	check(everywhere.is_visible_in_tree(), "Quyền riêng tư offers Đăng xuất mọi nơi in a room")
 	everywhere.pressed.emit()
 	check(everywhere.text == SettingsPage.EVERYWHERE_CONFIRM and game.net.is_online()
@@ -202,6 +203,7 @@ func _test_logout_everywhere(server: NetServer) -> void:
 	everywhere.pressed.emit()
 	everywhere.pressed.emit()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return not game.net.is_online()), "The second press closes the connection")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return logins.size() == 1), "Logout everywhere requests a fresh login")
 	check(server.accounts.session_player(other_device, now) == 0
 			and server.accounts._select("SELECT token_hash FROM sessions WHERE player_id = ?", [account]).is_empty(),
 			"and ends every session of the account, another device's too")
@@ -238,11 +240,13 @@ func _test_account_deletion(server: NetServer) -> void:
 	check((settings.get_node("%Columns") as Control).visible, "Quay lại shows the settings again")
 	(settings.get_node("%Privacy") as Button).pressed.emit()
 	var delete := settings.get_node("%DeleteAccount") as Button
+	var titles := record(game.back_to_title_requested)
 	check(delete.visible, "It offers Xóa tài khoản in a room")
 	delete.pressed.emit()
 	check(delete.text == SettingsPage.DELETE_CONFIRM and game.net.is_online(), "whose first press only asks again")
 	delete.pressed.emit()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return not game.net.is_online()), "The second closes the connection")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return titles.size() == 1), "Deletion still returns to the title")
 	var row := server.accounts.player(account)
 	check(server.accounts.is_deleted(account) and str(row.name) == AccountStore.DELETED_NAME and str(row.avatar_json).is_empty()
 			and str(row.mssv).is_empty() and str(row.progress_json).is_empty(), "The account keeps nothing of the player")
@@ -271,6 +275,7 @@ func _test_saved_session_and_logout(server: NetServer) -> void:
 	var settings := game.game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
 	game.menu_pages.fill(GameMenu.Tab.SETTINGS)
 	var logout := settings.get_node("%Logout") as Button
+	var logins := record(game.online.login_requested)
 	logout.pressed.emit()
 	await ticks(1)
 	check_eq(logout.text, SettingsPage.LOGOUT_CONFIRM, "The first Đăng xuất only asks again")
@@ -282,6 +287,7 @@ func _test_saved_session_and_logout(server: NetServer) -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.accounts.session_count() == 0), "The second press deletes the session on the server")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return not game.net.is_online()), "and the connection closes")
 	check(_saved_token().is_empty(), "The token is gone from this device")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return logins.size() == 1), "Settings logout requests a fresh login")
 	check_eq(str(LocalSettings.new(TEST_SETTINGS).value(SessionWiring.SECTION, SessionWiring.ROOM_KEY, "")), "", "and so is the last room")
 	check(not game.connection_screen.visible, "A logout is not a lost connection")
 	await _close(game)
@@ -290,7 +296,9 @@ func _test_saved_session_and_logout(server: NetServer) -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return game.login_screen.visible), "After a logout the login screen opens")
 	check(await NetTestSupport.login_shell(self, game, "Minh Anh"), "Logging in again")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return not _saved_token().is_empty()), "saves a new session")
+	logins = record(game.online.login_requested)
 	(game.room_screen.get_node("%Logout") as Button).pressed.emit()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return logins.size() == 1), "Room logout requests a fresh login")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.accounts.session_count() == 0), "Đăng xuất on the room screen ends it too")
 	check(_saved_token().is_empty(), "on both sides")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return not game.net.is_online()), "and the connection closes")

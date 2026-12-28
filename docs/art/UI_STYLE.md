@@ -31,7 +31,7 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 >   trắng và "THẺ SINH VIÊN"; ô ảnh thẻ là chân dung linh vật **Đậu Đậu** 88×88 đúng từng pixel
 >   (`ui_portrait_dau_dau_v01`, đang chờ duyệt), dòng tên là "ĐẬU ĐẬU"; Khoá, ngành và MSSV để trống. Dưới thẻ: nút
 >   "Đăng nhập bằng Google" (ô 296×30, căn giữa; trên Web nút của Google có khung riêng nên ô không vẽ khung, trừ lúc đang chờ đăng nhập) và liên
->   kết "Quyền riêng tư" căn giữa.
+>   kết "Quyền riêng tư" căn giữa. Nút "Quay lại" ở góc dưới trái đối xứng với "Cài đặt" ở góc dưới phải.
 >   Phần giới thiệu để người lạ biết ngay đây là gì, căn trái (`UiVStackLoose`): tên "UITERS SIMULATOR"
 >   (`OnlineHeading`, 20 px) và câu "Đi học ở UIT, phiên bản pixel"; dưới là ba ô ảnh 64×48 bằng nhau, cách 4 px, viền
 >   mực 1 px (`UiOutline`), nhãn `OnlineTitle` căn giữa: "Chơi bóng", "Đánh đàn", "Gặp bạn". Ảnh cắt từ cảnh thật trong
@@ -213,9 +213,9 @@ dấu tiếng Việt của nó khó đọc (chủ dự án). Chữ nổi trên s
 - Không có server mà người chơi chọn xem thử: bảng phòng ghi "Ngoại tuyến" và "Không lưu tiến độ".
 - Trên cảm ứng, nút Menu nằm cạnh đồng hồ ở góc trên phải. Dưới màn hình là cần gạt tròn bên trái và nút Tương tác
   hình bàn tay bên phải, với Chat nằm liền bên trái nút Tương tác khi vào phòng. Mở Bản đồ từ Menu.
-- Khi đến gần cửa cạnh thang B ở tầng 1 Tòa C, cụm Tương tác, Nhảy và Chat dịch sang trái để chừa lối ra ở góc phải.
-  Nếu dùng bàn phím, thanh phím tắt cũng dịch sang trái. Nhãn "Ra ngoài" nằm bên trái cửa. Các nút giữ nguyên
-  kích thước và trở về chỗ cũ khi người chơi đi xa hoặc chuyển cảnh.
+- Khi đến gần cửa cạnh thang B ở tầng 1 Tòa C, cụm Tương tác, Nhảy và Chat vẫn ở góc dưới phải.
+  Nút Tương tác đổi nhãn thành "Lên" ở cầu thang và "Ra" ở cửa. Nhãn "Ra ngoài" nằm bên trái cửa.
+  Nếu dùng bàn phím, thanh phím tắt dịch sang trái khi đến gần cửa và trở về chỗ cũ khi đi xa hoặc chuyển cảnh.
 
 ### Mất kết nối (24/11/2026, không có frame Figma)
 
@@ -350,7 +350,7 @@ Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đa
     bảng trắng viền `#3f3f55`, ô ngắm `#222034`, vành `#c46c56`, lưới trắng.
   - **HUD tối giản**, chữ sáng `#eee5cf` viền mực 2 px (`OutlineLabel`, `MinigameHudBig` Bold 24, `MinigameHudLabel` Medium 10):
     điểm và "Kỷ lục N điểm" ở (12, 6); chip `ScoreChip` "xN" khi có chuỗi; đồng hồ ở giữa trên (y 6, chỉ Arcade,
-    `#e5ac69` nhấp nháy 10 giây cuối); nút tạm dừng 22×22 (`OnlineButton`) ở (606, 8). Luyện tập: "7/12" và "Luyện tập ·
+    `#e5ac69` nhấp nháy 10 giây cuối); nút tạm dừng II 44×44 ở (584, 8). Luyện tập: "7/12" và "Luyện tập ·
     vào rổ", không có đồng hồ, hai nút mũi tên 28×28 ở hai góc dưới; từ quả vào đầu tiên, nút "Thử Arcade 60 giây"
     (`OnlineButton`, cao 28, cảm ứng 44) canh phải ngay dưới nút tạm dừng.
   - **Ngắm:** vuốt về phía rổ; đường vuốt nét đứt từ bóng, vòng lực quanh bóng (`#dfbf8a` / `#674c3b`, đủ lực thì
@@ -668,7 +668,8 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   Ví dụ ở 1366×768, khuôn viên hiện 682×384 ở 2×. Khi vào nhà, mở menu hoặc chơi minigame, khung trở về
   640×360 ở 2×, căn giữa và chừa viền đen. Mọi người chơi đối kháng thấy cùng một sân.
   Cần ít nhất 640×360 pixel thiết bị. Nếu thiếu, bản Web nhắc mở rộng cửa sổ hoặc bật toàn màn hình.
-- Đăng xuất (Cài đặt hoặc màn Chọn phòng) quay về màn này.
+- Từ màn đăng nhập, bấm Quay lại, Esc hoặc Back để về màn này. Đăng xuất khi xem thử trường cũng về thẳng
+  màn này. Đăng xuất tài khoản đưa người chơi đến màn đăng nhập.
 
 ### Menu tạm dừng (không còn trong luồng chơi; Esc mở menu sáu tab)
 

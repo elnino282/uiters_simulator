@@ -183,8 +183,8 @@ Các số này là **giả thuyết**, không dùng để chỉnh độ khó.
 
 1. Đi sát tường Tòa C ở đoạn sân lát đá giữa Tòa C và Tòa E. Khi thấy **Vào Tòa C**, nhấn **E** hoặc chạm **Vào**.
 2. Nhân vật đứng ở tầng 1 giữa cửa và thang B. Đi lên thấy **Lên tầng 2**, đi xuống thấy **Ra ngoài**.
-3. Kiểm tra nút Tương tác, Nhảy và Chat (khi ở trong phòng) đã dịch sang trái, để lộ cửa và nhân vật. Đi về phía
-   hành lang để kiểm tra các nút trở về góc phải. Thử lại với thanh phím tắt khi tắt điều khiển cảm ứng.
+3. Đi từ hành lang tới thang B rồi tới cửa. Kiểm tra các nút Tương tác, Nhảy và Chat (khi ở trong phòng) vẫn ở
+   nguyên vị trí. Tắt điều khiển cảm ứng và kiểm tra thanh phím tắt dịch sang trái khi đến gần cửa.
 4. Quay về cửa, chạm **Ra** hoặc nhấn **E**. Nhân vật trở lại sân phía Tòa E và có thể đi tiếp.
 5. Tìm cột đèn cạnh góc tường chéo gần các ô xanh. Từ phía bãi cỏ, đi sát tường rồi nhảy ở cạnh cột đèn.
    Tường không che đầu hay thân nhân vật. Đi vòng lên sân lát đá, đứng sát mặt kia để kiểm tra tường che đúng
@@ -438,7 +438,7 @@ chọn mức → Đã hiểu, vào trận.
   không dừng giữa không trung.
 - Trong loạt đánh chỉ nghe tiếng vợt chạm bóng và tiếng bóng nảy bàn. Tấm điểm nhỏ ở trên có mặt hai bên, tỉ số và
   chấm vàng cạnh bên đang giao; không có dòng hướng dẫn nào dưới tấm điểm.
-- Esc hoặc nút Dừng: tạm dừng; Rời trận về lại tầng 2, không tính kết quả.
+- Esc hoặc nút II: tạm dừng; Rời trận về lại tầng 2, không tính kết quả.
   - Trên điện thoại, chạm mép dưới nút II ở góc phải, mở Cách chơi rồi quay lại bảng tạm dừng. Mở Cài đặt, đổi
     chế độ Cảm ứng và đóng trang. Tiếp tục trận, kéo vợt rồi chuyển ứng dụng hoặc tab và quay lại. Chạm Tiếp tục và
     kéo vợt bằng một lượt chạm mới.
