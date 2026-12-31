@@ -655,3 +655,21 @@ Cloudflare also answers the server's WebSocket pings (`NetServer.HEARTBEAT_INTER
 server notices a player whose network vanished only when Cloudflare gives that connection up, and the figure may stand in
 the room until then. A login from elsewhere still takes the session over (NET-07). When Cloudflare updates its runtime it
 may close long-lived sockets; the game picks the connection up (NET-08).
+
+## 13. The Web build is closed to the public
+
+The site answers every page and game file with a "tạm đóng" notice (HTTP 503). The Android app keeps working: the game
+server, the tunnel and the second address (§12) still run.
+
+The notice is the Cloudflare Worker `uiters-web-closed` ([closed_worker.mjs](../deploy/closed_worker.mjs)) on the route
+`uiters.vinci-048.tech/*`. These routes have no Worker, so they still reach the tunnel: `/ws*`, `/api/*` (Discord linking),
+`/healthz*`, `/privacy.html*` and `/credits.html*`.
+
+- A Cloudflare custom rule, "web closed: refuse game sockets from browsers", blocks `/ws` on both addresses for a request with
+  an `Origin`. The app sends none.
+- `deploy/deploy.sh` still updates the server, which the app needs, and does not open the site: the Worker answers first.
+- `android/publish.sh` reads the live release from the site's page, so it needs `--skip-server-check` while the site is
+  closed. Compare the protocol versions by hand first.
+- **Open again:** remove the route `uiters.vinci-048.tech/*` in Cloudflare (Workers Routes of the zone), then the five routes
+  without a Worker, the Worker itself and the custom rule. Put the browser link back in the README, the GitHub repository
+  page and `tools/discord/config.json`.

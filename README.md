@@ -6,11 +6,10 @@
 
 <p align="center">
   An online pixel-art game about student life at UIT (VNU-HCM).<br>
-  Free to play in the browser.
+  Free to play on Android. The browser version is closed for now.
 </p>
 
 <p align="center">
-  <a href="https://uiters.vinci-048.tech"><img src="https://img.shields.io/badge/Play_now-in_your_browser-0954D3?style=for-the-badge" alt="Play now in your browser"></a>
   <a href="https://github.com/elnino282/uiters_simulator/releases/latest"><img src="https://img.shields.io/badge/Android-Download_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download the Android app (APK)"></a>
   <a href="https://discord.gg/MAzgd4v8MP"><img src="https://img.shields.io/badge/Discord-Join_us-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord server"></a>
   <a href="https://youtu.be/p2MLtlFORmw"><img src="https://img.shields.io/badge/Trailer-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the trailer on YouTube"></a>
@@ -20,7 +19,7 @@
 <p align="center">
   <a href="https://github.com/elnino282/uiters_simulator/actions/workflows/ci.yml"><img src="https://github.com/elnino282/uiters_simulator/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="https://godotengine.org/download/archive/4.7.2-stable/"><img src="https://img.shields.io/badge/Godot-4.7.2-478CBF?logo=godotengine&logoColor=white" alt="Made with Godot 4.7.2"></a>
-  <img src="https://img.shields.io/badge/browser-desktop_%C2%B7_mobile-555555" alt="Plays in desktop and mobile browsers">
+  <img src="https://img.shields.io/badge/browser_version-closed-555555" alt="The browser version is closed for now">
 </p>
 
 <p align="center">
@@ -44,7 +43,8 @@
 - **Online 1v1:** challenge friends in basketball, head football, badminton, table tennis and pool.
 - **Progression:** create a student, collect outfits and earn ĐRL points through the school years. Scores and daily
   challenges are kept on the server.
-- **Cross-platform:** desktop and mobile browsers and an Android app (APK), keyboard or touch controls, Google sign-in.
+- **Platforms:** an Android app (APK) with touch controls and Google sign-in. The browser version, for desktop and mobile,
+  is closed to the public for now.
 - **Community and safety:** join the [Discord server](https://discord.gg/MAzgd4v8MP) from the title screen and link your Discord account so friends can
   find you; hide, block or report a player from their card.
 
